@@ -1,0 +1,44 @@
+extends Node2D
+## Additive, unshaded effects layer: Flare power animations, weapon arcs, fire bolts, glows.
+
+func _process(_dt: float) -> void:
+	queue_redraw()
+
+func _draw() -> void:
+	var pl: Dictionary = G.pl
+	for f in G.fx:
+		if f.k == "arc": _arc(f); continue
+		var S: Dictionary = AS.A.fx[f.k]; var a: Dictionary = S.a.power
+		var wx: float = pl.x if f.follow else f.x; var wy: float = pl.y if f.follow else f.y
+		var idx: int = mini(a.n - 1, int(floor(f.t / (a.d/1000.0) * a.n))) if a.t == "play_once" else AS.aframe(a, f.t)
+		var fade := minf(1, (f.dur - f.t)/.15)
+		AS.draw_spr(self, S, "power", int(f.dir), idx, D.iso(wx, wy) + Vector2(0, -f.up), f.sc, Color(1, 1, 1, f.al*fade))
+	for p in G.area.get("proj", []):
+		if p.kind != "fire": continue
+		var q := D.iso(p.x, p.y) + Vector2(0, -16)
+		var S: Dictionary = AS.A.fx.fireball
+		AS.draw_spr(self, S, "power", D.dir_of(p.vx, p.vy), AS.aframe(S.a.power, G.time), q + Vector2(0, 6), .8)
+		draw_circle(q, 40, Color(1, .47, .16, .12))
+
+func _arc(f: Dictionary) -> void:
+	var pl: Dictionary = G.pl
+	var k: float = f.t / f.dur
+	var c := D.iso(pl.x, pl.y) + Vector2(0, -18)
+	var rx: float = f.r * 32 * (.7 + k*.4); var ry := rx * .5
+	var head: float = f.a0 + f.span * f.turns * k
+	var col: Color = f.col
+	for i in 30:
+		var a1 := head - i*.075; var a2 := a1 - .09
+		var al := (1 - i/30.0) * (1 - k*.6)
+		var cc := Color(col.r, col.g - i*3/255.0, col.b - i*3/255.0, al)
+		var w: float = f.w * (1 - i/34.0)
+		var pts := PackedVector2Array()
+		for s in 4:
+			var a := lerpf(a2, a1, s/3.0)
+			pts.append(c + Vector2(cos(a)*rx, sin(a)*ry))
+		draw_polyline(pts, cc, w)
+	var hp := PackedVector2Array()
+	for s in 8:
+		var a := lerpf(head - .5, head, s/7.0)
+		hp.append(c + Vector2(cos(a)*rx, sin(a)*ry))
+	draw_polyline(hp, Color(1, .98, .92, .9*(1-k)), f.w*.35)

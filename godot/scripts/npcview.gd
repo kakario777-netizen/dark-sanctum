@@ -1,0 +1,32 @@
+extends Node2D
+## Town NPCs, stash chest, campfire, waypoint stones.
+
+var n: Dictionary
+var light: PointLight2D
+const NPC_DIR := {"merchant":6,"elder":6,"captain":7,"smith":5,"wp":0}
+
+func _process(_dt: float) -> void:
+	queue_redraw()
+	if light: light.energy = .5 + .06*sin(G.time*7)
+
+func _draw() -> void:
+	var Gs: Dictionary = AS.A.tiles.grass
+	if n.k == "stash":
+		AS.draw_tile(self, Gs, 76, Vector2.ZERO); return
+	if n.k == "fire":
+		AS.draw_tile(self, Gs, 102, Vector2.ZERO)
+		for i in 6:
+			var t := G.time*3 + i
+			var c := Color(1, .78, .43, .9) if i % 2 else Color(.94, .47, .16, .9)
+			draw_colored_polygon(PackedVector2Array([Vector2(-10+i*4, -4), Vector2(-8+i*4+sin(t)*3, -26-sin(t*1.7)*8), Vector2(-6+i*4, -4)]), c)
+		if randf() < .3:
+			G.parts.append({"x":n.x+D.R(-.2,.2),"y":n.y+D.R(-.2,.2),"vx":D.R(-.3,.3),"vy":-D.R(.3,.8),"t":0.0,"life":1.0,"col":Color("#ffb867"),"sz":2.0})
+		return
+	var S = AS.A.spr.get(n.k)
+	if S == null: return
+	if n.k != "wp":
+		draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 12, Color(0,0,0,.45)); draw_set_transform(Vector2.ZERO)
+	AS.draw_spr(self, S, "stance", NPC_DIR.get(n.k, 6), AS.aframe(S.a.stance, G.time + n.x), Vector2.ZERO)
+	if n.k == "wp":
+		draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 26, Color(.35, .55, 1, .12 + .06*sin(G.time*3))); draw_set_transform(Vector2.ZERO)
+	if n.k == "smith": AS.draw_tile(self, Gs, 103, Vector2(30, 14), .9)

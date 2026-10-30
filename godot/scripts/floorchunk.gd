@@ -1,0 +1,51 @@
+extends Node2D
+## Static floor for a 16x16 tile block: textured iso floor tiles + soft wall occlusion + exit/entrance markings.
+## Drawn once (CanvasItem caches the commands), so a huge map costs nothing per frame.
+
+var A: Dictionary
+var TSd: Dictionary
+var c0 := Vector2i.ZERO
+var size := Vector2i(16, 16)
+
+const IW := 32.0
+const IH := 16.0
+const TS := 48.0
+const FL := {"dungeon":[16,17,18,19,16,17,18,19,36,37,38,39,40,41,42,43,44,45,46,47],"grass":[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],"cobble":[32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]}
+
+func _floor_id(x: int, y: int, h: int) -> int:
+	if A.th == "town":
+		var dx := x - 14; var dy := y - 10
+		return FL.cobble[h % 16] if (dx*dx/2.0 + dy*dy < 26 or (absi(y-10) < 1.2 and x > 14)) else FL.grass[h % 16]
+	if A.th == "field": return FL.grass[h % 16]
+	return FL.dungeon[8 + (h >> 3) % 12] if h % 7 == 0 else FL.dungeon[h % 8]
+
+func _draw() -> void:
+	var mp: Dictionary = A.map; var W: int = mp.W; var H: int = mp.H; var t: PackedByteArray = mp.t
+	var x1 := mini(W, c0.x + size.x); var y1 := mini(H, c0.y + size.y)
+	var field: bool = A.th == "field" or A.th == "town"
+	for y in range(c0.y, y1):
+		for x in range(c0.x, x1):
+			var tv: int = t[y*W+x]
+			if tv == 0: continue
+			var h: int = (((x * 73856093) & 0xFFFFFFFF) ^ ((y * 19349663) & 0xFFFFFFFF))
+			var c := Vector2((x-y)*IW, (x+y+1)*IH)
+			AS.draw_tile(self, TSd, _floor_id(x, y, h), c)
+			if tv == 2 and not field: AS.draw_tile(self, TSd, 286, c, .5)
+	# tile-space overlay (ambient occlusion along walls, stair markings)
+	draw_set_transform_matrix(Transform2D(Vector2(IW/TS, IH/TS), Vector2(-IW/TS, IH/TS), Vector2.ZERO))
+	var aok := .6 if field else 1.0
+	var is_wall := func(x: int, y: int) -> bool: return x < 0 or y < 0 or x >= W or y >= H or t[y*W+x] == 0
+	for y in range(c0.y, y1):
+		for x in range(c0.x, x1):
+			var tv: int = t[y*W+x]
+			if tv == 0: continue
+			var n: bool = is_wall.call(x, y-1); var w: bool = is_wall.call(x-1, y); var nw: bool = is_wall.call(x-1, y-1)
+			if n or w or nw:
+				for i in 4:
+					var col := Color(0, 0, 0, (.22 - i*.05) * aok); var d := 4.0 + i*6
+					if n: draw_rect(Rect2(x*TS, y*TS, TS, d), col)
+					if w: draw_rect(Rect2(x*TS, y*TS, d, TS), col)
+					if nw and not n and not w: draw_rect(Rect2(x*TS, y*TS, d, d), col)
+			if tv == 3:
+				for i in 3: draw_rect(Rect2(x*TS+10, y*TS+6+i*12, 28, 7), Color(170/255.0, 150/255.0, 120/255.0, .25+i*.12))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
