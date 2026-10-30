@@ -20,6 +20,7 @@ jobs:
       - name: Bundle game into app
         run: |
           mkdir -p app/src/main/assets
+          cp -r game/img app/src/main/assets/img
           {
             echo '<!doctype html><html lang="ko"><head><meta charset="utf-8">'
             echo '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
