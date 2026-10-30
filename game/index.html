@@ -213,6 +213,55 @@ body{font-family:var(--serif)}
 .over .eng{font:700 clamp(14px,2.6vw,20px) var(--lat);letter-spacing:.5em;color:#b8874a;margin-bottom:6px;text-shadow:0 0 12px #e2732c66}
 .over h1{font:400 clamp(48px,10vw,88px)/1 var(--disp);color:#f0b060;text-shadow:0 0 18px #ff6a1a,0 0 40px #e2400a99,0 2px 0 #3a1404;animation:flick 3s infinite}
 @keyframes flick{0%,100%{opacity:1}47%{opacity:.92}50%{opacity:1}73%{opacity:.95}}
+
+/* ---------- UI skin from Flare menus art (CC-BY-SA 3.0) ---------- */
+.pbox{border:22px solid transparent!important;border-image:url(img/ui/panel.png) 64 fill / 22px stretch!important;background:none!important;border-radius:0!important;box-shadow:0 12px 40px #000!important}
+.ph{background:linear-gradient(90deg,transparent,rgba(168,134,78,.5),transparent) bottom/100% 1px no-repeat!important;border:none!important;margin:-12px -6px 6px;padding:2px 8px 8px!important;min-height:40px}
+.ph h2{color:#e2c070!important;text-shadow:0 2px 3px #000,0 0 10px #000}
+#pX{width:44px!important;height:34px!important;padding:0!important;font-size:0!important;background:url(img/ui/x.png) center/contain no-repeat!important;border:none!important;box-shadow:none!important;border-image:none!important}
+#pX:hover,#pX:focus{background-image:url(img/ui/x_hi.png)!important}
+.btn,.mb,#tip .btns button,.wp button,#ctx{background:none!important;border-style:solid!important;border-color:transparent!important;border-width:0 14px!important;border-radius:0!important;
+  border-image:url(img/ui/btn.png) 0 42 fill / 0 14px stretch!important;box-shadow:none!important;color:#e8d8b4!important;text-shadow:0 1px 2px #000,0 0 6px #000}
+.btn:active,.mb:active,#tip .btns button:active,#ctx:active{border-image-source:url(img/ui/btn_dn.png)!important}
+.btn.pri,#tip .btns .pri{border-image-source:url(img/ui/btn_hi.png)!important;color:#ffe0a0!important}
+.btn:disabled,#tip .btns button:disabled{border-image-source:url(img/ui/btn_dis.png)!important;opacity:.7}
+.stat button{width:44px!important;height:28px!important;border:none!important;border-radius:0!important;font-size:0!important;background:url(img/ui/plus.png) center/contain no-repeat!important}
+.stat button:active,.stat button:focus{background-image:url(img/ui/plus_hi.png)!important}
+.grid{background-color:#050404!important;background-image:url(img/ui/slot.png)!important;background-size:var(--c) var(--c)!important;border:2px solid #5a4630!important;box-shadow:0 0 0 1px #000,inset 0 0 12px #000}
+.slot{background:#050404 url(img/ui/slot.png) center/cover!important;border:1px solid #6a5434!important;box-shadow:inset 0 0 8px #000}
+.slot em{color:#7a6a52!important;text-shadow:0 1px 2px #000}
+.gitem div{background:rgba(0,0,0,.28)!important}
+.gitem.sel div{box-shadow:inset 0 0 0 2px #ffd27a,0 0 10px #e2732c!important}
+#tip{border:20px solid transparent!important;border-image:url(img/ui/tip.png) 40 fill / 20px stretch!important;background:none!important;padding:4px 6px!important}
+.skill{background:rgba(0,0,0,.45) url(img/ui/slot.png) center/64px!important;border:1px solid #5a4630!important;box-shadow:inset 0 0 14px #000}
+.skill .ic{background:#0c0806 url(img/ui/ring.png) center/100% no-repeat!important;border:none!important}
+#bar .stone{background:#120e0b url(img/ui/stone.jpg) center/auto 100% repeat-x!important;border-top:3px solid #a8864e!important;box-shadow:inset 0 2px 0 #3a2c1a,inset 0 8px 16px #000c,0 -2px 0 #2a1e12,0 -6px 14px #000a!important}
+#bar .stone::before,#bar .stone::after{width:34px!important;height:33px!important;top:-20px!important;transform:none!important;background:url(img/ui/knot.png) center/contain no-repeat!important;border:none!important}
+#bar .xp{background:url(img/ui/bar_xp_background.png) center/100% 100%!important;border:none!important;height:7px!important}
+#bar .xp i{background:url(img/ui/bar_xp.png) left/auto 100%!important}
+.mb.ic{width:44px;min-width:44px!important;padding:0!important;border:none!important;border-image:none!important;font-size:0!important;background:url(img/ui/slot.png) center/cover!important;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #6a5434!important;height:38px!important}
+.mb.ic::before{content:"";position:absolute;inset:3px;background:var(--ico) center/contain no-repeat}
+#lvl{background:#0c0806 url(img/ui/ring.png) center/100% no-repeat!important;border:none!important;width:36px!important;height:36px!important}
+.pot{background:#050404 url(img/ui/slot.png) center/cover!important;border:1px solid #6a5434!important}
+.orb{border:none!important;box-shadow:0 0 18px #000!important;background:#0a0606!important}
+.orb::after{content:"";position:absolute;inset:-10px;background:url(img/ui/ring.png) center/100% no-repeat;pointer-events:none}
+.orb .liq i{background:radial-gradient(ellipse at 45% 18%,rgba(255,190,190,.45),transparent 45%),url(img/ui/bar_hp.png) center/600% 600%!important}
+.orb.mana .liq i{background:radial-gradient(ellipse at 45% 18%,rgba(190,205,255,.45),transparent 45%),url(img/ui/bar_mp.png) center/600% 600%!important}
+#acts button{background:#050404 url(img/ui/slot.png) center/cover!important;border:none!important;overflow:visible}
+#acts button::before{content:"";position:absolute;inset:-6px;background:url(img/ui/ring.png) center/100% no-repeat;pointer-events:none}
+#atk::before{inset:-8px!important;filter:brightness(1.25) saturate(1.2)}
+.ski{opacity:.9!important;inset:9px!important}
+.sk>b{font-size:11px;text-shadow:0 1px 2px #000,0 0 4px #000}
+#mini{background:url(img/ui/minimap.png) center/100% 100%!important;padding:6px 6px 6px;opacity:.95}
+#mtgt{width:min(300px,46vw)!important}
+#mtgt .bar{height:30px!important;border:none!important;background:url(img/ui/bar_enemy_hp_background.png) center/100% 100% no-repeat!important;margin-top:2px!important;overflow:visible!important}
+#mtgt .bar i{left:11.5%!important;top:18%!important;bottom:auto!important;height:62%!important;background:url(img/ui/bar_enemy_hp.png) left/100% 100%!important}
+#mercBox .bar.merc{width:100%!important;height:16px!important;border:none!important;background:url(img/ui/bar_hp_background.png) center/100% 100%!important}
+#mercBox .bar.merc i{left:3%!important;top:16%!important;height:68%!important;background:url(img/ui/bar_hp.png) left/auto 100%!important;filter:hue-rotate(95deg) saturate(.8)}
+#mercBox .bar.merc span{font-size:9px!important;line-height:16px!important}
+#title{background:linear-gradient(rgba(5,3,3,.55),rgba(5,3,3,.85)),url(img/ui/title.jpg) center/cover!important}
+#ctx{padding:8px 26px!important}
+#toast div{background:rgba(0,0,0,.8)!important;border:1px solid #5a4630!important}
 @media (prefers-reduced-motion:reduce){#toast div{animation:none}.over h1,.orb.low .liq i{animation:none}}
 </style>
 
@@ -233,7 +282,7 @@ body{font-family:var(--serif)}
       <div id="lvl">1</div>
       <button class="pot" id="potH" data-pad="LB" aria-label="체력 물약"></button>
       <button class="pot m" id="potM" data-pad="LT" aria-label="마나 물약"></button>
-      <div class="menu"><button class="mb" id="bChar">능력치</button><button class="mb" id="bInv">가방</button><button class="mb" id="bSk">기술</button><button class="mb" id="bQ">임무</button><button class="mb" id="bTp">귀환</button><button class="mb" id="bCfg" aria-label="설정">설정</button></div>
+      <div class="menu"><button class="mb ic" id="bChar" aria-label="능력치" title="능력치" style="--ico:url(img/ui/ico_char.png)">능력치</button><button class="mb ic" id="bInv" aria-label="가방" title="가방" style="--ico:url(img/ui/ico_inv.png)">가방</button><button class="mb ic" id="bSk" aria-label="기술" title="기술" style="--ico:url(img/ui/ico_skill.png)">기술</button><button class="mb ic" id="bQ" aria-label="임무" title="임무" style="--ico:url(img/ui/ico_quest.png)">임무</button><button class="mb" id="bTp">귀환</button><button class="mb" id="bCfg" aria-label="설정">설정</button></div>
     </div>
   </div>
   <div class="orb mana" id="orbR"><div class="liq"><i id="manaF"></i></div><div class="glass"></div><span id="manaT"></span></div>
@@ -256,7 +305,7 @@ body{font-family:var(--serif)}
 <div class="over" id="title">
   <div>
     <div class="eng">EMBERFALL</div><h1>엠버폴</h1>
-    <div class="sub">재가 내리는 땅 · v0.9</div>
+    <div class="sub">재가 내리는 땅 · v0.10</div>
     <div class="btns"><button class="btn pri" id="tCont" hidden>이어하기</button><button class="btn" id="tNew">새로 시작</button></div>
     <div id="padHelp">게임패드 · 왼쪽 스틱 이동 · A 공격 · X/Y/B/RB 기술 · LB/LT 물약 · RT 상호작용<br>START 가방 · SELECT 능력치 · ↑ 기술 · ← 임무 · ↓ 귀환 · 창 안에서는 방향키로 고르고 A 선택, B 닫기</div>
     <div class="hint" style="margin-top:8px">그래픽: Flare 프로젝트 아트 (CC-BY-SA 3.0, flarerpg.org) 기반 · 자세한 제작자는 저장소의 img/CREDITS.txt</div>
@@ -1309,14 +1358,14 @@ function hud(){
   $('manaF').style.height=(100*P.mana/st.maxMana)+'%';$('manaT').textContent=Math.floor(P.mana)+' / '+st.maxMana;
   $('orbL').classList.toggle('low',P.life<st.maxLife*.3);
   const e0=EXP[P.lvl],e1=EXP[P.lvl+1];$('xpF').style.width=(P.lvl>=99?100:100*(P.exp-e0)/(e1-e0))+'%';
-  const M=G.merc;$('mercB').hidden=!M;if(M){$('mercF').style.width=(100*M.hp/M.maxhp)+'%';$('mercT').textContent=M.dead?M.name+' · 쓰러짐':M.name;}
+  const M=G.merc;$('mercB').hidden=!M;if(M){$('mercF').style.width=(94*M.hp/M.maxhp)+'%';$('mercT').textContent=M.dead?M.name+' · 쓰러짐':M.name;}
   $('lvl').textContent=P.lvl;$('potH').innerHTML=`<i></i><b>${P.pot.h}</b>`;$('potM').innerHTML=`<i></i><b>${P.pot.m}</b>`;
   $('bChar').classList.toggle('alert',P.sp>0);$('bSk').classList.toggle('alert',P.kp>0);
   for(let i=0;i<4;i++){const b=$('sk'+i),lv=skLv(i);b.classList.toggle('lock',!lv);
     b.innerHTML=`<span class="ski" style="${icoPos([5,15,46,41][i])}"></span><b>${SK[i].s}</b><small>${lv?'Lv'+lv+' · '+SK[i].mana(lv):'미습득'}</small>${i===1&&pl.buff?`<span class="cd" style="--p:${100-pl.buff.t/(12+3*pl.buff.lv)*100}%"></span>`:''}`;}
   const t=G.target,mt=$('mtgt');
   if(t&&!t.dead){mt.hidden=false;$('mtN').textContent=t.name;$('mtN').style.color=['#ebe1d0','#8d96ff','#cfa765','#ff8a4a'][t.rank];
-    $('mtM').textContent=(t.rank===1?'투사':t.rank===2?t.mods.join(' · '):'')||'';$('mtF').style.width=(100*Math.max(0,t.hp)/t.maxhp)+'%';}
+    $('mtM').textContent=(t.rank===1?'투사':t.rank===2?t.mods.join(' · '):'')||'';$('mtF').style.width=(76*Math.max(0,t.hp)/t.maxhp)+'%';}
   else mt.hidden=true;
 }
 function toast(t){const d=document.createElement('div');d.textContent=t;$('toast').appendChild(d);setTimeout(()=>d.remove(),3200);while($('toast').children.length>3)$('toast').firstChild.remove();}

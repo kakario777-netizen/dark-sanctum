@@ -133,3 +133,44 @@ s = re.sub(r'/\*ASSETS_BEGIN\*/.*?/\*ASSETS_END\*/', lambda m: '/*ASSETS_BEGIN*/
 open(idx, 'w').write(s)
 tot = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
 print('assets', len(os.listdir(OUT)), 'files', round(tot / 1e6, 1), 'MB; meta', round(len(js) / 1e3), 'KB')
+
+# ---------------- UI pieces (Flare menus, CC-BY-SA 3.0) ----------------
+import numpy as np
+UI = os.path.join(OUT, 'ui'); os.makedirs(UI, exist_ok=True)
+M = lambda p: load('images/menus/' + p)
+def save(im, n): im.save(os.path.join(UI, n), optimize=True)
+save(M('character.png'), 'panel.png')
+save(M('tab_active.png'), 'header.png'); save(M('tab_inactive.png'), 'header2.png')
+b = M('buttons/button_default.png'); hh = b.height // 4
+for i, n in enumerate(['btn', 'btn_dn', 'btn_hi', 'btn_dis']): save(b.crop((0, i * hh, b.width, (i + 1) * hh)), n + '.png')
+for src, n in [('buttons/button_plus.png', 'plus'), ('buttons/button_x.png', 'x')]:
+    bb = M(src); h4 = bb.height // 4; save(bb.crop((0, 0, bb.width, h4)), n + '.png'); save(bb.crop((0, h4 * 2, bb.width, h4 * 3)), n + '_hi.png')
+save(M('slot_empty.png'), 'slot.png'); save(M('slot_selected.png'), 'slot_sel.png')
+t = M('tooltips.png'); save(t.resize((512, 512), Image.LANCZOS), 'tip.png')
+for n in ['bar_hp', 'bar_mp', 'bar_hp_background', 'bar_xp', 'bar_xp_background', 'bar_enemy_hp', 'bar_enemy_hp_background', 'minimap', 'portrait_border', 'dialog_box']:
+    save(M(n + '.png'), n + '.png')
+tr = M('actionbar_trim.png')
+save(tr.crop((706, 14, 764, 70)), 'knot.png')
+for i, n in enumerate(['ico_char', 'ico_inv', 'ico_skill', 'ico_quest']): save(tr.crop((963 + i * 64, 7, 1023 + i * 64, 66)), n + '.png')
+bgj = Image.open(os.path.join(SRC, 'images/menus/backgrounds/dungeon.jpg')).convert('RGB'); bgj.thumbnail((1600, 1600)); bgj.save(os.path.join(UI, 'title.jpg'), quality=82)
+# stone strip texture for the action bar, cut from the panel's inner leather/stone
+pc = M('character.png'); stone = pc.crop((60, 300, 580, 420)).convert('RGB')
+arr = np.asarray(stone).astype(np.float32) * 0.7; Image.fromarray(arr.clip(0, 255).astype('uint8')).save(os.path.join(UI, 'stone.jpg'), quality=85)
+# procedural bronze ring for orbs and round buttons
+S = 512; y, x = np.mgrid[0:S, 0:S].astype(np.float32); cx = cy = (S - 1) / 2; r = np.hypot(x - cx, y - cy) / (S / 2)
+ang = np.arctan2(y - cy, x - cx)
+ring = ((r > 0.80) & (r < 0.995)).astype(np.float32)
+# bevel: light from top-left
+shade = 0.55 + 0.45 * np.cos(ang + 2.35) * np.where(r > 0.9, 1, -1)
+band = np.clip(1 - np.abs(r - 0.9) / 0.095, 0, 1) ** 0.6
+notch = 0.85 + 0.15 * (np.cos(ang * 24) > 0.6)
+groove = 1 - 0.55 * np.exp(-((r - 0.9) / 0.012) ** 2)
+lum = (0.35 + 0.65 * band) * shade * notch * groove
+col = np.stack([lum * 214, lum * 170, lum * 104, ring * 255], -1)
+inner = (r <= 0.80) & (r > 0.76); col[inner] = [10, 8, 6, 255]
+img = Image.fromarray(np.clip(col, 0, 255).astype('uint8'), 'RGBA').resize((256, 256), Image.LANCZOS); save(img, 'ring.png')
+print('ui pieces', len(os.listdir(UI)))
+# --- cleanup pass: blank the stat boxes painted into character.png, crop the enemy bar frame ---
+pc = M('character.png').copy(); patch = pc.crop((10, 360, 630, 605)); pc.paste(patch, (10, 55)); save(pc, 'panel.png')
+eb = M('bar_enemy_hp_background.png').crop((0, 32, 256, 64)); save(eb, 'bar_enemy_hp_background.png')
+print('ui cleanup done')
