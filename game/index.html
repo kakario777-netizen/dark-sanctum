@@ -256,7 +256,7 @@ body{font-family:var(--serif)}
 <div class="over" id="title">
   <div>
     <div class="eng">EMBERFALL</div><h1>엠버폴</h1>
-    <div class="sub">재가 내리는 땅 · v0.8</div>
+    <div class="sub">재가 내리는 땅 · v0.8.1</div>
     <div class="btns"><button class="btn pri" id="tCont" hidden>이어하기</button><button class="btn" id="tNew">새로 시작</button></div>
     <div id="padHelp">게임패드 · 왼쪽 스틱 이동 · A 공격 · X/Y/B/RB 기술 · LB/LT 물약 · RT 상호작용<br>START 가방 · SELECT 능력치 · ↑ 기술 · ← 임무 · ↓ 귀환 · 창 안에서는 방향키로 고르고 A 선택, B 닫기</div>
     <div class="hint" style="margin-top:8px">그래픽: Flare 프로젝트 아트 (CC-BY-SA 3.0, flarerpg.org) 기반 · 자세한 제작자는 저장소의 img/CREDITS.txt</div>
@@ -388,11 +388,11 @@ const RN2={dagger:['송곳니','가시'],sword:['절단','심판','이빨'],grea
 const MON={
   zombie:{n:'썩은 송장',hp:14,d:[2,4],spd:.75,cd:1.5,r:.38,xp:1,kind:'melee'},
   skel:{n:'뼈 파수꾼',hp:10,d:[2,5],spd:1.25,cd:1.1,r:.33,xp:1,kind:'melee'},
-  bat:{n:'굴 박쥐',hp:5,d:[1,3],spd:2.2,cd:.85,r:.27,xp:.6,kind:'melee'},
-  imp:{n:'잿불 도깨비',hp:8,d:[2,5],spd:1.4,cd:2.1,r:.31,xp:1.2,kind:'caster'},
+  bat:{n:'불개미',hp:5,d:[1,3],spd:2.2,cd:.85,r:.27,xp:.6,kind:'melee'},
+  imp:{n:'잿불 해골 주술사',hp:8,d:[2,5],spd:1.4,cd:2.1,r:.31,xp:1.2,kind:'caster'},
   archer:{n:'뼈 궁수',hp:8,d:[2,4],spd:1.25,cd:1.7,r:.32,xp:1.1,kind:'archer'},
-  brute:{n:'무덤 짐승',hp:30,d:[4,9],spd:1.05,cd:1.7,r:.5,xp:2,kind:'melee'},
-  boss:{n:'잿불 군주 모르그란',hp:70,d:[6,12],spd:1.25,cd:1.4,r:.75,xp:25,kind:'boss'},
+  brute:{n:'무덤 미노타우르스',hp:30,d:[4,9],spd:1.05,cd:1.7,r:.5,xp:2,kind:'melee'},
+  boss:{n:'잿불 비룡 모르그란',hp:70,d:[6,12],spd:1.25,cd:1.4,r:.75,xp:25,kind:'boss'},
 };
 const UMODS=['빠름','강력함','돌 피부','화염 강화'];
 const UN1=['검은','굶주린','뼈갈이','핏물','썩은 손','외눈'],UN2=['그륵','모라','악샤','바르그','텐','쿨돔'];
@@ -1380,7 +1380,7 @@ const QUESTS=[
   {k:'raven',n:'피까마귀',npc:'captain',giver:'용병대장 카이라',d:['내 부하였던 세라가 미쳐서 잿빛 들판 2구역의 묘지로 들어갔어. 시체들을 일으키고 있지. 끝내 줘.','잿빛 들판 2구역의 잊힌 묘지에서 피까마귀 세라를 쓰러뜨리세요.','세라가 쓰러졌습니다. 카이라에게 돌아가세요.','완료 · 보상: 용병 무료 고용(또는 부활), 금화 300'],
     reward:()=>{P.gold+=300;if(!G.merc){P.merc={hired:1,dead:0,hp:null,name:pick(['궁수 세린','궁수 하나','궁수 도란','궁수 미르']),eq:{}};mkMerc();return G.merc.name+' 합류, 금화 300';}if(G.merc.dead){G.merc.dead=false;G.merc.hp=G.merc.maxhp;P.merc.dead=0;G.merc.x=pl.x+.7;G.merc.y=pl.y;}return'용병 회복, 금화 300';}},
   {k:'smith',n:'대장장이의 망치',npc:'smith',giver:'대장장이 그라엔',d:['내 망치를 납골당 2층 근처 버려진 병영의 도살자가 가져갔소. 되찾아 주면 장비 하나에 각인을 새겨 주지.','납골당 2층의 버려진 병영에서 도살자 하쿤을 쓰러뜨리세요.','망치를 되찾았습니다. 그라엔에게 돌아가세요.','완료 · 보상: 일반 장비 1개를 희귀 장비로 각인'],reward:()=>{P.imbue=1;return'각인 1회 (대장장이 창에서 사용)';}},
-  {k:'boss',n:'잿불 군주',npc:'elder',giver:'촌장 아르벤',d:['납골당 깊은 곳, 3층의 군주의 방에 잿불 군주 모르그란이 깨어났습니다.','무너진 납골당 3층에서 모르그란을 쓰러뜨리세요.','모르그란이 쓰러졌습니다. 촌장에게 돌아가세요.','완료 · 보상: 능력치 점수 +5, 금화 500'],reward:()=>{P.sp+=5;P.gold+=500;return'능력치 점수 +5, 금화 500';}},
+  {k:'boss',n:'잿불 군주',npc:'elder',giver:'촌장 아르벤',d:['납골당 깊은 곳, 3층의 군주의 방에 잿불 비룡 모르그란이 깨어났습니다.','무너진 납골당 3층에서 모르그란을 쓰러뜨리세요.','모르그란이 쓰러졌습니다. 촌장에게 돌아가세요.','완료 · 보상: 능력치 점수 +5, 금화 500'],reward:()=>{P.sp+=5;P.gold+=500;return'능력치 점수 +5, 금화 500';}},
 ];
 function claimQuests(npc){for(const q of QUESTS){if(npc&&q.npc!==npc)continue;if(P.q[q.k]===0)P.q[q.k]=1;if(P.q[q.k]===2){P.q[q.k]=3;const r=q.reward();toast(q.n+' 완료 · '+r);sfx('lvl');}}save();}
 /* mercenary */
