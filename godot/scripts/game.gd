@@ -29,6 +29,8 @@ var inp := {"jx":0.0,"jy":0.0,"atk":false}
 var cast_prog := -1.0
 
 const SAVE_PATH := "user://emberfall_save.json"
+const TOWN_FIRE := Vector2(19.0, 16.0)
+const TOWN_PORTAL := Vector2(18.5, 20.5)
 const CFG_PATH := "user://emberfall_cfg.json"
 var cfg := {"persp":1,"shadow":1,"hq":1}
 signal cfg_changed
@@ -43,7 +45,7 @@ func load_cfg() -> void:
 		for k in j: cfg[k] = int(j[k])
 
 func new_player() -> Dictionary:
-	return {"lvl":1,"exp":0,"gold":20,"base":{"str":30,"dex":20,"vit":25,"ene":10},"sp":0,"kp":1,"sk":[0,0,0,0],"inv":[],"stash":[],"eq":{},
+	return {"lvl":1,"exp":0,"gold":20,"base":{"str":30,"dex":20,"vit":25,"ene":10},"sp":0,"kp":1,"sk":[0,0,0,0,0,0,0,0],"inv":[],"stash":[],"eq":{},
 		"pot":{"h":4,"m":3},"maxFloor":0,"wps":[],"q":{"den":0,"boss":0},"merc":null,"life":55.0,"mana":10.0,"st":{}}
 
 func reset_pl() -> void:
@@ -95,6 +97,7 @@ func load_game() -> bool:
 	for k in ["lvl","exp","gold","sp","kp","maxFloor"]: P[k] = int(P[k])
 	for k in P.base: P.base[k] = int(P.base[k])
 	P.sk = P.sk.map(func(v): return int(v))
+	while P.sk.size() < D.SK.size(): P.sk.append(0)
 	P.pot = {"h":int(P.pot.h),"m":int(P.pot.m)}
 	P.wps = P.wps.map(func(v): return int(v))
 	for k in P.q: P.q[k] = int(P.q[k])
@@ -135,18 +138,22 @@ func recalc() -> void:
 	if P.eq.has("weapon"):
 		var dm := D.dmg_of(P.eq.weapon); mn = dm[0]; mx = dm[1]; spd = D.BASES[P.eq.weapon.b].spd
 	var sb: float = 1 + st.str / 100.0
+	# passive skills (D2 barbarian masteries)
+	var pl_ws := _sk(4); var pl_is := _sk(5); var pl_sp := _sk(6); var pl_nr := _sk(7)
+	if pl_ws: sb += (20 + 8*pl_ws) / 100.0
 	st.dmin = maxi(1, int(floor(mn*sb))); st.dmax = maxi(st.dmin, int(floor(mx*sb)))
 	st.fmax = m.get("fdmg", 0); st.fmin = int(ceil(st.fmax / 2.0))
-	st.ar = maxi(10, (st.dex-7)*5 + m.get("ar", 0))
+	st.ar = maxi(10, (st.dex-7)*5 + m.get("ar", 0) + (25 + 10*pl_ws if pl_ws else 0))
 	st.ias = m.get("ias", 0); st.aspd = spd * (1 - minf(.45, float(st.ias)/(st.ias+120)*1.3))
-	st.def = roundi(df + st.dex/4.0)
+	st.def = roundi((df + st.dex/4.0) * (1 + (30 + 10*pl_is)/100.0 if pl_is else 1.0))
 	st.blk = clampf(blk + m.get("blk", 0) + (st.dex-15)*.25, 0, 75) if P.eq.has("shield") else 0.0
-	var ar: int = m.get("allres", 0)
+	var ar: int = m.get("allres", 0) + (12 + 4*pl_nr if pl_nr else 0)
 	st.res = {"f":mini(75, m.get("fres", 0)+ar),"c":mini(75, m.get("cres", 0)+ar),"l":mini(75, m.get("lres", 0)+ar)}
-	st.mf = m.get("mf", 0); st.leech = m.get("leech", 0); st.fr = m.get("fr", 0); st.regen = m.get("regen", 0); st.allskill = m.get("allskill", 0)
+	st.mf = m.get("mf", 0); st.leech = m.get("leech", 0); st.fr = m.get("fr", 0) + (mini(40, 13 + 2*pl_sp) if pl_sp else 0); st.regen = m.get("regen", 0); st.allskill = m.get("allskill", 0)
 	P.st = st
 	P.life = minf(P.life, st.maxLife); P.mana = minf(P.mana, st.maxMana)
 
+func _sk(i: int) -> int: return P.sk[i] + P.get("st", {}).get("allskill", 0) if i < P.sk.size() and P.sk[i] > 0 else 0
 func sk_lv(i: int) -> int: return P.sk[i] + P.st.allskill if P.sk[i] > 0 else 0
 func shr(k: String) -> bool: return P.has("shr") and P.shr != null and P.shr.k == k and P.shr.t > 0
 func buff_def() -> float: return (1 + (50 + 10*pl.buff.lv)/100.0 if pl.buff else 1.0) * (2.0 if shr("def") else 1.0)
@@ -156,7 +163,7 @@ func buff_dmg() -> float: return (1 + (8 + 3*pl.buff.lv)/100.0 if pl.buff else 1
 func auto_skills() -> void:
 	while P.kp > 0:
 		var best := -1
-		for i in 4:
+		for i in D.SK.size():
 			var s: Dictionary = D.SK[i]
 			if P.lvl < s.req: continue
 			if s.pre >= 0 and P.sk[s.pre] == 0: continue
@@ -217,8 +224,9 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 	var a := {"kind":kind,"floor":f,"mons":[],"loot":[],"proj":[],"npcs":[],"objs":[],"decals":[],"noExit":false,"wp":false}
 	if kind == "town":
 		a.th = "town"; a.map = MapGen.gen_town(); a.name = "재의 야영지"; a.sub = "안전 지대"
-		a.npcs = [{"k":"merchant","n":"상인 오르사","x":8.5,"y":7.5},{"k":"stash","n":"보관함","x":14.0,"y":6.6},{"k":"wp","n":"길목석","x":19.5,"y":7.5},
-			{"k":"fire","n":"","x":14.0,"y":10.5},{"k":"elder","n":"촌장 아르벤","x":8.5,"y":12.5},{"k":"captain","n":"용병대장 카이라","x":19.5,"y":12.5},{"k":"smith","n":"대장장이 그라엔","x":11.5,"y":4.2}]
+		var F := TOWN_FIRE
+		a.npcs = [{"k":"merchant","n":"상인 오르사","x":F.x-6.5,"y":F.y-4.0},{"k":"stash","n":"보관함","x":F.x+.0,"y":F.y-4.6},{"k":"wp","n":"길목석","x":F.x+6.5,"y":F.y-3.5},
+			{"k":"fire","n":"","x":F.x,"y":F.y},{"k":"elder","n":"촌장 아르벤","x":F.x-6.0,"y":F.y+3.5},{"k":"captain","n":"용병대장 카이라","x":F.x+6.0,"y":F.y+3.5},{"k":"smith","n":"대장장이 그라엔","x":F.x-2.5,"y":F.y-6.8}]
 	else:
 		var fi := D.floor_info(f)
 		a.th = fi.th; a.name = fi.name; a.sub = fi.sub
@@ -280,6 +288,7 @@ func populate(a: Dictionary) -> void:
 	var types: Array
 	if a.th == "field": types = ["zombie","bat","zombie","imp"] if f >= 2 else ["zombie","bat","zombie"]
 	elif a.th == "crypt": types = ["skel","zombie","archer","bat","imp","brute"] if f >= 5 else ["skel","zombie","archer","bat","imp"]
+	elif a.th == "cave": types = ["zombie","bat","skel","zombie"]
 	else: types = ["imp","brute","skel","archer","bat"]
 	var spot := func(r: Dictionary) -> Vector2:
 		for k in 20:
@@ -367,7 +376,7 @@ func travel(f: int, at: String) -> void:
 	if at == "cave": p = Vector2(a.map.cave.x, a.map.cave.y + 1)
 	elif at == "exit": p = Vector2(a.map.stairs.x - (0.0 if f else 1.2), a.map.stairs.y + (1.0 if f else 0.0))
 	elif at == "wp" and f: p = Vector2(a.map.wpPos.x, a.map.wpPos.y + 1)
-	elif at == "wp": p = Vector2(19.5, 8.7)
+	elif at == "wp": p = Vector2(TOWN_FIRE.x + 6.5, TOWN_FIRE.y - 2.2)
 	else: p = a.map.start
 	if f: P.maxFloor = maxi(P.maxFloor, f)
 	area = a
@@ -882,8 +891,8 @@ func _update_ctx(A: Dictionary) -> void:
 	if A.kind == "town":
 		for n in A.npcs:
 			if n.n != "" and pp.distance_to(Vector2(n.x, n.y)) < 1.6: c = {"type":"npc","n":n,"label":n.n}
-		if portal != null and pp.distance_to(Vector2(13.5, 14.5)) < 1.4: c = {"type":"portal","label":"포털 · " + portal.area.name + " " + portal.area.sub}
-		if c == null and pp.distance_to(A.map.stairs) < 1.6: c = {"type":"stairs","label":"잿빛 들판으로"}
+		if portal != null and pp.distance_to(TOWN_PORTAL) < 1.4: c = {"type":"portal","label":"포털 · " + portal.area.name + " " + portal.area.sub}
+		if c == null and pp.distance_to(A.map.stairs) < 2.2: c = {"type":"stairs","label":"잿빛 들판으로"}
 	else:
 		for n in A.npcs:
 			if pp.distance_to(Vector2(n.x, n.y)) < 1.4: c = {"type":"npc","n":n,"label":"길목석" if P.wps.has(A.floor) else "길목석 활성화"}

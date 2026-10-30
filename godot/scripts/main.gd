@@ -190,7 +190,9 @@ func _smp_setup() -> void:
 	_smp = [
 		["town", func(): G.travel(0, "start")],
 		["field_fight", func(): G.travel(1, "entrance"); fight.call()],
-		["crypt_whirl", func(): G.travel(3, "entrance"); fight.call(); G.pl.actT = 0; G.act(2)],
+		["field_map", func(): hud.big_map = true; G.area.exp.fill(1)],
+		["den_cave", func(): hud.big_map = false; G.travel(101, "entrance")],
+		["crypt_whirl", func(): hud.big_map = false; G.travel(3, "entrance"); fight.call(); G.pl.actT = 0; G.act(2)],
 		["automap", func(): hud.big_map = true; G.area.exp.fill(1)],
 		["panel_inv", func(): hud.big_map = false; panel.open("inv")],
 		["panel_char", func(): panel.open("char")],

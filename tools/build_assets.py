@@ -94,6 +94,7 @@ def tiles(name, defs, ids, scale=TILE_SCALE):
         if line.startswith('tile='):
             v = list(map(int, line[5:].split(',')[:7])); T[v[0]] = (img,) + tuple(v[1:])
     pk = Packer(); meta = {}
+    if ids is None: ids = sorted(T)
     for i in ids:
         img, x, y, w, h, ox, oy = T[i]
         c = load(img).crop((x, y, x + w, y + h)).resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
@@ -128,10 +129,9 @@ for p in ['head_long', 'default_chest', 'leather_chest', 'chain_cuirass', 'plate
           'shortbow', 'leather_hood', 'chain_coif', 'plate_helm']:
     A['heroF'][p] = sprite('f_' + p, 'animations/avatar/female/%s.txt' % p, ['stance', 'run', 'shoot', 'hit', 'die'])
 A['tiles'] = {
-  'dungeon': tiles('t_dungeon', 'tileset_dungeon.txt', [16,17,18,19,36,37,38,39,40,41,42,43,44,45,46,47, 64,68,96,98,100,102,104,106,108, 65,69,97,99,101,103,105,107,109,
-      73,77,66,67, 128,129,144,145,146,147,151,160,161,162,163,176,177,178,179,180,181,182,183,194,197,199,265,284,286,56,57,58,59,60,61,62,63,264,288,289,290,291,134,135,136,137]),
-  'grass': tiles('t_grass', 'tileset_grassland.txt', list(range(16,48)) + [48,52,49,53,56,60,50,51,54,55,58,62] + list(range(112,128)) +
-      [128,129,130,131,132,133,134,135,136,137,72,75,76,77,96,97,98,99,100,101,102,103,104,107,138,139,140,141,142,143]),
+  'dungeon': tiles('t_dungeon', 'tileset_dungeon.txt', None),
+  'grass': tiles('t_grass', 'tileset_grassland.txt', None),
+  'cave': tiles('t_cave', 'tileset_cave.txt', None),
 }
 A['loot'] = loot(['dagger','shortsword','hand_axe','longsword','war_hammer','greatsword','leather_armor','steel_armor','clothes','buckler',
                   'shield','boots','belt','ring','gem','scroll','hp_potion','mp_potion','coins5','coins25','coins100','pouch'])

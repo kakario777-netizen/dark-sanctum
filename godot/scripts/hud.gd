@@ -57,7 +57,7 @@ func L() -> Dictionary:
 	d.lvl = Vector2(cx - 196, by + 24)
 	d.menu = [Vector2(cx - 40, by + 24), Vector2(cx + 2, by + 24), Vector2(cx + 44, by + 24), Vector2(cx + 86, by + 24)]
 	d.tp = Vector2(cx + 140, by + 24)
-	d.ctx = Vector2(cx, by - 30)
+	d.ctx = Vector2(a.x - 300, H - 100)   # next to the attack / skill cluster, under the right thumb
 	return d
 
 # ===================== drawing =====================
@@ -227,11 +227,11 @@ func _draw_ctx(l: Dictionary) -> void:
 	var c = G.ctx_act
 	if c == null: return
 	var txt: String = c.label
-	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 56
-	var r := Rect2(l.ctx.x - w/2, l.ctx.y - 17, w, 34)
+	var w := minf(font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 70, 330)
+	var r := Rect2(minf(l.ctx.x + 110 - w, l.ctx.x - w/2 + 60), l.ctx.y - 22, w, 44)
 	_btn(r, "", "ctx")
 	var col := G.loot_col(c.l) if c.type == "loot" else Color("#f0e0c0")
-	_str(r.get_center() + Vector2(0, 6), txt, 15, col)
+	_str(r.get_center() + Vector2(0, 7), txt, 17, col)
 	if G.has_meta("pad"): _str(r.get_center() + Vector2(w/2 + 14, 6), "R2", 11, Color("#9ab0ff"), HORIZONTAL_ALIGNMENT_LEFT, font_num)
 
 func _draw_toasts() -> void:

@@ -111,15 +111,22 @@ const UN1 := ["검은","굶주린","뼈갈이","핏물","썩은 손","외눈"]
 const UN2 := ["그륵","모라","악샤","바르그","텐","쿨돔"]
 
 const SK := [
-	{"n":"일격","s":"일격","req":1,"pre":-1,"mana":2,"img":"bash"},
-	{"n":"전투 함성","s":"함성","req":1,"pre":-1,"mana":6,"img":"shout"},
-	{"n":"회전 베기","s":"회전","req":6,"pre":0,"mana":7,"img":"whirl"},
-	{"n":"도약 강타","s":"도약","req":12,"pre":2,"mana":9,"img":"leap"},
+	{"n":"일격","s":"일격","req":1,"pre":-1,"mana":2,"img":"bash","tab":0,"row":0,"col":1},
+	{"n":"전투 함성","s":"함성","req":1,"pre":-1,"mana":6,"img":"shout","tab":2,"row":0,"col":1},
+	{"n":"회전 베기","s":"회전","req":6,"pre":0,"mana":7,"img":"whirl","tab":0,"row":1,"col":1},
+	{"n":"도약 강타","s":"도약","req":12,"pre":2,"mana":9,"img":"leap","tab":0,"row":2,"col":1},
+	{"n":"무기 숙련","s":"숙련","req":1,"pre":-1,"mana":0,"img":"mastery","tab":1,"row":0,"col":0,"passive":1},
+	{"n":"강철 피부","s":"피부","req":12,"pre":-1,"mana":0,"img":"iron","tab":1,"row":2,"col":2,"passive":1},
+	{"n":"신속","s":"신속","req":18,"pre":-1,"mana":0,"img":"haste","tab":1,"row":3,"col":1,"passive":1},
+	{"n":"천연 저항","s":"저항","req":24,"pre":5,"mana":0,"img":"resist","tab":1,"row":4,"col":2,"passive":1},
 ]
+const SK_TABS := ["전투 기술", "전투 숙련", "함성"]
+const SK_ROWS := [1, 6, 12, 18, 24, 30]
 const THEMES := {
 	"town": {"dark":.38,"light":13.0},
 	"field": {"dark":.74,"light":8.0},
 	"crypt": {"dark":.9,"light":6.5},
+	"cave": {"dark":.88,"light":6.5},
 	"abyss": {"dark":.87,"light":6.5},
 }
 const SHRINES := [{"k":"xp","n":"경험의 신전","d":"경험치 +50%","t":120},{"k":"dmg","n":"분노의 신전","d":"피해 +50%","t":96},{"k":"def","n":"수호의 신전","d":"방어력 +100%","t":96},
@@ -129,7 +136,7 @@ const OBJ_LABEL := {"chest":"상자 열기","gchest":"장식 상자 열기","bar
 const DEN := 101
 const RAVEN := 102
 const BARRACK := 103
-const SIDE := {101:{"n":"썩은 굴","from":1,"th":"crypt","ml":2},102:{"n":"잊힌 묘지","from":2,"th":"field","ml":4},103:{"n":"버려진 병영","from":4,"th":"crypt","ml":7}}
+const SIDE := {101:{"n":"썩은 굴","from":1,"th":"cave","ml":2},102:{"n":"잊힌 묘지","from":2,"th":"field","ml":4},103:{"n":"버려진 병영","from":4,"th":"crypt","ml":7}}
 
 func shrine(k: String) -> Dictionary:
 	for s in SHRINES:

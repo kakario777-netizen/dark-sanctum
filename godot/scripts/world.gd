@@ -77,10 +77,7 @@ func build(area: Dictionary) -> void:
 			var l := _mk_light(iso(o.x, o.y), 2.2, .7*dark, Color(.75,.6,1) if o.k == "shrine" else Color(.6,.85,1))
 			add_child(l); v.light = l
 	if A.kind == "town":
-		var TD := [[72,9.5,4.5],[75,6.5,8.5],[96,10.5,7.5],[98,11.5,8.2],[100,16.5,4.5],[101,7.5,13.5],[104,22.5,11.5],[107,22.5,13.5],[97,20.5,6.2],[99,17.5,13.8]]
-		for d in TD:
-			var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd; p.id = d[0]; p.position = iso(d[1], d[2]); ysort.add_child(p)
-		add_child(_mk_light(iso(14, 10.5), 8, .85*dark + .25, Color(1, .78, .55)))
+		add_child(_mk_light(iso(G.TOWN_FIRE.x, G.TOWN_FIRE.y), 9, .85*dark + .25, Color(1, .78, .55)))
 	else:
 		if not A.noExit: add_child(_mk_light(iso(mp.stairs.x, mp.stairs.y), 2, .5*dark, Color(1,.9,.8)))
 		add_child(_mk_light(iso(mp.entr.x, mp.entr.y), 2, .5*dark, Color(1,.9,.8)))
@@ -113,7 +110,7 @@ func _build_chunk(c: Vector2i) -> void:
 				elif field and tv == 3: pid = 139
 				elif not field and tv == 3: pid = 284; sc = .42
 				if pid >= 0:
-					var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd; p.id = pid; p.sc = sc; p.position = iso(x+.5, y+.5); props.add_child(p)
+					var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd if field else AS.A.tiles.dungeon; p.id = pid; p.sc = sc; p.position = iso(x+.5, y+.5); props.add_child(p)
 				elif tv == 4:
 					var p := preload("res://scripts/prop.gd").new(); p.cave = true; p.position = iso(x+.5, y+.5); props.add_child(p)
 				elif tv == 1 and A.kind != "town":
@@ -125,6 +122,17 @@ func _build_chunk(c: Vector2i) -> void:
 			for dy in range(-1, 2):
 				for dx in range(-1, 2):
 					if not is_wall.call(x+dx, y+dy): adj = true
+			var dk = mp.get("deco", {}).get(Vector2i(x, y))
+			if dk != null:
+				var p := preload("res://scripts/prop.gd").new(); p.TSd = AS.A.tiles[dk[0]]; p.id = dk[1]; p.sc = dk[2]
+				p.position = iso(x+.5, y+.5); p.tx = x; p.ty = y; props.add_child(p); info.walls.append(p)
+				continue
+			if field:
+				var ob := _nature(x, y, h, adj)
+				if ob.is_empty(): continue
+				var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd; p.id = ob[0]; p.sc = ob[1]
+				p.position = iso(x+.5, y+.5) + ob[2]; p.tx = x; p.ty = y; props.add_child(p); info.walls.append(p)
+				continue
 			if not adj: continue
 			var wid := _wall_id(not is_wall.call(x, y+1), not is_wall.call(x+1, y), not is_wall.call(x+1, y+1), h)
 			if wid == 0: continue
@@ -138,6 +146,30 @@ func _build_chunk(c: Vector2i) -> void:
 				info.torches.append(tr); torches.append(tr)
 	chunks[c] = info
 
+## outdoor blockers: mixed forest (4 tree families picked by region so groves feel coherent), boulders, rock spires,
+## a few cliff stacks — at least 3–4 variants of everything, randomly scaled and nudged so nothing looks tiled.
+const TREES := [[240,241,242,243],[244,245,246,247],[248,249,250,251],[252,253,254,255]]
+func _nature(x: int, y: int, h: int, adj: bool) -> Array:
+	var town: bool = A.th == "town"
+	var region: int = int((x / 11) * 7 + (y / 9) * 13 + (x / 23) * 5) % 4
+	if town and region == 1: region = 3          # no dead trees in the camp
+	var jitter := Vector2(((h >> 3) % 21) - 10, ((h >> 8) % 11) - 5)
+	var sc := .85 + ((h >> 11) % 7) * .05
+	if not adj:
+		if (h >> 4) % 100 < (62 if not town else 70):
+			var fam: Array = TREES[region if (h >> 13) % 5 else (h >> 15) % 4]
+			return [fam[(h >> 6) % 4], sc, jitter]
+		if (h >> 4) % 100 < 70: return [[138, 139, 140, 141][(h >> 6) % 4], sc, jitter * .5]
+		return []
+	var r := (h >> 2) % 100
+	if r < 52:
+		var fam: Array = TREES[region if r % 3 else (h >> 15) % 4]
+		return [fam[(h >> 6) % 4], sc, jitter * .6]
+	if r < 74: return [[138, 139, 140, 141][(h >> 6) % 4], sc, Vector2.ZERO]
+	if r < 86: return [[132, 133, 134, 135][(h >> 6) % 4], sc, Vector2.ZERO]
+	if town: return [[104, 105, 107, 110][(h >> 6) % 4], 1.0, Vector2.ZERO]
+	return [[48, 52, 56, 60, 64, 68][(h >> 6) % 6], 1.0, Vector2.ZERO]
+
 func _wall_id(fs: bool, fe: bool, fse: bool, h: int) -> int:
 	if A.th == "field" or A.th == "town":
 		if fs and fe: return 56 if h % 2 else 60
@@ -145,6 +177,12 @@ func _wall_id(fs: bool, fe: bool, fse: bool, h: int) -> int:
 		if fe: return 49 if h % 2 else 53
 		if fse: return 56 if h % 2 else 60
 		return 0
+	if A.th == "cave":
+		if fs and fe: return 73
+		if fs: return [65, 69, 65, 69, 97, 99][(h >> 3) % 6]
+		if fe: return [64, 68, 64, 68, 96, 98][(h >> 3) % 6]
+		if fse: return 77
+		return 66 if h % 2 else 67
 	if fs and fe: return 73
 	if fs:
 		if h % 11 == 0: return [97,99,101,105,107,109][(h >> 4) % 6]
@@ -157,10 +195,11 @@ func _wall_id(fs: bool, fe: bool, fse: bool, h: int) -> int:
 	if fse: return 77
 	return 66 if h % 2 else 67
 
-const DECO := {"dungeon":{"common":[176,177,178,179,180,181],"edge":[146,147,162,163,144,145,160,161,182,183,151],"rare":[128,129,194,197,199]},
+const DECO := {"dungeon":{"common":[176,177,178,179,180,181,196,197,198,199,200,201],"edge":[146,147,162,163,144,145,160,161,182,183,151,148,149,166,167,136,137],"rare":[128,129,130,131,194,195,196,197,120,124,134,135]},
+	"cave":{"common":[46,47,48,49,50,51,52,53,54,55],"edge":[132,133,134,135,144,145,146,147,150,151,152,153,128,129,130,131],"rare":[148,149,160,161,162,163]},
 	"grass":{"common":[112,113,114,115,120,121,122,123,124,125,126,127],"edge":[128,129,130,131,136,137,116,117,118,119],"rare":[132,133,134,135]}}
 func _deco(x: int, y: int, h: int) -> int:
-	var set_: Dictionary = DECO.grass if A.th == "field" else DECO.dungeon
+	var set_: Dictionary = DECO.grass if A.th == "field" else (DECO.cave if A.th == "cave" else DECO.dungeon)
 	var mp: Dictionary = A.map; var W: int = mp.W
 	if A.floor == D.RAVEN and h % 9 == 0: return [140,141,142,143][(h >> 3) % 4]
 	var near: bool = mp.t[(y-1)*W+x] == 0 or mp.t[y*W+x-1] == 0
@@ -243,8 +282,8 @@ func light_at(wx: float, wy: float, is_self: bool) -> Array:
 				if d < bd: bd = d; best = t
 	var lp: Vector2; var warm := 0.0
 	if A.kind == "town":
-		var d := Vector2(14-wx, 10.5-wy).length()
-		if d < 9 and d < bd: bd = d; best = [14.0, 10.5]
+		var d := Vector2(G.TOWN_FIRE.x-wx, G.TOWN_FIRE.y-wy).length()
+		if d < 9 and d < bd: bd = d; best = [G.TOWN_FIRE.x, G.TOWN_FIRE.y]
 	if best != null: lp = Vector2(best[0], best[1]); warm = clampf(1.2 - bd/4.5, 0, 1)
 	elif not is_self: lp = Vector2(G.pl.x, G.pl.y); bd = lp.distance_to(Vector2(wx, wy))
 	else: return [Vector2(-.5, -.86), .55, 0.0]

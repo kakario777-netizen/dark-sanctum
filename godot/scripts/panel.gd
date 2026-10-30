@@ -49,6 +49,10 @@ static func sk_desc(i: int, l: int) -> String:
 		1: return "%d초 동안 방어력 +%d%%, 피해 +%d%%" % [12+3*l, 50+10*l, 8+3*l]
 		2: return "주변 모든 적에게 무기 피해 %d%% (시너지: 일격 레벨당 +6%%)" % [70+10*(l-1)]
 		3: return "최대 5칸 도약해 착지 지점 적들에게 무기 피해 %d%%" % [100+20*(l-1)]
+		4: return "무기 피해 +%d%%, 명중률 +%d" % [20+8*l, 25+10*l]
+		5: return "방어력 +%d%%" % [30+10*l]
+		6: return "이동 속도 +%d%%" % [mini(40, 13+2*l)]
+		7: return "모든 저항 +%d%%" % [12+4*l]
 	return ""
 
 func _ready() -> void:
@@ -94,13 +98,15 @@ var sel_quest := 0
 
 func _layout() -> void:
 	size = get_viewport_rect().size
-	frame = Rect2(10, 8, size.x - 20, size.y - 16)
+	frame = Rect2(6, 6, size.x - 12, size.y - 12)
 	var top := frame.position.y + 58
-	var gap := 18.0; var pad := 20.0
-	var pw := (frame.size.x - pad*2 - gap) / 2.0
-	var ph := frame.end.y - 18 - top
-	paneL = Rect2(frame.position.x + pad, top, pw, ph)
-	paneR = Rect2(paneL.end.x + gap, top, pw, ph)
+	var gap := 12.0; var pad := 14.0
+	var inner := frame.size.x - pad*2 - gap
+	# item pages give the bag more room (bigger cells); text pages split evenly like D2
+	var ratio := .58 if page in ["inv", "shop", "stash", "smith", "merc", "cube"] else .5
+	var ph := frame.end.y - 12 - top
+	paneL = Rect2(frame.position.x + pad, top, inner * (1.0 - ratio), ph)
+	paneR = Rect2(paneL.end.x + gap, top, inner * ratio, ph)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, .55))
@@ -171,7 +177,7 @@ func _pane(r: Rect2) -> VBoxContainer:
 	return v
 
 func cell_for(r: Rect2, gw: int, gh: int, extra_h := 70.0) -> float:
-	return clampf(floorf(minf((r.size.x - 34) / gw, (r.size.y - extra_h) / gh)), 20, 64)
+	return clampf(floorf(minf((r.size.x - 22) / gw, (r.size.y - extra_h) / gh)), 20, 72)
 
 func grid(list: Array, gw: int, gh: int, src: String, cs := -1.0) -> Control:
 	var cc: float = cs if cs > 0 else c
@@ -236,12 +242,12 @@ func render() -> void:
 func _build_tabs() -> void:
 	var tabs := TABS.duplicate()
 	if NPC_TAB.has(page): tabs.append([page, NPC_TAB[page]])
-	var tw := 92.0; var th := 34.0; var gap := 6.0
+	var tw := 100.0; var th := 38.0; var gap := 6.0
 	var total := (TABS.size() + 1) * tw + TABS.size() * gap   # fixed slots: 6 base tabs + 1 reserved NPC slot, so nothing ever moves
 	var x0 := frame.position.x + (frame.size.x - total) / 2
 	for i in tabs.size():
 		var t: Array = tabs[i]
-		var b := UBtn.new(t[1], t[0] == page, th); b.custom_minimum_size.x = tw; b.pad = 40
+		var b := UBtn.new(t[1], t[0] == page, th); b.custom_minimum_size.x = tw; b.pad = 36; b.fsize = 16
 		b.position = Vector2(x0 + i * (tw + gap), frame.position.y + 12); b.size = Vector2(tw, th)
 		var k: String = t[0]
 		b.pressed.connect(func():
@@ -341,12 +347,17 @@ func _page_char(L: VBoxContainer, R: VBoxContainer) -> void:
 	L.add_child(ctext(("남은 능력치 점수 %d" % P.sp) if P.sp else "남은 능력치 점수 없음", 15, Color("#ffd28a") if P.sp else Color("#a89878")))
 	for k in [["str","힘","피해 +1%"],["dex","민첩","명중률 · 방어력"],["vit","활력","생명력 +4"],["ene","에너지","마나 +1"]]:
 		var row := hbox(); row.alignment = BoxContainer.ALIGNMENT_CENTER
-		var l := lab(k[1], 17); l.custom_minimum_size.x = 80; row.add_child(l)
+		var l := lab(k[1], 17); l.custom_minimum_size.x = 70; row.add_child(l)
 		var bonus: int = st[k[0]] - P.base[k[0]]
-		var v := lab(str(st[k[0]]) + (("  (+%d)" % bonus) if bonus else ""), 17, Color("#8d96ff") if bonus else Color("#e8dcc0")); v.custom_minimum_size.x = 96; row.add_child(v)
-		var d := dim(k[2]); d.custom_minimum_size.x = 110; d.autowrap_mode = TextServer.AUTOWRAP_OFF; row.add_child(d)
-		if P.sp: row.add_child(btn("+", func(): P.base[k[0]] += 1; P.sp -= 1; G.recalc(); G.merc_sync(); render(), true, 34))
-		else: var sp := Control.new(); sp.custom_minimum_size.x = 64; row.add_child(sp)
+		var v := lab(str(st[k[0]]) + (("  (+%d)" % bonus) if bonus else ""), 17, Color("#8d96ff") if bonus else Color("#e8dcc0")); v.custom_minimum_size.x = 88; row.add_child(v)
+		if not P.sp:
+			var d := dim(k[2]); d.custom_minimum_size.x = 110; d.autowrap_mode = TextServer.AUTOWRAP_OFF; row.add_child(d)
+		if P.sp:
+			var key: String = k[0]; var nm: String = k[1]
+			row.add_child(btn("+1", func(): P.base[key] += 1; P.sp -= 1; G.recalc(); G.merc_sync(); render(), true, 36, 62))
+			row.add_child(btn("+전부", func(): _confirm("남은 능력치 %d점을 모두 %s에 찍으시겠습니까?" % [P.sp, nm], func():
+				P.base[key] += P.sp; P.sp = 0; G.recalc(); G.merc_sync(); Sfx.play("lvl")), false, 36, 78))
+		else: var sp := Control.new(); sp.custom_minimum_size.x = 140; row.add_child(sp)
 		L.add_child(row)
 	L.add_child(kv("경험치", "%d / %d" % [P.exp, D.EXP[mini(100, P.lvl+1)]], 14))
 	R.add_child(head("전투 능력"))
@@ -375,74 +386,105 @@ func _page_char(L: VBoxContainer, R: VBoxContainer) -> void:
 		G.toast(("소켓 %d개 %s 생성" % [it.sk, it.n]) if G.place(P.inv, 10, 4, it) else "가방이 가득 찼습니다"); render(), false, 30))
 
 class SkillCell extends Button:
+	## square D2-style skill button: bevelled slot frame, painted icon, level box bottom-right
 	var idx := 0
 	var sel := false
+	var can := false
 	func _init() -> void:
 		flat = true; focus_mode = Control.FOCUS_ALL
 		focus_entered.connect(queue_redraw); focus_exited.connect(queue_redraw)
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
 		var lv: int = G.P.sk[idx]
-		draw_circle(r.get_center(), size.x*.5, Color.BLACK)
-		draw_texture_rect(AS.ui("sk_" + D.SK[idx].img + ".jpg"), r.grow(-size.x*.1), false, Color.WHITE if lv else Color(.35, .35, .35))
-		draw_texture_rect(AS.ui("ring.png"), r.grow(size.x*.12), false)
-		if sel or has_focus(): draw_arc(r.get_center(), size.x*.62, 0, TAU, 48, Color(1, .8, .4), 3.0)
+		draw_rect(r.grow(3), Color(0, 0, 0, .9))
+		draw_texture_rect(AS.ui("slot.png"), r.grow(3), false)
+		draw_texture_rect(AS.ui("sk_" + D.SK[idx].img + ".jpg"), r.grow(-3), false, Color.WHITE if lv else (Color(.55, .5, .45) if can else Color(.28, .26, .25)))
+		draw_rect(r.grow(-1), Color("#8a6a3c") if lv else Color("#3a2e20"), false, 2.0)
+		if can: draw_rect(r.grow(2), Color(1, .75, .35, .55 + .25*sin(G.time*5)), false, 2.0)
+		if sel or has_focus(): draw_rect(r.grow(5), Color(1, .85, .45), false, 3.0)
 		var f: Font = load("res://fonts/Cinzel.ttf")
 		var t := str(G.sk_lv(idx)) if lv else ""
 		if t != "":
-			draw_circle(r.end - Vector2(6, 6), 13, Color(0, 0, 0, .85))
-			var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-			draw_string(f, r.end - Vector2(6 + w/2, 1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#ffd28a"))
+			var bw := 22.0
+			var br := Rect2(r.end - Vector2(bw, 18), Vector2(bw, 18))
+			draw_rect(br, Color(0, 0, 0, .9)); draw_rect(br, Color("#8a6a3c"), false, 1.0)
+			var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+			draw_string(f, Vector2(br.position.x + (bw - w)/2, br.end.y - 4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#ffd28a"))
 
+var sel_tab := 0
 func _page_skills(L: VBoxContainer, R: VBoxContainer) -> void:
 	var P: Dictionary = G.P
-	# left: D2-style tree (tier rows by required level, arrows from prerequisites)
-	L.add_child(head("잿불 투사 기술"))
-	L.add_child(ctext(("남은 기술 점수 %d" % P.kp) if P.kp else "남은 기술 점수 없음", 15, Color("#ffd28a") if P.kp else Color("#a89878")))
-	var u := clampf(floorf(minf(paneL.size.x / 3.4, (paneL.size.y - 100) / 3.6)), 44, 110)
-	var tree := Control.new(); tree.custom_minimum_size = Vector2(u*3, u*3.5); tree.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var pos := [Vector2(.3, .1), Vector2(2.0, .1), Vector2(.3, 1.25), Vector2(.3, 2.4)]
-	var sz := u * .74
+	if D.SK[sel_skill].tab != sel_tab: sel_skill = _first_in_tab(sel_tab)
+	# --- left: D2 skill tree (three tree tabs, 6 tiers by required level, prerequisite arrows) ---
+	var top := hbox(); top.alignment = BoxContainer.ALIGNMENT_CENTER; R.add_child(top)
+	for ti in D.SK_TABS.size():
+		var t := ti
+		var b := btn(D.SK_TABS[ti], func(): sel_tab = t; sel_skill = _first_in_tab(t); render(), ti == sel_tab, 34)
+		b.pad = 30; top.add_child(b)
+	R.add_child(ctext(("남은 기술 점수  %d" % P.kp) if P.kp else "남은 기술 점수 없음", 16, Color("#ffd28a") if P.kp else Color("#a89878")))
+	var tw := paneL.size.x - 34; var th := paneL.size.y - 24
+	var ux := tw / 3.0; var uy := th / 6.0
+	var isz := clampf(minf(uy * .86, ux * .55), 30, 84)
+	var tree := Control.new(); tree.custom_minimum_size = Vector2(tw, th); tree.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var cellpos := func(i: int) -> Vector2:
+		var s: Dictionary = D.SK[i]
+		return Vector2(28 + (s.col + .5) * (tw - 28) / 3.0, (s.row + .5) * uy)
 	tree.draw.connect(func():
-		for i in 4:
-			var pre: int = D.SK[i].pre
-			if pre >= 0:
-				var a: Vector2 = pos[pre] * u + Vector2(sz/2, sz + 22); var b: Vector2 = pos[i] * u + Vector2(sz/2, -2)
-				tree.draw_line(a, b, Color("#8a6a3c"), 3.0)
-				tree.draw_colored_polygon(PackedVector2Array([b, b + Vector2(-6, -10), b + Vector2(6, -10)]), Color("#8a6a3c"))
-		var f: Font = font
-		for i in 4:
-			var p: Vector2 = pos[i] * u
-			var t: String = D.SK[i].n
-			var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			tree.draw_string(f, p + Vector2(sz/2 - w/2, sz + 16), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#e8dcc0")))
-	for i in 4:
+		var st := AS.ui("stone.jpg")
+		var seg := th * st.get_width() / st.get_height() / 2.0
+		var xx := 0.0
+		while xx < tw:
+			var w := minf(seg, tw - xx)
+			tree.draw_texture_rect_region(st, Rect2(xx, 0, w, th), Rect2(0, 0, st.get_width() * w / seg, st.get_height()), Color(.78, .72, .64))
+			xx += seg
+		tree.draw_rect(Rect2(Vector2.ZERO, Vector2(tw, th)), Color(0, 0, 0, .25))
+		for r in 6:
+			var y := r * uy
+			if r: tree.draw_line(Vector2(0, y), Vector2(tw, y), Color(0, 0, 0, .55), 1.0)
+			tree.draw_string(font_b, Vector2(5, y + uy/2 + 6), str(D.SK_ROWS[r]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(.85, .72, .5, .75))
+		tree.draw_rect(Rect2(Vector2.ZERO, Vector2(tw, th)), Color("#6a5434"), false, 2.0)
+		for i in D.SK.size():
+			var s: Dictionary = D.SK[i]
+			if s.tab != sel_tab or s.pre < 0: continue
+			var a: Vector2 = cellpos.call(s.pre) + Vector2(0, isz/2 + 3); var b: Vector2 = cellpos.call(i) - Vector2(0, isz/2 + 5)
+			var col := Color("#d8a860") if G.P.sk[s.pre] > 0 else Color("#6a5434")
+			tree.draw_line(a, b, Color(0, 0, 0, .8), 6.0); tree.draw_line(a, b, col, 3.0)
+			var dv := (b - a).normalized(); var nv := Vector2(-dv.y, dv.x)
+			tree.draw_colored_polygon(PackedVector2Array([b + dv*4, b - dv*9 + nv*7, b - dv*9 - nv*7]), col))
+	for i in D.SK.size():
+		if D.SK[i].tab != sel_tab: continue
 		var sc := SkillCell.new(); sc.idx = i; sc.sel = i == sel_skill
-		sc.position = pos[i] * u; sc.size = Vector2(sz, sz)
-		sc.pressed.connect(func(): sel_skill = i; Sfx.play("pick"); render())
+		sc.can = P.kp > 0 and G.can_learn(i)[0]
+		sc.position = cellpos.call(i) - Vector2(isz, isz) / 2; sc.size = Vector2(isz, isz)
+		var ii := i
+		sc.pressed.connect(func(): sel_skill = ii; Sfx.play("pick"); render())
 		tree.add_child(sc)
 	L.add_child(tree)
-	# right: details of the selected skill
+	# --- right: details of the selected skill ---
 	var i := sel_skill; var s: Dictionary = D.SK[i]; var lv: int = P.sk[i]; var ok := G.can_learn(i)
-	var ic := TextureRect.new(); ic.texture = AS.ui("sk_" + s.img + ".jpg"); ic.custom_minimum_size = Vector2(72, 72)
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	if lv == 0: ic.modulate = Color(.45, .45, .45)
-	R.add_child(ic)
+	var big := SkillCell.new(); big.idx = i; big.focus_mode = Control.FOCUS_NONE; big.custom_minimum_size = Vector2(72, 72)
+	big.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; R.add_child(big)
 	R.add_child(head(s.n))
-	R.add_child(ctext(("레벨 %d" % lv + ((" (+%d)" % P.st.allskill) if P.st.allskill else "")) if lv else "미습득", 14, Color("#9ab0ff")))
-	if lv: R.add_child(ctext("현재: " + sk_desc(i, G.sk_lv(i)), 14))
-	R.add_child(ctext(("다음: " + sk_desc(i, (G.sk_lv(i) if lv else 0) + 1)) if lv < 20 else "최대 레벨", 14, Color("#8d96ff")))
-	R.add_child(cdim("마나 %d · 요구 레벨 %d%s" % [s.mana, s.req, (" · 선행: " + D.SK[s.pre].n) if s.pre >= 0 else ""]))
-	if not ok[0]: R.add_child(ctext(ok[1], 13, Color("#e2554a")))
-	var lb := btn("배우기 (기술 점수 1)", func(): P.sk[i] += 1; P.kp -= 1; Sfx.play("equip"); render(), true, 42)
-	lb.disabled = not (P.kp > 0 and ok[0]); R.add_child(lb)
+	R.add_child(ctext(("레벨 %d" % lv + ((" (+%d)" % P.st.allskill) if P.st.allskill else "")) if lv else "미습득", 15, Color("#9ab0ff")))
+	R.add_child(ctext(D.SK_TABS[s.tab] + (" · 패시브" if s.get("passive") else " · 마나 %d" % s.mana), 13, Color("#a89878")))
+	if lv: R.add_child(ctext("현재: " + sk_desc(i, G.sk_lv(i)), 15))
+	R.add_child(ctext(("다음 레벨: " + sk_desc(i, (G.sk_lv(i) if lv else 0) + 1)) if lv < 20 else "최대 레벨", 15, Color("#8d96ff")))
+	R.add_child(cdim("요구 레벨 %d%s" % [s.req, (" · 선행 기술: " + D.SK[s.pre].n) if s.pre >= 0 else ""]))
+	if not ok[0]: R.add_child(ctext(ok[1], 14, Color("#e2554a")))
+	var lb := btn("배우기  (기술 점수 1)", func(): P.sk[i] += 1; P.kp -= 1; G.recalc(); Sfx.play("equip"); render(), true, 46)
+	lb.fsize = 17; lb.disabled = not (P.kp > 0 and ok[0]); R.add_child(lb)
+
+func _first_in_tab(t: int) -> int:
+	for i in D.SK.size():
+		if D.SK[i].tab == t: return i
+	return 0
 
 func _page_quest(L: VBoxContainer, R: VBoxContainer) -> void:
 	L.add_child(head("임무 목록"))
 	var tags := ["진행", "진행", "보고", "완료"]
 	for qi in G.QUESTS.size():
 		var q: Dictionary = G.QUESTS[qi]; var st: int = G.P.q.get(q.k, 0)
-		var b := btn("%s  ·  %s" % [q.n, tags[st]], func(): sel_quest = qi; render(), qi == sel_quest, 40, minf(paneL.size.x - 60, 320))
+		var b := btn("%s  ·  %s" % [q.n, tags[st]], func(): sel_quest = qi; render(), qi == sel_quest, 46, minf(paneL.size.x - 40, 360)); b.fsize = 16
 		L.add_child(b)
 	L.add_child(cdim("임무 보상은 의뢰한 사람과 이야기하면 받습니다"))
 	var q: Dictionary = G.QUESTS[sel_quest]; var st: int = G.P.q.get(q.k, 0)
@@ -478,7 +520,7 @@ func _page_wp(L: VBoxContainer, R: VBoxContainer) -> void:
 	lst.sort()
 	for f in lst:
 		var nm := "재의 야영지" if f == 0 else "%s %s" % [D.floor_info(f).name, D.floor_info(f).sub]
-		var b := btn(nm, func(): close(); G.travel(f, "wp"), false, 40, minf(paneL.size.x - 60, 320))
+		var b := btn(nm, func(): close(); G.travel(f, "wp"), false, 52, minf(paneL.size.x - 40, 360)); b.fsize = 18
 		b.disabled = f == cur; L.add_child(b)
 	R.add_child(head("길목석 안내"))
 	var d := lab("활성화한 길목석 사이를 순식간에 오갈 수 있습니다.\n길목석은 잿빛 들판 2구역, 그 뒤로 세 층마다 있습니다.\n\n현재 위치: " + D.area_label(cur), 14)
@@ -625,6 +667,15 @@ func _socket_menu(rune: Dictionary) -> void:
 	var items := []
 	for e in c2: items.append(["%s · %s · 소켓 %d/%d" % [e[0].n, e[1], e[0].so.size(), e[0].sk], func(): G.insert_rune(rune, e[0]); _close_tip(); render()])
 	_menu(rune.n + " 박을 곳", "한 번 박은 룬은 재련함에서 재 룬으로만 뺄 수 있어요 (룬은 사라짐)", items, "빈 소켓이 있는 장비가 없습니다")
+
+func _confirm(q: String, yes: Callable) -> void:
+	var pc := _tip_frame(380); var v := vbox(); pc.add_child(v)
+	v.add_child(ctext(q, 17, Color("#ffd28a")))
+	var row := hbox(); row.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(row)
+	var y := btn("예", func(): yes.call(); _close_tip(); render(), true, 44, 110); y.fsize = 17; row.add_child(y)
+	var n := btn("아니오", func(): _close_tip(); render(), false, 44, 110); n.fsize = 17; row.add_child(n)
+	_place_tip()
+	if G.has_meta("pad"): y.grab_focus.call_deferred()
 
 func _menu(title: String, sub: String, items: Array, empty: String) -> void:
 	var pc := _tip_frame(360); var v := vbox(); pc.add_child(v)

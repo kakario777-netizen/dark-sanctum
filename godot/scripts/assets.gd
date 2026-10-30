@@ -52,6 +52,7 @@ func draw_spr(ci: CanvasItem, S, an: String, dir: int, idx: int, pos: Vector2, s
 	return true
 
 func tileset(th: String) -> Dictionary:
+	if th == "cave": return A.tiles.cave
 	return A.tiles.grass if th == "field" or th == "town" else A.tiles.dungeon
 
 func draw_tile(ci: CanvasItem, TSd: Dictionary, id: int, c: Vector2, sc := 1.0, col := Color.WHITE) -> bool:
