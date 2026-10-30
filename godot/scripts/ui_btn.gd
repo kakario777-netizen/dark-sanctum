@@ -6,6 +6,7 @@ var label := ""
 var pri := false
 var col := Color("#e8d8b4")
 var fsize := 15
+var pad := 84.0
 var font: Font
 static var _sb := {}
 
@@ -24,7 +25,7 @@ func _init(t := "", p := false, h := 34.0) -> void:
 
 func _ready() -> void:
 	font = load("res://fonts/NanumMyeongjo-Bold.ttf")
-	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x + 84
+	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x + pad
 	custom_minimum_size.x = maxf(custom_minimum_size.x, maxf(tw if custom_minimum_size.x < 1 or tw > custom_minimum_size.x else 0.0, custom_minimum_size.y * 1.9))
 	focus_entered.connect(queue_redraw); focus_exited.connect(queue_redraw)
 	button_down.connect(queue_redraw); button_up.connect(queue_redraw)

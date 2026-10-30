@@ -237,17 +237,17 @@ func _build_tabs() -> void:
 	var tabs := TABS.duplicate()
 	if NPC_TAB.has(page): tabs.append([page, NPC_TAB[page]])
 	var tw := 92.0; var th := 34.0; var gap := 6.0
-	var total := tabs.size() * tw + (tabs.size() - 1) * gap
+	var total := (TABS.size() + 1) * tw + TABS.size() * gap   # fixed slots: 6 base tabs + 1 reserved NPC slot, so nothing ever moves
 	var x0 := frame.position.x + (frame.size.x - total) / 2
 	for i in tabs.size():
 		var t: Array = tabs[i]
-		var b := UBtn.new(t[1], t[0] == page, th); b.custom_minimum_size.x = tw
+		var b := UBtn.new(t[1], t[0] == page, th); b.custom_minimum_size.x = tw; b.pad = 40
 		b.position = Vector2(x0 + i * (tw + gap), frame.position.y + 12); b.size = Vector2(tw, th)
 		var k: String = t[0]
 		b.pressed.connect(func():
 			if k != page: Sfx.play("pick"); _close_tip(); page = k; cube_sel.clear(); render())
 		body.add_child(b)
-	var x := UBtn.new("닫기", false, th); x.custom_minimum_size.x = 80
+	var x := UBtn.new("닫기", false, th); x.custom_minimum_size.x = 80; x.pad = 40
 	x.position = Vector2(frame.end.x - 100, frame.position.y + 12); x.size = Vector2(80, th)
 	x.pressed.connect(close); body.add_child(x)
 
