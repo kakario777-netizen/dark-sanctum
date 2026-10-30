@@ -95,6 +95,7 @@ func _enter_tree() -> void:
 
 func _physics_process(_dt: float) -> void:
 	_bot_step()
+	_smp_step()
 	if _shot.is_empty() or not _shot.has("shot"): return
 	_frames += 1
 	if _frames == 3:
@@ -174,3 +175,46 @@ func _notification(what: int) -> void:
 		G.save_game()
 	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		G.save_game()
+
+# ---------- one-launch sample capture: godot -- --samples=/out/dir (all key screens in one run) ----------
+var _smp := []
+var _smp_i := -1
+var _smp_wait := 0
+var _smp_busy := false
+func _smp_setup() -> void:
+	var out: String = _shot.samples
+	DirAccess.make_dir_recursive_absolute(out)
+	var fight := func():
+		for i in 3:
+			var m := G.spawn(G.area, ["zombie","skel","brute"][i], 5, i % 2, G.pl.x + 1.4 + i*.6, G.pl.y + 1.2 - i*.5, 999); m.aggro = false
+	_smp = [
+		["town", func(): G.travel(0, "start")],
+		["field_fight", func(): G.travel(1, "entrance"); fight.call()],
+		["crypt_whirl", func(): G.travel(3, "entrance"); fight.call(); G.pl.actT = 0; G.act(2)],
+		["automap", func(): hud.big_map = true; G.area.exp.fill(1)],
+		["panel_inv", func(): hud.big_map = false; panel.open("inv")],
+		["panel_char", func(): panel.open("char")],
+		["panel_skills", func(): panel.open("skills")],
+		["panel_tip", func(): panel.open("inv"); panel.show_tip(G.P.inv[0], "inv", "")],
+	]
+
+func _smp_step() -> void:
+	if not _shot.has("samples"): return
+	if _smp_i == -1:
+		_smp_i = 0; _smp_setup()
+		hud.mode = "play"; G.start(false)
+		G.P.lvl = 14; G.P.kp = 14; G.auto_skills(); G.P.sp = 5; G.P.kp = 2
+		for i in 6: G.place(G.P.inv, 10, 4, D.roll_item(12, 200, 1 + i % 3))
+		G.P.merc = {"hired":1,"dead":0,"hp":null,"eq":{},"name":"궁수 세린"}; G.mk_merc()
+		_smp[0][1].call(); _smp_wait = 0
+		return
+	if _smp_busy: return
+	_smp_wait += 1
+	if _smp_wait < 14: return      # let lights/anims settle a few frames
+	_smp_busy = true
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shot.samples + "/" + _smp[_smp_i][0] + ".png")
+	if panel.visible and _smp_i + 1 < _smp.size() and not _smp[_smp_i + 1][0].begins_with("panel"): panel.close()
+	_smp_i += 1; _smp_wait = 0; _smp_busy = false
+	if _smp_i >= _smp.size(): get_tree().quit(); return
+	_smp[_smp_i][1].call()
