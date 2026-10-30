@@ -174,3 +174,26 @@ print('ui pieces', len(os.listdir(UI)))
 pc = M('character.png').copy(); patch = pc.crop((10, 360, 630, 605)); pc.paste(patch, (10, 55)); save(pc, 'panel.png')
 eb = M('bar_enemy_hp_background.png').crop((0, 32, 256, 64)); save(eb, 'bar_enemy_hp_background.png')
 print('ui cleanup done')
+
+# ---------------- skill icons: Painterly Spell Icons by J. W. Bjerk (eleazzaar), CC-BY-SA 3.0 ----------------
+PAINT = os.environ.get('PAINTERLY', '/tmp/claude-0/ext/painterly_all')
+SKI = {'bash': 'slice-orange-3', 'shout': 'horror-red-3', 'whirl': 'wind-red-3', 'leap': 'explosion-orange-3', 'portal': 'rip-sky-3', 'heal': 'heal-jade-3', 'guard': 'protect-red-3', 'haste': 'haste-fire-3'}
+for k, n in SKI.items():
+    p = os.path.join(PAINT, n + '.jpg')
+    if os.path.exists(p): Image.open(p).convert('RGB').resize((128, 128), Image.LANCZOS).save(os.path.join(UI, 'sk_' + k + '.jpg'), quality=90)
+# ---------------- spell effects (Flare powers) ----------------
+FX = {}
+for n in ['cleave', 'quake', 'blast', 'fireball', 'shield_orange', 'heal', 'runes_orange', 'spark_red', 'spark_orange', 'plasmaball', 'thunderstrike', 'sparkle', 'dark_mist']:
+    FX[n] = sprite('fx_' + n, 'animations/powers/%s.txt' % n, ['power'], scale=0.6)
+# ---------------- HUD statues from the dungeon tileset ----------------
+TD = {}; timg = None
+for line in open(os.path.join(SRC, 'tilesetdefs', 'tileset_dungeon.txt')):
+    line = line.strip()
+    if line.startswith('img='): timg = line[4:]
+    if line.startswith('tile='): v = list(map(int, line[5:].split(',')[:7])); TD[v[0]] = (timg,) + tuple(v[1:])
+for tid, n in [(130, 'statue_l'), (199, 'beast_l')]:
+    im, x, y, w, h, ox, oy = TD[tid]; c = load(im).crop((x, y, x + w, y + h)); save(c, n + '.png'); save(c.transpose(Image.FLIP_LEFT_RIGHT), n.replace('_l', '_r') + '.png')
+A['fx'] = FX
+js = json.dumps(A, separators=(',', ':'))
+s = open(idx).read(); s = re.sub(r'/\*ASSETS_BEGIN\*/.*?/\*ASSETS_END\*/', lambda m: '/*ASSETS_BEGIN*/const ASSETS=' + js + ';/*ASSETS_END*/', s, flags=re.S); open(idx, 'w').write(s)
+print('fx + skill icons done', len(FX))
