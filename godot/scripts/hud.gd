@@ -4,6 +4,7 @@ extends Control
 ## Also owns touch / keyboard / gamepad input.
 
 var main
+var panel
 var font: Font
 var font_b: Font
 var font_num: Font
@@ -92,9 +93,15 @@ func _draw() -> void:
 		var r := Rect2(size.x/2 - 90, size.y*.62, 180, 10)
 		draw_rect(r, Color(0,0,0,.7)); draw_rect(Rect2(r.position, Vector2(r.size.x * G.cast_prog, r.size.y)), Color(.45, .55, 1))
 		_str(r.position + Vector2(90, -6), "귀환 주문서", 13, Color("#c8d4ff"))
+	if not G.merc.is_empty():
+		var M: Dictionary = G.merc
+		var r := Rect2(14, 12, 170, 14)
+		draw_rect(r, Color(0, 0, 0, .7)); draw_rect(Rect2(r.position, Vector2(r.size.x * (M.hp / M.maxhp if not M.dead else 0.0), r.size.y)), Color("#2f7a34"))
+		draw_rect(r, Color("#6a5434"), false, 1.0)
+		_str(r.get_center() + Vector2(0, 5), M.name + (" · 쓰러짐" if M.dead else ""), 11, Color("#e8f0d8"))
 	if G.P.has("shr") and G.P.shr != null and G.P.shr.t > 0:
 		var t := ceili(G.P.shr.t)
-		_str(Vector2(14, 40), G.P.shr.n + " " + str(t/60) + ":" + "%02d" % (t % 60), 13, Color("#d8b8ff"), HORIZONTAL_ALIGNMENT_LEFT)
+		_str(Vector2(14, 46), G.P.shr.n + " " + str(t/60) + ":" + "%02d" % (t % 60), 13, Color("#d8b8ff"), HORIZONTAL_ALIGNMENT_LEFT)
 	if wp_open: _draw_wp()
 	if dead_lost >= 0: _draw_death()
 
@@ -165,6 +172,8 @@ func _draw_bar(l: Dictionary) -> void:
 	for i in 4:
 		_tex_c(slot, l.menu[i], Vector2(38, 38))
 		_tex_c(AS.ui(icons[i]), l.menu[i], Vector2(32, 32), Color(1, 1, 1, .8))
+		if (i == 0 and P.sp > 0) or (i == 2 and P.kp > 0):
+			draw_circle(l.menu[i] + Vector2(13, -13), 7, Color("#c0392b")); _str(l.menu[i] + Vector2(13, -9), "+", 12, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, font_num, 0)
 	_tex_c(slot, l.tp, Vector2(38, 38))
 	var sc = LT.l.get("scroll")
 	if sc != null:
@@ -385,6 +394,8 @@ func _press_ui(id: String) -> void:
 		if f != G.area.floor: G.travel(f, "wp")
 
 func _input(ev: InputEvent) -> void:
+	if panel and panel.visible: return
+	if (ev is InputEventMouseButton or ev is InputEventMouseMotion) and ev.device == InputEvent.DEVICE_ID_EMULATION: return
 	var to_c := func(p: Vector2) -> Vector2: return get_global_transform_with_canvas().affine_inverse() * p
 	if ev is InputEventScreenTouch:
 		var p: Vector2 = to_c.call(ev.position)
@@ -409,6 +420,10 @@ func _input(ev: InputEvent) -> void:
 			KEY_F: G.interact()
 			KEY_T: G.town_portal()
 			KEY_M, KEY_TAB: big_map = not big_map
+			KEY_I, KEY_B: panel.open("inv")
+			KEY_C: panel.open("char")
+			KEY_K: panel.open("skills")
+			KEY_L: panel.open("quest")
 
 func _touch_down(id: int, p: Vector2) -> void:
 	G.remove_meta("pad") if G.has_meta("pad") else null
@@ -427,7 +442,7 @@ func _touch_down(id: int, p: Vector2) -> void:
 		if p.distance_to(l.pots[i]) < 20: G.drink("h" if i == 0 else "m"); return
 	if p.distance_to(l.tp) < 20: G.town_portal(); return
 	for i in 4:
-		if p.distance_to(l.menu[i]) < 20: G.toast("능력치 · 가방 · 기술 · 임무 창은 2단계에서 이어집니다"); return
+		if p.distance_to(l.menu[i]) < 20: panel.open(["char", "inv", "skills", "quest"][i]); return
 	if G.ctx_act != null:
 		var b := _hit_button(p)
 		if b == "ctx": G.interact(); return
@@ -460,14 +475,16 @@ func poll_input() -> void:
 		var ax := Vector2(Input.get_joy_axis(d, JOY_AXIS_LEFT_X), Input.get_joy_axis(d, JOY_AXIS_LEFT_Y))
 		if ax.length() > .2: jx = ax.x; jy = ax.y; G.set_meta("pad", true)
 		var cur := {}
-		for b in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_START, JOY_BUTTON_BACK]:
+		for b in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_START, JOY_BUTTON_BACK]:
 			cur[b] = Input.is_joy_button_pressed(d, b)
 		cur["l2"] = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_LEFT) > .5
 		cur["r2"] = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_RIGHT) > .5
 		var pr := func(k) -> bool: return cur[k] and not pad_prev.get(k, false)
 		for k in cur:
 			if cur[k]: G.set_meta("pad", true)
-		if mode == "title":
+		if panel and panel.visible:
+			if pr.call(JOY_BUTTON_START) or pr.call(JOY_BUTTON_BACK): panel.close()
+		elif mode == "title":
 			if pr.call(JOY_BUTTON_A): _press_ui("cont" if G.has_save() else "new")
 		elif dead_lost >= 0:
 			if pr.call(JOY_BUTTON_A): _press_ui("respawn")
@@ -486,6 +503,11 @@ func poll_input() -> void:
 			if pr.call("l2"): G.drink("m")
 			if pr.call("r2"): G.interact()
 			if pr.call(JOY_BUTTON_DPAD_DOWN): G.town_portal()
-			if pr.call(JOY_BUTTON_BACK) or pr.call(JOY_BUTTON_DPAD_UP): big_map = not big_map
+			if pr.call(JOY_BUTTON_START): panel.open("inv")
+			if pr.call(JOY_BUTTON_BACK): panel.open("char")
+			if pr.call(JOY_BUTTON_DPAD_UP): panel.open("skills")
+			if pr.call(JOY_BUTTON_DPAD_LEFT): panel.open("quest")
+			if pr.call(JOY_BUTTON_DPAD_RIGHT): big_map = not big_map
 		pad_prev = cur
+	if panel and panel.visible: jx = 0; jy = 0; atk = false; joy_id = -1; atk_id = -1
 	G.inp.jx = jx; G.inp.jy = jy; G.inp.atk = atk and mode == "play" and dead_lost < 0

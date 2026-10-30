@@ -39,8 +39,9 @@ func _draw() -> void:
 	var dv: Vector2 = L[0]; var ln: float = L[1]
 	var d := -dv.y * ln * .55
 	if absf(d) < .16: d = -.16 if d < 0 else .16
-	draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-dv.x*ln, d), Vector2.ZERO))
-	AS.draw_spr(self, S, an, dir, idx, Vector2.ZERO, sc, Color(0, 0, 0, .34))
+	if G.cfg.get("shadow", 1):
+		draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-dv.x*ln, d), Vector2.ZERO))
+		AS.draw_spr(self, S, an, dir, idx, Vector2.ZERO, sc, Color(0, 0, 0, .34))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	AS.draw_spr(self, S, an, dir, idx, Vector2.ZERO, sc)
 	if L[2] > .08: AS.draw_spr(self, S, an, dir, idx, Vector2.ZERO, sc, Color(1, .55, .27, L[2]*.13))

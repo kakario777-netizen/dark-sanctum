@@ -59,8 +59,9 @@ func _draw() -> void:
 	var dv: Vector2 = L[0]; var ln: float = L[1]
 	var d := -dv.y * ln * .55
 	if absf(d) < .16: d = -.16 if d < 0 else .16
-	draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-dv.x*ln, d), Vector2.ZERO))
-	_layers(parts, an, dir, idx, Vector2.ZERO, Color(0, 0, 0, .3))
+	if G.cfg.get("shadow", 1):
+		draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-dv.x*ln, d), Vector2.ZERO))
+		_layers(parts, an, dir, idx, Vector2.ZERO, Color(0, 0, 0, .3))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	var p := Vector2(0, -lift)
 	_layers(parts, an, dir, idx, p, Color.WHITE)

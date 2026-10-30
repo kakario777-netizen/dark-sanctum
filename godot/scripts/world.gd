@@ -87,6 +87,7 @@ func build(area: Dictionary) -> void:
 		if mp.has("cave"): add_child(_mk_light(iso(mp.cave.x, mp.cave.y), 2, .5*dark, Color(1,.85,.7)))
 		if A.wp: add_child(_mk_light(iso(mp.wpPos.x, mp.wpPos.y) + Vector2(0, -20), 2.2, .6*dark, Color(.7,.8,1)))
 	hero_view = preload("res://scripts/heroview.gd").new(); hero_view.world = self; ysort.add_child(hero_view)
+	var mv := preload("res://scripts/mercview.gd").new(); mv.world = self; ysort.add_child(mv)
 	hero_light = _mk_light(Vector2.ZERO, D.THEMES[A.th].light, dark * 1.02, Color(1, .96, .9))
 	add_child(hero_light)
 	sync_dynamic()

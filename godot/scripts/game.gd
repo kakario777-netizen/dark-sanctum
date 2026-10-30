@@ -29,6 +29,18 @@ var inp := {"jx":0.0,"jy":0.0,"atk":false}
 var cast_prog := -1.0
 
 const SAVE_PATH := "user://emberfall_save.json"
+const CFG_PATH := "user://emberfall_cfg.json"
+var cfg := {"persp":1,"shadow":1,"hq":1}
+signal cfg_changed
+func save_cfg() -> void:
+	var f := FileAccess.open(CFG_PATH, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(cfg))
+	cfg_changed.emit()
+func load_cfg() -> void:
+	if not FileAccess.file_exists(CFG_PATH): return
+	var j = JSON.parse_string(FileAccess.open(CFG_PATH, FileAccess.READ).get_as_text())
+	if j is Dictionary:
+		for k in j: cfg[k] = int(j[k])
 
 func new_player() -> Dictionary:
 	return {"lvl":1,"exp":0,"gold":20,"base":{"str":30,"dex":20,"vit":25,"ene":10},"sp":0,"kp":1,"sk":[0,0,0,0],"inv":[],"stash":[],"eq":{},
@@ -40,6 +52,7 @@ func reset_pl() -> void:
 
 func _ready() -> void:
 	randomize()
+	load_cfg()
 	reset_pl()
 
 # ================= lifecycle =================
@@ -56,6 +69,9 @@ func start(cont: bool) -> void:
 	for k in ["raven","smith","den","boss"]:
 		if not P.q.has(k): P.q[k] = 0
 	running = true
+	merc = {}
+	if P.merc != null and P.merc.get("hired"): mk_merc()
+	stock = []
 	travel(0, "start")
 	if not cont: toast("동쪽 길을 따라 잿빛 들판으로 나가세요")
 
@@ -63,6 +79,7 @@ func has_save() -> bool: return FileAccess.file_exists(SAVE_PATH)
 
 func save_game() -> void:
 	if P.is_empty(): return
+	if P.merc != null and not merc.is_empty(): P.merc.hp = merc.hp; P.merc.dead = 1 if merc.dead else 0; P.merc.kills = merc.get("kills", 0)
 	var d := P.duplicate(true); d.erase("st")
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify({"v":1,"P":d,"uid":D.UID}))
@@ -82,7 +99,12 @@ func load_game() -> bool:
 	P.wps = P.wps.map(func(v): return int(v))
 	for k in P.q: P.q[k] = int(P.q[k])
 	for it in P.inv: _fix_item(it)
+	for it in P.stash: _fix_item(it)
 	for s in P.eq: _fix_item(P.eq[s])
+	if P.merc != null:
+		if not P.merc.has("eq"): P.merc.eq = {}
+		for s in P.merc.eq: _fix_item(P.merc.eq[s])
+	if P.has("imbue"): P.imbue = int(P.imbue)
 	D.UID = int(j.get("uid", 1000)) + 1
 	recalc()
 	return true
@@ -334,6 +356,9 @@ func enter(a: Dictionary, x: float, y: float) -> void:
 	area = a; pl.x = x; pl.y = y; pl.chase = null; pl.goto = null; pl.cast = null; pl.leap = null
 	cam = Vector2(x, y); target = null; pl.ptile = -1
 	floats.clear(); parts.clear(); fx.clear()
+	if not merc.is_empty():
+		merc.x = x + .7; merc.y = y
+		if not free_at(merc.x, merc.y, .3): merc.x = x; merc.y = y
 	area_entered.emit()
 
 func travel(f: int, at: String) -> void:
@@ -354,6 +379,7 @@ func travel(f: int, at: String) -> void:
 		p = q
 	enter(a, p.x, p.y)
 	if f: toast(a.name + " " + a.sub)
+	else: refresh_stock()
 	save_game()
 
 func enter_town() -> void:
@@ -447,10 +473,10 @@ func gain_exp(x: int) -> void:
 	P.exp += x
 	while P.lvl < 99 and P.exp >= D.EXP[P.lvl+1]:
 		P.lvl += 1; P.sp += 5; P.kp += 1
-		auto_skills(); P.life = P.st.maxLife; P.mana = P.st.maxMana
+		recalc(); merc_sync(); P.life = P.st.maxLife; P.mana = P.st.maxMana
 		lvl_fx = time
 		spawn_fx("runes_orange", 0, 0, {"follow":true,"dur":1.6,"sc":1.4}); spawn_fx("heal", 0, 0, {"follow":true,"sc":1.3}); spawn_fx("thunderstrike", pl.x, pl.y, {"al":.7})
-		toast("레벨 " + str(P.lvl) + " 달성!"); burst(pl.x, pl.y, Color("#ffb867"), 30, 4); Sfx.play("lvl"); save_game()
+		toast("레벨 " + str(P.lvl) + " 달성! 능력치 +5, 기술 +1"); burst(pl.x, pl.y, Color("#ffb867"), 30, 4); Sfx.play("lvl"); save_game()
 
 func hurt(dmg: float, fire: float) -> void:
 	if pl.dead: return
@@ -634,13 +660,17 @@ func interact() -> void:
 			var p = portal; portal = null; enter(p.area, p.x, p.y); toast("포털을 지나 돌아왔습니다")
 		"npc":
 			var k: String = c.n.k
-			if k == "merchant": P.life = P.st.maxLife; P.mana = P.st.maxMana; toast("상인 오르사: 생명력과 마나를 회복했습니다 (상점은 다음 단계)")
+			if k == "merchant": P.life = P.st.maxLife; P.mana = P.st.maxMana; open_panel.emit("shop")
+			elif k == "stash": open_panel.emit("stash")
+			elif k == "elder": claim_quests("elder"); open_panel.emit("quest")
+			elif k == "captain": claim_quests("captain"); open_panel.emit("merc")
+			elif k == "smith": claim_quests("smith"); open_panel.emit("smith")
 			elif k == "wp":
 				if area.floor and not P.wps.has(area.floor): P.wps.append(area.floor); toast("길목석이 활성화되었습니다")
-				else: wp_menu.emit()
-			else: toast(c.n.n + ": 대화 창은 다음 업데이트에서 이어집니다")
+				open_panel.emit("wp")
 
 signal wp_menu
+signal open_panel(k: String)
 
 func pick_up(l: Dictionary) -> void:
 	if l.kind == "gold":
@@ -653,7 +683,6 @@ func pick_up(l: Dictionary) -> void:
 		if not place(P.inv, INV.x, INV.y, l.it): toast("가방이 가득 찼습니다"); return
 		Sfx.play("pick")
 		if l.it.r >= 2 or l.it.b == "rune": toast(l.it.n + " 획득")
-		auto_equip(l.it)
 	area.loot.erase(l)
 	if pl.goto != null and pl.goto.get("l") == l: pl.goto = null
 
@@ -672,6 +701,7 @@ func loot_col(l: Dictionary) -> Color:
 # ================= update =================
 func update(dt: float) -> void:
 	if not running or area.is_empty(): return
+	if paused: return
 	time += dt
 	var A := area; var st: Dictionary = P.st
 	if pl.dead: up_parts(dt); return
@@ -738,12 +768,22 @@ func update(dt: float) -> void:
 			if Vector2(pl.x-ox, pl.y-oy).length() < sp*.2: pl.goto = null
 	if inp.atk: act("atk")
 	_update_mons(A, dt)
+	up_merc(dt)
 	# projectiles
 	for p in A.proj:
 		p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt
 		if tile_at(p.x, p.y) == 0:
 			p.life = 0
 			if p.kind == "fire": burst(p.x, p.y, Color("#ff8a3c"), 6, 2)
+			continue
+		if p.get("own") == "merc":
+			for m in A.mons:
+				if not m.dead and Vector2(p.x-m.x, p.y-m.y).length() < p.r + m.r: p.life = 0; merc_hit(m); break
+			continue
+		if not merc.is_empty() and not merc.dead and Vector2(p.x-merc.x, p.y-merc.y).length() < p.r + merc.r:
+			p.life = 0
+			if p.kind == "fire": merc_hurt(p.src, 0, D.R(p.d[0], p.d[1]))
+			else: merc_hurt(p.src, D.R(p.d[0], p.d[1]), 0)
 			continue
 		if p.kind == "fire" and randf() < .5:
 			parts.append({"x":p.x,"y":p.y,"vx":D.R(-.5,.5),"vy":D.R(-.5,.5),"t":0.0,"life":.3,"col":Color("#ffb867"),"sz":2.5})
@@ -791,15 +831,20 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 			if m.wt > 0:
 				m.wt -= dt; try_move(m, m.wx*m.spd*.35*dt, m.wy*m.spd*.35*dt); m.walk += dt*3; m.mvT = time
 			continue
-		var ux = (pl.x-m.x)/(d if d > 0 else 1.0); var uy = (pl.y-m.y)/(d if d > 0 else 1.0)
+		var tm: bool = not merc.is_empty() and not merc.dead and _d(m, merc) < d - .3
+		var T: Dictionary = merc if tm else pl
+		var d2: float = _d(m, merc) if tm else d
+		var ux: float = (T.x-m.x)/(d2 if d2 > 0 else 1.0); var uy: float = (T.y-m.y)/(d2 if d2 > 0 else 1.0)
 		m.fx = ux; m.fy = uy
 		var k: String = m.t.kind; var mv := 0
 		if k == "melee" or k == "boss":
-			if d > m.r + pl.r + .2:
-				if k == "melee" and n_eng >= 3 and d < 2.4: m.walk += dt
+			if d2 > m.r + T.r + .2:
+				if not tm and k == "melee" and n_eng >= 3 and d < 2.4: m.walk += dt
 				else: mv = 1
 			elif m.atkT <= 0:
-				m.atkT = m.cd; m.swing = .45; mon_attack(m)
+				m.atkT = m.cd; m.swing = .45
+				if tm: merc_hurt(m, D.R(m.d[0], m.d[1]), D.R(m.d[0], m.d[1])*.6 if m.fire else 0.0)
+				else: mon_attack(m)
 			if k == "boss":
 				m.bossT -= dt
 				if m.bossT <= 0:
@@ -808,9 +853,9 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 						var a := i/10.0*TAU
 						A.proj.append({"x":m.x,"y":m.y,"vx":cos(a)*4.5,"vy":sin(a)*4.5,"r":.22,"life":3.0,"kind":"fire","d":[m.d[0]*.7, m.d[1]*.7],"src":m})
 		else:
-			if d > 6: mv = 1
-			elif d < 2.6: mv = -1
-			if m.atkT <= 0 and d < 7.5:
+			if d2 > 6: mv = 1
+			elif d2 < 2.6: mv = -1
+			if m.atkT <= 0 and d2 < 7.5:
 				m.atkT = m.cd; m.swing = .45; var s := 5.0 if k == "caster" else 8.0
 				A.proj.append({"x":m.x,"y":m.y-.1,"vx":ux*s,"vy":uy*s,"r":.2 if k == "caster" else .1,"life":2.0,"kind":"fire" if k == "caster" else "arrow","d":m.d,"src":m})
 		if mv != 0:
@@ -874,3 +919,227 @@ func up_parts(dt: float) -> void:
 	parts = parts.filter(func(p): return p.t < p.life)
 	for f in floats: f.t += dt
 	floats = floats.filter(func(f): return f.t < 1)
+
+
+# ================= equipment rules (D2) =================
+func can_equip(it: Dictionary) -> bool:
+	var b: Dictionary = D.BASES[it.b]
+	return P.lvl >= it.req and P.st.str >= b.str
+
+func equip(it: Dictionary) -> void:
+	var b: Dictionary = D.BASES[it.b]
+	if not can_equip(it): toast("요구 조건이 부족합니다"); return
+	var slot: String = b.slot
+	if slot == "ring": slot = "ring1" if not P.eq.has("ring1") else ("ring2" if not P.eq.has("ring2") else "ring1")
+	P.inv.erase(it)
+	var back := []
+	if P.eq.has(slot): back.append(P.eq[slot])
+	if b.has("two") and P.eq.has("shield"): back.append(P.eq.shield)
+	if slot == "shield" and P.eq.has("weapon") and D.BASES[P.eq.weapon.b].has("two"): back.append(P.eq.weapon)
+	var tmp: Array = P.inv.duplicate()
+	for o in back:
+		if not place(tmp, INV.x, INV.y, o):
+			P.inv.append(it); toast("가방에 자리가 없습니다"); return
+	P.inv = tmp
+	for o in back:
+		for s in P.eq.keys():
+			if P.eq[s] == o: P.eq.erase(s)
+	P.eq[slot] = it
+	recalc(); Sfx.play("equip")
+
+func unequip(slot: String) -> void:
+	var it: Dictionary = P.eq[slot]
+	if not place(P.inv, INV.x, INV.y, it): toast("가방에 자리가 없습니다"); return
+	P.eq.erase(slot); recalc()
+
+func item_val(it: Dictionary) -> int:
+	if it.b == "rune": return roundi(15 * pow(it.rn + 1, 1.6))
+	var b: Dictionary = D.BASES[it.b]
+	return roundi((8 + it.il*3) * [1,3,6,12][it.r] + b.get("max", 0)*3 + it.get("def", 0)*2)
+
+func _rune_fx(i: int, it: Dictionary) -> Dictionary: return D.RUNES[i].w if D.BASES[it.b].slot == "weapon" else D.RUNES[i].a
+func _add_m(it: Dictionary, m: Dictionary, sg: int) -> void:
+	for k in m:
+		it.m[k] = it.m.get(k, 0) + sg * m[k]
+		if it.m[k] == 0: it.m.erase(k)
+
+func insert_rune(rune: Dictionary, it: Dictionary) -> void:
+	P.inv.erase(rune); it.so.append(rune.rn); _add_m(it, _rune_fx(rune.rn, it), 1); it.req = maxi(it.req, D.RUNES[rune.rn].lv)
+	if it.r == 0 and it.so.size() == it.sk:
+		var g: String = D.SG[D.BASES[it.b].slot]
+		for w in RWD:
+			if w.sl == g and w.r.size() == it.sk and w.r == it.so:
+				it.rw = w.n; it.n = w.n; _add_m(it, w.m, 1); toast("룬워드 완성 · " + w.n); Sfx.play("lvl"); break
+	Sfx.play("equip"); recalc()
+
+func strip_runes(it: Dictionary) -> void:
+	if it.has("rw"):
+		for w in RWD:
+			if w.n == it.rw: _add_m(it, w.m, -1)
+		it.erase("rw"); it.n = D.BASES[it.b].n
+	for i in it.so: _add_m(it, _rune_fx(i, it), -1)
+	it.so = []; it.req = 1; recalc()
+
+const RWD := [
+	{"n":"첫 불씨","r":[1,0],"sl":"W","m":{"ed":40,"fdmg":12,"ar":60}},
+	{"n":"돌방패","r":[3,0],"sl":"S","m":{"edef":60,"blk":10,"life":20}},
+	{"n":"바람길","r":[2,4],"sl":"W","m":{"ias":30,"fr":15,"dex":5}},
+	{"n":"수호의 맹세","r":[0,3,5],"sl":"A","m":{"edef":60,"allres":15,"life":30}},
+	{"n":"사냥꾼의 눈","r":[5,9],"sl":"H","m":{"ar":100,"mf":30,"dex":6}},
+	{"n":"피의 계약","r":[8,6,7],"sl":"W","m":{"ed":110,"leech":10,"ias":25,"str":10}},
+	{"n":"별빛 장막","r":[9,5,10],"sl":"A","m":{"allres":30,"mf":40,"edef":80}},
+	{"n":"왕의 귀환","r":[10,11,6,0],"sl":"W","m":{"ed":180,"allskill":2,"ias":30,"life":50}},
+]
+
+func cube(sel: Array) -> void:
+	var runes := sel.filter(func(i): return i.b == "rune"); var its := sel.filter(func(i): return i.b != "rune")
+	if its.is_empty() and runes.size() == 3 and runes.all(func(r): return r.rn == runes[0].rn):
+		if runes[0].rn >= D.RUNES.size() - 1: toast("가장 높은 룬입니다"); return
+		for x in runes: P.inv.erase(x)
+		var n := D.mk_rune(runes[0].rn + 1); place(P.inv, INV.x, INV.y, n); toast(n.n + " 완성"); Sfx.play("lvl"); return
+	if its.size() == 1:
+		var it: Dictionary = its[0]
+		if it.r == 1 and not it.has("sk") and runes.size() == 3:
+			for x in runes: P.inv.erase(x)
+			P.inv.erase(it); var n := D.mk_item(it.b, 1, it.il); n.erase("sk"); n.erase("so"); place(P.inv, INV.x, INV.y, n)
+			toast(n.n + " (으)로 바뀌었습니다"); Sfx.play("lvl"); return
+		if it.r == 0 and not it.has("sk") and D.BASES[it.b].has("slot") and D.SOCKETABLE.has(D.BASES[it.b].slot) and runes.size() == 2:
+			for x in runes: P.inv.erase(x)
+			it.sk = D.RI(1, mini(D.BASES[it.b].w * D.BASES[it.b].h, 4)); it.so = []; toast("소켓 " + str(it.sk) + "개를 뚫었습니다"); Sfx.play("lvl"); return
+		if it.has("so") and not it.so.is_empty() and runes.size() == 1 and runes[0].rn == 0:
+			for x in runes: P.inv.erase(x)
+			strip_runes(it); toast("박힌 룬을 제거했습니다"); Sfx.play("equip"); return
+	toast("맞는 조합법이 없습니다")
+
+# ================= town services =================
+const STA := Vector2i(10, 6)
+var stock: Array = []
+func refresh_stock() -> void:
+	var L := maxi(1, P.lvl + 1); stock = []
+	for i in 9:
+		var it := D.roll_item(L, 0)
+		place(stock, STA.x, STA.y, D.mk_item(it.b, 1, L) if it.r > 1 else it)
+func pot_price(k: String) -> int: return 20 + P.lvl*4 if k == "h" else 25 + P.lvl*4
+func buy_pot(k: String) -> void:
+	var p := pot_price(k)
+	if P.pot[k] >= 20: toast("더 들 수 없습니다"); return
+	if P.gold < p: toast("금화가 부족합니다"); return
+	P.gold -= p; P.pot[k] += 1; Sfx.play("gold")
+func can_learn(i: int) -> Array:
+	var s: Dictionary = D.SK[i]
+	if P.sk[i] >= 20: return [false, "최대 레벨"]
+	if P.lvl < s.req: return [false, "레벨 " + str(s.req) + " 필요"]
+	if s.pre >= 0 and P.sk[s.pre] == 0: return [false, D.SK[s.pre].n + " 1레벨 이상 필요"]
+	return [true, ""]
+
+const QUESTS := [
+	{"k":"den","n":"썩은 굴","npc":"elder","giver":"촌장 아르벤","d":["잿빛 들판 1구역 어딘가의 굴에서 송장들이 기어 나옵니다. 굴 가장 깊은 곳의 시체불 그륵을 쓰러뜨려 주세요.","썩은 굴 가장 안쪽의 시체불 그륵을 쓰러뜨리세요.","굴이 정화되었습니다. 촌장에게 돌아가세요.","완료 · 보상: 기술 점수 +1"]},
+	{"k":"raven","n":"피까마귀","npc":"captain","giver":"용병대장 카이라","d":["내 부하였던 세라가 미쳐서 잿빛 들판 2구역의 묘지로 들어갔어. 시체들을 일으키고 있지. 끝내 줘.","잿빛 들판 2구역의 잊힌 묘지에서 피까마귀 세라를 쓰러뜨리세요.","세라가 쓰러졌습니다. 카이라에게 돌아가세요.","완료 · 보상: 용병 무료 고용(또는 부활), 금화 300"]},
+	{"k":"smith","n":"대장장이의 망치","npc":"smith","giver":"대장장이 그라엔","d":["내 망치를 납골당 2층 근처 버려진 병영의 도살자가 가져갔소. 되찾아 주면 장비 하나에 각인을 새겨 주지.","납골당 2층의 버려진 병영에서 도살자 하쿤을 쓰러뜨리세요.","망치를 되찾았습니다. 그라엔에게 돌아가세요.","완료 · 보상: 일반 장비 1개를 희귀 장비로 각인"]},
+	{"k":"boss","n":"잿불 군주","npc":"elder","giver":"촌장 아르벤","d":["납골당 깊은 곳, 3층의 군주의 방에 잿불 비룡 모르그란이 깨어났습니다.","무너진 납골당 3층에서 모르그란을 쓰러뜨리세요.","모르그란이 쓰러졌습니다. 촌장에게 돌아가세요.","완료 · 보상: 능력치 점수 +5, 금화 500"]},
+]
+func _quest_reward(k: String) -> String:
+	match k:
+		"den": P.kp += 1; return "기술 점수 +1"
+		"raven":
+			P.gold += 300
+			if merc.is_empty():
+				P.merc = {"hired":1,"dead":0,"hp":null,"name":D.pick(["궁수 세린","궁수 하나","궁수 도란","궁수 미르"]),"eq":{}}
+				mk_merc(); return merc.name + " 합류, 금화 300"
+			if merc.dead: merc.dead = false; merc.hp = merc.maxhp; P.merc.dead = 0; merc.x = pl.x + .7; merc.y = pl.y
+			return "용병 회복, 금화 300"
+		"smith": P.imbue = 1; return "각인 1회 (대장장이 창에서 사용)"
+		"boss": P.sp += 5; P.gold += 500; return "능력치 점수 +5, 금화 500"
+	return ""
+func claim_quests(npc: String) -> void:
+	for q in QUESTS:
+		if npc != "" and q.npc != npc: continue
+		if P.q.get(q.k, 0) == 0: P.q[q.k] = 1
+		if P.q[q.k] == 2:
+			P.q[q.k] = 3; toast(q.n + " 완료 · " + _quest_reward(q.k)); Sfx.play("lvl")
+	save_game()
+
+func imbue(o: Dictionary) -> void:
+	var n := D.mk_item(o.b, 2, maxi(P.lvl + 4, o.il)); n.gx = o.gx; n.gy = o.gy; n.erase("sk"); n.erase("so")
+	P.inv[P.inv.find(o)] = n; P.imbue = 0; toast(n.n + " 각인 완료"); Sfx.play("lvl")
+
+# ================= mercenary (D2 rogue-style archer) =================
+signal merc_changed
+var merc: Dictionary = {}
+func merc_cost() -> int: return 150 + P.lvl*40
+func merc_revive_cost() -> int: return 80 + P.lvl*30
+func merc_stats() -> Dictionary:
+	var L: int = P.lvl
+	var eq: Dictionary = P.merc.eq if (P.merc != null and P.merc.has("eq")) else {}
+	var m := {}; var df := 10 + L*5; var d := [2*(1+.25*(L-1)), 6*(1+.25*(L-1))]
+	for k in eq:
+		var it: Dictionary = eq[k]
+		for q in it.m: m[q] = m.get(q, 0) + it.m[q]
+		if it.has("def"): df += D.def_of(it)
+		if k == "weapon":
+			var dm := D.dmg_of(it); d = [d[0] + dm[0]*.6, d[1] + dm[1]*.6]
+	var ias: float = m.get("ias", 0)
+	return {"lvl":L,"maxhp":roundi(45 + L*12 + m.get("life", 0) + m.get("vit", 0)*3),"d":[d[0] + m.get("fdmg", 0)/2.0, d[1] + m.get("fdmg", 0)],
+		"ar":40 + L*14 + m.get("ar", 0),"def":df,"res":mini(75, m.get("allres", 0) + m.get("fres", 0)),"leech":m.get("leech", 0),"aspd":1.2*(1 - minf(.45, ias/(ias+120)*1.3))}
+func mk_merc() -> void:
+	var s := merc_stats()
+	merc = {"x":pl.x+.7,"y":pl.y,"r":.3,"fx":0.0,"fy":1.0,"walk":0.0,"swing":0.0,"hitT":0.0,"atkT":0.0,"mvT":-9.0,"kills":int(P.merc.get("kills", 0)),"name":P.merc.name,"dead":bool(P.merc.get("dead", 0))}
+	for k in s: merc[k] = s[k]
+	var hp = P.merc.get("hp")
+	merc.hp = minf(s.maxhp, float(hp)) if hp != null else float(s.maxhp)
+	merc_changed.emit()
+func merc_sync() -> void:
+	if merc.is_empty(): return
+	var k: float = merc.hp / merc.maxhp if merc.maxhp else 1.0
+	var s := merc_stats()
+	for q in s: merc[q] = s[q]
+	merc.hp = maxf(1, roundf(merc.maxhp * k))
+func merc_hurt(m: Dictionary, dmg: float, fire: float) -> void:
+	if merc.is_empty() or merc.dead: return
+	if fire <= 0 and randf() > D.hit_chance(m.ar, merc.def, m.lvl, merc.lvl): float_txt(merc.x, merc.y-.8, "회피", Color("#9d9081")); return
+	var di := maxi(1, roundi(dmg + fire*.7*(1 - merc.res/100.0)))
+	merc.hp -= di; merc.hitT = .15; float_txt(merc.x, merc.y-.8, str(di), Color("#ff9a8a"))
+	if merc.hp <= 0:
+		merc.dead = true; merc.hp = 0; P.merc.dead = 1; toast(merc.name + "이(가) 쓰러졌습니다 · 야영지에서 되살릴 수 있어요")
+func up_merc(dt: float) -> void:
+	var M := merc
+	if M.is_empty() or M.dead: return
+	var A := area
+	M.atkT -= dt; M.swing -= dt; M.hitT -= dt; M.hp = minf(M.maxhp, M.hp + M.maxhp*.012*dt)
+	var dp := _d(M, pl)
+	if dp > 12: M.x = pl.x; M.y = pl.y
+	var tg = null; var bd := 7.0
+	if A.kind != "town":
+		for m in A.mons:
+			if m.dead: continue
+			var d := _d(m, M)
+			if d < bd and _d(m, pl) < 9: bd = d; tg = m
+	if tg != null:
+		var a := atan2(tg.y - M.y, tg.x - M.x); M.fx = cos(a); M.fy = sin(a)
+		if M.atkT <= 0:
+			M.atkT = M.aspd; M.swing = .45
+			A.proj.append({"x":M.x,"y":M.y-.1,"vx":M.fx*9,"vy":M.fy*9,"r":.12,"life":1.2,"kind":"arrow","own":"merc"})
+	var mv := 0.0; var ux := 0.0; var uy := 0.0
+	if dp > 2.6: ux = (pl.x-M.x)/dp; uy = (pl.y-M.y)/dp; mv = 1
+	elif tg != null and bd < 2: ux = (M.x-tg.x)/bd; uy = (M.y-tg.y)/bd; mv = .8
+	if mv > 0:
+		var sp := D.SPD*1.05*mv*dt; try_move(M, ux*sp, uy*sp); M.walk += sp*3; M.mvT = time
+		if tg == null: M.fx = ux; M.fy = uy
+func merc_hit(m: Dictionary) -> void:
+	var M := merc
+	m.aggro = true
+	if randf() > D.hit_chance(M.ar, m.def, M.lvl, m.lvl): float_txt(m.x, m.y-.6, "빗나감", Color("#9d9081")); return
+	var di := maxi(1, roundi(D.R(M.d[0], M.d[1])))
+	m.hp -= di
+	if M.leech: M.hp = minf(M.maxhp, M.hp + di*M.leech/100.0)
+	m.hitT = .15; float_txt(m.x, m.y-.6, str(di), Color("#b8c4ff")); burst(m.x, m.y-.2, Color("#8a1f22"), 4, 2)
+	if m.hp <= 0: M.kills = M.get("kills", 0) + 1; kill(m)
+func hire_merc() -> void:
+	if P.gold < merc_cost(): toast("금화가 부족합니다"); return
+	P.gold -= merc_cost()
+	P.merc = {"hired":1,"dead":0,"hp":null,"eq":{},"name":D.pick(["궁수 세린","궁수 하나","궁수 도란","궁수 미르"])}
+	mk_merc(); toast(merc.name + "을(를) 고용했습니다"); Sfx.play("gold")
+func revive_merc() -> void:
+	if P.gold < merc_revive_cost(): toast("금화가 부족합니다"); return
+	P.gold -= merc_revive_cost(); merc.dead = false; merc.hp = merc.maxhp; P.merc.dead = 0; merc.x = pl.x + .7; merc.y = pl.y
+	toast(merc.name + "이(가) 다시 일어섰습니다"); Sfx.play("lvl")

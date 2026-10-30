@@ -7,6 +7,7 @@ var svp: SubViewport
 var world: Node2D
 var screen: TextureRect
 var hud: Control
+var panel: Control
 var phys := Vector2(1280, 720)
 
 const WARP := """
@@ -42,13 +43,23 @@ func _ready() -> void:
 	hud = preload("res://scripts/hud.gd").new()
 	hud.main = self
 	layer.add_child(hud)
+	panel = preload("res://scripts/panel.gd").new()
+	layer.add_child(panel)
+	hud.panel = panel
+	G.open_panel.connect(func(k): panel.open(k))
+	G.cfg_changed.connect(_resize)
 	get_viewport().size_changed.connect(_resize)
 	G.area_entered.connect(func(): world.build(G.area))
 	_resize()
 
+var pk := PK
+var rs := 1.0   # render scale (고화질 off → 0.6)
 func _resize() -> void:
-	phys = Vector2(get_window().size)
-	svp.size = Vector2i(ceili(phys.x / (1.0 - PK)), ceili(phys.y / (1.0 - PK)))
+	pk = PK if G.cfg.get("persp", 1) else 0.0
+	rs = 1.0 if G.cfg.get("hq", 1) else 0.6
+	(screen.material as ShaderMaterial).set_shader_parameter("pk", pk)
+	phys = Vector2(get_window().size) * rs
+	svp.size = Vector2i(ceili(phys.x / (1.0 - pk)), ceili(phys.y / (1.0 - pk)))
 
 ## world-pixel scale (physical px per world px): ~20 iso rows tall, like the web build
 func zoom() -> float:
@@ -63,14 +74,14 @@ func _process(dt: float) -> void:
 	var cc := D.iso(G.cam.x, G.cam.y) + Vector2(0, -18)
 	var sk := G.shake * (phys.y / 440.0)
 	world.scale = Vector2(s, s)
-	world.position = Vector2(RW/2 - cc.x*s + randf_range(-sk, sk), RH - (phys.y/2)/(1 - PK/2) - cc.y*s + randf_range(-sk, sk))
+	world.position = Vector2(RW/2 - cc.x*s + randf_range(-sk, sk), RH - (phys.y/2)/(1 - pk/2) - cc.y*s + randf_range(-sk, sk))
 
 ## world tile coords → HUD canvas coords (through the 2.5D warp)
 func to_screen(x: float, y: float) -> Vector2:
 	var p := world.position + D.iso(x, y) * world.scale.x
 	var RW := float(svp.size.x); var RH := float(svp.size.y)
 	var u := p.x - RW/2; var v := RH - p.y
-	var k := 1.0 / (1.0 + PK / phys.y * v)
+	var k := 1.0 / (1.0 + pk / phys.y * v)
 	var dp := Vector2(u*k + phys.x/2, phys.y - v*k)
 	return dp * (hud.size.x / phys.x)
 
@@ -98,6 +109,13 @@ func _physics_process(_dt: float) -> void:
 				m.aggro = false
 			G.toast("테스트 전투")
 	if _frames == 6 and _shot.has("act"): G.act(int(_shot.act))
+	if _frames == 6 and _shot.has("panel"):
+		var P: Dictionary = G.P
+		for i in 6: G.place(P.inv, 10, 4, D.roll_item(12, 200, 1 + i % 3))
+		G.place(P.inv, 10, 4, D.mk_rune(3)); G.P.sp = 5; G.P.kp = 2
+		P.merc = {"hired":1,"dead":0,"hp":null,"eq":{},"name":"궁수 세린"}; G.mk_merc()
+		panel.open(_shot.panel)
+		if _shot.has("tip"): panel.show_tip(P.inv[0], "inv", "")
 	if _frames == int(_shot.get("frames", "40")):
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(_shot.shot)
@@ -106,6 +124,15 @@ func _physics_process(_dt: float) -> void:
 # ---------- soak test bot: godot --headless -- --bot=4000 ----------
 var _bot := 0
 func _bot_step() -> void:
+	if _shot.has("loadtest") and _bot == 0:
+		_bot = 1
+		G.start(false); G.P.gold = 777; G.P.merc = {"hired":1,"dead":0,"hp":null,"eq":{},"name":"궁수 하나"}; G.mk_merc()
+		var it := D.mk_item("sword", 0, 5); it.sk = 2; it.so = []; G.place(G.P.inv, 10, 4, it); G.insert_rune(D.mk_rune(1), it); G.place(G.P.stash, 10, 6, D.mk_rune(2))
+		G.P.q.den = 2; G.save_game()
+		G.start(true)
+		print("LOAD gold=", G.P.gold, " merc=", G.merc.get("name"), " inv=", G.P.inv.size(), " so=", G.P.inv[0].so, " stash=", G.P.stash.size(), " q=", G.P.q, " eq=", G.P.eq.keys())
+		G.claim_quests("elder"); print("kp after den reward ", G.P.kp)
+		get_tree().quit(); return
 	if not _shot.has("bot"): return
 	_bot += 1
 	if _bot == 2:
@@ -126,5 +153,24 @@ func _bot_step() -> void:
 	if _bot % 40 == 0 and G.ctx_act != null and G.ctx_act.type in ["loot", "obj"]: G.interact()
 	if _bot % 400 == 0: G.drink("h"); G.P.mana = G.P.st.maxMana
 	if _bot % 1500 == 0 and G.area.kind != "town": G.travel(G.area.floor + 1, "entrance")
+	if _bot % 700 == 350:
+		for pg in ["inv","char","skills","quest","shop","stash","smith","merc","cube","wp","cfg"]:
+			panel.open(pg)
+			if not G.P.inv.is_empty(): panel.show_tip(G.P.inv[0], "inv", "")
+			panel.close()
+		G.claim_quests("")
+		if not G.P.inv.is_empty():
+			var it: Dictionary = G.P.inv[0]
+			if D.BASES[it.b].has("slot"): G.equip(it)
+		G.cube(G.P.inv.slice(0, 3))
+		if G.merc.is_empty(): G.P.gold += 5000; G.hire_merc()
 	if _bot % 500 == 0: print("bot ", _bot, " floor ", G.area.floor, " lvl ", G.P.lvl, " mons ", G.area.mons.size(), " loot ", G.area.loot.size(), " inv ", G.P.inv.size())
 	if _bot >= int(_shot.bot): get_tree().quit()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if panel.visible: panel.close()
+		elif hud.big_map: hud.big_map = false
+		G.save_game()
+	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		G.save_game()
