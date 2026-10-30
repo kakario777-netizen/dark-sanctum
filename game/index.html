@@ -184,7 +184,7 @@ button:focus-visible{outline:2px solid var(--ember2);outline-offset:2px}
 <div class="over" id="title">
   <div>
     <h1>엠버폴</h1>
-    <div class="sub">재가 내리는 땅 · v0.1 시제품</div>
+    <div class="sub">재가 내리는 땅 · v0.3</div>
     <div class="btns"><button class="btn pri" id="tCont" hidden>이어하기</button><button class="btn" id="tNew">새로 시작</button></div>
     <div class="hint">왼쪽 화면을 끌어서 이동, 오른쪽 버튼으로 공격과 기술. 지역 끝 출구로 다음 지역에 가고, 길목석으로 빠르게 이동합니다. 바닥에 떨어진 아이템 이름을 누르면 줍습니다.<br>키보드: WASD 이동 · J 공격 · 1~4 기술 · Q/E 물약 · F 상호작용 · I/C/K 창 · T 귀환</div>
   </div>
@@ -230,6 +230,7 @@ const BASES={
   cboots:{n:'사슬 장화',cat:'boots',slot:'boots',w:2,h:2,def:[6,9],q:10,str:30},
   sash:{n:'허리띠',cat:'belt',slot:'belt',w:2,h:1,def:[2,2],q:1,str:0},
   hbelt:{n:'무거운 벨트',cat:'belt',slot:'belt',w:2,h:1,def:[6,8],q:12,str:30},
+  rune:{n:'룬',cat:'rune',w:1,h:1,q:999,str:0},
   ring:{n:'반지',cat:'ring',slot:'ring',w:1,h:1,q:1,str:0,jew:1},
   amulet:{n:'목걸이',cat:'amulet',slot:'amulet',w:1,h:1,q:3,str:0,jew:1},
 };
@@ -259,6 +260,38 @@ const MT={ed:v=>`피해 +${v}%`,maxd:v=>`최대 피해 +${v}`,ar:v=>`명중률 +
   vit:v=>`활력 +${v}`,life:v=>`생명력 +${v}`,leech:v=>`타격 시 생명력 ${v}% 흡수`,ias:v=>`공격 속도 +${v}%`,fr:v=>`이동 속도 +${v}%`,
   fres:v=>`화염 저항 +${v}%`,cres:v=>`냉기 저항 +${v}%`,lres:v=>`번개 저항 +${v}%`,regen:v=>`생명력 재생 +${v}`,blk:v=>`막기 확률 +${v}%`,allskill:v=>`모든 기술 레벨 +${v}`};
 const MORDER=['allskill','ed','maxd','fdmg','ar','ias','leech','edef','blk','str','dex','vit','life','mana','regen','fr','allres','fres','cres','lres','mf'];
+const RUNES=[
+  {n:'재',lv:1,w:{ar:50},a:{life:10}},{n:'불',lv:3,w:{fdmg:8},a:{fres:25}},{n:'숨',lv:5,w:{leech:5},a:{mana:15}},
+  {n:'뼈',lv:7,w:{maxd:5},a:{edef:15}},{n:'달',lv:9,w:{ias:15},a:{cres:25}},{n:'빛',lv:11,w:{ar:120},a:{lres:25}},
+  {n:'혼',lv:13,w:{ed:40},a:{regen:5}},{n:'칼',lv:15,w:{ias:20},a:{str:8}},{n:'피',lv:17,w:{leech:8},a:{vit:8}},
+  {n:'별',lv:19,w:{mf:25},a:{mf:20}},{n:'왕',lv:21,w:{ed:60},a:{allres:10}},{n:'공',lv:23,w:{allskill:1},a:{life:40}},
+];
+const RW=[
+  {n:'첫 불씨',r:[1,0],sl:'W',m:{ed:40,fdmg:12,ar:60}},
+  {n:'돌방패',r:[3,0],sl:'S',m:{edef:60,blk:10,life:20}},
+  {n:'바람길',r:[2,4],sl:'W',m:{ias:30,fr:15,dex:5}},
+  {n:'수호의 맹세',r:[0,3,5],sl:'A',m:{edef:60,allres:15,life:30}},
+  {n:'사냥꾼의 눈',r:[5,9],sl:'H',m:{ar:100,mf:30,dex:6}},
+  {n:'피의 계약',r:[8,6,7],sl:'W',m:{ed:110,leech:10,ias:25,str:10}},
+  {n:'별빛 장막',r:[9,5,10],sl:'A',m:{allres:30,mf:40,edef:80}},
+  {n:'왕의 귀환',r:[10,11,6,0],sl:'W',m:{ed:180,allskill:2,ias:30,life:50}},
+];
+const SOCKETABLE={weapon:1,armor:1,helm:1,shield:1};
+function mkRune(i){return{id:UID++,b:'rune',r:0,il:RUNES[i].lv,m:{},n:RUNES[i].n+' 룬',rn:i,req:RUNES[i].lv};}
+const runeFx=(i,it)=>BASES[it.b].slot==='weapon'?RUNES[i].w:RUNES[i].a;
+const addM=(it,m,sg)=>{for(const k in m){it.m[k]=(it.m[k]||0)+sg*m[k];if(!it.m[k])delete it.m[k];}};
+const rcls=it=>it.rw?3:it.r;
+function insertRune(rune,it){
+  rm(P.inv,rune);it.so.push(rune.rn);addM(it,runeFx(rune.rn,it),1);it.req=Math.max(it.req,RUNES[rune.rn].lv);
+  if(it.r===0&&it.so.length===it.sk){const g=SG[BASES[it.b].slot];
+    const w=RW.find(w=>w.sl===g&&w.r.length===it.sk&&w.r.every((x,i)=>x===it.so[i]));
+    if(w){it.rw=w.n;it.n=w.n;addM(it,w.m,1);toast('룬워드 완성 · '+w.n);sfx('lvl');}}
+  sfx('equip');recalc();
+}
+function stripRunes(it){
+  if(it.rw){const w=RW.find(w=>w.n===it.rw);if(w)addM(it,w.m,-1);delete it.rw;it.n=BASES[it.b].n;}
+  for(const i of it.so)addM(it,runeFx(i,it),-1);it.so=[];it.req=1;recalc();
+}
 const UNI=[
   {n:'재의 서약',b:'sword',lv:3,m:{ed:60,fdmg:8,ar:30}},
   {n:'늑대의 송곳니',b:'axe',lv:5,m:{ed:45,leech:6,ias:20}},
@@ -305,7 +338,7 @@ const THEMES={
 /* ===================== STATE ===================== */
 let P=null, UID=1;
 const pl={x:0,y:0,r:.32,fx:0,fy:1,walk:0,swing:0,spin:0,actT:0,chase:null,chaseAct:null,cast:null,leap:null,buff:null,heal:null,mheal:null,hitT:0,blockT:0,dead:false,goto:null,ptile:-1};
-const G={mode:'title',areas:{},area:null,town:null,portal:null,time:0,cam:{x:0,y:0},floats:[],parts:[],target:null,targetT:0,paused:false,labelRects:[],ctxAct:null,hudT:0,miniT:0,saveT:0};
+const G={cubeSel:new Set(),mode:'title',areas:{},area:null,town:null,portal:null,time:0,cam:{x:0,y:0},floats:[],parts:[],target:null,targetT:0,paused:false,labelRects:[],ctxAct:null,hudT:0,miniT:0,saveT:0};
 
 function newPlayer(){return{lvl:1,exp:0,gold:20,base:{str:30,dex:20,vit:25,ene:10},sp:0,kp:1,sk:[0,0,0,0],inv:[],stash:[],eq:{},pot:{h:4,m:3},maxFloor:0,wps:[],life:55,mana:10};}
 
@@ -331,9 +364,10 @@ function mkItem(bk,rar,il,u){
     it.n=rar===1?[sn,pn,b.n].filter(Boolean).join(' '):pick(RN1)+' '+pick(RN2[b.cat]);
   }else it.n=b.n;
   it.req=Math.max(req,Math.floor(b.q*.8)||1);
+  if(rar<=1&&SOCKETABLE[b.slot]&&Math.random()<(rar?.12:.3)){it.sk=RI(1,Math.min(b.w*b.h,rar?2:4));it.so=[];}
   return it;
 }
-function itemVal(it){const b=BASES[it.b];return Math.round((8+it.il*3)*[1,3,6,12][it.r]+(b.max||0)*3+(it.def||0)*2);}
+function itemVal(it){if(it.b==='rune')return Math.round(15*Math.pow(it.rn+1,1.6));const b=BASES[it.b];return Math.round((8+it.il*3)*[1,3,6,12][it.r]+(b.max||0)*3+(it.def||0)*2);}
 function rollItem(L,minR=0){
   const el=Object.keys(BASES).filter(k=>BASES[k].q<=L);
   const w=el.map(k=>1+(L-BASES[k].q<6?2:0));let x=Math.random()*w.reduce((a,b)=>a+b,0),bk=el[0];
@@ -533,6 +567,7 @@ function kill(m){
   for(let i=0;i<n;i++){if(Math.random()<rolls[0])drop(m.x,m.y,{kind:'item',it:rollItem(m.lvl,i<2?rolls[1]:0)});}
   if(Math.random()<.32+m.rank*.3)drop(m.x,m.y,{kind:'gold',amt:RI(1,5*m.lvl+6)*(m.rank?3:1)});
   if(Math.random()<.11+m.rank*.2)drop(m.x,m.y,{kind:Math.random()<.6?'hp':'mp'});
+  for(let i=0;i<(m.rank===3?2:1);i++)if(Math.random()<[.035,.12,.25,1][m.rank]){const mx=Math.min(RUNES.length-1,Math.floor(m.lvl/2));drop(m.x,m.y,{kind:'item',it:mkRune(Math.min(mx,Math.floor((mx+1)*Math.random()**2)))});}
   burst(m.x,m.y,m.rank===3?'#ff8a3c':'#6b1a1c',m.rank===3?40:10,m.rank===3?5:3);
   if(m.rank===3){toast(m.name+' 처치!');sfx('lvl');}
 }
@@ -616,11 +651,11 @@ function pickUp(l){
   const A=G.area;
   if(l.kind==='gold'){P.gold+=l.amt;float(l.x,l.y-.4,'+'+l.amt+' 금화','#cfa765');sfx('gold');}
   else if(l.kind==='hp'||l.kind==='mp'){const k=l.kind==='hp'?'h':'m';if(P.pot[k]>=20){toast('물약을 더 들 수 없습니다');return;}P.pot[k]++;sfx('gold');}
-  else{if(!place(P.inv,...INV,l.it)){toast('가방이 가득 찼습니다');return;}sfx('pick');if(l.it.r>=2)toast(l.it.n+' 획득');}
+  else{if(!place(P.inv,...INV,l.it)){toast('가방이 가득 찼습니다');return;}sfx('pick');if(l.it.r>=2||l.it.b==='rune')toast(l.it.n+' 획득');}
   rm(A.loot,l);if(pl.goto&&pl.goto.l===l)pl.goto=null;
 }
 function lootName(l){return l.kind==='gold'?l.amt+' 금화':l.kind==='hp'?'체력 물약':l.kind==='mp'?'마나 물약':l.it.n;}
-function lootCol(l){return l.kind==='item'?['#e6dfd2','#8d96ff','#f0d95c','#cfa765'][l.it.r]:l.kind==='gold'?'#cfa765':l.kind==='hp'?'#e2554a':'#7f95ff';}
+function lootCol(l){return l.kind==='item'?(l.it.b==='rune'?'#ffa64a':['#e6dfd2','#8d96ff','#f0d95c','#cfa765'][rcls(l.it)]):l.kind==='gold'?'#cfa765':l.kind==='hp'?'#e2554a':'#7f95ff';}
 
 /* ===================== UPDATE ===================== */
 const inp={jx:0,jy:0,joy:null,ox:0,oy:0,atk:false,keys:{}};
@@ -862,7 +897,7 @@ function drawLoot(l){const x=l.x*TS,y=l.y*TS;
   if(l.kind==='gold'){ctx.fillStyle='#cfa765';for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(x-4+i*4,y-i,4,2.2,0,0,7);ctx.fill();}return;}
   if(l.kind==='hp'||l.kind==='mp'){ctx.fillStyle=l.kind==='hp'?'#c8323a':'#3a5ad0';ctx.beginPath();ctx.arc(x,y-4,5,0,7);ctx.fill();ctx.fillStyle='#8a7a6a';ctx.fillRect(x-2,y-12,4,4);return;}
   const c=lootCol(l);ctx.fillStyle='#00000066';ctx.beginPath();ctx.ellipse(x,y,9,4,0,0,7);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-7,y-2);ctx.lineTo(x+7,y-8);ctx.stroke();
-  if(l.it.r>=2){ctx.fillStyle=c+'55';ctx.beginPath();ctx.arc(x,y-4,8+Math.sin(G.time*4)*2,0,7);ctx.fill();}}
+  if(l.it.r>=2||l.it.b==='rune'){ctx.fillStyle=c+'55';ctx.beginPath();ctx.arc(x,y-4,8+Math.sin(G.time*4)*2,0,7);ctx.fill();}}
 
 /* minimap */
 const mini=$('mini'),mc=mini.getContext('2d');
@@ -896,7 +931,7 @@ function toast(t){const d=document.createElement('div');d.textContent=t;$('toast
 
 /* ===================== ICONS ===================== */
 const ICON={};
-function icon(bk){const b=BASES[bk],key=b.cat+b.w+b.h;if(ICON[key])return ICON[key];const s=40,c=document.createElement('canvas');c.width=b.w*s;c.height=b.h*s;const x=c.getContext('2d');
+function icon(it){const bk=it.b,b=BASES[bk],key=b.cat+b.w+b.h+(bk==='rune'?it.rn:'');if(ICON[key])return ICON[key];const s=40,c=document.createElement('canvas');c.width=b.w*s;c.height=b.h*s;const x=c.getContext('2d');
   const w=c.width,h=c.height,cx=w/2,metal='#b9bec6',dark='#5a4a3c',leather='#7a5636';x.lineCap='round';x.lineJoin='round';
   switch(b.cat){
     case'dagger':case'sword':case'great':{x.save();x.translate(cx,h/2);x.rotate(.62);const L=h*.42;x.fillStyle=metal;x.beginPath();x.moveTo(-w*.07,-L*.45);x.lineTo(0,-L);x.lineTo(w*.07,-L*.45);x.lineTo(w*.07,L*.45);x.lineTo(-w*.07,L*.45);x.fill();
@@ -915,6 +950,7 @@ function icon(bk){const b=BASES[bk],key=b.cat+b.w+b.h;if(ICON[key])return ICON[k
     case'boots':x.fillStyle=b.def[0]>5?'#8b9097':leather;x.beginPath();x.moveTo(w*.28,h*.1);x.lineTo(w*.58,h*.1);x.lineTo(w*.6,h*.62);x.lineTo(w*.9,h*.72);x.lineTo(w*.9,h*.9);x.lineTo(w*.22,h*.9);x.closePath();x.fill();x.fillStyle='#00000040';x.fillRect(w*.22,h*.82,w*.68,h*.08);break;
     case'belt':x.fillStyle=leather;x.fillRect(w*.04,h*.32,w*.92,h*.36);x.strokeStyle='#cfa765';x.lineWidth=3;x.strokeRect(cx-8,h*.26,16,h*.48);break;
     case'ring':x.strokeStyle='#cfa765';x.lineWidth=5;x.beginPath();x.arc(cx,h*.58,w*.24,0,7);x.stroke();x.fillStyle='#d34a4a';x.beginPath();x.arc(cx,h*.3,6,0,7);x.fill();break;
+    case'rune':x.fillStyle='#4a4038';x.beginPath();x.arc(cx,h/2,w*.38,0,7);x.fill();x.strokeStyle='#8a7a66';x.lineWidth=2;x.stroke();x.fillStyle='#ffa64a';x.font='700 18px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(RUNES[it.rn].n,cx,h/2+1);break;
     case'amulet':x.strokeStyle='#cfa765';x.lineWidth=2;x.beginPath();x.arc(cx,h*.2,w*.3,.2,Math.PI-.2);x.stroke();x.fillStyle='#cfa765';x.beginPath();x.moveTo(cx,h*.42);x.lineTo(cx+9,h*.62);x.lineTo(cx,h*.86);x.lineTo(cx-9,h*.62);x.fill();x.fillStyle='#4a8ad8';x.beginPath();x.arc(cx,h*.64,4,0,7);x.fill();break;
   }
   return ICON[key]=c.toDataURL();}
@@ -934,12 +970,24 @@ function renderPanel(){
       <div style="display:flex;flex-direction:column;gap:8px"><button class="btn" id="buyH">체력 물약 구매 · ${ph} 금화 (${P.pot.h}/20)</button><button class="btn" id="buyM">마나 물약 구매 · ${pm} 금화 (${P.pot.m}/20)</button>
       <button class="btn" id="sellAll">일반 등급 일괄 판매</button></div><p class="lab" style="margin-top:12px">가방의 물건을 눌러 판매하세요</p></div>`;}
     else if(k==='stash')h+=`<div><p class="lab">보관함 · 10×6</p>${gridHTML(P.stash,STA,c,'stash')}</div>`;
-    else h+=`<div><p class="lab">장비</p>${dollHTML(c)}</div>`;
+    else h+=`<div><p class="lab">장비</p>${dollHTML(c)}<button class="btn" id="toCube" style="margin-top:8px">재련함 열기</button></div>`;
     h+=`<div><p class="lab">가방 · 10×4</p>${gridHTML(P.inv,INV,c,'inv')}</div></div>`;
     B.innerHTML=h;
-    if(k==='shop'){$('buyH').onclick=()=>buyPot('h');$('buyM').onclick=()=>buyPot('m');$('sellAll').onclick=()=>{let g=0;for(const it of P.inv.slice())if(it.r===0){g+=itemVal(it);rm(P.inv,it);}P.gold+=g;if(g)sfx('gold');renderPanel();};}
+    if($('toCube'))$('toCube').onclick=()=>{G.cubeSel.clear();openPanel('cube');};
+    if(k==='shop'){$('buyH').onclick=()=>buyPot('h');$('buyM').onclick=()=>buyPot('m');$('sellAll').onclick=()=>{let g=0;for(const it of P.inv.slice())if(it.r===0&&it.b!=='rune'&&!it.rw&&!(it.so&&it.so.length)&&!it.sk){g+=itemVal(it);rm(P.inv,it);}P.gold+=g;if(g)sfx('gold');renderPanel();};}
     B.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{const src=el.dataset.src,id=+el.dataset.id;
       const it=src==='eq'?P.eq[el.dataset.slot]:(src==='stash'?P.stash:P.inv).find(i=>i.id===id);if(it)showTip(it,src,el.dataset.slot);});
+  }else if(k==='cube'){
+    $('pT').textContent='재련함';
+    const sel=P.inv.filter(i=>G.cubeSel.has(i.id));
+    B.innerHTML=`<div class="invWrap"><div style="max-width:${Math.max(260,9*c)}px"><p class="lab">재료를 눌러 고른 뒤 재련</p>
+      <p style="margin:0 0 8px;font-size:13px">고른 재료: ${sel.length?sel.map(i=>`<span style="color:${i.b==='rune'?'#ffa64a':['var(--c0)','var(--c1)','var(--c2)','var(--c3)'][rcls(i)]}">${i.n}</span>`).join(', '):'<span style="color:var(--dim)">없음</span>'}</p>
+      <div style="display:flex;gap:6px;margin-bottom:12px"><button class="btn pri" id="cuGo" ${sel.length?'':'disabled'}>재련</button><button class="btn" id="cuClr">선택 해제</button></div>
+      <p class="lab">조합법</p><div style="font-size:12.5px;line-height:1.7">같은 룬 3개 → 다음 룬 (최대 공)<br>마법 아이템 + 룬 3개 → 마법 옵션 다시 굴림<br>소켓 없는 일반 장비 + 룬 2개 → 소켓 뚫기 (1~4)<br>소켓 장비 + 재 룬 → 박힌 룬 제거</div>
+      <p class="lab" style="margin-top:12px">룬워드 · 일반 등급 장비에 순서대로</p><div style="font-size:12.5px;line-height:1.7">${RW.map(w=>`<span style="color:var(--c3)">${w.n}</span> · ${{W:'무기',A:'갑옷',H:'투구',S:'방패'}[w.sl]} ${w.r.length}소켓 · <span style="color:#ffa64a">${w.r.map(i=>RUNES[i].n).join(' + ')}</span>`).join('<br>')}</div></div>
+      <div><p class="lab">가방</p>${gridHTML(P.inv,INV,c,'inv')}</div></div>`;
+    B.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{const id=+el.dataset.id;G.cubeSel.has(id)?G.cubeSel.delete(id):G.cubeSel.add(id);renderPanel();});
+    $('cuClr').onclick=()=>{G.cubeSel.clear();renderPanel();};$('cuGo').onclick=()=>{cube(sel);G.cubeSel.clear();renderPanel();};
   }else if(k==='char'){
     $('pT').textContent='능력치';const st=P.st;
     const row=(key,n)=>`<div class="stat"><b>${n}</b><span>${st[key]}${st[key]!==P.base[key]?` <small style="color:#8d96ff">(+${st[key]-P.base[key]})</small>`:''}</span>${P.sp?`<button data-st="${key}" aria-label="${n} 올리기">+</button>`:''}</div>`;
@@ -951,10 +999,12 @@ function renderPanel(){
       ${kv('명중률',st.ar)}${kv('공격 간격',st.aspd.toFixed(2)+'초')}${kv('방어력',st.def)}${kv('막기 확률',Math.round(st.blk)+'%')}
       ${kv('생명력',Math.ceil(P.life)+' / '+st.maxLife)}${kv('마나',Math.floor(P.mana)+' / '+st.maxMana)}
       ${kv('화염 / 냉기 / 번개 저항',st.res.f+'% / '+st.res.c+'% / '+st.res.l+'%')}${kv('마법 아이템 발견',st.mf+'%')}${kv('생명력 흡수',st.leech+'%')}${kv('이동 속도','+'+st.fr+'%')}
-      <p class="lab" style="margin-top:14px">시험용 도구</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="dvL">레벨 +1</button><button class="btn" id="dvG">금화 +1000</button><button class="btn" id="dvI">희귀 아이템 생성</button><button class="btn" id="dvU">고유 아이템 생성</button></div></div></div>`;
+      <p class="lab" style="margin-top:14px">시험용 도구</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="dvL">레벨 +1</button><button class="btn" id="dvG">금화 +1000</button><button class="btn" id="dvI">희귀 아이템 생성</button><button class="btn" id="dvU">고유 아이템 생성</button><button class="btn" id="dvR">룬 3개</button><button class="btn" id="dvS">소켓 장비</button></div></div></div>`;
     B.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{P.base[b.dataset.st]++;P.sp--;recalc();renderPanel();});
     $('dvL').onclick=()=>{gainExp(EXP[P.lvl+1]-P.exp);renderPanel();};$('dvG').onclick=()=>{P.gold+=1000;renderPanel();};
     $('dvI').onclick=()=>{const it=rollItem(Math.max(P.lvl,mlvl(P.maxFloor||1)),2);if(!place(P.inv,...INV,it))toast('가방이 가득 찼습니다');else toast(it.n+' 생성');};
+    $('dvR').onclick=()=>{for(let i=0;i<3;i++)place(P.inv,...INV,mkRune(RI(0,RUNES.length-1)));toast('룬 3개 생성');};
+    $('dvS').onclick=()=>{const k=pick(['sword','broad','quilt','leather','hood','round']);const it=mkItem(k,0,P.lvl);it.sk=Math.min(BASES[k].w*BASES[k].h,RI(2,3));it.so=[];if(!place(P.inv,...INV,it))toast('가방이 가득 찼습니다');else toast(`소켓 ${it.sk}개 ${it.n} 생성`);};
     $('dvU').onclick=()=>{const u=pick(UNI),it=mkItem(u.b,3,u.lv,u);if(!place(P.inv,...INV,it))toast('가방이 가득 찼습니다');else toast(it.n+' 생성');};
   }else if(k==='skills'){
     $('pT').textContent='기술 · 잿불 투사';
@@ -970,27 +1020,39 @@ function renderPanel(){
     B.innerHTML=h+'</div>';B.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{closePanel();travel(+b.dataset.f,'wp');});
   }
 }
+function cube(sel){
+  const runes=sel.filter(i=>i.b==='rune'),its=sel.filter(i=>i.b!=='rune'),it=its[0],use=l=>l.forEach(x=>rm(P.inv,x));
+  if(!its.length&&runes.length===3&&runes.every(r=>r.rn===runes[0].rn)){if(runes[0].rn>=RUNES.length-1)return toast('가장 높은 룬입니다');
+    use(runes);const n=mkRune(runes[0].rn+1);place(P.inv,...INV,n);toast(n.n+' 완성');sfx('lvl');return;}
+  if(its.length===1&&it.r===1&&!it.sk&&runes.length===3){use(runes);rm(P.inv,it);const n=mkItem(it.b,1,it.il);delete n.sk;delete n.so;place(P.inv,...INV,n);toast(n.n+' (으)로 바뀌었습니다');sfx('lvl');return;}
+  if(its.length===1&&it.r===0&&!it.sk&&SOCKETABLE[BASES[it.b].slot]&&runes.length===2){use(runes);it.sk=RI(1,Math.min(BASES[it.b].w*BASES[it.b].h,4));it.so=[];toast(`소켓 ${it.sk}개를 뚫었습니다`);sfx('lvl');return;}
+  if(its.length===1&&it.so&&it.so.length&&runes.length===1&&runes[0].rn===0){use(runes);stripRunes(it);toast('박힌 룬을 제거했습니다');sfx('equip');return;}
+  toast('맞는 조합법이 없습니다');
+}
 function canLearn(i){const s=SK[i];if(P.sk[i]>=20)return{ok:0,why:'최대 레벨'};if(P.lvl<s.req)return{ok:0,why:`레벨 ${s.req} 필요`};if(s.pre>=0&&!P.sk[s.pre])return{ok:0,why:`${SK[s.pre].n} 1레벨 이상 필요`};return{ok:1};}
 const potPrice=k=>k==='h'?20+P.lvl*4:25+P.lvl*4;
 function buyPot(k){const p=potPrice(k);if(P.pot[k]>=20)return toast('더 들 수 없습니다');if(P.gold<p)return toast('금화가 부족합니다');P.gold-=p;P.pot[k]++;sfx('gold');renderPanel();}
 function gridHTML(list,[gw,gh],c,src){
   let h=`<div class="grid" style="width:${gw*c}px;height:${gh*c}px">`;
-  for(const it of list){const b=BASES[it.b];h+=`<div class="gitem${canEquip(it)?'':' bad'}" data-id="${it.id}" data-src="${src}" style="left:${it.gx*c}px;top:${it.gy*c}px;width:${b.w*c}px;height:${b.h*c}px"><div class="r${it.r}"><img src="${icon(it.b)}" alt="${it.n}"></div></div>`;}
+  for(const it of list){const b=BASES[it.b];h+=`<div class="gitem${canEquip(it)?'':' bad'}${G.panel==='cube'&&G.cubeSel.has(it.id)?' sel':''}" data-id="${it.id}" data-src="${src}" style="left:${it.gx*c}px;top:${it.gy*c}px;width:${b.w*c}px;height:${b.h*c}px"><div class="r${rcls(it)}"><img src="${icon(it)}" alt="${it.n}"></div></div>`;}
   return h+'</div>';
 }
 const DOLL={helm:[4,1,2,2,'투구'],amulet:[6,2,1,1,'목'],weapon:[1,2,2,4,'무기'],armor:[4,3,2,3,'갑옷'],shield:[7,2,2,4,'방패'],ring1:[3,6,1,1,'반지'],belt:[4,6,2,1,'허리'],ring2:[6,6,1,1,'반지'],gloves:[1,6,2,2,'장갑'],boots:[7,6,2,2,'장화']};
 function dollHTML(c){let h='<div class="doll">';for(const s in DOLL){const [x,y,w,hh,lab]=DOLL[s],it=P.eq[s];
-  h+=`<div class="slot${it?' r'+it.r:''}${it&&!canEquip(it)?' bad':''}" style="grid-column:${x}/span ${w};grid-row:${y}/span ${hh}" ${it?`data-id="${it.id}" data-src="eq" data-slot="${s}"`:''}>${it?`<img src="${icon(it.b)}" alt="${it.n}">`:`<em>${lab}</em>`}</div>`;}
+  h+=`<div class="slot${it?' r'+rcls(it):''}${it&&!canEquip(it)?' bad':''}" style="grid-column:${x}/span ${w};grid-row:${y}/span ${hh}" ${it?`data-id="${it.id}" data-src="eq" data-slot="${s}"`:''}>${it?`<img src="${icon(it)}" alt="${it.n}">`:`<em>${lab}</em>`}</div>`;}
   return h+'</div>';}
-function tipHTML(it){const b=BASES[it.b],col=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'][it.r];
-  let h=`<h3 style="color:${col}">${it.n}</h3>${it.r>=2?`<div class="base">${b.n}${it.r===3?' · 고유':' · 희귀'}</div>`:it.r===1?'<div class="base">마법</div>':''}`;
+function tipHTML(it){const b=BASES[it.b],col=it.b==='rune'?'#ffa64a':['var(--c0)','var(--c1)','var(--c2)','var(--c3)'][rcls(it)];
+  if(it.b==='rune'){const r=RUNES[it.rn];return `<h3 style="color:${col}">${it.n}</h3><div class="base">룬 · ${it.rn+1}번째</div><p class="${P.lvl<r.lv?'req':''}">필요 레벨: ${r.lv}</p><div class="mods"><p style="color:var(--dim)">무기</p>${Object.keys(r.w).map(k=>`<p>${MT[k](r.w[k])}</p>`).join('')}<p style="color:var(--dim)">갑옷 · 투구 · 방패</p>${Object.keys(r.a).map(k=>`<p>${MT[k](r.a[k])}</p>`).join('')}</div>`;}
+  let h=`<h3 style="color:${col}">${it.n}</h3>${it.rw?`<div class="base">${b.n} · 룬워드 · '${RW.find(w=>w.n===it.rw).r.map(i=>RUNES[i].n).join('')}'</div>`:it.r>=2?`<div class="base">${b.n}${it.r===3?' · 고유':' · 희귀'}</div>`:it.r===1?'<div class="base">마법</div>':''}`;
   if(b.slot==='weapon'){const [a,c]=dmgOf(it);h+=`<p>${b.two?'양손':'한손'} 피해: ${a}-${c}</p><p style="color:var(--dim)">공격 간격 ${b.spd}초</p>`;}
   if(it.def)h+=`<p>방어력: ${defOf(it)}</p>`;if(b.blk)h+=`<p>막기 확률: ${b.blk}%</p>`;
   if(b.str)h+=`<p class="${P.st.str<b.str?'req':''}">필요 힘: ${b.str}</p>`;if(it.req>1)h+=`<p class="${P.lvl<it.req?'req':''}">필요 레벨: ${it.req}</p>`;
   h+='<div class="mods">'+MORDER.filter(k=>it.m[k]).map(k=>`<p>${MT[k](it.m[k])}</p>`).join('')+'</div>';
+  if(it.sk)h+=`<p style="color:var(--dim)">소켓 ${it.so.length}/${it.sk}${it.so.length?' · '+it.so.map(i=>RUNES[i].n).join(' '):''}</p>`;
   return h;}
 function showTip(it,src,slot){
   const T=$('tip'),k=G.panel;let btn='';
+  if(src==='inv'&&it.b==='rune'&&G.panel==='inv')btn+=`<button class="pri" data-a="sock">소켓에 박기</button>`;
   if(src==='inv'){if(BASES[it.b].slot)btn+=`<button class="pri" data-a="eq" ${canEquip(it)?'':'disabled'}>장착</button>`;
     if(k==='shop')btn+=`<button data-a="sell">판매 · ${itemVal(it)} 금화</button>`;
     if(k==='stash')btn+=`<button data-a="tost">보관함으로</button>`;
@@ -1000,6 +1062,9 @@ function showTip(it,src,slot){
   let cmp='';if(src!=='eq'){const sl=BASES[it.b].slot,cur=sl==='ring'?P.eq.ring1:P.eq[sl];if(cur)cmp=`<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);opacity:.8"><p class="lab">현재 장착</p>${tipHTML(cur)}</div>`;}
   T.innerHTML=tipHTML(it)+`<div class="btns">${btn}<button data-a="x">닫기</button></div>`+cmp;T.hidden=false;
   T.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+    if(a==='sock'){const c=P.inv.map(i=>[i,'가방']).concat(Object.values(P.eq).map(i=>[i,'장착'])).filter(([i])=>i.sk&&i.so.length<i.sk);
+      T.innerHTML=`<h3 style="color:#ffa64a">${it.n} 박을 곳</h3><p style="color:var(--dim)">한 번 박은 룬은 재련함에서 재 룬으로만 뺄 수 있어요 (룬은 사라짐)</p><div class="btns" style="flex-direction:column">${c.length?c.map(([i,w],n)=>`<button data-t="${n}">${i.n} · ${w} · 소켓 ${i.so.length}/${i.sk}</button>`).join(''):'<p>빈 소켓이 있는 장비가 없습니다</p>'}<button data-x="1">취소</button></div>`;
+      T.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{insertRune(it,c[+x.dataset.t][0]);renderPanel();});T.querySelector('[data-x]').onclick=()=>T.hidden=true;return;}
     if(a==='eq')equip(it);else if(a==='uneq')unequip(slot);
     else if(a==='sell'){P.gold+=itemVal(it);rm(P.inv,it);sfx('gold');}
     else if(a==='tost'){const t=P.stash.slice();if(place(t,...STA,it)){P.stash=t;rm(P.inv,it);}else toast('보관함이 가득 찼습니다');}
