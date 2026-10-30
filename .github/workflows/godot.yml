@@ -1,0 +1,64 @@
+name: Build Godot APK
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'godot/**', 'game/img/**', 'tools/ui_hd/**', 'tools/extract_assets.py', '.github/workflows/godot.yml' ]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  GODOT: 4.4.1
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Godot + export templates
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT}-stable_linux.x86_64.zip && mv Godot_v${GODOT}-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT}.stable
+          unzip -q Godot_v${GODOT}-stable_export_templates.tpz
+          mv templates/* ~/.local/share/godot/export_templates/${GODOT}.stable/
+          rm -f *.tpz *.zip
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.4.tres <<EOT
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOT
+          sed -i 's/^ *//' ~/.config/godot/editor_settings-4.4.tres
+          cat ~/.config/godot/editor_settings-4.4.tres
+      - name: Stage assets
+        run: |
+          mkdir -p godot/img
+          cp -r game/img/* godot/img/
+          if [ -d tools/ui_hd ]; then for f in tools/ui_hd/*; do b=$(basename $f); if [ "$b" = icons.png ]; then cp $f godot/img/icons.png; else cp $f godot/img/ui/$b; fi; done; fi
+          python3 tools/extract_assets.py
+          sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/; s/^version\/name=.*/version\/name=\"0.1.${{ github.run_number }}\"/" godot/export_presets.cfg
+      - name: Import
+        run: cd godot && godot --headless --import --path . 2>&1 | grep -E "ERROR|SCRIPT" || true
+      - name: Export
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/app/emberfall.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: emberfall
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: emberfall
+        run: |
+          cd godot && mkdir -p build
+          godot --headless --path . --export-release "Android" build/emberfall-gd.apk 2>&1 | tail -40
+          ls -la build
+          cp build/emberfall-gd.apk ../emberfall-godot-${{ github.run_number }}.apk
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: godot-${{ github.run_number }}
+          name: 엠버폴 고도판 ${{ github.run_number }}
+          body: 고도(Godot) 엔진판 APK입니다. 기존 엠버폴과 따로 설치됩니다. 아래 Assets에서 emberfall-godot-${{ github.run_number }}.apk를 받아 설치하세요.
+          files: emberfall-godot-${{ github.run_number }}.apk
+          make_latest: false

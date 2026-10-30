@@ -1,0 +1,35 @@
+extends Node2D
+## Item / gold / potion lying on the ground (Flare loot atlas) with rarity glow.
+
+var l: Dictionary
+const LOOT_MAP := {"dagger":"dagger","sword":"shortsword","great":"greatsword","axe":"hand_axe","hammer":"war_hammer","armor":"leather_armor","helm":"clothes","shield":"shield",
+	"gloves":"pouch","boots":"boots","belt":"belt","ring":"ring","amulet":"gem","rune":"scroll"}
+
+func _ready() -> void:
+	position.y -= 6   # sort just behind actors standing on the same spot
+
+func _process(_dt: float) -> void:
+	if l.kind == "item" and (l.it.r >= 2 or l.it.b == "rune"): queue_redraw()
+
+func _key() -> String:
+	if l.kind == "gold": return "coins100" if l.amt > 60 else ("coins25" if l.amt > 15 else "coins5")
+	if l.kind == "hp": return "hp_potion"
+	if l.kind == "mp": return "mp_potion"
+	var b: Dictionary = D.BASES[l.it.b]
+	var k: String = LOOT_MAP.get(b.cat, "pouch")
+	if b.cat == "armor": k = "clothes" if l.it.b == "quilt" else ("steel_armor" if (l.it.b == "chain" or l.it.b == "plate") else "leather_armor")
+	if l.it.b == "broad": k = "longsword"
+	if l.it.b == "buckler": k = "buckler"
+	return k
+
+func _draw() -> void:
+	var L: Dictionary = AS.A.loot
+	var f = L.l.get(_key())
+	var o := Vector2(0, 6)
+	if l.kind == "item" and (l.it.r >= 2 or l.it.b == "rune"):
+		var c: Color = G.loot_col(l); c.a = .2
+		draw_set_transform(o, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 16 + sin(G.time*4)*3, c); draw_set_transform(Vector2.ZERO)
+	if f == null:
+		draw_circle(o, 4, G.loot_col(l)); return
+	var s := 1.0 / AS.LOOT_S
+	draw_texture_rect_region(AS.tex(L.img), Rect2(o.x - f[4]*s, o.y - f[5]*s + 4, f[2]*s, f[3]*s), Rect2(f[0], f[1], f[2], f[3]))

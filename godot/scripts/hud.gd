@@ -1,0 +1,491 @@
+extends Control
+## D2-style HUD drawn at native resolution: orbs, statues, stone bar, skill wheel, joystick,
+## context button, minimap/automap, floating text, toasts, title & death screens, waypoint list.
+## Also owns touch / keyboard / gamepad input.
+
+var main
+var font: Font
+var font_b: Font
+var font_num: Font
+var toasts: Array = []
+var mode := "title"            # title | play
+var dead_lost := -1
+var wp_open := false
+var big_map := false
+var label_rects: Array = []
+
+# touch state
+var joy_id := -1
+var joy_o := Vector2.ZERO
+var joy_p := Vector2.ZERO
+var atk_id := -1
+var pad_prev := {}
+var buttons: Array = []         # [{id, c:Vector2, r:float, kind}]
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	font = load("res://fonts/NanumMyeongjo-Bold.ttf")
+	font_b = load("res://fonts/NanumMyeongjo-ExtraBold.ttf")
+	font_num = load("res://fonts/Cinzel.ttf")
+	G.toast_msg.connect(func(t): toasts.append({"t":t,"time":0.0}); if toasts.size() > 4: toasts.pop_front())
+	G.died.connect(func(lost): dead_lost = lost)
+	G.wp_menu.connect(func(): wp_open = true)
+
+func _process(dt: float) -> void:
+	size = get_viewport_rect().size
+	for t in toasts: t.time += dt
+	toasts = toasts.filter(func(t): return t.time < 3.2)
+	queue_redraw()
+
+# ===================== layout =====================
+func L() -> Dictionary:
+	var W := size.x; var H := size.y
+	var orb := 54.0
+	var d := {
+		"orbL": Vector2(orb + 10, H - orb - 6), "orbR": Vector2(W - orb - 10, H - orb - 6), "orbr": orb,
+		"bar": Rect2(orb*2 + 14, H - 46, W - (orb*2 + 14)*2, 46),
+		"atk": Vector2(W - 128, H - 190), "atkr": 40.0,
+		"mini": Rect2(W - 150, 8, 142, 92),
+	}
+	var a: Vector2 = d.atk
+	d.sk = [a + Vector2(-94, 34), a + Vector2(-84, -50), a + Vector2(-14, -96), a + Vector2(62, -84)]
+	var bx: float = d.bar.position.x; var by: float = d.bar.position.y
+	var cx := W / 2.0
+	d.pots = [Vector2(cx - 150, by + 24), Vector2(cx - 110, by + 24)]
+	d.lvl = Vector2(cx - 196, by + 24)
+	d.menu = [Vector2(cx - 40, by + 24), Vector2(cx + 2, by + 24), Vector2(cx + 44, by + 24), Vector2(cx + 86, by + 24)]
+	d.tp = Vector2(cx + 140, by + 24)
+	d.ctx = Vector2(cx, by - 30)
+	return d
+
+# ===================== drawing =====================
+func _str(p: Vector2, s: String, sz: int, col: Color, align := HORIZONTAL_ALIGNMENT_CENTER, f: Font = null, outline := 4) -> void:
+	var fo: Font = f if f else font
+	var w := 2000.0
+	var pos := p
+	if align == HORIZONTAL_ALIGNMENT_CENTER: pos.x -= w/2
+	elif align == HORIZONTAL_ALIGNMENT_RIGHT: pos.x -= w
+	if outline > 0: draw_string_outline(fo, pos, s, align, w, sz, outline, Color(0,0,0,.85))
+	draw_string(fo, pos, s, align, w, sz, col)
+
+func _tex_c(t: Texture2D, c: Vector2, sz: Vector2, col := Color.WHITE) -> void:
+	draw_texture_rect(t, Rect2(c - sz/2, sz), false, col)
+
+func _draw() -> void:
+	if mode == "title": _draw_title(); return
+	if G.area.is_empty(): return
+	_draw_world_text()
+	var l := L()
+	_draw_bar(l)
+	_draw_orb(l.orbL, l.orbr, G.P.life / G.P.st.maxLife, Color(.75, .08, .08), Color(.35, .02, .03), str(ceili(maxf(0, G.P.life))) + " / " + str(G.P.st.maxLife))
+	_draw_orb(l.orbR, l.orbr, G.P.mana / G.P.st.maxMana, Color(.15, .25, .85), Color(.04, .06, .3), str(floori(G.P.mana)) + " / " + str(G.P.st.maxMana))
+	var st := AS.ui("statue_l.png"); var sr := AS.ui("statue_r.png")
+	var sh := 104.0; var sw := sh * st.get_width() / st.get_height()
+	draw_texture_rect(st, Rect2(l.orbL.x + l.orbr - 8, size.y - sh, sw, sh), false)
+	draw_texture_rect(sr, Rect2(l.orbR.x - l.orbr + 8 - sw, size.y - sh, sw, sh), false)
+	_draw_actions(l)
+	_draw_ctx(l)
+	_draw_minimap(l)
+	_draw_toasts()
+	if G.cast_prog >= 0:
+		var r := Rect2(size.x/2 - 90, size.y*.62, 180, 10)
+		draw_rect(r, Color(0,0,0,.7)); draw_rect(Rect2(r.position, Vector2(r.size.x * G.cast_prog, r.size.y)), Color(.45, .55, 1))
+		_str(r.position + Vector2(90, -6), "귀환 주문서", 13, Color("#c8d4ff"))
+	if G.P.has("shr") and G.P.shr != null and G.P.shr.t > 0:
+		var t := ceili(G.P.shr.t)
+		_str(Vector2(14, 40), G.P.shr.n + " " + str(t/60) + ":" + "%02d" % (t % 60), 13, Color("#d8b8ff"), HORIZONTAL_ALIGNMENT_LEFT)
+	if wp_open: _draw_wp()
+	if dead_lost >= 0: _draw_death()
+
+func _draw_title() -> void:
+	var t := AS.ui("title.jpg")
+	var sc := maxf(size.x / t.get_width(), size.y / t.get_height())
+	var ts := Vector2(t.get_width(), t.get_height()) * sc
+	draw_texture_rect(t, Rect2((size - ts)/2, ts), false)
+	draw_rect(Rect2(Vector2.ZERO, size), Color(.02, .01, .01, .55))
+	_str(Vector2(size.x/2, size.y*.36), "엠 버 폴", 64, Color("#e8c890"), HORIZONTAL_ALIGNMENT_CENTER, font_b, 10)
+	_str(Vector2(size.x/2, size.y*.36 + 34), "EMBERFALL", 20, Color("#a08860"), HORIZONTAL_ALIGNMENT_CENTER, font_num, 6)
+	buttons.clear()
+	var y := size.y * .62
+	_btn(Rect2(size.x/2 - 110, y, 220, 42), "새로 시작", "new")
+	if G.has_save(): _btn(Rect2(size.x/2 - 110, y + 54, 220, 42), "이어하기", "cont")
+	_str(Vector2(size.x/2, size.y - 14), "고도 엔진판 1단계 · 핵심 플레이", 12, Color("#8a7a60"))
+
+var _btn_sb: StyleBoxTexture
+func _btn(r: Rect2, label: String, id: String) -> void:
+	if _btn_sb == null:
+		_btn_sb = StyleBoxTexture.new(); _btn_sb.texture = AS.ui("btn.png")
+		_btn_sb.texture_margin_left = 168; _btn_sb.texture_margin_right = 168
+	var s := r.size.y / 192.0
+	draw_set_transform(r.position, 0, Vector2(s, s))
+	draw_style_box(_btn_sb, Rect2(Vector2.ZERO, r.size / s))
+	draw_set_transform(Vector2.ZERO)
+	_str(r.get_center() + Vector2(0, 6), label, int(r.size.y * .42), Color("#e8d8b4"))
+	buttons.append({"id":id, "rect":r})
+
+func _draw_bar(l: Dictionary) -> void:
+	var r: Rect2 = l.bar
+	var st := AS.ui("stone.jpg")
+	var seg := r.size.y * st.get_width() / st.get_height()
+	var x := r.position.x
+	while x < r.end.x:
+		var w := minf(seg, r.end.x - x)
+		draw_texture_rect_region(st, Rect2(x, r.position.y, w, r.size.y), Rect2(0, 0, st.get_width() * w / seg, st.get_height()))
+		x += seg
+	draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 3), Color("#a8864e"))
+	draw_rect(Rect2(r.position.x, r.position.y + 3, r.size.x, 8), Color(0,0,0,.35))
+	var kn := AS.ui("knot.png")
+	_tex_c(kn, Vector2(r.position.x + 6, r.position.y), Vector2(34, 33))
+	_tex_c(kn, Vector2(r.end.x - 6, r.position.y), Vector2(34, 33))
+	# xp sliver
+	var P: Dictionary = G.P
+	var e0: int = D.EXP[P.lvl]; var e1: int = D.EXP[mini(100, P.lvl+1)]
+	var k := clampf(float(P.exp - e0) / maxf(1, e1 - e0), 0, 1)
+	draw_rect(Rect2(r.position.x + 20, r.end.y - 5, r.size.x - 40, 3), Color(0,0,0,.6))
+	draw_rect(Rect2(r.position.x + 20, r.end.y - 5, (r.size.x - 40) * k, 3), Color("#cfa765"))
+	# level ring
+	var ring := AS.ui("ring.png")
+	draw_circle(l.lvl, 17, Color(.05, .03, .02))
+	_tex_c(ring, l.lvl, Vector2(40, 40))
+	_str(l.lvl + Vector2(0, 7), str(P.lvl), 18, Color("#e8c890"), HORIZONTAL_ALIGNMENT_CENTER, font_num)
+	# potions
+	var slot := AS.ui("slot.png")
+	var LT: Dictionary = AS.A.loot
+	for i in 2:
+		var c: Vector2 = l.pots[i]
+		_tex_c(slot, c, Vector2(36, 36))
+		var f = LT.l.get("hp_potion" if i == 0 else "mp_potion")
+		if f != null:
+			var s := 30.0 / maxf(f[2], f[3])
+			draw_texture_rect_region(AS.tex(LT.img), Rect2(c - Vector2(f[2], f[3])*s/2, Vector2(f[2], f[3])*s), Rect2(f[0], f[1], f[2], f[3]))
+		_str(c + Vector2(14, 16), str(P.pot["h" if i == 0 else "m"]), 13, Color("#f0e0c0"), HORIZONTAL_ALIGNMENT_RIGHT, font_num)
+	# menu icons (panels arrive in phase 2)
+	var icons := ["ico_char.png", "ico_inv.png", "ico_skill.png", "ico_quest.png"]
+	for i in 4:
+		_tex_c(slot, l.menu[i], Vector2(38, 38))
+		_tex_c(AS.ui(icons[i]), l.menu[i], Vector2(32, 32), Color(1, 1, 1, .8))
+	_tex_c(slot, l.tp, Vector2(38, 38))
+	var sc = LT.l.get("scroll")
+	if sc != null:
+		var s2 := 30.0 / maxf(sc[2], sc[3])
+		draw_texture_rect_region(AS.tex(LT.img), Rect2(l.tp - Vector2(sc[2], sc[3])*s2/2, Vector2(sc[2], sc[3])*s2), Rect2(sc[0], sc[1], sc[2], sc[3]), Color(.8, .85, 1))
+	_str(l.tp + Vector2(30, 5), str(P.gold) + " 금화", 13, Color("#cfa765"), HORIZONTAL_ALIGNMENT_LEFT)
+
+func _draw_orb(c: Vector2, r: float, frac: float, col: Color, deep: Color, txt: String) -> void:
+	frac = clampf(frac, 0, 1)
+	draw_circle(c, r, Color(.02, .015, .015))
+	# liquid: circle segment below the fill line, darker toward the bottom
+	var rr := r - 3
+	var top := c.y + rr - 2*rr*frac
+	if frac > .005:
+		var s0 := clampf((top - c.y) / rr, -1, 1)
+		var a0 := asin(s0); var a1 := PI - a0
+		var fp := PackedVector2Array(); var fc := PackedColorArray()
+		for i in 41:
+			var a := lerpf(a0, a1, i / 40.0)
+			var p := c + Vector2(cos(a), sin(a)) * rr
+			fp.append(p); fc.append(deep.lerp(col, clampf((c.y + rr - p.y) / (2*rr), 0, 1) * .9 + .1))
+		draw_polygon(fp, fc)
+		var hw := rr * cos(a0)
+		draw_line(Vector2(c.x - hw, top), Vector2(c.x + hw, top), Color(1, 1, 1, .25), 1.5)
+	# glass highlight
+	draw_set_transform(c + Vector2(-r*.25, -r*.45), -.5, Vector2(1, .55))
+	draw_circle(Vector2.ZERO, r*.38, Color(1, 1, 1, .10))
+	draw_set_transform(Vector2.ZERO)
+	_tex_c(AS.ui("ring.png"), c, Vector2(r*2 + 18, r*2 + 18))
+	_str(c + Vector2(0, 5), txt, 13, Color("#f2ecdf"), HORIZONTAL_ALIGNMENT_CENTER, font_num)
+
+func _draw_actions(l: Dictionary) -> void:
+	var ring := AS.ui("ring.png")
+	var a: Vector2 = l.atk
+	draw_circle(a, l.atkr, Color(.06, .045, .04, .9))
+	var stn := AS.ui("slot.png")
+	_tex_c(stn, a, Vector2(l.atkr*1.5, l.atkr*1.5), Color(1, 1, 1, .5))
+	_tex_c(ring, a, Vector2(l.atkr*2 + 16, l.atkr*2 + 16))
+	_str(a + Vector2(0, 7), "공격", 20, Color("#e8dcc0") if atk_id < 0 else Color("#ffd28a"))
+	for i in 4:
+		var c: Vector2 = l.sk[i]
+		var lv := G.sk_lv(i)
+		var ic := AS.ui("sk_" + D.SK[i].img + ".jpg")
+		draw_circle(c, 26, Color.BLACK)
+		draw_texture_rect(ic, Rect2(c - Vector2(24, 24), Vector2(48, 48)), false, Color(1,1,1,1) if lv > 0 else Color(.35,.35,.35,1))
+		if lv > 0 and G.P.mana < D.SK[i].mana: draw_rect(Rect2(c - Vector2(24, 24), Vector2(48, 48)), Color(0, 0, .3, .45))
+		_tex_c(ring, c, Vector2(66, 66))
+		if lv > 0: _str(c + Vector2(0, 38), "Lv" + str(lv), 11, Color("#9ab0ff"), HORIZONTAL_ALIGNMENT_CENTER, font_num, 3)
+
+func _draw_ctx(l: Dictionary) -> void:
+	var c = G.ctx_act
+	if c == null: return
+	var txt: String = c.label
+	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 56
+	var r := Rect2(l.ctx.x - w/2, l.ctx.y - 17, w, 34)
+	_btn(r, "", "ctx")
+	var col := G.loot_col(c.l) if c.type == "loot" else Color("#f0e0c0")
+	_str(r.get_center() + Vector2(0, 6), txt, 15, col)
+	if G.has_meta("pad"): _str(r.get_center() + Vector2(w/2 + 14, 6), "R2", 11, Color("#9ab0ff"), HORIZONTAL_ALIGNMENT_LEFT, font_num)
+
+func _draw_toasts() -> void:
+	var y := 64.0
+	for t in toasts:
+		var a := clampf(3.2 - t.time, 0, 1)
+		_str(Vector2(size.x/2, y), t.t, 16, Color(1, .88, .62, a))
+		y += 24
+
+func _draw_world_text() -> void:
+	var A: Dictionary = G.area; var pl: Dictionary = G.pl
+	label_rects.clear()
+	var sc: float = main.zoom() * size.x / main.phys.x   # world px → hud units
+	# loot labels (D2: items always named on the floor nearby)
+	var ls := []
+	for l in A.loot:
+		if l.kind != "item": continue
+		if Vector2(l.x - pl.x, l.y - pl.y).length() > 11: continue
+		var p: Vector2 = main.to_screen(l.x, l.y)
+		ls.append({"l":l, "p":p + Vector2(0, -18*sc/2.5), "t":G.loot_name(l)})
+	ls.sort_custom(func(a, b): return a.p.y > b.p.y)
+	var placed := []
+	for o in ls:
+		var w: float = font.get_string_size(o.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12
+		var y: float = o.p.y
+		for k in 12:
+			var hit = null
+			for r in placed:
+				if absf(r.y - y) < 18 and absf(r.x - o.p.x) < (r.w + w)/2 + 2: hit = r; break
+			if hit == null: break
+			y = hit.y - 19
+		placed.append({"x":o.p.x, "y":y, "w":w})
+		var rr := Rect2(o.p.x - w/2, y - 9, w, 18)
+		draw_rect(rr, Color(0, 0, 0, .78))
+		_str(Vector2(o.p.x, y + 5), o.t, 12, G.loot_col(o.l), HORIZONTAL_ALIGNMENT_CENTER, font, 0)
+		label_rects.append({"r":rr.grow(4), "l":o.l})
+	for n in A.npcs:
+		if n.n == "": continue
+		var p: Vector2 = main.to_screen(n.x, n.y)
+		_str(p + Vector2(0, -58*sc/2.6), n.n, 12, Color("#e8dcc0"))
+	for f in G.floats:
+		var p: Vector2 = main.to_screen(f.x, f.y)
+		var c: Color = f.col; c.a = 1 - f.t
+		var sz := int((17 if f.big else 13) * (1 + (.12 - f.t)*4 if f.t < .12 else 1.0))
+		_str(p + Vector2(0, -f.t*30 - 14), f.txt, sz, c, HORIZONTAL_ALIGNMENT_CENTER, font_num)
+	for m in A.mons:
+		if m.dead or not m.rank or Vector2(m.x - pl.x, m.y - pl.y).length() > 8: continue
+		var p: Vector2 = main.to_screen(m.x, m.y)
+		_str(p + Vector2(0, -(m.r*48 + 40)*sc/2.6), "투사" if m.rank == 1 else m.name, 11, Color("#8d96ff") if m.rank == 1 else Color("#cfa765"))
+	# boss / target bar (top centre)
+	var t = G.target
+	if t != null and not t.dead:
+		var w := 220.0; var r := Rect2(size.x/2 - w/2, 10, w, 16)
+		draw_rect(r, Color(0, 0, 0, .75)); draw_rect(Rect2(r.position, Vector2(w * maxf(0, t.hp/t.maxhp), 16)), Color("#8a1418"))
+		draw_rect(r, Color("#6a5434"), false, 1.0)
+		var nm: String = t.name
+		if t.rank == 2 and not t.mods.is_empty(): nm += "  ·  " + ", ".join(t.mods)
+		_str(r.get_center() + Vector2(0, 5), nm, 12, Color("#cfa765") if t.rank >= 2 else Color("#e8dcc0"))
+
+func _draw_minimap(l: Dictionary) -> void:
+	var A: Dictionary = G.area; var mp: Dictionary = A.map
+	var r: Rect2 = l.mini
+	if big_map: r = Rect2(size.x*.15, size.y*.08, size.x*.7, size.y*.78)
+	var fr := AS.ui("minimap.png")
+	if big_map: draw_rect(r, Color(.024, .016, .008, .88)); draw_rect(r, Color("#6a5434"), false, 2.0)
+	else: draw_texture_rect(fr, r.grow(4), false)
+	var inner := r.grow(-6)
+	var IW := 32.0; var IH := 16.0
+	var k: float; var ox: float; var oy: float
+	var whole: bool = big_map or A.kind == "town"
+	if whole:
+		k = minf(inner.size.x / ((mp.W + mp.H)*IW), inner.size.y / ((mp.W + mp.H)*IH)) * .98
+		ox = inner.position.x + mp.H*IW*k + (inner.size.x - (mp.W + mp.H)*IW*k)/2
+		oy = inner.position.y + (inner.size.y - (mp.W + mp.H)*IH*k)/2
+	else:
+		k = 2.1 / IW
+		ox = inner.get_center().x - (G.pl.x - G.pl.y)*IW*k
+		oy = inner.get_center().y - (G.pl.x + G.pl.y)*IH*k
+	var P2 := func(x: float, y: float) -> Vector2: return Vector2(ox + (x - y)*IW*k, oy + (x + y)*IH*k)
+	var lim := 100000 if whole else 34
+	var px := int(G.pl.x); var py := int(G.pl.y)
+	var W: int = mp.W; var t: PackedByteArray = mp.t; var ex: PackedByteArray = A.exp
+	var dw := IW*k; var dh := IH*k
+	var fl_pts := PackedVector2Array(); var ed_pts := PackedVector2Array()
+	for y in range(maxi(0, py - lim), mini(mp.H, py + lim)):
+		for x in range(maxi(0, px - lim), mini(W, px + lim)):
+			var i := y*W + x
+			if ex[i] == 0: continue
+			var c: Vector2 = P2.call(x + .5, y + .5)
+			if not inner.has_point(c): continue
+			if t[i] != 0: fl_pts.append(c)
+			else:
+				var e := false
+				for o in [Vector2i(1,0), Vector2i(-1,0), Vector2i(0,1), Vector2i(0,-1)]:
+					var xx: int = x + o.x; var yy: int = y + o.y
+					if xx >= 0 and yy >= 0 and xx < W and yy < mp.H and t[yy*W + xx] != 0: e = true; break
+				if e: ed_pts.append(c)
+	for c in fl_pts: draw_rect(Rect2(c.x - dw/2, c.y - dh/2, dw, dh), Color(.59, .51, .39, .22))
+	for c in ed_pts: draw_rect(Rect2(c.x - dw/2, c.y - dh/2, dw, dh), Color(.84, .75, .55, .8))
+	var dot := func(x: float, y: float, col: Color, rr: float) -> void:
+		var c: Vector2 = P2.call(x, y)
+		if inner.has_point(c): draw_circle(c, rr, col)
+	var seen := func(x: float, y: float) -> bool: return ex[int(y)*W + int(x)] != 0
+	if A.kind != "town":
+		dot.call(mp.entr.x, mp.entr.y, Color("#9ab0ff"), 2.5)
+		if A.wp: dot.call(mp.wpPos.x, mp.wpPos.y, Color("#9ab0ff"), 3)
+		if not A.noExit and seen.call(mp.stairs.x, mp.stairs.y): dot.call(mp.stairs.x, mp.stairs.y, Color("#ffb867"), 3.5)
+		if mp.has("cave") and seen.call(mp.cave.x, mp.cave.y): dot.call(mp.cave.x, mp.cave.y, Color("#ffb867"), 3)
+	for o in A.objs:
+		if o.used or not seen.call(o.x, o.y): continue
+		if o.k == "shrine": dot.call(o.x, o.y, Color("#c8a0ff"), 3)
+		elif o.k == "well": dot.call(o.x, o.y, Color("#6ad0ff"), 3)
+	for m in A.mons:
+		if not m.dead and Vector2(m.x - G.pl.x, m.y - G.pl.y).length() < 8: dot.call(m.x, m.y, Color("#ff4040"), 1.8)
+	var pc: Vector2 = P2.call(G.pl.x, G.pl.y)
+	draw_line(pc - Vector2(4, 0), pc + Vector2(4, 0), Color.WHITE, 1.5); draw_line(pc - Vector2(0, 4), pc + Vector2(0, 4), Color.WHITE, 1.5)
+	if not big_map:
+		_str(Vector2(r.end.x, r.end.y + 22), A.name, 17, Color("#e8dcc0"), HORIZONTAL_ALIGNMENT_RIGHT)
+		var sub: String = A.sub if A.kind == "town" else A.sub + " · 몬스터 레벨 " + str(D.mlvl(A.floor))
+		_str(Vector2(r.end.x, r.end.y + 40), sub, 12, Color("#a89878"), HORIZONTAL_ALIGNMENT_RIGHT)
+
+func _wp_list() -> Array:
+	var lst := [0]
+	for f in G.P.wps: lst.append(int(f))
+	lst.sort()
+	return lst
+
+func _draw_wp() -> void:
+	var lst := _wp_list()
+	var h := 40.0 + lst.size() * 40
+	var r := Rect2(size.x/2 - 160, size.y/2 - h/2, 320, h)
+	draw_rect(r, Color(.05, .035, .025, .96)); draw_rect(r, Color("#6a5434"), false, 2.0)
+	_str(Vector2(r.get_center().x, r.position.y + 26), "길목석", 18, Color("#cfa765"))
+	buttons.clear()
+	for i in lst.size():
+		_btn(Rect2(r.position.x + 20, r.position.y + 40 + i*40, 280, 34), D.area_label(lst[i]), "wp:" + str(lst[i]))
+
+func _draw_death() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(.15, 0, 0, .55))
+	_str(size/2 + Vector2(0, -20), "당신은 쓰러졌습니다", 34, Color("#d8b090"), HORIZONTAL_ALIGNMENT_CENTER, font_b, 8)
+	_str(size/2 + Vector2(0, 16), ("금화 " + str(dead_lost) + "개를 잃었습니다.") if dead_lost > 0 else "야영지로 돌아갑니다.", 15, Color("#c8b8a0"))
+	buttons.clear()
+	_btn(Rect2(size.x/2 - 100, size.y/2 + 40, 200, 40), "야영지에서 부활", "respawn")
+
+# ===================== input =====================
+func _hit_button(p: Vector2) -> String:
+	for b in buttons:
+		if b.rect.has_point(p): return b.id
+	return ""
+
+func _press_ui(id: String) -> void:
+	match id:
+		"new": mode = "play"; G.start(false); G.auto_skills()
+		"cont": mode = "play"; G.start(true); G.auto_skills()
+		"respawn": dead_lost = -1; G.respawn()
+		"ctx": G.interact()
+	if id.begins_with("wp:"):
+		wp_open = false
+		var f := int(id.substr(3))
+		if f != G.area.floor: G.travel(f, "wp")
+
+func _input(ev: InputEvent) -> void:
+	var to_c := func(p: Vector2) -> Vector2: return get_global_transform_with_canvas().affine_inverse() * p
+	if ev is InputEventScreenTouch:
+		var p: Vector2 = to_c.call(ev.position)
+		if ev.pressed: _touch_down(ev.index, p)
+		else: _touch_up(ev.index)
+	elif ev is InputEventScreenDrag:
+		if ev.index == joy_id: joy_p = to_c.call(ev.position)
+	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		var p: Vector2 = to_c.call(ev.position)
+		if ev.pressed: _touch_down(99, p)
+		else: _touch_up(99)
+	elif ev is InputEventMouseMotion and joy_id == 99:
+		joy_p = to_c.call(ev.position)
+	elif ev is InputEventKey and ev.pressed and not ev.echo and mode == "play":
+		match ev.keycode:
+			KEY_1: G.act(0)
+			KEY_2: G.act(1)
+			KEY_3: G.act(2)
+			KEY_4: G.act(3)
+			KEY_Q: G.drink("h")
+			KEY_E: G.drink("m")
+			KEY_F: G.interact()
+			KEY_T: G.town_portal()
+			KEY_M, KEY_TAB: big_map = not big_map
+
+func _touch_down(id: int, p: Vector2) -> void:
+	G.remove_meta("pad") if G.has_meta("pad") else null
+	if mode == "title" or dead_lost >= 0 or wp_open:
+		var b := _hit_button(p)
+		if b != "": _press_ui(b)
+		elif wp_open: wp_open = false
+		return
+	var l := L()
+	if big_map: big_map = false; return
+	if l.mini.grow(6).has_point(p): big_map = true; return
+	if p.distance_to(l.atk) < l.atkr + 8: atk_id = id; return
+	for i in 4:
+		if p.distance_to(l.sk[i]) < 32: G.act(i); return
+	for i in 2:
+		if p.distance_to(l.pots[i]) < 20: G.drink("h" if i == 0 else "m"); return
+	if p.distance_to(l.tp) < 20: G.town_portal(); return
+	for i in 4:
+		if p.distance_to(l.menu[i]) < 20: G.toast("능력치 · 가방 · 기술 · 임무 창은 2단계에서 이어집니다"); return
+	if G.ctx_act != null:
+		var b := _hit_button(p)
+		if b == "ctx": G.interact(); return
+	for lr in label_rects:
+		if lr.r.has_point(p): G.pl.goto = {"x":lr.l.x, "y":lr.l.y, "l":lr.l}; G.pl.chase = null; return
+	if p.x < size.x * .55 and joy_id < 0:
+		joy_id = id; joy_o = p; joy_p = p
+
+func _touch_up(id: int) -> void:
+	if id == joy_id: joy_id = -1
+	if id == atk_id: atk_id = -1
+
+func poll_input() -> void:
+	var jx := 0.0; var jy := 0.0
+	if joy_id >= 0:
+		var v := (joy_p - joy_o) / 56.0
+		if v.length() > 1: v = v.normalized()
+		jx = v.x; jy = v.y
+	# keyboard
+	if mode == "play":
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): jx -= 1
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): jx += 1
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): jy -= 1
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): jy += 1
+	var atk := atk_id >= 0 or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_J)
+	# gamepad (wired / bluetooth — Godot reads Android gamepads natively)
+	var pads := Input.get_connected_joypads()
+	if not pads.is_empty():
+		var d: int = pads[0]
+		var ax := Vector2(Input.get_joy_axis(d, JOY_AXIS_LEFT_X), Input.get_joy_axis(d, JOY_AXIS_LEFT_Y))
+		if ax.length() > .2: jx = ax.x; jy = ax.y; G.set_meta("pad", true)
+		var cur := {}
+		for b in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_START, JOY_BUTTON_BACK]:
+			cur[b] = Input.is_joy_button_pressed(d, b)
+		cur["l2"] = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_LEFT) > .5
+		cur["r2"] = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_RIGHT) > .5
+		var pr := func(k) -> bool: return cur[k] and not pad_prev.get(k, false)
+		for k in cur:
+			if cur[k]: G.set_meta("pad", true)
+		if mode == "title":
+			if pr.call(JOY_BUTTON_A): _press_ui("cont" if G.has_save() else "new")
+		elif dead_lost >= 0:
+			if pr.call(JOY_BUTTON_A): _press_ui("respawn")
+		elif wp_open:
+			if pr.call(JOY_BUTTON_B): wp_open = false
+			if pr.call(JOY_BUTTON_A):
+				var lst := _wp_list(); wp_open = false
+				if lst.size() > 1: G.travel(lst[-1] if G.area.floor != lst[-1] else 0, "wp")
+		else:
+			if cur[JOY_BUTTON_A]: atk = true
+			if pr.call(JOY_BUTTON_X): G.act(0)
+			if pr.call(JOY_BUTTON_Y): G.act(1)
+			if pr.call(JOY_BUTTON_B): G.act(2)
+			if pr.call(JOY_BUTTON_RIGHT_SHOULDER): G.act(3)
+			if pr.call(JOY_BUTTON_LEFT_SHOULDER): G.drink("h")
+			if pr.call("l2"): G.drink("m")
+			if pr.call("r2"): G.interact()
+			if pr.call(JOY_BUTTON_DPAD_DOWN): G.town_portal()
+			if pr.call(JOY_BUTTON_BACK) or pr.call(JOY_BUTTON_DPAD_UP): big_map = not big_map
+		pad_prev = cur
+	G.inp.jx = jx; G.inp.jy = jy; G.inp.atk = atk and mode == "play" and dead_lost < 0

@@ -1,0 +1,252 @@
+extends Node2D
+## World view: builds floor chunks, y-sorted props/walls (streamed per chunk), actor views, lights and FX
+## for the current area. Lives inside a SubViewport; main.gd re-projects the result with the 2.5D shader.
+
+const CH := 16          # chunk size in tiles
+const IW := 32.0
+const IH := 16.0
+
+var A: Dictionary
+var TSd: Dictionary
+var floor_layer: Node2D
+var decal_node: Node2D
+var ysort: Node2D
+var fx_node: Node2D
+var parts_node: Node2D
+var modulate_node: CanvasModulate
+var hero_view: Node2D
+var hero_light: PointLight2D
+var chunks := {}        # Vector2i -> {"floor":Node2D,"props":Node2D,"torches":[], "walls":[]}
+var mon_views := {}     # monster dict id -> view
+var loot_views := {}
+var torches: Array = [] # [wx, wy, h, up, light]
+var dark := .8
+var light_tex: Texture2D
+var cave_glow: Array = []
+
+func _ready() -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(1,1,1,1)); g.set_color(1, Color(1,1,1,0))
+	g.add_point(.5, Color(1,1,1,.8))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g; gt.fill = GradientTexture2D.FILL_RADIAL; gt.fill_from = Vector2(.5,.5); gt.fill_to = Vector2(1,.5)
+	gt.width = 256; gt.height = 256
+	light_tex = gt
+
+func iso(x: float, y: float) -> Vector2: return Vector2((x-y)*IW, (x+y)*IH)
+
+static func hsh(x: int, y: int) -> int:
+	return ((x * 73856093) & 0xFFFFFFFF) ^ ((y * 19349663) & 0xFFFFFFFF)
+
+func _mk_light(p: Vector2, radius_tiles: float, energy: float, col: Color) -> PointLight2D:
+	var l := PointLight2D.new()
+	l.texture = light_tex
+	l.texture_scale = radius_tiles * IW * 1.15 * 2.0 / 256.0
+	l.energy = energy; l.color = col
+	l.position = p; l.scale = Vector2(1, .66)
+	l.blend_mode = Light2D.BLEND_MODE_ADD
+	return l
+
+# ================= build =================
+func build(area: Dictionary) -> void:
+	for c in get_children(): c.queue_free()
+	chunks.clear(); mon_views.clear(); loot_views.clear(); torches.clear(); cave_glow.clear()
+	A = area; TSd = AS.tileset(A.th)
+	dark = D.THEMES[A.th].dark
+	modulate_node = CanvasModulate.new()
+	var k := 1.0 - dark
+	modulate_node.color = Color(k*1.02, k, k*1.05)
+	add_child(modulate_node)
+	floor_layer = Node2D.new(); floor_layer.z_index = -20; add_child(floor_layer)
+	decal_node = preload("res://scripts/decals.gd").new(); decal_node.z_index = -15; add_child(decal_node)
+	ysort = Node2D.new(); ysort.y_sort_enabled = true; add_child(ysort)
+	parts_node = preload("res://scripts/parts.gd").new(); parts_node.z_index = 5; add_child(parts_node)
+	fx_node = preload("res://scripts/fxview.gd").new(); fx_node.z_index = 10
+	var mat := CanvasItemMaterial.new(); mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	fx_node.material = mat; add_child(fx_node)
+	var mp: Dictionary = A.map
+	for cy in range(0, (mp.H + CH - 1) / CH):
+		for cx in range(0, (mp.W + CH - 1) / CH):
+			_build_chunk(Vector2i(cx, cy))
+	# area-level fixed things
+	for n in A.npcs: ysort.add_child(_npc_view(n))
+	for o in A.objs:
+		var v := preload("res://scripts/objview.gd").new(); v.o = o; v.position = iso(o.x, o.y) + Vector2(0, -14 if (o.k == "shrine" or o.k == "well") else 0)
+		ysort.add_child(v)
+		if not o.used and (o.k == "shrine" or o.k == "well"):
+			var l := _mk_light(iso(o.x, o.y), 2.2, .7*dark, Color(.75,.6,1) if o.k == "shrine" else Color(.6,.85,1))
+			add_child(l); v.light = l
+	if A.kind == "town":
+		var TD := [[72,9.5,4.5],[75,6.5,8.5],[96,10.5,7.5],[98,11.5,8.2],[100,16.5,4.5],[101,7.5,13.5],[104,22.5,11.5],[107,22.5,13.5],[97,20.5,6.2],[99,17.5,13.8]]
+		for d in TD:
+			var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd; p.id = d[0]; p.position = iso(d[1], d[2]); ysort.add_child(p)
+		add_child(_mk_light(iso(14, 10.5), 8, .85*dark + .25, Color(1, .78, .55)))
+	else:
+		if not A.noExit: add_child(_mk_light(iso(mp.stairs.x, mp.stairs.y), 2, .5*dark, Color(1,.9,.8)))
+		add_child(_mk_light(iso(mp.entr.x, mp.entr.y), 2, .5*dark, Color(1,.9,.8)))
+		if mp.has("cave"): add_child(_mk_light(iso(mp.cave.x, mp.cave.y), 2, .5*dark, Color(1,.85,.7)))
+		if A.wp: add_child(_mk_light(iso(mp.wpPos.x, mp.wpPos.y) + Vector2(0, -20), 2.2, .6*dark, Color(.7,.8,1)))
+	hero_view = preload("res://scripts/heroview.gd").new(); hero_view.world = self; ysort.add_child(hero_view)
+	hero_light = _mk_light(Vector2.ZERO, D.THEMES[A.th].light, dark * 1.02, Color(1, .96, .9))
+	add_child(hero_light)
+	sync_dynamic()
+
+func _build_chunk(c: Vector2i) -> void:
+	var mp: Dictionary = A.map
+	var fl := preload("res://scripts/floorchunk.gd").new()
+	fl.A = A; fl.TSd = TSd; fl.c0 = c * CH; fl.size = Vector2i(CH, CH)
+	floor_layer.add_child(fl)
+	var props := Node2D.new(); props.y_sort_enabled = true
+	ysort.add_child(props)
+	var info := {"floor":fl, "props":props, "torches":[], "walls":[]}
+	var field: bool = A.th == "field" or A.th == "town"
+	var W: int = mp.W; var H: int = mp.H; var t: PackedByteArray = mp.t
+	var is_wall := func(x: int, y: int) -> bool: return x < 0 or y < 0 or x >= W or y >= H or t[y*W+x] == 0
+	for y in range(c.y*CH, mini(H, (c.y+1)*CH)):
+		for x in range(c.x*CH, mini(W, (c.x+1)*CH)):
+			var tv: int = t[y*W+x]
+			var h := hsh(x, y)
+			if tv != 0:
+				var pid := -1; var sc := 1.0
+				if field and tv == 2: pid = 138
+				elif field and tv == 3: pid = 139
+				elif not field and tv == 3: pid = 284; sc = .42
+				if pid >= 0:
+					var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd; p.id = pid; p.sc = sc; p.position = iso(x+.5, y+.5); props.add_child(p)
+				elif tv == 4:
+					var p := preload("res://scripts/prop.gd").new(); p.cave = true; p.position = iso(x+.5, y+.5); props.add_child(p)
+				elif tv == 1 and A.kind != "town":
+					var did := _deco(x, y, h)
+					if did >= 0:
+						var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd; p.id = did; p.position = iso(x+.5, y+.5) + Vector2(0, -.8); props.add_child(p)
+				continue
+			var adj := false
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					if not is_wall.call(x+dx, y+dy): adj = true
+			if not adj: continue
+			var wid := _wall_id(not is_wall.call(x, y+1), not is_wall.call(x+1, y), not is_wall.call(x+1, y+1), h)
+			if wid == 0: continue
+			var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd; p.id = wid; p.position = iso(x+.5, y+.5); p.tx = x; p.ty = y
+			props.add_child(p); info.walls.append(p)
+			if wid == 102 or wid == 103:
+				var tw := Vector2(x+1.15, y+.5) if wid == 102 else Vector2(x+.5, y+1.15)
+				var l := _mk_light(iso(tw.x, tw.y) + Vector2(0, -62), 2.6, .85*dark + .15, Color(1, .62, .3))
+				props.add_child(l)
+				var tr := [tw.x, tw.y, h, 62, l]
+				info.torches.append(tr); torches.append(tr)
+	chunks[c] = info
+
+func _wall_id(fs: bool, fe: bool, fse: bool, h: int) -> int:
+	if A.th == "field" or A.th == "town":
+		if fs and fe: return 56 if h % 2 else 60
+		if fs: return 48 if h % 2 else 52
+		if fe: return 49 if h % 2 else 53
+		if fse: return 56 if h % 2 else 60
+		return 0
+	if fs and fe: return 73
+	if fs:
+		if h % 11 == 0: return [97,99,101,105,107,109][(h >> 4) % 6]
+		if h % 9 == 0: return 103
+		return 65 if h % 2 else 69
+	if fe:
+		if h % 11 == 0: return [96,98,100,104,106,108][(h >> 4) % 6]
+		if h % 9 == 0: return 102
+		return 64 if h % 2 else 68
+	if fse: return 77
+	return 66 if h % 2 else 67
+
+const DECO := {"dungeon":{"common":[176,177,178,179,180,181],"edge":[146,147,162,163,144,145,160,161,182,183,151],"rare":[128,129,194,197,199]},
+	"grass":{"common":[112,113,114,115,120,121,122,123,124,125,126,127],"edge":[128,129,130,131,136,137,116,117,118,119],"rare":[132,133,134,135]}}
+func _deco(x: int, y: int, h: int) -> int:
+	var set_: Dictionary = DECO.grass if A.th == "field" else DECO.dungeon
+	var mp: Dictionary = A.map; var W: int = mp.W
+	if A.floor == D.RAVEN and h % 9 == 0: return [140,141,142,143][(h >> 3) % 4]
+	var near: bool = mp.t[(y-1)*W+x] == 0 or mp.t[y*W+x-1] == 0
+	if near and h % 13 == 0: return set_.edge[(h >> 5) % set_.edge.size()]
+	if h % 23 == 0: return set_.common[(h >> 4) % set_.common.size()]
+	if near and h % 97 == 5: return set_.rare[(h >> 6) % set_.rare.size()]
+	return -1
+
+func _npc_view(n: Dictionary) -> Node2D:
+	var v := preload("res://scripts/npcview.gd").new(); v.n = n; v.position = iso(n.x, n.y)
+	if n.k == "fire":
+		var l := _mk_light(Vector2.ZERO, 4, .5, Color(1, .6, .3)); v.add_child(l); v.light = l
+	return v
+
+# ================= per frame =================
+var _vis_rect := Rect2()
+func _process(_dt: float) -> void:
+	if A.is_empty() or G.area != A: return
+	sync_dynamic()
+	var pp := iso(G.pl.x, G.pl.y)
+	hero_light.position = pp + Vector2(0, -18)
+	# stream chunks: only chunks near the camera are visible (keeps y-sort and lights cheap on huge maps)
+	var cam: Vector2 = G.cam
+	var cc := Vector2i(int(cam.x) / CH, int(cam.y) / CH)
+	for key in chunks:
+		var vis: bool = absi(key.x - cc.x) <= 2 and absi(key.y - cc.y) <= 2
+		var ch: Dictionary = chunks[key]
+		if ch.props.visible != vis: ch.props.visible = vis
+		if ch.floor.visible != vis: ch.floor.visible = vis
+	# torch flicker
+	for tr in torches:
+		var l: PointLight2D = tr[4]
+		if l.is_visible_in_tree(): l.energy = (.85*dark + .15) * (1.0 + .08*sin(G.time*9 + tr[2]))
+	# fade walls in front of the hero
+	var pd: float = G.pl.x + G.pl.y; var pdx: float = G.pl.x - G.pl.y
+	var pc := Vector2i(int(G.pl.x) / CH, int(G.pl.y) / CH)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var ch = chunks.get(pc + Vector2i(dx, dy))
+			if ch == null: continue
+			for w in ch.walls:
+				var dd: float = w.tx + w.ty + 1
+				var fade := dd > pd and dd - pd < 7 and absf((w.tx - w.ty) - pdx) < 3.6
+				var a := .3 if fade else 1.0
+				if w.modulate.a != a: w.modulate.a = a
+
+func sync_dynamic() -> void:
+	# monsters
+	var alive := {}
+	for m in A.mons:
+		if not m.has("vid"): m.vid = randi()
+		var id: int = m.vid
+		alive[id] = true
+		if not mon_views.has(id):
+			var v := preload("res://scripts/monview.gd").new(); v.m = m; v.world = self
+			ysort.add_child(v); mon_views[id] = v
+	for id in mon_views.keys():
+		if not alive.has(id): mon_views[id].queue_free(); mon_views.erase(id)
+	# loot
+	var la := {}
+	for l in A.loot:
+		if not l.has("vid"): l.vid = randi()
+		la[l.vid] = true
+		if not loot_views.has(l.vid):
+			var v := preload("res://scripts/lootview.gd").new(); v.l = l; v.position = iso(l.x, l.y)
+			ysort.add_child(v); loot_views[l.vid] = v
+	for id in loot_views.keys():
+		if not la.has(id): loot_views[id].queue_free(); loot_views.erase(id)
+
+## nearest light for projected shadows: returns [dir(Vector2 screen), len, warm]
+func light_at(wx: float, wy: float, is_self: bool) -> Array:
+	var best = null; var bd := 6.0
+	var cc := Vector2i(int(wx) / CH, int(wy) / CH)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var ch = chunks.get(cc + Vector2i(dx, dy))
+			if ch == null: continue
+			for t in ch.torches:
+				var d := Vector2(t[0]-wx, t[1]-wy).length()
+				if d < bd: bd = d; best = t
+	var lp: Vector2; var warm := 0.0
+	if A.kind == "town":
+		var d := Vector2(14-wx, 10.5-wy).length()
+		if d < 9 and d < bd: bd = d; best = [14.0, 10.5]
+	if best != null: lp = Vector2(best[0], best[1]); warm = clampf(1.2 - bd/4.5, 0, 1)
+	elif not is_self: lp = Vector2(G.pl.x, G.pl.y); bd = lp.distance_to(Vector2(wx, wy))
+	else: return [Vector2(-.5, -.86), .55, 0.0]
+	var dv := iso(wx, wy) - iso(lp.x, lp.y)
+	if dv.length() < 2: return [Vector2(-.5, -.86), .3, warm]
+	return [dv.normalized(), clampf(.35 + bd*.12, .4, 1.1), warm]

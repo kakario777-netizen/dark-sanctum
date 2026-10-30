@@ -215,13 +215,13 @@ body{font-family:var(--serif)}
 @keyframes flick{0%,100%{opacity:1}47%{opacity:.92}50%{opacity:1}73%{opacity:.95}}
 
 /* ---------- UI skin from Flare menus art (CC-BY-SA 3.0) ---------- */
-.pbox{border:22px solid transparent!important;border-image:url(img/ui/panel.png) 64 fill / 22px stretch!important;background:none!important;border-radius:0!important;box-shadow:0 12px 40px #000!important}
+.pbox{border:22px solid transparent!important;border-image:url(img/ui/panel.png) 256 fill / 22px stretch!important;background:none!important;border-radius:0!important;box-shadow:0 12px 40px #000!important}
 .ph{background:linear-gradient(90deg,transparent,rgba(168,134,78,.5),transparent) bottom/100% 1px no-repeat!important;border:none!important;margin:-12px -6px 6px;padding:2px 8px 8px!important;min-height:40px}
 .ph h2{color:#e2c070!important;text-shadow:0 2px 3px #000,0 0 10px #000}
 #pX{width:44px!important;height:34px!important;padding:0!important;font-size:0!important;background:url(img/ui/x.png) center/contain no-repeat!important;border:none!important;box-shadow:none!important;border-image:none!important}
 #pX:hover,#pX:focus{background-image:url(img/ui/x_hi.png)!important}
 .btn,.mb,#tip .btns button,.wp button,#ctx{background:none!important;border-style:solid!important;border-color:transparent!important;border-width:0 14px!important;border-radius:0!important;
-  border-image:url(img/ui/btn.png) 0 42 fill / 0 14px stretch!important;box-shadow:none!important;color:#e8d8b4!important;text-shadow:0 1px 2px #000,0 0 6px #000}
+  border-image:url(img/ui/btn.png) 0 168 fill / 0 14px stretch!important;box-shadow:none!important;color:#e8d8b4!important;text-shadow:0 1px 2px #000,0 0 6px #000}
 .btn:active,.mb:active,#tip .btns button:active,#ctx:active{border-image-source:url(img/ui/btn_dn.png)!important}
 .btn.pri,#tip .btns .pri{border-image-source:url(img/ui/btn_hi.png)!important;color:#ffe0a0!important}
 .btn:disabled,#tip .btns button:disabled{border-image-source:url(img/ui/btn_dis.png)!important;opacity:.7}
@@ -232,7 +232,7 @@ body{font-family:var(--serif)}
 .slot em{color:#7a6a52!important;text-shadow:0 1px 2px #000}
 .gitem div{background:rgba(0,0,0,.28)!important}
 .gitem.sel div{box-shadow:inset 0 0 0 2px #ffd27a,0 0 10px #e2732c!important}
-#tip{border:20px solid transparent!important;border-image:url(img/ui/tip.png) 40 fill / 20px stretch!important;background:none!important;padding:4px 6px!important}
+#tip{border:20px solid transparent!important;border-image:url(img/ui/tip.png) 160 fill / 20px stretch!important;background:none!important;padding:4px 6px!important}
 .skill{background:rgba(0,0,0,.45) url(img/ui/slot.png) center/64px!important;border:1px solid #5a4630!important;box-shadow:inset 0 0 14px #000}
 .skill .ic{background:#0c0806 url(img/ui/ring.png) center/100% no-repeat!important;border:none!important}
 #bar .stone{background:#120e0b url(img/ui/stone.jpg) center/auto 100% repeat-x!important;border-top:3px solid #a8864e!important;box-shadow:inset 0 2px 0 #3a2c1a,inset 0 8px 16px #000c,0 -2px 0 #2a1e12,0 -6px 14px #000a!important}
@@ -332,7 +332,7 @@ body{font-family:var(--serif)}
 <div class="over" id="title">
   <div>
     <div class="eng">EMBERFALL</div><h1>엠버폴</h1>
-    <div class="sub">재가 내리는 땅 · v0.13</div>
+    <div class="sub">재가 내리는 땅 · v0.14</div>
     <div class="btns"><button class="btn pri" id="tCont" hidden>이어하기</button><button class="btn" id="tNew">새로 시작</button></div>
     <div id="padHelp">게임패드 · 왼쪽 스틱 이동 · A 공격 · X/Y/B/RB 기술 · LB/LT 물약 · RT 상호작용<br>START 가방 · SELECT 능력치 · ↑ 기술 · ← 임무 · ↓ 귀환 · 창 안에서는 방향키로 고르고 A 선택, B 닫기</div>
     <div class="hint" style="margin-top:8px">그래픽: Flare 프로젝트 아트 (CC-BY-SA 3.0, flarerpg.org) 기반 · 자세한 제작자는 저장소의 img/CREDITS.txt</div>
@@ -1436,11 +1436,13 @@ const TOWN_DECO=[[72,9.5,4.5],[75,6.5,8.5],[96,10.5,7.5],[98,11.5,8.2],[100,16.5
 
 /* automap (isometric, D-style overlay in corner) */
 const mini=$('mini'),mc=mini.getContext('2d');
-mini.addEventListener('click',()=>{G.bigMap=!G.bigMap;mini.classList.toggle('big',G.bigMap);if(G.bigMap){mini.width=Math.round(innerWidth*.7*2);mini.height=Math.round(innerHeight*.78*2);}else{mini.width=264;mini.height=168;}drawMini();});
+let MU=1;function sizeMini(){const md=Math.min(3.5,devicePixelRatio||1);MU=md/2;const r=mini.getBoundingClientRect();mini.width=Math.max(64,Math.round(r.width*md));mini.height=Math.max(48,Math.round(r.height*md));}
+mini.addEventListener('click',()=>{G.bigMap=!G.bigMap;mini.classList.toggle('big',G.bigMap);sizeMini();drawMini();});
+addEventListener('resize',()=>setTimeout(()=>{sizeMini();if(G.area)drawMini();},60));setTimeout(sizeMini,0);
 function drawMini(){
   const A=G.area,mp=A.map,cw=mini.width,ch=mini.height;mc.setTransform(1,0,0,1,0,0);mc.clearRect(0,0,cw,ch);
   let k,ox,oy;if(G.bigMap||A.kind==='town'){k=Math.min(cw/((mp.W+mp.H)*IW),ch/((mp.W+mp.H)*IH))*.98;ox=mp.H*IW*k+(cw-(mp.W+mp.H)*IW*k)/2;oy=(ch-(mp.W+mp.H)*IH*k)/2;}
-  else{k=4.2/IW;ox=cw/2-(pl.x-pl.y)*IW*k;oy=ch/2-(pl.x+pl.y)*IH*k;}
+  else{k=4.2*MU/IW;ox=cw/2-(pl.x-pl.y)*IW*k;oy=ch/2-(pl.x+pl.y)*IH*k;}
   const P2=(x,y)=>[ox+(x-y)*IW*k,oy+(x+y)*IH*k];
   mc.setTransform(IW*k,IH*k,-IW*k,IH*k,ox,oy);
   const lim=G.bigMap||A.kind==='town'?1e9:40,px0=Math.floor(pl.x),py0=Math.floor(pl.y);
@@ -1448,12 +1450,12 @@ function drawMini(){
     if(t){mc.fillStyle='rgba(150,130,100,.28)';mc.fillRect(x,y,1.05,1.05);}
     else{let e=0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<mp.W&&yy<mp.H&&mp.t[yy*mp.W+xx])e=1;}if(e){mc.fillStyle='rgba(214,190,140,.75)';mc.fillRect(x,y,1,1);}}}
   mc.setTransform(1,0,0,1,0,0);
-  const dot=(x,y,c,r)=>{const [a,b]=P2(x,y);mc.fillStyle=c;mc.beginPath();mc.arc(a,b,r,0,7);mc.fill();};
+  const dot=(x,y,c,r)=>{const [a,b]=P2(x,y);mc.fillStyle=c;mc.beginPath();mc.arc(a,b,r*MU,0,7);mc.fill();};
   if(A.kind!=='town'){dot(mp.entr.x,mp.entr.y,'#9ab0ff',2.5);if(A.wp)dot(mp.wpPos.x,mp.wpPos.y,'#9ab0ff',3);const st=mp.stairs;if(!A.noExit&&A.exp[Math.floor(st.y)*mp.W+Math.floor(st.x)])dot(st.x,st.y,'#ffb867',3.5);if(mp.cave&&A.exp[Math.floor(mp.cave.y)*mp.W+Math.floor(mp.cave.x)])dot(mp.cave.x,mp.cave.y,'#ffb867',3);}
   if(A.objs)for(const o of A.objs){if(o.k==='shrine'&&!o.used&&A.exp[Math.floor(o.y)*mp.W+Math.floor(o.x)])dot(o.x,o.y,'#c8a0ff',3);if(o.k==='well'&&!o.used&&A.exp[Math.floor(o.y)*mp.W+Math.floor(o.x)])dot(o.x,o.y,'#6ad0ff',3);}
   for(const m of A.mons)if(!m.dead&&dist(m,pl)<8)dot(m.x,m.y,'#ff4040',1.8);
   if(G.merc&&!G.merc.dead)dot(G.merc.x,G.merc.y,'#7ad07a',2);
-  {const [a,b]=P2(pl.x,pl.y);mc.strokeStyle='#fff';mc.lineWidth=1.5;mc.beginPath();mc.moveTo(a-4,b);mc.lineTo(a+4,b);mc.moveTo(a,b-4);mc.lineTo(a,b+4);mc.stroke();}
+  {const [a,b]=P2(pl.x,pl.y);const u=4*MU;mc.strokeStyle='#fff';mc.lineWidth=1.5*MU;mc.beginPath();mc.moveTo(a-u,b);mc.lineTo(a+u,b);mc.moveTo(a,b-u);mc.lineTo(a,b+u);mc.stroke();}
 }
 
 /* ===================== HUD ===================== */
