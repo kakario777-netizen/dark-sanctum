@@ -1,0 +1,45 @@
+name: Build APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Bundle game into app
+        run: |
+          mkdir -p app/src/main/assets
+          {
+            echo '<!doctype html><html lang="ko"><head><meta charset="utf-8">'
+            echo '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
+            echo '</head><body>'
+            cat game/index.html
+            echo '</body></html>'
+          } > app/src/main/assets/index.html
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+      - name: Rename
+        run: cp app/build/outputs/apk/debug/app-debug.apk emberfall-${{ github.run_number }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emberfall-apk
+          path: emberfall-${{ github.run_number }}.apk
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: 엠버폴 빌드 ${{ github.run_number }}
+          body: 최신 APK입니다. 아래 Assets에서 emberfall-${{ github.run_number }}.apk를 받아 설치하세요.
+          files: emberfall-${{ github.run_number }}.apk
+          make_latest: true
