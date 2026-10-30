@@ -5,8 +5,11 @@ import sys, os, json, re
 from PIL import Image
 SRC = sys.argv[1]; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'game', 'img'); os.makedirs(OUT, exist_ok=True)
-SPR_SCALE = 0.6   # flare art is 3x of our 64x32 tile; keep 1.8x of world px
-TILE_SCALE = 0.75 # tiles kept at 2.25x of world px
+SPR_SCALE = 0.9   # flare art is 3x of our 64x32 tile; keep 2.7x of world px (sharp on QHD phones)
+TILE_SCALE = 1.0  # tiles kept at native 3x of world px
+LOOT_SCALE = 0.75
+MAXH = 4096       # GPU-safe page height
+EXT = '.webp'
 _imgs = {}
 def load(p):
     if p not in _imgs: _imgs[p] = Image.open(os.path.join(SRC, p)).convert('RGBA')
@@ -40,15 +43,22 @@ class Packer:
     def add(self, key, im): self.items.append((key, im))
     def pack(self, name):
         items = sorted(self.items, key=lambda t: -t[1].size[1])
-        x = y = rowh = 0; pos = {}
+        x = y = rowh = 0; pos = {}; page = 0; pages = [[]]; dims = []
         for key, im in items:
             w, h = im.size
             if x + w > self.maxw: x = 0; y += rowh + 1; rowh = 0
-            pos[key] = (x, y, w, h); x += w + 1; rowh = max(rowh, h)
-        H = y + rowh + 1; W = self.maxw if y else x
-        sheet = Image.new('RGBA', (max(W, 1), max(H, 1)), (0, 0, 0, 0))
-        for key, im in items: sheet.paste(im, pos[key][:2])
-        sheet.save(os.path.join(OUT, name + '.png'), optimize=True)
+            if y + h > MAXH:
+                dims.append((self.maxw, y)); page += 1; pages.append([]); x = y = rowh = 0
+            pos[key] = (x, y, w, h, page); pages[page].append((key, im)); x += w + 1; rowh = max(rowh, h)
+        dims.append((self.maxw if (y or page) else x, y + rowh + 1))
+        urls = []
+        for pi, its in enumerate(pages):
+            W, H = dims[pi]; sheet = Image.new('RGBA', (max(W, 1), max(H, 1)), (0, 0, 0, 0))
+            for key, im in its: sheet.paste(im, pos[key][:2])
+            fn = name + ('' if pi == 0 else '_%d' % pi) + EXT
+            sheet.save(os.path.join(OUT, fn), quality=90, method=5) if EXT == '.webp' else sheet.save(os.path.join(OUT, fn), optimize=True)
+            urls.append('img/' + fn)
+        self.urls = urls if len(urls) > 1 else urls[0]
         return pos
 
 def sprite(name, path, want, scale=SPR_SCALE, last_only=False):
@@ -73,8 +83,8 @@ def sprite(name, path, want, scale=SPR_SCALE, last_only=False):
         meta[an] = {'n': a['n'], 'd': a['d'], 't': a['t'], 'f': fr}
     pos = pk.pack(name)
     for an in meta:
-        meta[an]['f'] = [[list(pos[k]) + [ox, oy] for (k, ox, oy) in row] for row in meta[an]['f']]
-    return {'img': 'img/' + name + '.png', 'a': meta}
+        meta[an]['f'] = [[list(pos[k][:4]) + [ox, oy, pos[k][4]] for (k, ox, oy) in row] for row in meta[an]['f']]
+    return {'img': pk.urls, 'a': meta}
 
 def tiles(name, defs, ids, scale=TILE_SCALE):
     T = {}; img = None
@@ -89,17 +99,17 @@ def tiles(name, defs, ids, scale=TILE_SCALE):
         c = load(img).crop((x, y, x + w, y + h)).resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
         pk.add(i, c); meta[i] = (round(ox * scale, 1), round(oy * scale, 1))
     pos = pk.pack(name)
-    return {'img': 'img/' + name + '.png', 't': {str(i): list(pos[i]) + list(meta[i]) for i in ids}}
+    return {'img': pk.urls, 't': {str(i): list(pos[i][:4]) + list(meta[i]) + [pos[i][4]] for i in ids}}
 
 def loot(names):
     pk = Packer(1024); meta = {}
     for n in names:
         a = parse_anim('animations/loot/%s.txt' % n, ['power'])['power']
         f = a['frames'][(a['n'] - 1, 0)]; img, x, y, w, h, ox, oy = f
-        c = load(img).crop((x, y, x + w, y + h)); c = c.resize((max(1, round(w * .5)), max(1, round(h * .5))), Image.LANCZOS)
-        pk.add(n, c); meta[n] = (round(ox * .5, 1), round(oy * .5, 1))
+        c = load(img).crop((x, y, x + w, y + h)); c = c.resize((max(1, round(w * LOOT_SCALE)), max(1, round(h * LOOT_SCALE))), Image.LANCZOS)
+        pk.add(n, c); meta[n] = (round(ox * LOOT_SCALE, 1), round(oy * LOOT_SCALE, 1))
     pos = pk.pack('loot')
-    return {'img': 'img/loot.png', 'l': {n: list(pos[n]) + list(meta[n]) for n in names}}
+    return {'img': pk.urls, 'l': {n: list(pos[n][:4]) + list(meta[n]) for n in names}}
 
 MON_ANIMS = ['stance', 'run', 'swing', 'shoot', 'cast', 'hit', 'die']
 A = {'spr': {}, 'hero': {}, 'heroF': {}}
@@ -184,7 +194,7 @@ for k, n in SKI.items():
 # ---------------- spell effects (Flare powers) ----------------
 FX = {}
 for n in ['cleave', 'quake', 'blast', 'fireball', 'shield_orange', 'heal', 'runes_orange', 'spark_red', 'spark_orange', 'plasmaball', 'thunderstrike', 'sparkle', 'dark_mist']:
-    FX[n] = sprite('fx_' + n, 'animations/powers/%s.txt' % n, ['power'], scale=0.6)
+    FX[n] = sprite('fx_' + n, 'animations/powers/%s.txt' % n, ['power'], scale=SPR_SCALE)
 # ---------------- HUD statues from the dungeon tileset ----------------
 TD = {}; timg = None
 for line in open(os.path.join(SRC, 'tilesetdefs', 'tileset_dungeon.txt')):
