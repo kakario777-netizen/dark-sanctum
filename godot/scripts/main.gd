@@ -83,6 +83,7 @@ func _enter_tree() -> void:
 		_shot[kv[0]] = kv[1] if kv.size() > 1 else "1"
 
 func _physics_process(_dt: float) -> void:
+	_bot_step()
 	if _shot.is_empty() or not _shot.has("shot"): return
 	_frames += 1
 	if _frames == 3:
@@ -101,3 +102,29 @@ func _physics_process(_dt: float) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(_shot.shot)
 		get_tree().quit()
+
+# ---------- soak test bot: godot --headless -- --bot=4000 ----------
+var _bot := 0
+func _bot_step() -> void:
+	if not _shot.has("bot"): return
+	_bot += 1
+	if _bot == 2:
+		hud.mode = "play"; G.start(false); G.P.lvl = 12; G.P.kp = 12; G.auto_skills(); G.P.life = G.P.st.maxLife
+		G.travel(1, "entrance")
+	if _bot < 3: return
+	if G.pl.dead: hud.dead_lost = -1; G.respawn(); G.travel(1, "entrance"); return
+	G.P.life = maxf(G.P.life, G.P.st.maxLife * .5)
+	var tgt = G.nearest_mon(400)
+	if tgt != null and G._d(tgt, G.pl) > 2.5 and G.free_at(tgt.x + .8, tgt.y, G.pl.r):
+		G.pl.x = tgt.x + .8; G.pl.y = tgt.y
+	var goal := Vector2(G.area.map.stairs) if tgt == null else Vector2(tgt.x, tgt.y)
+	var dv := goal - Vector2(G.pl.x, G.pl.y)
+	var sv := D.iso(dv.x, dv.y).normalized()
+	G.inp.jx = sv.x if dv.length() > 1.2 else 0.0; G.inp.jy = sv.y if dv.length() > 1.2 else 0.0
+	if tgt != null and dv.length() < 3: G.act("atk")
+	if _bot % 90 == 0: G.act(randi() % 4)
+	if _bot % 40 == 0 and G.ctx_act != null and G.ctx_act.type in ["loot", "obj"]: G.interact()
+	if _bot % 400 == 0: G.drink("h"); G.P.mana = G.P.st.maxMana
+	if _bot % 1500 == 0 and G.area.kind != "town": G.travel(G.area.floor + 1, "entrance")
+	if _bot % 500 == 0: print("bot ", _bot, " floor ", G.area.floor, " lvl ", G.P.lvl, " mons ", G.area.mons.size(), " loot ", G.area.loot.size(), " inv ", G.P.inv.size())
+	if _bot >= int(_shot.bot): get_tree().quit()
