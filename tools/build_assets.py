@@ -207,3 +207,12 @@ A['fx'] = FX
 js = json.dumps(A, separators=(',', ':'))
 s = open(idx).read(); s = re.sub(r'/\*ASSETS_BEGIN\*/.*?/\*ASSETS_END\*/', lambda m: '/*ASSETS_BEGIN*/const ASSETS=' + js + ';/*ASSETS_END*/', s, flags=re.S); open(idx, 'w').write(s)
 print('fx + skill icons done', len(FX))
+
+# ---- HD overrides: Real-ESRGAN x4 upscaled UI/icon art (tools/ui_hd), so phone QHD screens stay crisp ----
+HD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ui_hd')
+if os.path.isdir(HD):
+    import shutil
+    for f in os.listdir(HD):
+        dst = os.path.join(OUT, 'icons.png') if f == 'icons.png' else os.path.join(UI, f)
+        shutil.copy(os.path.join(HD, f), dst)
+    print('hd overrides', len(os.listdir(HD)))
