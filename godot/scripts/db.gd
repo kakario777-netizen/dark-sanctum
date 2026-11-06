@@ -1,0 +1,667 @@
+extends Node
+## 디아2(D2R) 데이터 엔진 — 오토로드 이름 DB
+## data/d2/*.json (tools/d2_import.py가 만든 원본 테이블)을 그대로 읽어 디아2 규칙대로 계산한다.
+## - 몬스터 수치(monstats × monlvl, 난이도별)
+## - 트레저 클래스 드랍(picks/nodrop/재귀/자동 weapN·armoN/레벨 업그레이드)
+## - 품질 판정(itemratio + 매직 찾기 체감), 매직·레어 접사, 유니크·세트 선택, 능력치 굴림
+## - 이름: 엠버폴 이름표(data/names_ember.json) / 디아2 스킨 모드(D2R 한국어 문자열)
+
+const DIR := "res://data/d2/"
+var _t := {}
+var _ix := {}
+var SK: Dictionary = {}       # D2R 한국어 문자열
+var SE: Dictionary = {}       # 영어 문자열
+var EM: Dictionary = {}       # 엠버폴 이름표
+var skin := false             # 디아2 스킨 플레이 모드 (개인 소장용)
+
+const DIFF_SUF := ["", "(N)", "(H)"]
+const DIFF_NAME := ["노말", "나이트메어", "헬"]
+const CLASSES := ["bar", "ama", "sor", "nec", "pal", "dru", "ass", "war"]
+const CLASS_ROW := {"bar":"Barbarian","ama":"Amazon","sor":"Sorceress","nec":"Necromancer","pal":"Paladin","dru":"Druid","ass":"Assassin","war":"Warlock"}
+
+func _ready() -> void:
+	SK = _json("str_kor")
+	SE = _json("str_eng")
+	var f := FileAccess.open("res://data/names_ember.json", FileAccess.READ)
+	if f: EM = JSON.parse_string(f.get_as_text())
+
+func _json(n: String):
+	var f := FileAccess.open(DIR + n + ".json", FileAccess.READ)
+	if f == null:
+		push_error("D2 데이터 없음: " + n); return []
+	return JSON.parse_string(f.get_as_text())
+
+## 테이블 (행 배열)
+func tab(n: String) -> Array:
+	if not _t.has(n): _t[n] = _json(n)
+	return _t[n]
+
+## 키 컬럼으로 색인한 테이블
+func idx(n: String, key: String) -> Dictionary:
+	var k := n + "|" + key
+	if not _ix.has(k):
+		var d := {}
+		for r in tab(n):
+			if r.has(key):
+				var kv = _nk(r[key])
+				if not d.has(kv): d[kv] = r
+		_ix[k] = d
+	return _ix[k]
+
+func row(n: String, key: String, v) -> Dictionary:
+	return idx(n, key).get(_nk(v), {})
+
+## JSON 숫자는 float로 읽히므로 정수 키는 int로 통일
+func _nk(v):
+	if v is float and v == floorf(v): return int(v)
+	return v
+
+# ============================================================ 문자열·이름
+func s(key) -> String:
+	if key == null: return ""
+	var k := str(key)
+	return str(SK.get(k, SE.get(k, k))).strip_edges()
+
+## 엠버폴 이름 (스킨 모드면 디아2 한국어 이름)
+func nm(kind: String, key, d2key = null) -> String:
+	if not skin:
+		var tb: Dictionary = EM.get(kind, {})
+		if tb.has(str(key)): return tb[str(key)]
+	return s(d2key if d2key != null else key)
+
+func base_name(code: String) -> String:
+	var b := base(code)
+	if b.is_empty(): return code
+	if not skin:
+		var tb: Dictionary = EM.get("base", {})
+		if tb.has(code): return tb[code]
+		if EM.get("rune", {}).has(code): return EM.rune[code]
+		# 상급(익셉셔널)·최상급(엘리트)은 노말 이름 + 등급
+		var nc: String = b.get("normcode", code)
+		if nc != code and tb.has(nc):
+			return ("강화 " if b.get("ubercode", "") == code else "고대 ") + tb[nc]
+	return s(b.get("namestr", code))
+
+func mon_name(id: String) -> String:
+	var m := row("monstats", "Id", id)
+	var k = m.get("NameStr", id)
+	return nm("mon", k, k)
+
+func area_name(lid: int) -> String:
+	var l := row("levels", "Id", lid)
+	return nm("area", lid, l.get("LevelName", str(lid)))
+
+func class_name_ko(c: String) -> String:
+	return nm("class", c, CLASS_ROW.get(c, c))
+
+func skill_name(sk: String) -> String:
+	var r := row("skills", "skill", sk)
+	var d := row("skilldesc", "skilldesc", r.get("skilldesc", ""))
+	return nm("skill", sk, d.get("str name", sk))
+
+# ============================================================ 아이템 베이스
+func base(code: String) -> Dictionary:
+	for t in ["weapons", "armor", "misc"]:
+		var r := row(t, "code", code)
+		if not r.is_empty(): return r
+	return {}
+
+func base_kind(code: String) -> String:
+	if row("weapons", "code", code).size(): return "w"
+	if row("armor", "code", code).size(): return "a"
+	return "m"
+
+## 아이템 타입 코드 → 상위 타입까지 전부 (Equiv 체인)
+func types_of_type(tc: String) -> Dictionary:
+	var k := "T|" + tc
+	if _ix.has(k): return _ix[k]
+	var out := {}
+	var q := [tc]
+	while q.size():
+		var c = q.pop_back()
+		if c == null or c == "" or out.has(c): continue
+		out[c] = true
+		var r := row("itemtypes", "Code", c)
+		q.append(r.get("Equiv1")); q.append(r.get("Equiv2"))
+	_ix[k] = out
+	return out
+
+func types_of(code: String) -> Dictionary:
+	var b := base(code)
+	var out := types_of_type(b.get("type", "")).duplicate()
+	if b.has("type2"): out.merge(types_of_type(b.type2))
+	return out
+
+func is_type(code: String, tc: String) -> bool:
+	return types_of(code).has(tc)
+
+func tier(code: String) -> int:   # 0 노말 1 익셉셔널 2 엘리트
+	var b := base(code)
+	if b.get("ubercode", "") == code: return 1
+	if b.get("ultracode", "") == code: return 2
+	return 0
+
+# ============================================================ 몬스터
+## 몬스터 레벨: 노말은 monstats Level, 나이트메어·헬은 지역 레벨(보스는 고유 레벨). 챔피언 +2, 유니크·하수인 +3
+func mon_level(id: String, diff: int, area_id: int = 0, rank: int = 0) -> int:
+	var m := row("monstats", "Id", id)
+	var lv: int = int(m.get("Level" + DIFF_SUF[diff], 1))
+	if diff > 0 and area_id > 0 and not m.get("boss", 0):
+		var l := row("levels", "Id", area_id)
+		lv = int(l.get("MonLvlEx" + DIFF_SUF[diff], lv))
+	if rank == 1: lv += 2
+	elif rank >= 2: lv += 3
+	return mini(lv, 110)
+
+## 실제 수치 (monstats의 % × monlvl 확장팩 기준값)
+func mon_stats(id: String, diff: int, lvl: int) -> Dictionary:
+	var m := row("monstats", "Id", id)
+	var ml := row("monlvl", "Level", lvl)
+	var su: String = DIFF_SUF[diff]
+	var mn := "minHP" if diff == 0 else "MinHP" + su
+	var mx := "maxHP" if diff == 0 else "MaxHP" + su
+	var hpb: int = int(ml.get("L-HP" + su, 1))
+	var dmb: int = int(ml.get("L-DM" + su, 1))
+	var out := {
+		"id": id, "lvl": lvl,
+		"hp": [int(hpb * int(m.get(mn, 1)) / 100), int(hpb * int(m.get(mx, 1)) / 100)],
+		"ac": int(int(ml.get("L-AC" + su, 1)) * int(m.get("AC" + su, 0)) / 100),
+		"th": int(int(ml.get("L-TH" + su, 1)) * int(m.get("A1TH" + su, 0)) / 100),
+		"d1": [int(dmb * int(m.get("A1MinD" + su, 0)) / 100), int(dmb * int(m.get("A1MaxD" + su, 0)) / 100)],
+		"d2": [int(dmb * int(m.get("A2MinD" + su, 0)) / 100), int(dmb * int(m.get("A2MaxD" + su, 0)) / 100)],
+		"xp": int(int(ml.get("L-XP" + su, 1)) * int(m.get("Exp" + su, 0)) / 100),
+		"vel": int(m.get("Velocity", 6)), "run": int(m.get("Run", m.get("Velocity", 6))),
+		"res": {"fire": int(m.get("ResFi" + su, 0)), "cold": int(m.get("ResCo" + su, 0)), "ltng": int(m.get("ResLi" + su, 0)),
+			"pois": int(m.get("ResPo" + su, 0)), "mag": int(m.get("ResMa" + su, 0)), "phys": int(m.get("ResDm" + su, 0))},
+		"grp": [int(m.get("MinGrp", 1)), int(m.get("MaxGrp", 1))],
+		"ai": m.get("AI", ""), "boss": int(m.get("boss", 0)),
+	}
+	for i in range(1, 4):
+		if m.has("Skill%d" % i): out["sk%d" % i] = [m["Skill%d" % i], int(m.get("Sk%dlvl" % i, 1))]
+	if out.hp[0] < 1: out.hp[0] = 1
+	if out.hp[1] < out.hp[0]: out.hp[1] = out.hp[0]
+	return out
+
+func mon_tc(id: String, diff: int, rank: int) -> String:
+	var m := row("monstats", "Id", id)
+	var col: String = ["TreasureClass", "TreasureClassChamp", "TreasureClassUnique"][clampi(rank, 0, 2)] + DIFF_SUF[diff]
+	return str(m.get(col, ""))
+
+# ============================================================ 트레저 클래스
+## 같은 그룹에서 몬스터 레벨에 맞는 상위 TC로 올림 (나이트메어·헬 챔피언/유니크 등)
+func tc_upgrade(tcn: String, mlvl: int) -> String:
+	var t := row("treasureclassex", "Treasure Class", tcn)
+	if t.is_empty() or not t.has("group"): return tcn
+	var g = t.group
+	var best := tcn; var bl: int = int(t.get("level", 0))
+	for r in tab("treasureclassex"):
+		if r.get("group") == g and int(r.get("level", 0)) <= mlvl and int(r.get("level", 0)) > bl:
+			best = r["Treasure Class"]; bl = int(r.level)
+	return best
+
+## 자동 TC weapN/armoN/meleN/bowN : 레벨 N-2..N 의 베이스, 확률 = rarity
+func _auto_tc(n: String) -> Array:
+	if _ix.has("A|" + n): return _ix["A|" + n]
+	var re := RegEx.create_from_string("^(weap|armo|mele|bow|miss)(\\d+)$")
+	var m := re.search(n)
+	var out := []
+	if m:
+		var cat := m.get_string(1); var lv := int(m.get_string(2))
+		for t in ["weapons", "armor"]:
+			for r in tab(t):
+				var c: String = r.get("code", "")
+				if not r.get("spawnable", 0) or not r.has("rarity"): continue
+				var il := int(r.get("level", 0))
+				if il > lv or il <= lv - 3: continue
+				var it := row("itemtypes", "Code", r.get("type", ""))
+				if not it.get("TreasureClass", 0): continue
+				if not is_type(c, cat): continue
+				out.append([c, int(r.rarity)])
+	_ix["A|" + n] = out
+	return out
+
+func _wpick(items: Array) -> int:  # [[x, w], ...] -> index
+	var tot := 0
+	for e in items: tot += int(e[1])
+	if tot <= 0: return -1
+	var r := randi() % tot
+	for i in items.size():
+		r -= int(items[i][1])
+		if r < 0: return i
+	return items.size() - 1
+
+## TC 굴림 → 드랍 목록 [{code, q(품질 보정: unique/set/rare/magic)}] / {gold}
+func roll_tc(tcn: String, mlvl: int, qmod: Dictionary = {}, depth: int = 0) -> Array:
+	var out := []
+	if depth > 12: return out
+	var t := row("treasureclassex", "Treasure Class", tcn)
+	if t.is_empty():
+		var auto := _auto_tc(tcn)
+		if auto.size():
+			var i := _wpick(auto)
+			if i >= 0: out.append({"code": auto[i][0], "q": qmod})
+		elif tcn == "gld":
+			out.append({"gold": maxi(1, int(mlvl * randf_range(1.2, 6.4)))})   # 근사치
+		elif not base(tcn).is_empty():
+			out.append({"code": tcn, "q": qmod})
+		return out
+	var q := qmod.duplicate()
+	for k in ["Unique", "Set", "Rare", "Magic"]:
+		if t.has(k): q[k] = maxi(int(q.get(k, 0)), int(t[k]))
+	var items := []
+	for i in range(1, 11):
+		if t.has("Item%d" % i): items.append([str(t["Item%d" % i]), int(t.get("Prob%d" % i, 0))])
+	var picks: int = int(t.get("Picks", 1))
+	if picks < 0:   # 순서대로 정해진 횟수만큼
+		var left := -picks
+		for e in items:
+			for _k in int(e[1]):
+				if left <= 0: break
+				out.append_array(_tc_entry(e[0], mlvl, q, depth)); left -= 1
+	else:
+		var nd: int = int(t.get("NoDrop", 0))
+		var pool := items.duplicate()
+		if nd > 0: pool.append(["", nd])
+		for _p in picks:
+			var i := _wpick(pool)
+			if i < 0 or pool[i][0] == "": continue
+			out.append_array(_tc_entry(pool[i][0], mlvl, q, depth))
+	return out
+
+func _tc_entry(name: String, mlvl: int, q: Dictionary, depth: int) -> Array:
+	if name.begins_with("gld"): return [{"gold": maxi(1, int(mlvl * randf_range(1.2, 6.4)))}]
+	if name.find(",") >= 0: name = name.split(",")[0]
+	return roll_tc(name, mlvl, q, depth + 1)
+
+## 몬스터 한 마리 처치 → 실제 아이템들
+func kill_drops(mon_id: String, diff: int, mlvl: int, rank: int = 0, mf: int = 0, clvl: int = 1) -> Array:
+	var tcn := tc_upgrade(mon_tc(mon_id, diff, rank), mlvl)
+	var res := []
+	for d in roll_tc(tcn, mlvl):
+		if d.has("gold"): res.append({"code": "gld", "gold": d.gold, "q": "normal"})
+		else: res.append(make_item(d.code, mlvl, mf, d.q, clvl))
+	return res
+
+# ============================================================ 아이템 생성
+func _ratio_row(code: String) -> Dictionary:
+	var uber := tier(code) > 0
+	var cls := false
+	for tc in types_of(code):
+		if row("itemtypes", "Code", tc).has("Class"): cls = true
+	for r in tab("itemratio"):
+		if int(r.get("Version", 0)) == 1 and int(r.get("Uber", 0)) == int(uber) and int(r.get("Class Specific", 0)) == int(cls): return r
+	return tab("itemratio")[0]
+
+func _qroll(base_v: int, div: int, minv: int, ilvl: int, qlvl: int, mfe: int, mod: int) -> bool:
+	var c: int = (base_v - int((ilvl - qlvl) / maxi(1, div))) * 128
+	c = int(c * 100 / (100 + mfe))
+	c = maxi(c, minv)
+	c = c - int(c * mod / 1024)
+	if c <= 0: return true
+	return randi() % c < 128
+
+func _has_quality(code: String) -> bool:
+	var k := base_kind(code)
+	if k != "m": return true
+	var ty := types_of(code)
+	return ty.has("ring") or ty.has("amul") or ty.has("char") or ty.has("jewl")
+
+## 아이템 1개 생성 (D2 품질 순서: 유니크 → 세트 → 레어 → 매직 → 상급 → 노말 → 하급)
+func make_item(code: String, ilvl: int, mf: int = 0, qmod: Dictionary = {}, clvl: int = 1) -> Dictionary:
+	var b := base(code)
+	var it := {"code": code, "ilvl": mini(ilvl, 99), "q": "normal", "props": [], "id": true, "sock": 0, "eth": false}
+	if b.has("maxstack") and b.get("stackable", 0): it.qty = int(b.get("spawnstack", b.get("minstack", 1)))
+	if not _has_quality(code):
+		return it
+	var qlvl: int = int(b.get("level", 1))
+	var r := _ratio_row(code)
+	var ty := types_of(code)
+	var always_magic := ty.has("ring") or ty.has("amul") or ty.has("char") or ty.has("jewl")
+	var mu := mf * 250 / (mf + 250) if mf > 0 else mf
+	var ms := mf * 500 / (mf + 500) if mf > 0 else mf
+	var mr := mf * 600 / (mf + 600) if mf > 0 else mf
+	if _qroll(r.Unique, r.UniqueDivisor, r.UniqueMin, ilvl, qlvl, mu, int(qmod.get("Unique", 0))):
+		if _make_unique(it): return _finish(it)
+		it.q = "rare"; _make_rare(it); return _finish(it)   # 유니크 실패 → 레어
+	if _qroll(r.Set, r.SetDivisor, r.SetMin, ilvl, qlvl, ms, int(qmod.get("Set", 0))):
+		if _make_set(it): return _finish(it)
+		it.q = "magic"; _make_magic(it); return _finish(it)
+	if _qroll(r.Rare, r.RareDivisor, r.RareMin, ilvl, qlvl, mr, int(qmod.get("Rare", 0))) and not ty.has("char"):
+		it.q = "rare"; _make_rare(it); return _finish(it)
+	if always_magic or _qroll(r.Magic, r.MagicDivisor, r.MagicMin, ilvl, qlvl, mf, int(qmod.get("Magic", 0))):
+		it.q = "magic"; _make_magic(it); return _finish(it)
+	if _qroll(r.HiQuality, r.HiQualityDivisor, 0, ilvl, qlvl, 0, 0):
+		it.q = "superior"; _make_superior(it); return _finish(it)
+	if _qroll(r.Normal, r.NormalDivisor, 0, ilvl, qlvl, 0, 0):
+		it.q = "normal"; _normal_sockets(it); return _finish(it)
+	it.q = "low"
+	return _finish(it)
+
+func _finish(it: Dictionary) -> Dictionary:
+	var b := base(it.code)
+	if b.has("durability") and not b.get("nodurability", 0):
+		var dur := int(b.durability)
+		if it.q == "low": dur = maxi(1, dur * 2 / 3)
+		it.dur = [dur, dur]
+	if b.has("minac"):
+		var d := randi_range(int(b.minac), int(b.get("maxac", b.minac)))
+		if it.q == "superior" or it.q in ["magic", "rare", "set", "unique"]: d = int(b.get("maxac", d))
+		it.def = d
+	it.id = not (it.q in ["rare", "set", "unique", "magic"])
+	return it
+
+func _alvl(it: Dictionary) -> int:
+	var b := base(it.code)
+	var ilvl: int = mini(int(it.ilvl), 99)
+	var qlvl: int = int(b.get("level", 1))
+	if qlvl > ilvl: ilvl = qlvl
+	var mlv: int = int(b.get("magic lvl", 0))
+	var a: int
+	if mlv > 0: a = ilvl + mlv
+	elif ilvl < 99 - qlvl / 2: a = ilvl - qlvl / 2
+	else: a = 2 * ilvl - 99
+	return clampi(a, 1, 99)
+
+func _affix_ok(a: Dictionary, ty: Dictionary, alvl: int, rare: bool) -> bool:
+	if not a.get("spawnable", 0): return false
+	if rare and not a.get("rare", 0): return false
+	if int(a.get("level", 0)) > alvl: return false
+	if a.has("maxlevel") and int(a.maxlevel) < alvl: return false
+	if not a.has("frequency") or int(a.frequency) <= 0: return false
+	var ok := false
+	for i in range(1, 8):
+		if a.has("itype%d" % i) and ty.has(a["itype%d" % i]): ok = true
+	if not ok: return false
+	for i in range(1, 6):
+		if a.has("etype%d" % i) and ty.has(a["etype%d" % i]): return false
+	return true
+
+func _pick_affix(tbl: String, it: Dictionary, rare: bool, used_groups: Dictionary) -> Dictionary:
+	var ty := types_of(it.code)
+	var al := _alvl(it)
+	var pool := []
+	for a in tab(tbl):
+		if _affix_ok(a, ty, al, rare) and not used_groups.has(a.get("group", -1)): pool.append([a, int(a.frequency)])
+	var i := _wpick(pool)
+	if i < 0: return {}
+	return pool[i][0]
+
+func _add_mods(it: Dictionary, src: Dictionary, fmt: String, n: int) -> void:
+	for i in range(1, n + 1):
+		var code_k := fmt.replace("#", str(i))
+		if not src.has(code_k + "code") and not src.has(code_k): continue
+		var pc = src.get(code_k + "code", src.get(code_k))
+		var par = src.get(code_k + "param", src.get(fmt.replace("#", str(i)).replace("prop", "par"), null))
+		var mn = src.get(code_k + "min", src.get(fmt.replace("#", str(i)).replace("prop", "min")))
+		var mx = src.get(code_k + "max", src.get(fmt.replace("#", str(i)).replace("prop", "max")))
+		it.props.append_array(roll_prop(str(pc), par, mn, mx))
+
+func _apply_affix(it: Dictionary, a: Dictionary) -> void:
+	for i in range(1, 4):
+		if a.has("mod%dcode" % i):
+			it.props.append_array(roll_prop(str(a["mod%dcode" % i]), a.get("mod%dparam" % i), a.get("mod%dmin" % i), a.get("mod%dmax" % i)))
+
+func _make_magic(it: Dictionary) -> void:
+	var hp := randf() < .5; var hs := randf() < .5
+	if not hp and not hs:
+		if randf() < .5: hp = true
+		else: hs = true
+	var g := {}
+	if hp:
+		var a := _pick_affix("magicprefix", it, false, g)
+		if a.size(): it.pre = a.Name; g[a.get("group", -2)] = 1; _apply_affix(it, a)
+	if hs:
+		var a := _pick_affix("magicsuffix", it, false, g)
+		if a.size(): it.suf = a.Name; g[a.get("group", -3)] = 1; _apply_affix(it, a)
+	_auto_mods(it)
+
+func _make_rare(it: Dictionary) -> void:
+	var n := randi_range(3, 6)
+	var ty := types_of(it.code)
+	if ty.has("jewl"): n = mini(n, 4)
+	var g := {}; var np := 0; var ns := 0
+	it.affixes = []
+	for _i in n:
+		var want_p := (np < 3) and (ns >= 3 or randf() < .5)
+		var a := _pick_affix("magicprefix" if want_p else "magicsuffix", it, true, g)
+		if a.is_empty(): continue
+		g[a.get("group", -1)] = 1; _apply_affix(it, a); it.affixes.append(a.Name)
+		if want_p: np += 1
+		else: ns += 1
+	var rp := tab("rareprefix"); var rs := tab("raresuffix")
+	it.rn = [rp[randi() % rp.size()].get("name", ""), rs[randi() % rs.size()].get("name", "")]
+	_auto_mods(it)
+
+func _auto_mods(it: Dictionary) -> void:   # 서클릿 등 자동 접사 (automagic)
+	var b := base(it.code)
+	if not b.has("auto prefix"): return
+	var grp = b["auto prefix"]
+	var pool := []
+	for a in tab("automagic"):
+		if a.get("group") == grp and int(a.get("level", 0)) <= int(it.ilvl) and a.get("spawnable", 0): pool.append([a, int(a.get("frequency", 1))])
+	var i := _wpick(pool)
+	if i >= 0: _apply_affix(it, pool[i][0])
+
+func _make_unique(it: Dictionary) -> bool:
+	var pool := []
+	for u in tab("uniqueitems"):
+		if u.get("code", "") == it.code and u.get("spawnable", 0) and int(u.get("lvl", 0)) <= int(it.ilvl):
+			pool.append([u, int(u.get("rarity", 1))])
+	var i := _wpick(pool)
+	if i < 0: return false
+	var u: Dictionary = pool[i][0]
+	it.q = "unique"; it.uniq = u.index
+	_add_mods(it, u, "prop#", 12)
+	return true
+
+func _make_set(it: Dictionary) -> bool:
+	var pool := []
+	for u in tab("setitems"):
+		if u.get("item", "") == it.code and u.get("spawnable", 0) and int(u.get("lvl", 0)) <= int(it.ilvl):
+			pool.append([u, int(u.get("rarity", 1))])
+	var i := _wpick(pool)
+	if i < 0: return false
+	var u: Dictionary = pool[i][0]
+	it.q = "set"; it.set_item = u.index; it.set_name = u.get("set", "")
+	_add_mods(it, u, "prop#", 9)
+	return true
+
+func _make_superior(it: Dictionary) -> void:
+	var ty := types_of(it.code)
+	var pool := []
+	for qi in tab("qualityitems"):
+		var ok := false
+		if ty.has("weap") and (qi.get("weapon", 0) or qi.get("weap", 0)): ok = true
+		if ty.has("shld") and qi.get("shield", 0): ok = true
+		if (ty.has("tors") or ty.has("helm") or ty.has("glov") or ty.has("boot") or ty.has("belt") or ty.has("pelt") or ty.has("phlm") or ty.has("circ")) and qi.get("armor", 0): ok = true
+		if ok: pool.append(qi)
+	if pool.size():
+		var qi: Dictionary = pool[randi() % pool.size()]
+		for i in range(1, 3):
+			if qi.has("mod%dcode" % i):
+				it.props.append_array(roll_prop(str(qi["mod%dcode" % i]), qi.get("mod%dparam" % i), qi.get("mod%dmin" % i), qi.get("mod%dmax" % i)))
+
+func _normal_sockets(it: Dictionary) -> void:
+	pass   # TODO(4단계): 노말 소켓 아이템 확률
+
+## 속성 코드(properties.txt) → 능력치 목록 [{s, v, p}]
+func roll_prop(pc: String, par, mn, mx) -> Array:
+	var p := row("properties", "code", pc)
+	var out := []
+	if p.is_empty(): return out
+	var lo := int(mn) if mn != null else 0
+	var hi := int(mx) if mx != null else lo
+	if hi < lo: var t := lo; lo = hi; hi = t
+	var val := randi_range(lo, hi)
+	for i in range(1, 8):
+		if not p.has("func%d" % i): continue
+		var f: int = int(p["func%d" % i])
+		var st: String = str(p.get("stat%d" % i, ""))
+		match f:
+			5: out.append({"s": "mindamage", "v": val})
+			6: out.append({"s": "maxdamage", "v": val})
+			7: out.append({"s": "item_maxdamage_percent", "v": val}); out.append({"s": "item_mindamage_percent", "v": val})
+			15: out.append({"s": st, "v": lo})
+			16: out.append({"s": st, "v": hi})
+			17: out.append({"s": st, "v": int(par) if par != null else val, "perlvl": true})
+			11, 19: out.append({"s": st, "v": lo, "v2": hi, "p": par})
+			10, 21, 22: out.append({"s": st, "v": val, "p": par})
+			14: out.append({"s": "item_numsockets", "v": val})
+			20: out.append({"s": "item_indesctructible", "v": 1})
+			23: out.append({"s": "ethereal", "v": 1})
+			3: out.append({"s": st, "v": val})
+			_:
+				if st != "": out.append({"s": st, "v": val, "p": par})
+	return out
+
+# ============================================================ 표시
+const PCT_STATS := ["item_maxdamage_percent", "item_armor_percent", "item_magicbonus", "item_goldbonus", "fireresist", "coldresist",
+	"lightresist", "poisonresist", "magicresist", "damageresist", "maxfireresist", "maxcoldresist", "maxlightresist", "maxpoisonresist",
+	"item_fasterattackrate", "item_fastercastrate", "item_fastergethitrate", "item_fasterblockrate", "item_fastermovevelocity",
+	"lifedrainmindam", "manadrainmindam", "item_crushingblow", "item_deadlystrike", "item_openwounds", "toblock", "item_tohit_percent",
+	"item_req_percent", "item_demondamage_percent", "item_undeaddamage_percent", "item_pierce", "item_maxhp_percent", "item_maxmana_percent",
+	"item_absorbfire_percent", "item_absorbcold_percent", "item_absorblight_percent", "item_damagetargetac", "item_reducedprices",
+	"item_addexperience", "passive_fire_mastery", "passive_ltng_mastery", "passive_cold_mastery", "passive_pois_mastery",
+	"passive_fire_pierce", "passive_ltng_pierce", "passive_cold_pierce", "passive_pois_pierce", "item_attackertakesdamage_percent"]
+const ELEM_DMG := ["firemindam", "firemaxdam", "coldmindam", "coldmaxdam", "lightmindam", "lightmaxdam", "poisonmindam", "poisonmaxdam", "magicmindam", "magicmaxdam"]
+const SKIP_STATS := ["item_mindamage_percent", "item_numsockets", "ethereal", "firelength", "coldlength", "poisonlength", "poison_count"]
+
+func item_name(it: Dictionary) -> String:
+	if it.code == "gld": return "%d 골드" % it.get("gold", 0)
+	var bn := base_name(it.code)
+	match it.q:
+		"unique": return nm("unique", it.uniq, it.uniq)
+		"set": return nm("set", it.set_item, it.set_item)
+		"rare": return nm("rarepre", it.rn[0], it.rn[0]) + " " + nm("raresuf", it.rn[1], it.rn[1])
+		"magic":
+			var n := bn
+			if it.has("pre"): n = nm("prefix", it.pre, it.pre) + " " + n
+			if it.has("suf"): n = n + " " + nm("suffix", it.suf, it.suf)
+			return n
+		"superior": return ("슈페리어 " if skin else "상급 ") + bn
+		"low": return ("로우 퀄리티 " if skin else "허름한 ") + bn
+	if it.has("rw"): return nm("runeword", it.rw, it.rw)
+	return bn
+
+const QCOL := {"low": "#8a8a8a", "normal": "#e6e0d0", "superior": "#e6e0d0", "magic": "#6f86ff", "rare": "#f2e34c", "set": "#3ce03c", "unique": "#c7b377", "craft": "#ffa000", "rw": "#c7b377"}
+func item_color(it: Dictionary) -> String:
+	if it.has("rw"): return QCOL.rw
+	if it.has("sock") and it.sock > 0 and it.q == "normal": return "#8a8a8a"
+	return QCOL.get(it.q, "#e6e0d0")
+
+## 능력치 한 줄
+func stat_line(st: Dictionary, clvl: int = 1) -> String:
+	var sname: String = st.s
+	if sname in SKIP_STATS: return ""
+	var isc := row("itemstatcost", "Stat", sname)
+	var v: int = int(st.v)
+	if st.get("perlvl", false):
+		var shown := int(v * clvl / 8)
+		var lab := s(isc.get("descstrpos", sname))
+		return "%s +%d %s" % [lab, shown, s(isc.get("descstr2", "increaseswithplaylevelX"))]
+	match sname:
+		"item_maxdamage_percent": return "데미지 +%d%%" % v
+		"item_addskill_tab", "item_skillonhit", "item_skillongethit", "item_skillonattack", "item_skillonkill", "item_skillondeath", "item_skillonlevelup", "item_charged_skill", "item_aura", "item_singleskill", "item_nonclassskill", "item_addclassskills":
+			return _skill_line(sname, st, isc)
+	var lab2 := s(isc.get("descstrpos" if v >= 0 else "descstrneg", sname))
+	if lab2.find("%d") >= 0:
+		return lab2.replace("%+d", "%+d" % v).replace("%d", str(v)).replace("%%", "%")
+	var pct := "%" if sname in PCT_STATS else ""
+	return "%s %s%d%s" % [lab2, "+" if v >= 0 else "", v, pct]
+
+func _skill_line(sname: String, st: Dictionary, isc: Dictionary) -> String:
+	var par = st.get("p")
+	var sk := _skill_by_par(par)
+	var nm_s := skill_name(sk) if sk != "" else str(par)
+	match sname:
+		"item_singleskill", "item_nonclassskill": return "%s +%d" % [nm_s, int(st.v)]
+		"item_addclassskills":
+			var ci := int(par) if par != null else 0
+			var cls: String = ["ama", "sor", "nec", "pal", "bar", "dru", "ass", "war"][clampi(ci, 0, 7)]
+			return "%s 스킬 +%d" % [class_name_ko(cls), int(st.v)]
+		"item_aura": return "장착 시 %d레벨 %s 오라" % [int(st.v), nm_s]
+		"item_charged_skill": return "%d레벨 %s (%d회 충전)" % [int(st.get("v2", 1)), nm_s, int(st.v)]
+		"item_addskill_tab": return "스킬 트리 +%d" % int(st.v)
+	return "%d%% 확률로 %d레벨 %s 시전" % [int(st.v), int(st.get("v2", 1)), nm_s]
+
+func _skill_by_par(par) -> String:
+	if par == null: return ""
+	var s2 := str(par)
+	if s2.is_valid_int():
+		return str(row("skills", "Id", int(s2)).get("skill", ""))
+	return s2
+
+## 툴팁용 줄 목록 [[텍스트, 색]]
+func item_lines(it: Dictionary, clvl: int = 1) -> Array:
+	var out := []
+	var col := item_color(it)
+	out.append([item_name(it), col])
+	if it.q in ["unique", "set", "rare", "magic"] or it.has("rw"):
+		if it.q != "magic": out.append([base_name(it.code), col])
+	if it.code == "gld": return out
+	var b := base(it.code)
+	if base_kind(it.code) == "w" and (b.has("mindam") or b.has("2handmindam")):
+		var mn := int(b.get("mindam", b.get("2handmindam", 0))); var mx := int(b.get("maxdam", b.get("2handmaxdam", 0)))
+		var ed := 0; var addmin := 0; var addmax := 0
+		for st in it.props:
+			if st.s == "item_maxdamage_percent": ed += int(st.v)
+			if st.s == "mindamage": addmin += int(st.v)
+			if st.s == "maxdamage": addmax += int(st.v)
+		mn = int(mn * (100 + ed) / 100) + addmin; mx = int(mx * (100 + ed) / 100) + addmax
+		out.append(["%s %d - %d" % ["양손 데미지:" if b.get("2handed", 0) else "한손 데미지:", mn, maxi(mn, mx)], "#ffffff"])
+	if it.has("def"):
+		var d: int = it.def
+		for st in it.props:
+			if st.s == "item_armor_percent": d = int(d * (100 + int(st.v)) / 100)
+			if st.s == "armorclass": d += int(st.v)
+		out.append(["방어: %d" % d, "#ffffff"])
+	if it.has("dur"): out.append(["내구력: %d / %d" % [it.dur[0], it.dur[1]], "#ffffff"])
+	if b.get("reqstr", 0): out.append(["착용 가능한 힘: %d" % int(b.reqstr), "#ffffff"])
+	if b.get("reqdex", 0): out.append(["착용 가능한 민첩성: %d" % int(b.reqdex), "#ffffff"])
+	var rl := req_level(it)
+	if rl > 1: out.append(["착용 가능한 레벨: %d" % rl, "#ffffff"])
+	if not it.id:
+		out.append(["미확인", "#e2554a"]); return out
+	var lines := []
+	var minmax := {}
+	for st in it.props:
+		if st.s in ["mindamage", "maxdamage"]:
+			if base_kind(it.code) != "w": lines.append([125, ("최소" if st.s == "mindamage" else "최대") + " 데미지 +%d" % int(st.v)])
+			continue
+		if st.s in ELEM_DMG:
+			var key: String = st.s.replace("mindam", "").replace("maxdam", "")
+			if not minmax.has(key): minmax[key] = [0, 0]
+			if st.s.ends_with("mindam"): minmax[key][0] += int(st.v)
+			else: minmax[key][1] += int(st.v)
+			continue
+		var t := stat_line(st, clvl)
+		if t != "": lines.append([int(row("itemstatcost", "Stat", st.s).get("descpriority", 0)), t])
+	for k in minmax:
+		var e = {"fire": "파이어", "cold": "콜드", "light": "라이트닝", "poison": "포이즌", "magic": "마법"}.get(k, k)
+		lines.append([110, "%d - %d %s 데미지 추가" % [minmax[k][0], maxi(minmax[k][0], minmax[k][1]), e]])
+	lines.sort_custom(func(a, c): return a[0] > c[0])
+	for l in lines: out.append([l[1], "#6f86ff"])
+	if it.get("eth", false): out.append(["에테리얼 (수리 불가)", "#6f86ff"])
+	if int(it.get("sock", 0)) > 0: out.append(["소켓 (%d)" % int(it.sock), "#6f86ff"])
+	return out
+
+func req_level(it: Dictionary) -> int:
+	var b := base(it.code)
+	var r: int = int(b.get("levelreq", 0))
+	match it.q:
+		"unique": r = maxi(r, int(row("uniqueitems", "index", it.uniq).get("lvl req", 0)))
+		"set": r = maxi(r, int(row("setitems", "index", it.set_item).get("lvl req", 0)))
+	for n in ["pre", "suf"]:
+		if it.has(n):
+			for t in ["magicprefix", "magicsuffix"]:
+				for a in tab(t):
+					if a.get("Name") == it[n]: r = maxi(r, int(a.get("levelreq", 0))); break
+	return maxi(1, r)
+
+# ============================================================ 성장
+func exp_for(level: int, cls: String = "bar") -> int:   # 해당 레벨에 도달하는 데 필요한 누적 경험치
+	var e := row("experience", "Level", level - 1)
+	return int(e.get(CLASS_ROW.get(cls, "Barbarian"), 0))
+
+func char_row(cls: String) -> Dictionary:
+	return row("charstats", "class", CLASS_ROW.get(cls, "Barbarian"))

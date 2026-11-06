@@ -125,6 +125,8 @@ func _physics_process(_dt: float) -> void:
 # ---------- soak test bot: godot --headless -- --bot=4000 ----------
 var _bot := 0
 func _bot_step() -> void:
+	if _shot.has("d2test") and _bot == 0:
+		_bot = 1; _d2test(); get_tree().quit(); return
 	if _shot.has("loadtest") and _bot == 0:
 		_bot = 1
 		G.start(false); G.P.gold = 777; G.P.merc = {"hired":1,"dead":0,"hp":null,"eq":{},"name":"궁수 하나"}; G.mk_merc()
@@ -167,6 +169,47 @@ func _bot_step() -> void:
 		if G.merc.is_empty(): G.P.gold += 5000; G.hire_merc()
 	if _bot % 500 == 0: print("bot ", _bot, " floor ", G.area.floor, " lvl ", G.P.lvl, " mons ", G.area.mons.size(), " loot ", G.area.loot.size(), " inv ", G.P.inv.size())
 	if _bot >= int(_shot.bot): get_tree().quit()
+
+## 디아2 데이터 검증: godot --headless -- --d2test
+func _d2test() -> void:
+	var t0 := Time.get_ticks_msec()
+	for id in ["zombie1", "fallen1", "quillrat1", "fallenshaman1", "bloodraven", "andariel"]:
+		for d in 3:
+			var lv := DB.mon_level(id, d, 2)
+			var st := DB.mon_stats(id, d, lv)
+			print("MON %s(%s) %s lv%d hp%s dmg%s xp%d vel%d" % [DB.mon_name(id), id, DB.DIFF_NAME[d], lv, st.hp, st.d1, st.xp, st.vel])
+	print("load ms ", Time.get_ticks_msec() - t0)
+	# 핏빛 황야 폴른 10000마리
+	var cnt := {}
+	var n := 10000
+	t0 = Time.get_ticks_msec()
+	for i in n:
+		for it in DB.kill_drops("fallen1", 0, 1):
+			var k: String = "gold" if it.code == "gld" else it.q
+			if it.code != "gld" and DB.base_kind(it.code) == "m" and it.q == "normal": k = "misc:" + it.code
+			cnt[k] = cnt.get(k, 0) + 1
+	print("FALLEN x%d (%dms): %s" % [n, Time.get_ticks_msec() - t0, cnt])
+	# 안다리엘 퀘스트 드랍 20회
+	var qc := {}
+	for i in 20:
+		for it in DB.kill_drops("andariel", 0, 12, 0, 0, 15):
+			qc[it.q] = qc.get(it.q, 0) + 1
+	print("ANDARIEL x20: ", qc)
+	# 아이템 표시 견본
+	DB.skin = false
+	for code in ["hax", "lea", "rin", "amu", "cap", "ssd"]:
+		var it := DB.make_item(code, 30, 300)
+		it.id = true
+		print("ITEM ", DB.item_lines(it, 20))
+	for i in 400:
+		var it := DB.make_item(["lea", "cap", "lgl", "lbt", "hax", "ssd", "buc"][i % 7], 60, 2000)
+		if it.q in ["unique", "set"]:
+			it.id = true
+			print("U/S ", DB.item_lines(it, 30)); DB.skin = true; print("   SKIN ", DB.item_name(it)); DB.skin = false
+			break
+	print("RUNE ", DB.base_name("r08"), " / skin ", (func(): DB.skin = true; var x := DB.base_name("r08"); DB.skin = false; return x).call())
+	print("EXP lv2 ", DB.exp_for(2), " lv10 ", DB.exp_for(10), " lv99 ", DB.exp_for(99))
+	print("BAR ", DB.char_row("bar").get("str"), " ", DB.class_name_ko("bar"), " ", DB.skill_name("Bash"), " ", DB.area_name(2))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
