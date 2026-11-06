@@ -2,7 +2,7 @@ extends Node
 ## Static game data + pure helpers (ported 1:1 from the web build's DATA section).
 
 const TS := 48
-const SPD := 3.1
+const SPD := 4.5        # 달리기 9야드/초 = 4.5칸/초 (1칸 = 2야드)
 const IW := 32.0
 const IH := 16.0
 
@@ -115,9 +115,9 @@ var SK_TABS: Array = ["전투 기술", "전투 숙련", "함성"]
 const SK_ROWS := [1, 6, 12, 18, 24, 30]
 const THEMES := {
 	"town": {"dark":.38,"light":13.0},
-	"field": {"dark":.74,"light":8.0},
-	"crypt": {"dark":.9,"light":6.5},
-	"cave": {"dark":.88,"light":6.5},
+	"field": {"dark":.7,"light":12.0},
+	"crypt": {"dark":.86,"light":10.0},
+	"cave": {"dark":.84,"light":10.5},
 	"abyss": {"dark":.87,"light":6.5},
 }
 const SHRINES := [{"k":"xp","n":"경험의 신전","d":"경험치 +50%","t":120},{"k":"dmg","n":"분노의 신전","d":"피해 +50%","t":96},{"k":"def","n":"수호의 신전","d":"방어력 +100%","t":96},

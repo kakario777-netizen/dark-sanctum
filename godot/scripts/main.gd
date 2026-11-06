@@ -62,6 +62,8 @@ func _ready() -> void:
 	G.area_entered.connect(func(): world.build(G.area))
 	_resize()
 
+var _upd_us := 0
+var _upd_n := 0
 var pk := PK
 var rs := 1.0   # render scale (고화질 off → 0.6)
 func _resize() -> void:
@@ -71,13 +73,16 @@ func _resize() -> void:
 	phys = Vector2(get_window().size) * rs
 	svp.size = Vector2i(ceili(phys.x / (1.0 - pk)), ceili(phys.y / (1.0 - pk)))
 
-## world-pixel scale (physical px per world px): ~20 iso rows tall, like the web build
+## 화면 배율: 디아2(800×600)처럼 세로 약 560 월드 픽셀이 보이게 (1칸 64px = 디아2 2×2 서브타일)
 func zoom() -> float:
-	return clampf(minf(phys.y / (20.0 * 16.0), phys.x / 700.0), 1.0, 8.0)
+	return clampf(phys.y / 560.0, .6, 8.0)
 
 func _process(dt: float) -> void:
 	hud.poll_input()
+	var _t0 := Time.get_ticks_usec()
 	G.update(minf(dt, .05))
+	_upd_us += Time.get_ticks_usec() - _t0; _upd_n += 1
+	if _shot.has("bot") and _upd_n % 500 == 0: print("update avg us ", _upd_us / _upd_n)
 	if G.area.is_empty(): return
 	var s := zoom()
 	var RW := float(svp.size.x); var RH := float(svp.size.y)
@@ -117,7 +122,7 @@ func _physics_process(_dt: float) -> void:
 		if _shot.has("bigmap"): hud.big_map = true; G.area.exp.fill(1)
 		if _shot.has("fight"):
 			for i in 3:
-				var m := G.spawn(G.area, ["zombie","skel","brute"][i], 5, i % 2, G.pl.x + 1.4 + i*.6, G.pl.y + 1.2 - i*.5, 999)
+				var m = G.spawn_d2(G.area, ["zombie1","fallen1","quillrat1"][i], i % 2, G.pl.x + 1.4 + i*.6, G.pl.y + 1.2 - i*.5, 999, 2)
 				m.aggro = false
 			G.toast("테스트 전투")
 	if _frames == 6 and _shot.has("act"): G.act(int(_shot.act))
@@ -153,14 +158,15 @@ func _bot_step() -> void:
 	_bot += 1
 	if _bot == 2:
 		hud.mode = "play"; G.start(false); G.P.lvl = 12; G.P.kp = 12; G.auto_skills(); G.P.life = G.P.st.maxLife
-		G.travel(1, "entrance")
+		_to_moor()
 	if _bot < 3: return
-	if G.pl.dead: hud.dead_lost = -1; G.respawn(); G.travel(1, "entrance"); return
+	if G.pl.dead: hud.dead_lost = -1; G.respawn(); _to_moor(); return
 	G.P.life = maxf(G.P.life, G.P.st.maxLife * .5)
 	var tgt = G.nearest_mon(400)
 	if tgt != null and G._d(tgt, G.pl) > 2.5 and G.free_at(tgt.x + .8, tgt.y, G.pl.r):
 		G.pl.x = tgt.x + .8; G.pl.y = tgt.y
 	var goal := Vector2(G.area.map.stairs) if tgt == null else Vector2(tgt.x, tgt.y)
+	if tgt == null and G.area.floor == 8: goal = Vector2(G.area.map.far.cx, G.area.map.far.cy)
 	var dv := goal - Vector2(G.pl.x, G.pl.y)
 	var sv := D.iso(dv.x, dv.y).normalized()
 	G.inp.jx = sv.x if dv.length() > 1.2 else 0.0; G.inp.jy = sv.y if dv.length() > 1.2 else 0.0
@@ -168,7 +174,7 @@ func _bot_step() -> void:
 	if _bot % 90 == 0: G.act(randi() % 4)
 	if _bot % 40 == 0 and G.ctx_act != null and G.ctx_act.type in ["loot", "obj"]: G.interact()
 	if _bot % 400 == 0: G.drink("h"); G.P.mana = G.P.st.maxMana
-	if _bot % 1500 == 0 and G.area.kind != "town": G.travel(G.area.floor + 1, "entrance")
+	if _bot % 1500 == 0: (G.travel(8, "entrance") if G.area.floor == 0 else _to_moor())
 	if _bot % 700 == 350:
 		for pg in ["inv","char","skills","quest","shop","stash","smith","merc","cube","wp","cfg"]:
 			panel.open(pg)
@@ -268,6 +274,13 @@ func _d2test() -> void:
 	G.P.sk[G.sks.idx("Stun")] = 10
 	print("BASH L1 w/ Stun 10 synergy: ", " / ".join(G.sks.desc(G.sks.idx("Bash"), 1)))
 
+## 시험용: 핏빛 황야의 공터로 이동
+func _to_moor() -> void:
+	G.travel(0, "start")
+	for r in G.area.map.rooms:
+		if r.get("z", 0) == 2:
+			G.enter(G.area, r.cx + .5, r.cy + .5); return
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if panel.visible: panel.close()
@@ -286,13 +299,13 @@ func _smp_setup() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var fight := func():
 		for i in 3:
-			var m := G.spawn(G.area, ["zombie","skel","brute"][i], 5, i % 2, G.pl.x + 1.4 + i*.6, G.pl.y + 1.2 - i*.5, 999); m.aggro = false
+			var m = G.spawn_d2(G.area, ["zombie1","fallen1","quillrat1"][i], i % 2, G.pl.x + 1.4 + i*.6, G.pl.y + 1.2 - i*.5, 999, 2); m.aggro = false
 	_smp = [
 		["town", func(): G.travel(0, "start")],
-		["field_fight", func(): G.travel(1, "entrance"); fight.call()],
+		["field_fight", func(): _to_moor(); fight.call()],
 		["field_map", func(): hud.big_map = true; G.area.exp.fill(1)],
-		["den_cave", func(): hud.big_map = false; G.travel(101, "entrance")],
-		["crypt_whirl", func(): hud.big_map = false; G.travel(3, "entrance"); fight.call(); G.pl.actT = 0; G.act(2)],
+		["den_cave", func(): hud.big_map = false; G.travel(8, "entrance")],
+		["crypt_whirl", func(): hud.big_map = false; hud.menu_open = true; fight.call(); G.pl.actT = 0; G.act(1)],
 		["automap", func(): hud.big_map = true; G.area.exp.fill(1)],
 		["panel_inv", func(): hud.big_map = false; panel.open("inv")],
 		["panel_char", func(): panel.open("char")],

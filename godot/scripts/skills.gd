@@ -3,7 +3,7 @@ extends RefCounted
 ## G.sks 로 접근.  D.SK(스킬트리 배치)도 여기서 만든다.
 
 const FPS := 25.0          # 디아2 프레임 → 초
-var YD := 1.0 / 2.9        # 디아2 야드 → 지금 맵 칸 (3단계에서 맵을 야드 단위로 바꾸면 1.0)
+var YD := 0.5              # 디아2 야드 → 맵 칸 (1칸 = 2야드)
 var cls := "bar"
 var by_key := {}           # 스킬 키 → 인덱스
 

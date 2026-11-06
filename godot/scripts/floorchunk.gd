@@ -15,7 +15,8 @@ const FL := {"dungeon":[16,17,18,19,16,17,18,19,36,37,38,39,40,41,42,43,44,45,46
 const CAVE_FL := [16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,48,49,50,51,52,53,54,55]
 func _floor(x: int, y: int, h: int) -> Array:
 	var road: bool = A.map.has("road") and A.map.road[y*A.map.W + x] != 0
-	if A.th == "town": return [TSd, FL.cobble[h % 16] if road else FL.grass[h % 16]]
+	var town: bool = A.map.has("zone") and A.map.zone[y*A.map.W + x] == 1
+	if town: return [TSd, FL.cobble[h % 16] if road else FL.grass[h % 16]]
 	if A.th == "field":
 		if road: return [AS.A.tiles.cave, CAVE_FL[h % 16]]
 		return [TSd, FL.grass[h % 16]]

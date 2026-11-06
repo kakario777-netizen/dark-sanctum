@@ -346,3 +346,176 @@ static func gen_town() -> Dictionary:
 	g.t[16*W + W-2] = 2   # exit east
 	randomize()
 	return {"W":W,"H":H,"t":g.t,"road":g.road,"deco":g.deco,"start":Vector2(19.5, 19.5),"stairs":Vector2(W-1.5, 16.5),"rooms":[]}
+
+# ================================================================ 액트 1 야외 (디아2 실제 크기, 한 장으로 이어진 오픈맵)
+## 1칸 = 디아2 2야드.  levels.txt 크기(타일 = 5야드): 야영지 56×40, 핏빛 황야·서리 평원 80×80, 잊힌 묘역 40×48
+## 배치(서→동): 방랑자 야영지 | 핏빛 황야 | 서리 평원(북쪽에 잊힌 묘역).  지역 경계는 숲·바위 띠, 넓은 통로로 연결.
+const A1_ZONES := {
+	1: Rect2i(0, 170, 140, 100),     # 방랑자 야영지 (안전 지대)
+	2: Rect2i(140, 120, 200, 200),   # 핏빛 황야
+	3: Rect2i(340, 120, 200, 200),   # 서리 평원
+	17: Rect2i(390, 0, 100, 120),    # 잊힌 묘역
+}
+const A1_W := 540
+const A1_H := 320
+
+static func gen_act1() -> Dictionary:
+	var W := A1_W; var H := A1_H
+	var g := Grid.new(W, H)
+	var zone := PackedByteArray(); zone.resize(W * H)
+	var n1 := vnoise(W, H, 13, randi()); var n2 := vnoise(W, H, 5, randi()); var n3 := vnoise(W, H, 31, randi())
+	# 1) 지역별 걸을 수 있는 땅: 가장자리는 들쭉날쭉한 숲, 안쪽은 숲·바위 군락
+	for z in A1_ZONES:
+		var r: Rect2i = A1_ZONES[z]
+		for y in range(maxi(1, r.position.y), mini(H - 1, r.end.y)):
+			for x in range(maxi(1, r.position.x), mini(W - 1, r.end.x)):
+				var i := y * W + x
+				var ex := minf(x - r.position.x, r.end.x - 1 - x) / 14.0
+				var ey := minf(y - r.position.y, r.end.y - 1 - y) / 14.0
+				var edge := minf(ex, ey) + (n3[i] - .5) * .9
+				var v := n1[i] * .62 + n2[i] * .38
+				var open_k := .36 if z == 1 else (.33 if z == 17 else .40)
+				if edge > .55 and v > open_k: g.t[i] = 1
+				zone[i] = z
+	# 2) 지역 사이 통로 (디아2처럼 넓은 틈)
+	var gate := func(a: Vector2, b: Vector2, r: float) -> void:
+		var d := a.distance_to(b); var k := 0.0
+		while k <= d:
+			var p := a.lerp(b, k / maxf(d, .01))
+			g.disc(p.x, p.y, r)
+			k += 1.0
+	var y12 := randf_range(200, 240); gate.call(Vector2(120, y12), Vector2(165, y12 + randf_range(-10, 10)), 7.5)
+	var y23a := randf_range(150, 200); gate.call(Vector2(318, y23a), Vector2(362, y23a + randf_range(-8, 8)), 8.0)
+	var y23b := randf_range(240, 290); gate.call(Vector2(318, y23b), Vector2(362, y23b + randf_range(-8, 8)), 6.5)
+	var x317 := randf_range(415, 465); gate.call(Vector2(x317, 98), Vector2(x317 + randf_range(-6, 6), 142), 6.0)
+	# 3) 길: 야영지 동문 → 핏빛 황야 → 서리 평원 → 동쪽 끝(돌무덤 들판 방향)
+	var road_pts := [Vector2(78, 220), Vector2(140, y12), Vector2(240, randf_range(170, 270)), Vector2(340, y23a), Vector2(440, randf_range(170, 270)), Vector2(532, randf_range(190, 250))]
+	for i in road_pts.size() - 1:
+		var a: Vector2 = road_pts[i]; var b: Vector2 = road_pts[i + 1]
+		var d := a.distance_to(b); var k := 0.0
+		var wob := randf() * 10.0
+		while k <= d:
+			var p := a.lerp(b, k / d)
+			var off := Vector2(-(b - a).y, (b - a).x).normalized() * sin(k * .045 + wob) * 9.0
+			p += off
+			g.disc(p.x, p.y, 2.6)
+			for yy in range(int(p.y) - 1, int(p.y) + 2):
+				for xx in range(int(p.x) - 1, int(p.x) + 2):
+					if g.inb(xx, yy): g.road[yy * W + xx] = 1
+			k += 1.0
+	g.smooth(2)
+	g.fill_small_islands(7)
+	# 4) 공터(몬스터 무리 자리) — 지역별
+	var rooms: Array = []
+	for z in [2, 3, 17]:
+		var r: Rect2i = A1_ZONES[z]
+		var cnt := 0; var k := 0
+		var want := 46 if z != 17 else 14
+		while k < 6000 and cnt < want:
+			k += 1
+			var cx := randi_range(r.position.x + 10, r.end.x - 11); var cy := randi_range(r.position.y + 10, r.end.y - 11)
+			if g.g(cx, cy) == 0: continue
+			var ok := true
+			for o in rooms:
+				if absi(o.cx - cx) < 14 and absi(o.cy - cy) < 14: ok = false; break
+			if not ok: continue
+			g.disc(cx + .5, cy + .5, randf_range(4, 7))
+			rooms.append({"x": cx - 6, "y": cy - 6, "w": 12, "h": 12, "cx": cx, "cy": cy, "z": z})
+			cnt += 1
+	# 5) 지형 장식: 폐허·무덤·버려진 야영지 (묘역은 무덤으로 가득)
+	for i in rooms.size():
+		var r: Dictionary = rooms[i]
+		if r.z == 17: _graveyard(g, r.cx, r.cy); continue
+		match i % 11:
+			3: _ruin(g, r.cx, r.cy)
+			6: _graveyard(g, r.cx, r.cy)
+			9: _camp(g, r.cx, r.cy)
+	# 6) 야영지(고정 배치)를 야영지 지역 안에 찍어 넣기
+	var town := gen_town()
+	var ox := 40; var oy := 202
+	for y in town.H:
+		for x in town.W:
+			var i = (y + oy) * W + x + ox
+			var tv: int = town.t[y * town.W + x]
+			g.t[i] = 1 if tv != 0 else 0
+			g.road[i] = town.road[y * town.W + x]
+			zone[i] = 1
+	for k in town.deco: g.deco[Vector2i(k.x + ox, k.y + oy)] = town.deco[k]
+	# 야영지 동문에서 바깥으로
+	gate.call(Vector2(ox + 38, oy + 16), Vector2(ox + 48, oy + 16), 2.6)
+	for x in range(ox + 36, ox + 50):
+		for y in range(oy + 15, oy + 18):
+			g.s(x, y, 1); g.road[y * W + x] = 1
+	# 7) 연결 확인 (야영지에서 닿지 않는 곳은 막음)
+	var sx: int = ox + 19; var sy: int = oy + 19
+	var dist := bfs(g.t, W, H, sx, sy)
+	for i in g.t.size():
+		if g.t[i] != 0 and dist[i] < 0: g.t[i] = 0
+	rooms = rooms.filter(func(r): return dist[r.cy * W + r.cx] >= 0)
+	# 8) 특수 지점: 악의 굴 입구(핏빛 황야), 서리 평원 웨이포인트, 동굴 입구, 묘역 중심, 동쪽 출구
+	var pick_room := func(z: int, far_from: Vector2) -> Dictionary:
+		var best: Dictionary = {}; var bd := -1.0
+		for r in rooms:
+			if r.z != z: continue
+			var d := Vector2(r.cx, r.cy).distance_to(far_from) + randf() * 60
+			if d > bd: bd = d; best = r
+		return best
+	var den: Dictionary = pick_room.call(2, Vector2(140, 220))
+	var wp3: Dictionary = pick_room.call(3, Vector2(540, 120))
+	var cave1: Dictionary = pick_room.call(3, Vector2(wp3.cx, wp3.cy))
+	var bg: Dictionary = {}
+	for r in rooms:
+		if r.z == 17 and (bg.is_empty() or Vector2(r.cx, r.cy).distance_to(Vector2(440, 50)) < Vector2(bg.cx, bg.cy).distance_to(Vector2(440, 50))): bg = r
+	g.t[den.cy * W + den.cx] = 4
+	g.t[cave1.cy * W + cave1.cx] = 4
+	# 동쪽 끝 출구(돌무덤 들판 — 준비 중)
+	var ex := Vector2i(532, int(road_pts[5].y))
+	g.disc(ex.x, ex.y, 3)
+	g.t[ex.y * W + ex.x] = 2
+	return {"W": W, "H": H, "t": g.t, "road": g.road, "deco": g.deco, "zone": zone, "rooms": rooms,
+		"start": Vector2(sx + .5, sy + .5), "fire": Vector2(ox + 19, oy + 16), "portal": Vector2(ox + 18.5, oy + 20.5),
+		"town_wp": Vector2(ox + 25.5, oy + 13.8), "stairs": Vector2(ex.x + .5, ex.y + .5), "entr": Vector2(sx + .5, sy + .5),
+		"wpPos": Vector2(wp3.cx + .5, wp3.cy + .5), "far": bg, "dist": dist,
+		"caves": [{"x": den.cx + .5, "y": den.cy + .5, "to": 8}, {"x": cave1.cx + .5, "y": cave1.cy + .5, "to": 9}],
+		"raven": Vector2(bg.cx + .5, bg.cy + .5) if not bg.is_empty() else Vector2(440, 60)}
+
+## 악의 굴: 넓은 동굴 통로(7~9칸 = 14~18야드)와 큰 방들
+static func gen_den() -> Dictionary:
+	var W := 120; var H := 100
+	var g := Grid.new(W, H)
+	var rooms: Array = []
+	var pts := []
+	var p := Vector2(10, H / 2.0)
+	pts.append(p)
+	for i in 7:
+		var q := Vector2(clampf(p.x + randf_range(10, 18), 10, W - 12), clampf(p.y + randf_range(-26, 26), 12, H - 12))
+		if i == 6: q.x = W - 14
+		pts.append(q); p = q
+	# 곁가지
+	for i in 4:
+		var b: Vector2 = pts[randi_range(1, pts.size() - 2)]
+		pts.append(Vector2(clampf(b.x + randf_range(-14, 14), 10, W - 12), clampf(b.y + randf_range(-30, 30), 10, H - 12)))
+	var main_n := 8
+	for i in pts.size():
+		var c: Vector2 = pts[i]
+		var rr := randf_range(7, 11) if i > 0 else 6.0
+		for k in 6: g.disc(c.x + randf_range(-rr * .5, rr * .5), c.y + randf_range(-rr * .5, rr * .5), rr * randf_range(.55, .85))
+		rooms.append({"x": int(c.x) - 6, "y": int(c.y) - 6, "w": 12, "h": 12, "cx": int(c.x), "cy": int(c.y)})
+		var from: Vector2 = pts[i - 1] if i > 0 and i < main_n else (pts[0] if i == 0 else pts[randi_range(1, main_n - 2)])
+		if i > 0:
+			var d := from.distance_to(c); var k := 0.0
+			while k <= d:
+				var q := from.lerp(c, k / d) + Vector2(sin(k * .3) * 2.0, cos(k * .23) * 2.0)
+				g.disc(q.x, q.y, randf_range(3.4, 4.6))
+				k += 1.0
+	# 동굴 벽 질감
+	for y in range(1, H - 1):
+		for x in range(1, W - 1):
+			if g.t[y * W + x] == 1 and randf() < .04: g.t[y * W + x] = 0
+	g.smooth(2, false)
+	g.fill_small_islands(4)
+	for r in rooms: g.s(r.cx, r.cy, 1)
+	var s: Dictionary = rooms[0]
+	var res := _finish(g, rooms, s)
+	res.zone_id = 8
+	return res

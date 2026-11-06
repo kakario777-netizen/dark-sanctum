@@ -7,7 +7,7 @@ var ddir := -1
 
 func _process(_dt: float) -> void:
 	position = D.iso(m.x, m.y) + (Vector2(0, -8) if m.dead else Vector2.ZERO)
-	visible = Vector2(m.x - G.cam.x, m.y - G.cam.y).length() < 26
+	visible = Vector2(m.x - G.cam.x, m.y - G.cam.y).length() < 32
 	if visible: queue_redraw()
 
 func _draw() -> void:
@@ -19,7 +19,7 @@ func _draw() -> void:
 		var a = S.a.get("die")
 		if a == null: return
 		if ddir < 0: ddir = dir
-		AS.draw_spr(self, S, "die", ddir, AS.aframe(a, m.deadT), base, sc, Color(1, 1, 1, clampf((9 - m.deadT)/3.0, 0, 1)))
+		AS.draw_spr(self, S, "die", ddir, AS.aframe(a, m.deadT), base, sc, Color(m.get("tint", Color.WHITE), clampf((118 - m.deadT)/3.0, 0, 1)))   # 시체는 남음
 		return
 	var shr := 13 * sc * (2.2 if m.type == "boss" else (1.5 if m.type == "brute" else 1.0))
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, shr, Color(0,0,0,.45))
@@ -43,7 +43,8 @@ func _draw() -> void:
 		draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-dv.x*ln, d), Vector2.ZERO))
 		AS.draw_spr(self, S, an, dir, idx, Vector2.ZERO, sc, Color(0, 0, 0, .34))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	AS.draw_spr(self, S, an, dir, idx, Vector2.ZERO, sc)
+	AS.draw_spr(self, S, an, dir, idx, Vector2.ZERO, sc, m.get("tint", Color.WHITE))
+	if m.get("stun", 0.0) > 0: draw_arc(Vector2(0, -58), 9, 0, TAU, 12, Color(1, .9, .4, .8), 2.0)
 	if L[2] > .08: AS.draw_spr(self, S, an, dir, idx, Vector2.ZERO, sc, Color(1, .55, .27, L[2]*.13))
 	if m.hitT > 0: AS.draw_spr(self, S, an, dir, idx, Vector2.ZERO, sc, Color(1, .5, .5, .45))
 	if m.hp < m.maxhp and not m.rank:

@@ -33,8 +33,9 @@ const CHAR_DIR := "user://chars/"
 var slot := ""                 # 지금 플레이 중인 캐릭터 파일 id
 var pending := {}              # 새 캐릭터 생성 정보 {name, cls, diff, sandbox, lvl}
 signal to_menu
-const TOWN_FIRE := Vector2(19.0, 16.0)
-const TOWN_PORTAL := Vector2(18.5, 20.5)
+var TOWN_FIRE := Vector2(19.0, 16.0)
+var TOWN_PORTAL := Vector2(18.5, 20.5)
+var last_zone := -1
 const CFG_PATH := "user://emberfall_cfg.json"
 var cfg := {"persp":1,"shadow":1,"hq":1,"bgm":7,"sfx":8,"skin":0}
 signal cfg_changed
@@ -155,7 +156,7 @@ func start(cont: bool) -> void:
 	if P.merc != null and P.merc.get("hired"): mk_merc()
 	stock = []
 	travel(0, "start")
-	if not cont: toast("동쪽 길을 따라 잿빛 들판으로 나가세요")
+	if not cont: toast("야영지 동문을 나서면 " + DB.area_name(2) + "입니다")
 
 func has_save() -> bool: return slot != "" and FileAccess.file_exists(CHAR_DIR + slot + ".json")
 
@@ -338,33 +339,49 @@ func auto_equip(it: Dictionary) -> void:
 		recalc()
 		toast(it.n + " 장착")
 
-# ================= areas =================
+# ================= areas (3단계: 디아2 액트 1 — 야외 오픈맵 + 악의 굴) =================
+## 지역 id = 디아2 levels.txt Id.  area 0 = 액트 1 야외 한 장(야영지 1, 핏빛 황야 2, 서리 평원 3, 잊힌 묘역 17)
+## area 8 = 악의 굴.  1칸 = 디아2 2야드.
+const AREA_OUT := 0
+const WPS := {1: "town_wp", 3: "wpPos"}       # 웨이포인트 id → 야외 맵 좌표 키
+
 func mk_area(kind: String, f := 0) -> Dictionary:
 	var a := {"kind":kind,"floor":f,"mons":[],"loot":[],"proj":[],"npcs":[],"objs":[],"decals":[],"noExit":false,"wp":false}
-	if kind == "town":
-		a.th = "town"; a.map = MapGen.gen_town(); a.name = "재의 야영지"; a.sub = "안전 지대"
+	if f == AREA_OUT:
+		a.th = "field"; a.map = MapGen.gen_act1(); a.name = DB.area_name(1); a.sub = "액트 1"
+		TOWN_FIRE = a.map.fire; TOWN_PORTAL = a.map.portal
 		var F := TOWN_FIRE
-		a.npcs = [{"k":"merchant","n":"상인 오르사","x":F.x-6.5,"y":F.y-4.0},{"k":"stash","n":"보관함","x":F.x+.0,"y":F.y-4.6},{"k":"wp","n":"길목석","x":F.x+6.5,"y":F.y-3.5},
+		a.npcs = [{"k":"merchant","n":"상인 오르사","x":F.x-6.5,"y":F.y-4.0},{"k":"stash","n":"보관함","x":F.x+.0,"y":F.y-4.6},
 			{"k":"fire","n":"","x":F.x,"y":F.y},{"k":"elder","n":"촌장 아르벤","x":F.x-6.0,"y":F.y+3.5},{"k":"captain","n":"용병대장 카이라","x":F.x+6.0,"y":F.y+3.5},{"k":"smith","n":"대장장이 그라엔","x":F.x-2.5,"y":F.y-6.8}]
-	else:
-		var fi := D.floor_info(f)
-		a.th = fi.th; a.name = fi.name; a.sub = fi.sub
-		a.map = MapGen.gen(fi.th, not D.SIDE.has(f))
-		if D.SIDE.has(f):
-			a.noExit = true
-			var st: Vector2 = a.map.stairs
-			a.map.t[int(st.y)*a.map.W + int(st.x)] = 1
-		for k in D.SIDE:
-			if D.SIDE[k].from == f:
-				var rs: Array = a.map.rooms.filter(func(r): return r != a.map.rooms[0] and r != a.map.far)
-				var r: Dictionary = rs[rs.size()/2] if not rs.is_empty() else a.map.rooms[mini(1, a.map.rooms.size() - 1)]
-				a.map.t[r.cy*a.map.W + r.cx] = 4
-				a.map.cave = {"x":r.cx+.5,"y":r.cy+.5,"to":k}
-		a.wp = D.is_wp(f)
-		if a.wp: a.npcs.append({"k":"wp","n":"길목석","x":a.map.wpPos.x,"y":a.map.wpPos.y})
-		populate(a)
+		for wid in WPS:
+			var wp: Vector2 = a.map[WPS[wid]]
+			a.npcs.append({"k":"wp","n":"웨이포인트","x":wp.x,"y":wp.y,"wid":wid})
+		a.wp = true
+		populate_d2(a)
+	elif f == 8:
+		a.th = "cave"; a.map = MapGen.gen_den(); a.name = DB.area_name(8); a.sub = "액트 1"
+		a.noExit = true
+		var st: Vector2 = a.map.stairs
+		a.map.t[int(st.y)*a.map.W + int(st.x)] = 1
+		a.map.zone_id = 8
+		populate_d2(a)
 	a.exp = PackedByteArray(); a.exp.resize(a.map.W * a.map.H)
 	return a
+
+## 지역(디아2 level id)
+func zone_at_a(a: Dictionary, x: float, y: float) -> int:
+	var m: Dictionary = a.map
+	if m.has("zone"):
+		var ix := int(x); var iy := int(y)
+		if ix < 0 or iy < 0 or ix >= m.W or iy >= m.H: return 0
+		return m.zone[iy*m.W + ix]
+	return int(m.get("zone_id", a.floor))
+func zone_now() -> int: return zone_at_a(area, pl.x, pl.y) if not area.is_empty() else 0
+func in_town() -> bool: return not area.is_empty() and area.floor == AREA_OUT and zone_now() == 1
+## 지역 몬스터 레벨 (노말: 몬스터 고유 레벨이라 표시용으로 지역 값을 씀)
+func zone_mlvl(z: int) -> int:
+	var l := DB.row("levels", "Id", z)
+	return int(l.get("MonLvlEx" + DB.DIFF_SUF[clampi(int(P.get("diff", 0)), 0, 2)], 0))
 
 func tile_at_a(a: Dictionary, x: float, y: float) -> int:
 	var m: Dictionary = a.map
@@ -379,15 +396,45 @@ func try_move(e: Dictionary, dx: float, dy: float) -> void:
 	if free_at(e.x+dx, e.y, e.r): e.x += dx
 	if free_at(e.x, e.y+dy, e.r): e.y += dy
 
-func spawn(a: Dictionary, type: String, L: int, rank: int, x: float, y: float, gid: int) -> Dictionary:
-	var t: Dictionary = D.MON[type]
-	var lvl := L + (2 if rank == 1 else (3 if rank == 2 else 0))
-	var hp: float = t.hp * (1 + .33*(lvl-1)) * (3 if rank == 1 else (4 if rank == 2 else 1))
-	var d: Array = [t.d[0]*(1+.2*(lvl-1)), t.d[1]*(1+.2*(lvl-1))]
-	if rank: d = [d[0]*1.25, d[1]*1.25]
-	var m := {"type":type,"t":t,"lvl":lvl,"rank":rank,"x":x,"y":y,"r":t.r*(1.15 if rank else 1.0),"hp":hp,"maxhp":hp,"d":d,"ar":12+lvl*10,"def":3+lvl*5,
-		"spd":t.spd*(1.15 if rank == 1 else 1.0),"cd":t.cd,"atkT":randf(),"aggro":false,"mods":[],"name":t.n,"fx":0.0,"fy":1.0,"hitT":0.0,"walk":randf()*9,
-		"dead":false,"deadT":0.0,"gid":gid,"fire":0,"bossT":4.0,"swing":0.0,"hx":x,"hy":y,"mvT":-9.0,"wt":0.0,"wx":0.0,"wy":0.0}
+
+## 디아2 몬스터 생성 (monstats × monlvl, 난이도별). rank: 0 일반 1 챔피언 2 유니크/슈퍼유니크 3 보스
+const VIS := [["fallenshaman", "imp"], ["fallen", "imp"], ["zombie", "zombie"], ["quillrat", "bat"], ["brute", "brute"], ["corruptrogue", "skel"],
+	["cr_lancer", "skel"], ["cr_archer", "archer"], ["sk_archer", "archer"], ["skmage", "imp"], ["skeleton", "skel"], ["goatman", "brute"], ["bighead", "bat"],
+	["foulcrow", "bat"], ["bloodraven", "archer"], ["smith", "brute"], ["andariel", "boss"], ["wraith", "imp"], ["fetish", "imp"], ["arach", "bat"]]
+const TINT := {"fallen": Color(1, .62, .55), "fallenshaman": Color(1, .5, .35), "corruptrogue": Color(.95, .75, .9), "cr_lancer": Color(.85, .8, 1),
+	"cr_archer": Color(.95, .8, .95), "goatman": Color(.8, .68, .55), "quillrat": Color(.82, .78, .66), "bloodraven": Color(1, .45, .45), "bighead": Color(.7, .85, .6)}
+func _vis(id: String) -> String:
+	for v in VIS:
+		if id.begins_with(v[0]): return v[1]
+	return "zombie"
+func _tint(id: String) -> Color:
+	for k in ["fallenshaman", "fallen", "corruptrogue", "cr_lancer", "cr_archer", "goatman", "quillrat", "bloodraven", "bighead"]:
+		if id.begins_with(k): return TINT[k]
+	return Color.WHITE
+func _ai_kind(id: String, ai: String) -> String:
+	if ai in ["FallenShaman"]: return "caster"
+	if ai in ["CorruptArcher", "SkeletonBow", "BloodRaven"] or id.begins_with("sk_archer") or id.begins_with("cr_archer"): return "archer"
+	if ai == "QuillRat": return "spitter"
+	if ai in ["Andariel"]: return "boss"
+	return "melee"
+
+func spawn_d2(a: Dictionary, id: String, rank: int, x: float, y: float, gid: int, zid: int) -> Dictionary:
+	var diff := clampi(int(P.get("diff", 0)), 0, 2)
+	var lvl := DB.mon_level(id, diff, zid, rank)
+	var st := DB.mon_stats(id, diff, lvl)
+	var vis := _vis(id)
+	var kind := _ai_kind(id, str(st.ai))
+	var hpm: float = [1.0, 3.0, 4.0, 1.0][rank]
+	var hp: float = randi_range(st.hp[0], st.hp[1]) * hpm
+	var dm: float = [1.0, 1.5, 1.5, 1.0][rank]     # 디아2: 챔피언·유니크 피해 보정 (근사)
+	var r: float = {"brute": .5, "boss": .75, "bat": .3}.get(vis, .36) * (1.1 if rank else 1.0)
+	var t := {"n": DB.mon_name(id), "kind": kind, "r": r, "xp": 1.0}
+	var aidel: int = int(DB.row("monstats", "Id", id).get("aidel" + DB.DIFF_SUF[diff], 15))
+	var m := {"type":vis,"id":id,"t":t,"lvl":lvl,"rank":rank,"x":x,"y":y,"r":r,"hp":hp,"maxhp":hp,
+		"d":[float(st.d1[0]) * dm, float(maxi(st.d1[0], st.d1[1])) * dm],"ar":float(st.th),"def":float(st.ac),"xp":st.xp * [1, 3, 5, 1][rank],
+		"spd":st.vel * .5 * (1.3 if rank == 1 else 1.0),"cd":(aidel + 15) / 25.0,"atkT":randf(),"aggro":false,"mods":[],"name":t.n,"fx":0.0,"fy":1.0,"hitT":0.0,"walk":randf()*9,
+		"dead":false,"deadT":0.0,"gid":gid,"fire":0,"bossT":4.0,"swing":0.0,"hx":x,"hy":y,"mvT":-9.0,"wt":0.0,"wx":0.0,"wy":0.0,"tint":_tint(id),"uid":GID * 10000 + a.mons.size()}
+	if kind == "caster": m.fire = 1
 	if rank == 2:
 		m.name = D.pick(D.UN1) + " " + D.pick(D.UN2)
 		var pool: Array = D.UMODS.duplicate()
@@ -397,36 +444,71 @@ func spawn(a: Dictionary, type: String, L: int, rank: int, x: float, y: float, g
 			if md == "강력함": m.d = [m.d[0]*1.6, m.d[1]*1.6]
 			if md == "돌 피부": m.def *= 2.5; m.hp *= 1.3; m.maxhp = m.hp
 			if md == "화염 강화": m.fire = 1
-	if rank == 3:
-		m.hp = t.hp*(1+.5*(lvl-1))*6; m.maxhp = m.hp; m.def *= 1.5; m.ar *= 1.3
 	a.mons.append(m)
 	return m
 
-func populate(a: Dictionary) -> void:
-	var f: int = a.floor; var L := D.mlvl(f); var mp: Dictionary = a.map
-	var types: Array
-	if a.th == "field": types = ["zombie","bat","zombie","imp"] if f >= 2 else ["zombie","bat","zombie"]
-	elif a.th == "crypt": types = ["skel","zombie","archer","bat","imp","brute"] if f >= 5 else ["skel","zombie","archer","bat","imp"]
-	elif a.th == "cave": types = ["zombie","bat","skel","zombie"]
-	else: types = ["imp","brute","skel","archer","bat"]
-	var spot := func(r: Dictionary) -> Vector2:
-		for k in 20:
-			var x := D.R(r.x+.6, r.x+r.w-.6); var y := D.R(r.y+.6, r.y+r.h-.6)
-			if free_at_a(a, x, y, .4): return Vector2(x, y)
-		return Vector2(r.cx+.5, r.cy+.5)
-	for r in mp.rooms.slice(1):
-		if randf() < .3: continue
-		var x := randf(); var gid := GID; GID += 1; var ty: String = D.pick(types)
-		if x < .08:
-			var p: Vector2 = spot.call(r); spawn(a, ty, L, 2, p.x, p.y, gid)
-			for i in D.RI(2, 4): var q: Vector2 = spot.call(r); spawn(a, ty, L+1, 0, q.x, q.y, gid)
-		elif x < .2:
-			for i in D.RI(2, 3): var q: Vector2 = spot.call(r); spawn(a, ty, L, 1, q.x, q.y, gid)
-		else:
-			var n := D.RI(2, 4) if a.th == "field" else D.RI(2, 3)
-			for i in n:
-				var q: Vector2 = spot.call(r)
-				spawn(a, ty if randf() < .7 else D.pick(types), L, 0, q.x, q.y, gid)
+## 지역 몬스터 목록 (노말 mon1~, 나이트메어·헬 nmon1~)
+func zone_mons(z: int) -> Array:
+	var l := DB.row("levels", "Id", z)
+	var pre := "mon" if int(P.get("diff", 0)) == 0 else "nmon"
+	var out := []
+	for i in range(1, 11):
+		if l.has(pre + str(i)): out.append(str(l[pre + str(i)]))
+	return out
+
+## 무리 하나: 몬스터 + monstats 하수인(minion1, PartyMin~Max), 무리 크기 MinGrp~MaxGrp
+func spawn_group(a: Dictionary, id: String, rank: int, c: Vector2, zid: int, rad := 2.5) -> Array:
+	var ms := DB.row("monstats", "Id", id)
+	var gid := GID; GID += 1
+	var out := []
+	var n := randi_range(int(ms.get("MinGrp", 1)), int(ms.get("MaxGrp", 1)))
+	if rank == 1: n = randi_range(2, 4)
+	if rank == 2: n = 1
+	var put := func(mid: String, rk: int) -> void:
+		for k in 12:
+			var p := c + Vector2(randf_range(-rad, rad), randf_range(-rad, rad))
+			if free_at_a(a, p.x, p.y, .4):
+				out.append(spawn_d2(a, mid, rk, p.x, p.y, gid, zid)); return
+	for i in n: put.call(id, rank)
+	if ms.has("minion1") or rank == 2:
+		var mid: String = str(ms.get("minion1", id))
+		var pn := randi_range(int(ms.get("PartyMin", 2)), int(ms.get("PartyMax", 4))) if ms.has("minion1") else randi_range(2, 4)
+		for i in pn: put.call(mid, 0)
+	return out
+
+func populate_d2(a: Dictionary) -> void:
+	var mp: Dictionary = a.map
+	var rooms: Array = mp.rooms if a.floor == AREA_OUT else mp.rooms.slice(1)
+	var uniq_left := {}
+	for r in rooms:
+		var z: int = r.get("z", int(mp.get("zone_id", a.floor)))
+		if z == 1: continue
+		if not uniq_left.has(z):
+			var l := DB.row("levels", "Id", z)
+			uniq_left[z] = randi_range(int(l.get("MonUMin", 0)), int(l.get("MonUMax", 0)))
+		var list := zone_mons(z)
+		if list.is_empty(): continue
+		var id: String = list[randi() % list.size()]
+		var c := Vector2(r.cx + .5, r.cy + .5)
+		var rank := 0
+		if uniq_left[z] > 0 and randf() < .12: rank = 2; uniq_left[z] -= 1
+		elif randf() < .04: rank = 1
+		spawn_group(a, id, rank, c, z)
+	# 슈퍼유니크·퀘스트 몬스터
+	if a.floor == AREA_OUT:
+		var rv: Vector2 = mp.raven
+		var b := spawn_d2(a, "bloodraven", 3, rv.x, rv.y, GID, 17); b.name = DB.mon_name("bloodraven"); GID += 1
+		for i in 5: spawn_group(a, "zombie1", 0, rv + Vector2(randf_range(-4, 4), randf_range(-4, 4)), 17, 1.5)
+		var cp := rooms.filter(func(r): return r.get("z", 0) == 3)
+		if cp.size():
+			var r0: Dictionary = cp[randi() % cp.size()]
+			var g := spawn_group(a, "fallenshaman1", 2, Vector2(r0.cx + .5, r0.cy + .5), 3)
+			if g.size(): g[0].name = "비쉬보쉬" if DB.skin else "불꽃 주술사 비쉬"; g[0].fire = 1
+	if a.floor == 8:
+		var far: Dictionary = mp.far
+		var g := spawn_group(a, "zombie1", 2, Vector2(far.cx + .5, far.cy + .5), 8)
+		if g.size(): g[0].name = "콥스파이어" if DB.skin else "시체불 그륵"; g[0].hp *= 1.5; g[0].maxhp = g[0].hp; g[0].corpsefire = true
+	var mp2 := mp
 	var used := {}
 	var ospot := func(r: Dictionary):
 		for k in 30:
@@ -435,85 +517,70 @@ func populate(a: Dictionary) -> void:
 				used[Vector2i(x, y)] = 1
 				return Vector2(x+.5, y+.5)
 		return null
-	var rs: Array = mp.rooms.slice(1)
+	var rs: Array = rooms
 	for i in rs.size():
 		var r: Dictionary = rs[i]; var rr := randf()
-		if i % 7 == 3:
+		if i % 9 == 3:
 			var p = ospot.call(r)
 			if p != null: a.objs.append({"k":"shrine","x":p.x,"y":p.y,"sk":D.pick(D.SHRINES).k,"used":false})
-		if a.th == "field" and i % 13 == 6:
+		if a.th == "field" and i % 17 == 6:
 			var p = ospot.call(r)
 			if p != null: a.objs.append({"k":"well","x":p.x,"y":p.y,"used":false})
-		if rr < .22:
+		if rr < .18:
 			var p = ospot.call(r)
-			if p != null: a.objs.append({"k":"gchest" if randf() < .15 else "chest","x":p.x,"y":p.y,"used":false})
-		if randf() < .3:
+			if p != null: a.objs.append({"k":"gchest" if randf() < .12 else "chest","x":p.x,"y":p.y,"used":false})
+		if randf() < .25:
 			for n in D.RI(1, 3):
 				var p = ospot.call(r)
 				if p != null: a.objs.append({"k":"crate" if a.th == "field" else "barrel","x":p.x,"y":p.y,"used":false})
-		if a.th != "field" and randf() < .12:
+		if a.th != "field" and randf() < .15:
 			var p = ospot.call(r)
 			if p != null: a.objs.append({"k":"bones","x":p.x,"y":p.y,"used":false})
-	var far: Dictionary = mp.far
-	if f == D.DEN:
-		var gid := GID; GID += 1
-		spawn(a, "zombie", L, 2, far.cx+.5, far.cy+.5, gid).name = "시체불 그륵"
-		for i in 3: spawn(a, "zombie", L, 0, far.cx+D.R(-1.5,1.5), far.cy+D.R(-1.5,1.5), gid)
-	if f == D.RAVEN:
-		var gid := GID; GID += 1
-		var b := spawn(a, "archer", L+1, 3, far.cx+.5, far.cy+.5, gid); b.name = "피까마귀 세라"; b.cd = 1.1
-		for i in 5: spawn(a, D.pick(["zombie","skel"]), L, 0, far.cx+D.R(-2,2), far.cy+D.R(-2,2), gid)
-	if f == D.BARRACK:
-		var gid := GID; GID += 1
-		var b := spawn(a, "brute", L+1, 3, far.cx+.5, far.cy+.5, gid); b.name = "도살자 하쿤"
-		for i in 4: spawn(a, "skel", L, 0, far.cx+D.R(-2,2), far.cy+D.R(-2,2), gid)
-	if f % 5 == 0 and not D.SIDE.has(f):
-		var st: Vector2 = mp.stairs; var bp := st
-		for o in [Vector2(1.5,0),Vector2(-1.5,0),Vector2(0,1.5),Vector2(0,-1.5)]:
-			if free_at_a(a, st.x+o.x, st.y+o.y, .8): bp = st + o; break
-		var b := spawn(a, "boss", L+2, 3, bp.x, bp.y, GID); GID += 1; b.name = D.MON.boss.n
 
 func get_area(f: int) -> Dictionary:
-	if f == 0:
-		if town.is_empty(): town = mk_area("town")
+	if f == AREA_OUT:
+		if town.is_empty(): town = mk_area("field", AREA_OUT)
 		return town
 	if not areas.has(f): areas[f] = mk_area("dungeon", f)
 	return areas[f]
 
 func enter(a: Dictionary, x: float, y: float) -> void:
-	area = a; pl.x = x; pl.y = y; pl.chase = null; pl.goto = null; pl.cast = null; pl.leap = null
+	area = a; pl.x = x; pl.y = y; pl.chase = null; pl.goto = null; pl.cast = null; pl.leap = null; pl.ww = null
 	cam = Vector2(x, y); target = null; pl.ptile = -1
 	floats.clear(); parts.clear(); fx.clear()
 	if not merc.is_empty():
 		merc.x = x + .7; merc.y = y
 		if not free_at(merc.x, merc.y, .3): merc.x = x; merc.y = y
+	last_zone = -1
 	area_entered.emit()
 
-func travel(f: int, at: String) -> void:
+## at: "start"(야영지) / "wp"(웨이포인트 wid) / "cave"(던전에서 나와 입구 앞) / "entrance"(던전 입구)
+func travel(f: int, at: String, wid := 0) -> void:
 	var a := get_area(f)
-	var p: Vector2
-	if at == "cave": p = Vector2(a.map.cave.x, a.map.cave.y + 1)
-	elif at == "exit": p = Vector2(a.map.stairs.x - (0.0 if f else 1.2), a.map.stairs.y + (1.0 if f else 0.0))
-	elif at == "wp" and f: p = Vector2(a.map.wpPos.x, a.map.wpPos.y + 1)
-	elif at == "wp": p = Vector2(TOWN_FIRE.x + 6.5, TOWN_FIRE.y - 2.2)
-	else: p = a.map.start
-	if f: P.maxFloor = maxi(P.maxFloor, f)
+	var p: Vector2 = a.map.start
+	if f == AREA_OUT:
+		if at == "wp" and WPS.has(wid): p = a.map[WPS[wid]] + Vector2(0, 1.4)
+		elif at == "cave":
+			for c in a.map.caves:
+				if c.to == wid: p = Vector2(c.x, c.y + 1.4)
 	area = a
 	if not free_at(p.x, p.y, pl.r):
-		var q: Vector2 = a.map.start
-		if at == "cave": q = Vector2(a.map.cave.x, a.map.cave.y)
-		elif at == "exit": q = a.map.stairs
-		elif at == "wp" and f: q = a.map.wpPos
-		p = q
+		for k in 40:
+			var q := p + Vector2(randf_range(-2, 2), randf_range(-2, 2))
+			if free_at(q.x, q.y, pl.r): p = q; break
 	enter(a, p.x, p.y)
-	if f: toast(a.name + " " + a.sub)
+	if f != AREA_OUT: toast(a.name)
 	else: refresh_stock()
 	save_game()
 
 func enter_town() -> void:
-	travel(0, "start"); P.life = maxf(P.life, 1)
+	travel(AREA_OUT, "start"); P.life = maxf(P.life, 1)
 
-# ================= combat =================
+func wp_go(wid: int) -> void:
+	if not WPS.has(wid): return
+	travel(AREA_OUT, "wp", wid)
+	toast(DB.area_name(wid))
+
 func float_txt(x: float, y: float, txt: String, col: Color, big := false) -> void:
 	floats.append({"x":x,"y":y,"txt":txt,"col":col,"t":0.0,"big":big})
 func burst(x: float, y: float, col: Color, n: int, sp := 3.0) -> void:
@@ -578,13 +645,19 @@ func drop(x: float, y: float, l: Dictionary) -> void:
 		if tile_at(nx, ny) != 0: l.x = nx; l.y = ny; area.loot.append(l); return
 	l.x = x; l.y = y; area.loot.append(l)
 
+## 디아2 경험치: 몬스터 경험치 × 레벨 차 보정 × ExpRatio
+const XP_LOW := [1.0, .81, .62, .43, .24, .05]
+func kill_xp(m: Dictionary) -> int:
+	var xp: float = float(m.get("xp", 1))
+	var dl: int = P.lvl - m.lvl
+	if dl > 5: xp *= XP_LOW[mini(dl - 5, 5)]
+	elif dl < -5: xp *= float(P.lvl) / m.lvl
+	xp *= float(DB.row("experience", "Level", P.lvl).get("ExpRatio", 1024)) / 1024.0
+	return maxi(1, int(xp))
+
 func kill(m: Dictionary) -> void:
 	m.dead = true; m.deadT = 0.0
-	var xp: float = D.exp_inc(m.lvl) / 45.0 * m.t.xp * [1,3,5,20][m.rank]
-	var df: int = P.lvl - m.lvl
-	if df > 10: xp *= .05
-	elif df > 5: xp *= .35
-	gain_exp(maxi(1, roundi(xp)))
+	gain_exp(kill_xp(m))
 	var rolls: Array = [[.2,0],[.6,0],[.85,1],[1.0,2]][m.rank]; var n: int = [1,2,3,6][m.rank]
 	for i in n:
 		if randf() < rolls[0]: drop(m.x, m.y, {"kind":"item","it":D.roll_item(m.lvl, P.st.mf, rolls[1] if i < 2 else 0)})
@@ -596,13 +669,15 @@ func kill(m: Dictionary) -> void:
 			drop(m.x, m.y, {"kind":"item","it":D.mk_rune(mini(mx, int(floor((mx+1)*pow(randf(), 2)))))})
 	burst(m.x, m.y, Color("#ff8a3c") if m.rank == 3 else Color("#6b1a1c"), 40 if m.rank == 3 else 10, 5 if m.rank == 3 else 3)
 	if m.rank: spawn_fx("blast", m.x, m.y, {"sc":1.4 if m.rank == 3 else .8})
+	# 디아2 폴른: 동료가 죽으면 주변 폴른이 비명을 지르며 흩어짐
+	if str(m.get("id", "")).begins_with("fallen") and not str(m.id).begins_with("fallenshaman"):
+		for o in area.mons:
+			if not o.dead and o.gid == m.gid and str(o.get("id", "")).begins_with("fallen") and _d(o, m) < 6 and randf() < .7: o.flee = randf_range(1.5, 3.0)
 	var a := area
-	if m.rank == 3:
-		toast(m.name + " 처치!"); Sfx.play("lvl")
-		if a.floor == 5 and P.q.get("boss",0) < 2: P.q.boss = 2; toast("임무 완료 · 촌장 아르벤에게 돌아가세요")
-		if a.floor == D.RAVEN and P.q.get("raven",0) < 2: P.q.raven = 2; toast("임무 완료 · 용병대장 카이라에게 돌아가세요")
-		if a.floor == D.BARRACK and P.q.get("smith",0) < 2: P.q.smith = 2; toast("대장장이의 망치를 되찾았습니다 · 대장장이 그라엔에게 돌아가세요")
-	if a.floor == D.DEN and P.q.get("den",0) < 2 and (m.rank == 2 or not a.mons.any(func(o): return not o.dead)):
+	if m.rank >= 2 or m.rank == 3: toast(m.name + " 처치!")
+	if m.get("id", "") == "bloodraven" and P.q.get("raven",0) < 2:
+		P.q.raven = 2; toast("임무 완료 · 용병대장 카이라에게 돌아가세요"); Sfx.play("lvl")
+	if a.floor == 8 and P.q.get("den",0) < 2 and not a.mons.any(func(o): return not o.dead):
 		P.q.den = 2; toast("굴이 정화되었습니다 · 촌장 아르벤에게 돌아가세요"); burst(pl.x, pl.y, Color("#ffe3a8"), 40, 5); Sfx.play("lvl")
 
 func gain_exp(x: int) -> void:
@@ -673,7 +748,7 @@ func act(kind) -> void:
 		var i: int = P.slots[kind] if kind < P.slots.size() else -1
 		if i < 0: toast("스킬 창에서 이 버튼에 스킬을 넣으세요"); return
 		return use_skill(i)
-	if area.kind == "town": return
+	if in_town(): return
 	var m = nearest_mon(8)
 	if m == null:
 		pl.swing = maxf(.3, P.st.aspd*.9); pl.swingMax = pl.swing; pl.actT = P.st.aspd
@@ -687,7 +762,7 @@ func use_skill(i: int) -> void:
 	var l := sk_lv(i)
 	if l == 0: toast(S.n + "을(를) 아직 배우지 않았습니다"); return
 	if S.passive: toast(S.n + "은(는) 지속 효과 스킬입니다"); return
-	if area.kind == "town" and not key in ["Shout", "Battle Orders", "Battle Command"]: toast("마을에서는 쓸 수 없습니다"); return
+	if in_town() and not key in ["Shout", "Battle Orders", "Battle Command"]: toast("마을에서는 쓸 수 없습니다"); return
 	if P.mana < sks.mana(i, l): toast("마나가 부족합니다"); return
 	if key in MELEE_SK:
 		var m = nearest_mon(8)
@@ -884,7 +959,7 @@ func drink(k: String) -> void:
 	spawn_fx("heal" if k == "h" else "sparkle", 0, 0, {"follow":true,"up":4.0,"al":.9})
 
 func town_portal() -> void:
-	if area.kind == "town" or pl.dead or pl.cast != null: return
+	if in_town() or pl.dead or pl.cast != null: return
 	pl.cast = {"t":1.2,"dur":1.2}
 	spawn_fx("plasmaball", 0, 0, {"follow":true,"dur":1.2,"up":30.0,"al":.8}); spawn_fx("runes_orange", 0, 0, {"follow":true,"dur":1.2})
 
@@ -892,7 +967,8 @@ func town_portal() -> void:
 func use_obj(o: Dictionary) -> void:
 	if o.used: return
 	o.used = true
-	var L := D.mlvl(area.floor)
+	var L := maxi(1, zone_mlvl(zone_at_a(area, o.x, o.y)))
+	if int(P.get("diff", 0)) == 0: L = maxi(1, int(DB.row("levels", "Id", zone_at_a(area, o.x, o.y)).get("MonLvlEx", 1)))
 	if o.k == "chest" or o.k == "gchest":
 		Sfx.play("pick")
 		var n := D.RI(3,5) if o.k == "gchest" else D.RI(1,3)
@@ -906,8 +982,8 @@ func use_obj(o: Dictionary) -> void:
 		if r < .35: drop(o.x, o.y, {"kind":"gold","amt":D.RI(1, 6*L+4)})
 		elif r < .55: drop(o.x, o.y, {"kind":"hp" if randf() < .6 else "mp"})
 		elif r < .7: drop(o.x, o.y, {"kind":"item","it":D.roll_item(L, P.st.mf)})
-		elif r < .76 and area.kind != "town":
-			var m := spawn(area, "zombie", L, 0, o.x, o.y, GID); GID += 1; m.aggro = true; toast("통 안에서 무언가 튀어나왔습니다!")
+		elif r < .76 and not in_town():
+			var m := spawn_d2(area, "zombie1", 0, o.x, o.y, GID, zone_at_a(area, o.x, o.y)); GID += 1; m.aggro = true; toast("통 안에서 무언가 튀어나왔습니다!")
 	elif o.k == "shrine":
 		var S := D.shrine(o.sk); Sfx.play("lvl")
 		spawn_fx("runes_orange", o.x, o.y, {"dur":1.5,"sc":1.4}); spawn_fx("heal", 0, 0, {"follow":true})
@@ -923,10 +999,12 @@ func interact() -> void:
 	if c == null: return
 	match c.type:
 		"loot": pick_up(c.l)
-		"stairs": travel(1 if area.kind == "town" else area.floor + 1, "entrance")
-		"entr": travel(D.prev_of(area.floor), "cave" if D.SIDE.has(area.floor) else "exit")
+		"stairs": toast(DB.area_name(4) + " · 다음 단계에서 열립니다")
+		"entr": travel(AREA_OUT, "cave", area.floor)
 		"obj": use_obj(c.o)
-		"cave": travel(area.map.cave.to, "entrance")
+		"cave":
+			if c.to == 8: travel(8, "entrance")
+			else: toast(DB.area_name(c.to) + " · 다음 단계에서 열립니다")
 		"portal":
 			var p = portal; portal = null; enter(p.area, p.x, p.y); toast("포털을 지나 돌아왔습니다")
 		"npc":
@@ -937,7 +1015,8 @@ func interact() -> void:
 			elif k == "captain": claim_quests("captain"); open_panel.emit("merc")
 			elif k == "smith": claim_quests("smith"); open_panel.emit("smith")
 			elif k == "wp":
-				if area.floor and not P.wps.has(area.floor): P.wps.append(area.floor); toast("길목석이 활성화되었습니다")
+				var wid: int = c.n.get("wid", 1)
+				if not P.wps.has(wid): P.wps.append(wid); toast("웨이포인트가 활성화되었습니다")
 				open_panel.emit("wp")
 
 signal wp_menu
@@ -994,7 +1073,7 @@ func update(dt: float) -> void:
 	if bchg: recalc()
 	# 지구력: 달리면 소모(RunDrain), 멈추거나 걸으면 회복. 마을에서는 소모 없음
 	var moving := Vector2(inp.jx, inp.jy).length() > .15 or pl.chase != null or pl.goto != null
-	var running_now: bool = moving and P.sta > 0 and A.kind != "town"
+	var running_now: bool = moving and P.sta > 0 and not in_town()
 	if running_now: P.sta = maxf(0.0, P.sta - float(DB.char_row(P.cls).get("RunDrain", 20)) * 25.0 / 256.0 * dt)
 	elif not moving or P.sta <= 0: P.sta = minf(float(st.maxSta), P.sta + (1.0 + st.maxSta * .02) * dt)
 	if A.has("wards"):
@@ -1016,7 +1095,7 @@ func update(dt: float) -> void:
 			if pl.cast.t <= 0:
 				pl.cast = null; portal = {"area":A,"x":pl.x,"y":pl.y}; enter_town(); toast("야영지로 귀환했습니다"); return
 	# 디아2: 달리기 9 / 걷기 6 야드/초, 이동 속도% 는 걷기 기준으로 더함
-	var base_spd: float = D.SPD if (P.sta > 0 or A.kind == "town") else D.SPD * 6.0 / 9.0
+	var base_spd: float = D.SPD if (P.sta > 0 or in_town()) else D.SPD * 6.0 / 9.0
 	var speed: float = base_spd + D.SPD * 6.0 / 9.0 * st.fr / 100.0
 	if pl.get("ww") != null:
 		_ww_step(dt)
@@ -1029,7 +1108,7 @@ func update(dt: float) -> void:
 		var n := minf(1, mag); var ux := mx/mag; var uy := my/mag
 		var sp := speed * (.6 if n < .5 else 1.0) * dt
 		try_move(pl, ux*sp, uy*sp); pl.fx = ux; pl.fy = uy; pl.walk += sp*3; pl.mvT = time
-		if (A.th == "field" or A.th == "town") and randf() < dt*6:
+		if A.th == "field" and randf() < dt*6:
 			parts.append({"x":pl.x+D.R(-.15,.15),"y":pl.y+D.R(-.15,.15),"vx":D.R(-.3,.3),"vy":D.R(-.3,.3),"t":0.0,"life":.5,"col":Color(150/255.0,135/255.0,110/255.0,.6),"sz":3.0})
 	elif pl.chase != null:
 		var m: Dictionary = pl.chase
@@ -1096,14 +1175,23 @@ func update(dt: float) -> void:
 		target_t -= dt
 		if target_t <= 0: target = null
 	_update_ctx(A)
+	var zn := zone_now()
+	if zn != last_zone:
+		if last_zone != -1 and zn > 0: toast(DB.area_name(zn))
+		last_zone = zn
 	save_t += dt
 	if save_t > 30: save_t = 0; save_game()
 
 func _update_mons(A: Dictionary, dt: float) -> void:
+	# 오픈맵: 플레이어 근처(약 70야드) 몬스터만 움직인다
+	var act: Array = []
+	for m in A.mons:
+		if absf(m.x - pl.x) < 36 and absf(m.y - pl.y) < 36: act.append(m)
+		elif m.dead: m.deadT += dt
 	var n_eng := 0
-	for m in A.mons:
+	for m in act:
 		if not m.dead and m.aggro and m.t.kind == "melee" and _d(m, pl) < m.r + pl.r + .45: n_eng += 1
-	for m in A.mons:
+	for m in act:
 		if m.dead: m.deadT += dt; continue
 		m.hitT -= dt; m.atkT -= dt; m.swing -= dt
 		var d := _d(m, pl)
@@ -1126,7 +1214,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 			try_move(m, (m.x - pl.x) / fd * fsp, (m.y - pl.y) / fd * fsp); m.walk += dt * m.spd * 3; m.mvT = time
 			m.fx = (m.x - pl.x) / fd; m.fy = (m.y - pl.y) / fd
 			continue
-		if not m.aggro and d < (7.0 if m.rank == 3 else 5.5):
+		if not m.aggro and d < (10.0 if m.rank == 3 else 8.0):
 			m.aggro = true; m.atkT = maxf(m.atkT, .6)
 			for o in A.mons:
 				if o.gid == m.gid and _d(o, m) < 4.5: o.aggro = true
@@ -1158,15 +1246,36 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 						var a := i/10.0*TAU
 						A.proj.append({"x":m.x,"y":m.y,"vx":cos(a)*4.5,"vy":sin(a)*4.5,"r":.22,"life":3.0,"kind":"fire","d":[m.d[0]*.7, m.d[1]*.7],"src":m})
 		else:
-			if d2 > 6: mv = 1
-			elif d2 < 2.6: mv = -1
-			if m.atkT <= 0 and d2 < 7.5:
+			# 원거리: 가시쥐는 가까이 붙어서 가시, 주술사·궁수는 거리를 두고 쏨
+			var far_r := 3.5 if k == "spitter" else 6.0
+			var near_r := 1.2 if k == "spitter" else 2.8
+			if d2 > far_r: mv = 1
+			elif d2 < near_r: mv = -1
+			if m.atkT <= 0 and d2 < far_r + 1.5:
 				m.atkT = m.cd; m.swing = .45; var s := 5.0 if k == "caster" else 8.0
 				A.proj.append({"x":m.x,"y":m.y-.1,"vx":ux*s,"vy":uy*s,"r":.2 if k == "caster" else .1,"life":2.0,"kind":"fire" if k == "caster" else "arrow","d":m.d,"src":m})
+			# 폴른 주술사: 쓰러진 폴른을 되살림 (디아2 Resurrect)
+			if str(m.get("id", "")).begins_with("fallenshaman"):
+				m.bossT -= dt
+				if m.bossT <= 0:
+					m.bossT = D.R(3, 5)
+					for o in A.mons:
+						if o.dead and o.deadT < 60 and _d(o, m) < 7 and str(o.get("id", "")).begins_with("fallen") and not str(o.id).begins_with("fallenshaman"):
+							o.dead = false; o.hp = o.maxhp; o.deadT = 0.0; o.aggro = true; o.flee = 0.0
+							spawn_fx("heal", o.x, o.y, {"sc":.8}); m.swing = .45
+							break
+			# 피의 까마귀: 주변에 좀비를 불러냄
+			if m.get("id", "") == "bloodraven":
+				m.bossT -= dt
+				if m.bossT <= 0:
+					m.bossT = D.R(6, 9)
+					for i in 2:
+						var z := spawn_d2(A, "zombie1", 0, m.x + D.R(-2, 2), m.y + D.R(-2, 2), m.gid, 17)
+						z.aggro = true; spawn_fx("dark_mist", z.x, z.y, {"sc":.8})
 		if mv != 0:
 			try_move(m, ux*mv*m.spd*dt, uy*mv*m.spd*dt); m.walk += dt*m.spd*3; m.mvT = time
 	# separation
-	var ms: Array = A.mons
+	var ms: Array = act
 	for i in ms.size():
 		var a: Dictionary = ms[i]
 		if a.dead or not a.aggro: continue
@@ -1179,22 +1288,24 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 		var dx: float = pl.x-a.x; var dy: float = pl.y-a.y; var dd := Vector2(dx, dy).length(); var mn: float = a.r + pl.r
 		if dd < mn and dd > .001:
 			var p := (mn-dd)/dd; try_move(a, -dx*p, -dy*p)
-	A.mons = ms.filter(func(m): return not m.dead or m.deadT < 120)   # 디아2처럼 시체가 남음 (시체 스킬용)
+	A.mons = A.mons.filter(func(m): return not m.dead or m.deadT < 120)   # 디아2처럼 시체가 남음 (시체 스킬용)
 
 func _update_ctx(A: Dictionary) -> void:
 	var c = null
 	var pp := Vector2(pl.x, pl.y)
-	if A.kind == "town":
-		for n in A.npcs:
-			if n.n != "" and pp.distance_to(Vector2(n.x, n.y)) < 1.6: c = {"type":"npc","n":n,"label":n.n}
-		if portal != null and pp.distance_to(TOWN_PORTAL) < 1.4: c = {"type":"portal","label":"포털 · " + portal.area.name + " " + portal.area.sub}
-		if c == null and pp.distance_to(A.map.stairs) < 2.2: c = {"type":"stairs","label":"잿빛 들판으로"}
+	for n in A.npcs:
+		if n.n != "" and pp.distance_to(Vector2(n.x, n.y)) < 1.6:
+			var lab: String = n.n
+			if n.k == "wp": lab = "웨이포인트" if P.wps.has(n.get("wid", 1)) else "웨이포인트 활성화"
+			c = {"type":"npc","n":n,"label":lab}
+	if A.floor == AREA_OUT:
+		if portal != null and pp.distance_to(TOWN_PORTAL) < 1.4: c = {"type":"portal","label":"포털 · " + portal.area.name}
+		if c == null and pp.distance_to(A.map.stairs) < 2.2: c = {"type":"stairs","label":DB.area_name(4) + "(으)로"}
+		if c == null:
+			for cv in A.map.caves:
+				if pp.distance_to(Vector2(cv.x, cv.y)) < 1.6: c = {"type":"cave","to":cv.to,"label":DB.area_name(cv.to) + "(으)로"}
 	else:
-		for n in A.npcs:
-			if pp.distance_to(Vector2(n.x, n.y)) < 1.4: c = {"type":"npc","n":n,"label":"길목석" if P.wps.has(A.floor) else "길목석 활성화"}
-		if not A.noExit and pp.distance_to(A.map.stairs) < 1.3: c = {"type":"stairs","label":D.area_label(A.floor+1) + "(으)로"}
-		elif pp.distance_to(A.map.entr) < 1.3: c = {"type":"entr","label":D.area_label(D.prev_of(A.floor)) + "(으)로"}
-		elif A.map.has("cave") and pp.distance_to(Vector2(A.map.cave.x, A.map.cave.y)) < 1.3: c = {"type":"cave","label":D.SIDE[A.map.cave.to].n + "(으)로"}
+		if pp.distance_to(A.map.entr) < 1.6: c = {"type":"entr","label":DB.area_name(2) + "(으)로"}
 	if c == null:
 		var bo = null; var bd := 1.25
 		for o in A.objs:
@@ -1415,7 +1526,7 @@ func up_merc(dt: float) -> void:
 	var dp := _d(M, pl)
 	if dp > 12: M.x = pl.x; M.y = pl.y
 	var tg = null; var bd := 7.0
-	if A.kind != "town":
+	if not in_town():
 		for m in A.mons:
 			if m.dead: continue
 			var d := _d(m, M)

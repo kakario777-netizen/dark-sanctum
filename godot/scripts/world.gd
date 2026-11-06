@@ -76,13 +76,13 @@ func build(area: Dictionary) -> void:
 		if not o.used and (o.k == "shrine" or o.k == "well"):
 			var l := _mk_light(iso(o.x, o.y), 2.2, .7*dark, Color(.75,.6,1) if o.k == "shrine" else Color(.6,.85,1))
 			add_child(l); v.light = l
-	if A.kind == "town":
+	if A.floor == 0:
 		add_child(_mk_light(iso(G.TOWN_FIRE.x, G.TOWN_FIRE.y), 9, .85*dark + .25, Color(1, .78, .55)))
+		for cv in mp.caves: add_child(_mk_light(iso(cv.x, cv.y), 2.4, .5*dark, Color(1,.85,.7)))
+		add_child(_mk_light(iso(mp.wpPos.x, mp.wpPos.y) + Vector2(0, -20), 2.2, .6*dark, Color(.7,.8,1)))
+		add_child(_mk_light(iso(mp.stairs.x, mp.stairs.y), 2, .5*dark, Color(1,.9,.8)))
 	else:
-		if not A.noExit: add_child(_mk_light(iso(mp.stairs.x, mp.stairs.y), 2, .5*dark, Color(1,.9,.8)))
-		add_child(_mk_light(iso(mp.entr.x, mp.entr.y), 2, .5*dark, Color(1,.9,.8)))
-		if mp.has("cave"): add_child(_mk_light(iso(mp.cave.x, mp.cave.y), 2, .5*dark, Color(1,.85,.7)))
-		if A.wp: add_child(_mk_light(iso(mp.wpPos.x, mp.wpPos.y) + Vector2(0, -20), 2.2, .6*dark, Color(.7,.8,1)))
+		add_child(_mk_light(iso(mp.entr.x, mp.entr.y), 2.4, .6*dark, Color(1,.9,.8)))
 	hero_view = preload("res://scripts/heroview.gd").new(); hero_view.world = self; ysort.add_child(hero_view)
 	var mv := preload("res://scripts/mercview.gd").new(); mv.world = self; ysort.add_child(mv)
 	hero_light = _mk_light(Vector2.ZERO, D.THEMES[A.th].light, dark * 1.02, Color(1, .96, .9))
@@ -113,7 +113,7 @@ func _build_chunk(c: Vector2i) -> void:
 					var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd if field else AS.A.tiles.dungeon; p.id = pid; p.sc = sc; p.position = iso(x+.5, y+.5); props.add_child(p)
 				elif tv == 4:
 					var p := preload("res://scripts/prop.gd").new(); p.cave = true; p.position = iso(x+.5, y+.5); props.add_child(p)
-				elif tv == 1 and A.kind != "town":
+				elif tv == 1 and _zone(x, y) != 1:
 					var did := _deco(x, y, h)
 					if did >= 0:
 						var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd; p.id = did; p.position = iso(x+.5, y+.5) + Vector2(0, -.8); props.add_child(p)
@@ -150,7 +150,7 @@ func _build_chunk(c: Vector2i) -> void:
 ## a few cliff stacks — at least 3–4 variants of everything, randomly scaled and nudged so nothing looks tiled.
 const TREES := [[240,241,242,243],[244,245,246,247],[248,249,250,251],[252,253,254,255]]
 func _nature(x: int, y: int, h: int, adj: bool) -> Array:
-	var town: bool = A.th == "town"
+	var town: bool = _zone(x, y) == 1
 	var region: int = int((x / 11) * 7 + (y / 9) * 13 + (x / 23) * 5) % 4
 	if town and region == 1: region = 3          # no dead trees in the camp
 	var jitter := Vector2(((h >> 3) % 21) - 10, ((h >> 8) % 11) - 5)
@@ -170,6 +170,11 @@ func _nature(x: int, y: int, h: int, adj: bool) -> Array:
 	if town: return [[104, 105, 107, 110][(h >> 6) % 4], 1.0, Vector2.ZERO]
 	return [[48, 52, 56, 60, 64, 68][(h >> 6) % 6], 1.0, Vector2.ZERO]
 
+func _zone(x: int, y: int) -> int:
+	var mp: Dictionary = A.map
+	if mp.has("zone"): return mp.zone[y * mp.W + x]
+	return 0
+
 func _wall_id(fs: bool, fe: bool, fse: bool, h: int) -> int:
 	if A.th == "field" or A.th == "town":
 		if fs and fe: return 56 if h % 2 else 60
@@ -177,12 +182,13 @@ func _wall_id(fs: bool, fe: bool, fse: bool, h: int) -> int:
 		if fe: return 49 if h % 2 else 53
 		if fse: return 56 if h % 2 else 60
 		return 0
+	# 디아2처럼 앞쪽(화면 아래쪽) 벽은 그리지 않는다 — 바닥이 북·서쪽에만 있는 벽 = 앞벽
 	if A.th == "cave":
 		if fs and fe: return 73
 		if fs: return [65, 69, 65, 69, 97, 99][(h >> 3) % 6]
 		if fe: return [64, 68, 64, 68, 96, 98][(h >> 3) % 6]
 		if fse: return 77
-		return 66 if h % 2 else 67
+		return 0
 	if fs and fe: return 73
 	if fs:
 		if h % 11 == 0: return [97,99,101,105,107,109][(h >> 4) % 6]
@@ -193,7 +199,7 @@ func _wall_id(fs: bool, fe: bool, fse: bool, h: int) -> int:
 		if h % 9 == 0: return 102
 		return 64 if h % 2 else 68
 	if fse: return 77
-	return 66 if h % 2 else 67
+	return 0
 
 const DECO := {"dungeon":{"common":[176,177,178,179,180,181,196,197,198,199,200,201],"edge":[146,147,162,163,144,145,160,161,182,183,151,148,149,166,167,136,137],"rare":[128,129,130,131,194,195,196,197,120,124,134,135]},
 	"cave":{"common":[46,47,48,49,50,51,52,53,54,55],"edge":[132,133,134,135,144,145,146,147,150,151,152,153,128,129,130,131],"rare":[148,149,160,161,162,163]},
@@ -201,7 +207,7 @@ const DECO := {"dungeon":{"common":[176,177,178,179,180,181,196,197,198,199,200,
 func _deco(x: int, y: int, h: int) -> int:
 	var set_: Dictionary = DECO.grass if A.th == "field" else (DECO.cave if A.th == "cave" else DECO.dungeon)
 	var mp: Dictionary = A.map; var W: int = mp.W
-	if A.floor == D.RAVEN and h % 9 == 0: return [140,141,142,143][(h >> 3) % 4]
+	if _zone(x, y) == 17 and h % 9 == 0: return [140,141,142,143][(h >> 3) % 4]
 	var near: bool = mp.t[(y-1)*W+x] == 0 or mp.t[y*W+x-1] == 0
 	if near and h % 13 == 0: return set_.edge[(h >> 5) % set_.edge.size()]
 	if h % 23 == 0: return set_.common[(h >> 4) % set_.common.size()]
@@ -281,7 +287,7 @@ func light_at(wx: float, wy: float, is_self: bool) -> Array:
 				var d := Vector2(t[0]-wx, t[1]-wy).length()
 				if d < bd: bd = d; best = t
 	var lp: Vector2; var warm := 0.0
-	if A.kind == "town":
+	if A.floor == 0:
 		var d := Vector2(G.TOWN_FIRE.x-wx, G.TOWN_FIRE.y-wy).length()
 		if d < 9 and d < bd: bd = d; best = [G.TOWN_FIRE.x, G.TOWN_FIRE.y]
 	if best != null: lp = Vector2(best[0], best[1]); warm = clampf(1.2 - bd/4.5, 0, 1)

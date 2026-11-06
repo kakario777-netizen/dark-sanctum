@@ -370,7 +370,7 @@ func _page_char(L: VBoxContainer, R: VBoxContainer) -> void:
 	fl.add_child(btn("레벨 +1", func(): G.gain_exp(DB.exp_for(P.lvl+1, P.get("cls", "bar")) - P.exp); render(), false, 30))
 	fl.add_child(btn("금화 +1000", func(): P.gold += 1000; render(), false, 30))
 	fl.add_child(btn("희귀 아이템", func():
-		var it := D.roll_item(maxi(P.lvl, D.mlvl(maxi(1, P.maxFloor))), P.st.mf, 2)
+		var it := D.roll_item(maxi(P.lvl, 5), P.st.mf, 2)
 		G.toast(it.n + " 생성" if G.place(P.inv, 10, 4, it) else "가방이 가득 찼습니다"); render(), false, 30))
 	fl.add_child(btn("고유 아이템", func():
 		var u: Dictionary = D.pick(D.UNI); var it := D.mk_item(u.b, 3, u.lv, u)
@@ -544,20 +544,17 @@ func _page_cube(L: VBoxContainer, R: VBoxContainer) -> void:
 	R.add_child(head("가방 · 재료를 눌러 고르세요")); R.add_child(grid(P.inv, 10, 4, "inv"))
 
 func _page_wp(L: VBoxContainer, R: VBoxContainer) -> void:
-	L.add_child(head("길목석"))
-	var cur: int = G.area.floor
-	var lst := [0]
-	for f in G.P.wps: lst.append(int(f))
-	lst.sort()
-	for f in lst:
-		var nm := "재의 야영지" if f == 0 else "%s %s" % [D.floor_info(f).name, D.floor_info(f).sub]
-		var b := btn(nm, func(): close(); G.travel(f, "wp"), false, 52, minf(paneL.size.x - 40, 360)); b.fsize = 18
-		b.disabled = f == cur; L.add_child(b)
-	R.add_child(head("길목석 안내"))
-	var d := lab("활성화한 길목석 사이를 순식간에 오갈 수 있습니다.\n길목석은 잿빛 들판 2구역, 그 뒤로 세 층마다 있습니다.\n\n현재 위치: " + D.area_label(cur), 14)
+	L.add_child(head("웨이포인트 · 액트 1"))
+	var cur: int = G.zone_now()
+	for wid in [1, 3, 4, 5, 6, 27, 29, 32, 35]:
+		var on: bool = wid == 1 or (G.P.wps.has(wid) and G.WPS.has(wid))
+		var w = wid
+		var b := btn(DB.area_name(wid), func(): close(); G.wp_go(w), false, 44, minf(paneL.size.x - 40, 360)); b.fsize = 16
+		b.disabled = not on or wid == cur; L.add_child(b)
+	R.add_child(head("웨이포인트"))
+	var d := lab("디아2와 같은 자리에 있습니다. 한 번 밟으면 활성화되고, 어느 웨이포인트에서든 이동할 수 있어요.\n\n현재 위치: " + DB.area_name(cur), 14)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; R.add_child(d)
-	for f in lst:
-		if f: R.add_child(kv(D.area_label(f), "몬스터 레벨 %d" % D.mlvl(f), 13))
+	R.add_child(cdim("돌무덤 들판 이후는 다음 단계에서 열립니다"))
 
 func _page_cfg(L: VBoxContainer, R: VBoxContainer) -> void:
 	L.add_child(head("화면"))
