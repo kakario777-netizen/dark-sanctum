@@ -54,7 +54,7 @@ var sks = preload("res://scripts/skills.gd").new()
 func new_player(cls := "bar") -> Dictionary:
 	var cr := DB.char_row(cls)
 	var b := {"str":int(cr.get("str", 30)),"dex":int(cr.get("dex", 20)),"vit":int(cr.get("vit", 25)),"ene":int(cr.get("int", 10))}
-	return {"lvl":1,"exp":0,"gold":0,"base":b,"sp":0,"kp":0,"sk":[],"slots":[-1,-1,-1,-1],"inv":[],"stash":[],"eq":{},"cls":cls,
+	return {"lvl":1,"exp":0,"gold":0,"base":b,"sp":0,"kp":0,"sk":[],"slots":[-1,-1,-1,-1],"inv":[],"stash":[],"charms":[],"cube":0,"cubebox":[],"eq":{},"cls":cls,
 		"pot":{"h":4,"m":3},"maxFloor":0,"wps":[],"q":{"den":0,"boss":0},"merc":null,"life":float(b.vit + int(cr.get("hpadd", 30))),"mana":float(b.ene),"sta":float(cr.get("stamina", 80)),"st":{}}
 
 ## 스킬 배열 크기 맞추기 + 예전(8스킬) 저장은 스킬 점수 돌려받기
@@ -67,6 +67,9 @@ func _fit_skills() -> void:
 		P.kp = int(P.kp) + spent
 		P.slots = [-1, -1, -1, -1]
 	if not P.has("slots") or P.slots.size() != 4: P.slots = [-1, -1, -1, -1]
+	for k in ["charms", "cubebox"]:
+		if not P.has(k): P[k] = []
+	if not P.has("cube"): P.cube = 0
 	P.slots = P.slots.map(func(v): return int(v))
 	if not P.has("sta"): P.sta = 100.0
 
@@ -154,7 +157,7 @@ func start(cont: bool) -> void:
 	running = true
 	merc = {}
 	if P.merc != null and P.merc.get("hired"): mk_merc()
-	stock = []
+	stock = []; stocks = {"shop": [], "smith": [], "gamble": []}
 	travel(0, "start")
 	if not cont: toast("야영지 동문을 나서면 " + DB.area_name(2) + "입니다")
 
@@ -190,6 +193,10 @@ func load_game() -> bool:
 	for k in P.q: P.q[k] = int(P.q[k])
 	for it in P.inv: _fix_item(it)
 	for it in P.stash: _fix_item(it)
+	for k in ["charms", "cubebox"]:
+		if not P.has(k): P[k] = []
+		for it in P[k]: _fix_item(it)
+	P.cube = int(P.get("cube", 0))
 	for s in P.eq: _fix_item(P.eq[s])
 	if P.merc != null:
 		if not P.merc.has("eq"): P.merc.eq = {}
@@ -213,17 +220,20 @@ func toast(t: String) -> void: toast_msg.emit(t)
 func recalc() -> void:
 	var m := {}
 	var df := 0; var blk := 0
-	for s in P.eq:
-		var it: Dictionary = P.eq[s]
+	var srcs: Array = P.eq.values().filter(func(i): return not broken(i)) + P.get("charms", [])
+	for it in srcs:
 		for k in it.m:
 			if k != "ed" and k != "maxd" and k != "edef": m[k] = m.get(k, 0) + it.m[k]
+		if is_charm(it): continue
 		if it.has("def"): df += D.def_of(it)
 		if D.BASES[it.b].has("blk"): blk += D.BASES[it.b].blk
 	var cr := DB.char_row(P.get("cls", "bar"))
 	var q := func(k: String) -> float: return float(cr.get(k, 0)) / 4.0       # charstats 값은 1/4 단위
 	var vit0 := int(cr.get("vit", 25)); var ene0 := int(cr.get("int", 10))
 	var st := {}
-	st.allskill = m.get("allskill", 0) + (1 if has_buff("bc") else 0)
+	for e in [[8, "fres"], [9, "cres"], [10, "lres"], [11, "pres"]]:
+		if shr(e[0]): m[e[1]] = m.get(e[1], 0) + 75
+	st.allskill = m.get("allskill", 0) + (1 if has_buff("bc") else 0) + (2 if shr(12) else 0)
 	P.st = st   # 스킬 레벨 계산에 allskill 이 먼저 필요
 	st.str = P.base.str + m.get("str", 0); st.dex = P.base.dex + m.get("dex", 0); st.vit = P.base.vit + m.get("vit", 0); st.ene = P.base.ene + m.get("ene", 0)
 	var wcat: String = D.BASES[P.eq.weapon.b].cat if P.eq.has("weapon") else ""
@@ -237,7 +247,7 @@ func recalc() -> void:
 	st.maxLife = int(life * (1 + bo / 100.0)); st.maxMana = int(mana * (1 + bo / 100.0)); st.maxSta = int(sta * (1 + (pas.sta + bo) / 100.0))
 	# 무기 피해: 무기(아이템 ED 포함) × (100 + 힘 + 숙련 + 버프)%
 	var mn := 1; var mx := 2; var spd := .48
-	if P.eq.has("weapon"):
+	if P.eq.has("weapon") and not broken(P.eq.weapon):
 		var dm := D.dmg_of(P.eq.weapon); mn = dm[0]; mx = dm[1]; spd = D.BASES[P.eq.weapon.b].spd
 	st.wmin = mn; st.wmax = mx
 	st.ed = float(st.str) + pas.ed      # 근접 무기: 힘 1당 1%
@@ -246,6 +256,7 @@ func recalc() -> void:
 	st.crit = pas.crit
 	# 명중률: 민첩×5 − 35 + 직업 보정, 숙련 %
 	st.ar = maxi(1, int((st.dex * 5 - 35 + int(cr.get("ToHitFactor", 0)) + m.get("ar", 0)) * (1 + (pas.th + m.get("arp", 0)) / 100.0)))
+	if shr(7): st.ar *= 3
 	var fz: Dictionary = pl.get("buffs", {}).get("frenzy", {})
 	st.ias = m.get("ias", 0) + int(fz.get("ias", 0))
 	st.aspd = spd * (1 - minf(.45, float(st.ias)/(st.ias+120)*1.3))
@@ -268,14 +279,14 @@ func recalc() -> void:
 
 func all_skills() -> int: return int(P.get("st", {}).get("allskill", 0))
 func sk_lv(i: int) -> int: return sks.lvl_i(i)
-func shr(k: String) -> bool: return P.has("shr") and P.shr != null and P.shr.k == k and P.shr.t > 0
+func shr(k: int) -> bool: return P.has("shr") and P.shr != null and str(P.shr.k) == str(k) and P.shr.t > 0
 func has_buff(k: String) -> bool: return pl.has("buffs") and pl.buffs.has(k)
 func buff_v(k: String, f: String) -> float: return float(pl.buffs[k].get(f, 0)) if has_buff(k) else 0.0
 func add_buff(k: String, t: float, o := {}) -> void:
 	if not pl.has("buffs"): pl.buffs = {}
 	o.t = t; pl.buffs[k] = o; recalc()
-func buff_def() -> float: return 2.0 if shr("def") else 1.0
-func buff_dmg() -> float: return 1.5 if shr("dmg") else 1.0
+func buff_def() -> float: return 2.0 if shr(6) else 1.0      # 수호의 성소 +100%
+func buff_dmg() -> float: return 3.0 if shr(7) else 1.0      # 전투의 성소 +200%
 
 ## 시험용(자동 플레이)만: 디아2 순서로 스킬 점수를 자동 분배
 func auto_skills() -> void:
@@ -302,7 +313,13 @@ func auto_skills() -> void:
 	recalc()
 
 # ================= grid / inventory =================
-const INV := Vector2i(10, 4)
+const INV := Vector2i(10, 8)
+const CHARM := Vector2i(10, 4)    # 참 전용 가방 (여기 든 참만 효과)
+const CUBE := Vector2i(3, 4)      # 호라드릭 큐브 내부 (디아2 크기)
+func is_charm(it: Dictionary) -> bool: return it.has("d2") and D._d2_cat(it.d2.code) == "charm"
+func is_cube(it: Dictionary) -> bool: return it.has("d2") and it.d2.code == "box"
+## 내구력 0 = 디아2처럼 효과 없음
+func broken(it: Dictionary) -> bool: return it.has("d2") and it.d2.has("dur") and int(it.d2.dur[0]) <= 0
 func fits(list: Array, gw: int, gh: int, it: Dictionary, x: int, y: int, ign := -1) -> bool:
 	var b: Dictionary = D.BASES[it.b]
 	if x < 0 or y < 0 or x + b.w > gw or y + b.h > gh: return false
@@ -353,8 +370,10 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 		a.th = "field"; a.map = MapGen.gen_act1(); a.name = DB.area_name(1); a.sub = "액트 1"
 		TOWN_FIRE = a.map.fire; TOWN_PORTAL = a.map.portal
 		var F := TOWN_FIRE
-		a.npcs = [{"k":"merchant","n":"상인 오르사","x":F.x-6.5,"y":F.y-4.0},{"k":"stash","n":"보관함","x":F.x+.0,"y":F.y-4.6},
-			{"k":"fire","n":"","x":F.x,"y":F.y},{"k":"elder","n":"촌장 아르벤","x":F.x-6.0,"y":F.y+3.5},{"k":"captain","n":"용병대장 카이라","x":F.x+6.0,"y":F.y+3.5},{"k":"smith","n":"대장장이 그라엔","x":F.x-2.5,"y":F.y-6.8}]
+		# 디아2 로그 야영지 역할 그대로: 아카라(치유·물약·마법 지팡이) 찰시(대장장이·수리) 기드(도박) 카샤(용병) 와리브(상단) 케인(무료 감정)
+		a.npcs = [{"k":"healer","n":NPC_NAME.healer,"x":F.x-6.5,"y":F.y-4.0},{"k":"stash","n":"보관함","x":F.x+.0,"y":F.y-4.6},
+			{"k":"fire","n":"","x":F.x,"y":F.y},{"k":"elder","n":NPC_NAME.elder,"x":F.x-3.0,"y":F.y+2.6},{"k":"captain","n":NPC_NAME.captain,"x":F.x+6.0,"y":F.y+3.5},
+			{"k":"smith","n":NPC_NAME.smith,"x":F.x-2.5,"y":F.y-6.8},{"k":"gambler","n":NPC_NAME.gambler,"x":F.x+5.5,"y":F.y-3.0},{"k":"caravan","n":NPC_NAME.caravan,"x":F.x-7.5,"y":F.y+4.5}]
 		for wid in WPS:
 			var wp: Vector2 = a.map[WPS[wid]]
 			a.npcs.append({"k":"wp","n":"웨이포인트","x":wp.x,"y":wp.y,"wid":wid})
@@ -534,7 +553,7 @@ func populate_d2(a: Dictionary) -> void:
 		var r: Dictionary = rs[i]; var rr := randf()
 		if i % 9 == 3:
 			var p = ospot.call(r)
-			if p != null: a.objs.append({"k":"shrine","x":p.x,"y":p.y,"sk":D.pick(D.SHRINES).k,"used":false})
+			if p != null and r.get("z", 0) != 1: a.objs.append({"k":"shrine","x":p.x,"y":p.y,"sk":D.pick_shrine(zone_mlvl(int(r.get("z", mp.get("zone_id", 2))))),"used":false})
 		if a.th == "field" and i % 17 == 6:
 			var p = ospot.call(r)
 			if p != null: a.objs.append({"k":"well","x":p.x,"y":p.y,"used":false})
@@ -634,6 +653,7 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 	dmg *= mult * buff_dmg()
 	if st.fmax: dmg += D.RI(st.fmin, st.fmax)
 	var di := maxi(1, roundi(dmg))
+	if P.eq.has("weapon") and randf() < .04: wear(P.eq.weapon)
 	m.hp -= di; m.hitT = .15; m.aggro = true
 	if st.leech: P.life = minf(st.maxLife, P.life + di*st.leech/100.0)
 	decal(m)
@@ -692,14 +712,18 @@ func kill(m: Dictionary) -> void:
 			if not o.dead and o.gid == m.gid and str(o.get("id", "")).begins_with("fallen") and _d(o, m) < 6 and randf() < .7: o.flee = randf_range(1.5, 3.0)
 	var a := area
 	if m.rank >= 2 or m.rank == 3: toast(m.name + " 처치!")
+	if m.get("id", "") == "bloodraven" and not int(P.get("cube", 0)) and not area.loot.any(func(l): return l.kind == "item" and is_cube(l.it)):
+		# 임시: 디아2에선 액트2 망자의 전당. 액트2가 열리기 전까지 피까마귀가 떨어뜨림
+		var cb := D.from_d2(DB.make_item("box", 1)); cb.d2.id = true; D.refresh_d2(cb)
+		drop(m.x, m.y, {"kind":"item","it":cb})
 	if m.get("id", "") == "bloodraven" and P.q.get("raven",0) < 2:
 		P.q.raven = 2; toast("임무 완료 · 용병대장 카이라에게 돌아가세요"); Sfx.play("lvl")
 	if a.floor == 8 and P.q.get("den",0) < 2 and not a.mons.any(func(o): return not o.dead):
-		P.q.den = 2; toast("굴이 정화되었습니다 · 촌장 아르벤에게 돌아가세요"); burst(pl.x, pl.y, Color("#ffe3a8"), 40, 5); Sfx.play("lvl")
+		P.q.den = 2; toast("굴이 정화되었습니다 · 치유사 오르사에게 돌아가세요"); burst(pl.x, pl.y, Color("#ffe3a8"), 40, 5); Sfx.play("lvl")
 
 func gain_exp(x: int) -> void:
 	if P.lvl >= 99: return
-	if shr("xp"): x = roundi(x*1.5)
+	if shr(15): x = roundi(x*1.5)
 	P.exp += x
 	while P.lvl < 99 and P.exp >= DB.exp_for(P.lvl + 1, P.cls):
 		P.lvl += 1; P.sp += 5; P.kp += 1
@@ -712,6 +736,9 @@ func hurt(dmg: float, fire: float) -> void:
 	if pl.dead: return
 	var di := maxi(1, roundi(dmg + (fire*(1 - P.st.res.f/100.0) if fire > 0 else 0.0)))
 	P.life -= di; pl.hitT = .15
+	if randf() < .1:
+		var arm: Array = ["helm", "armor", "shield", "gloves", "boots", "belt"].filter(func(k): return P.eq.has(k))
+		if not arm.is_empty(): wear(P.eq[D.pick(arm)])
 	if di > P.st.maxLife*.12: shake = maxf(shake, 4)
 	float_txt(pl.x, pl.y-.8, str(di), Color("#ff6a5a"))
 	if P.life <= 0: die()
@@ -1002,14 +1029,51 @@ func use_obj(o: Dictionary) -> void:
 		elif r < .76 and not in_town():
 			var m := spawn_d2(area, "zombie1", 0, o.x, o.y, GID, zone_at_a(area, o.x, o.y)); GID += 1; m.aggro = true; toast("통 안에서 무언가 튀어나왔습니다!")
 	elif o.k == "shrine":
-		var S := D.shrine(o.sk); Sfx.play("lvl")
-		spawn_fx("runes_orange", o.x, o.y, {"dur":1.5,"sc":1.4}); spawn_fx("heal", 0, 0, {"follow":true})
-		if S.k == "heal": P.life = P.st.maxLife; P.mana = P.st.maxMana
-		elif S.k == "gem": drop(o.x, o.y, {"kind":"item","it":D.mk_rune(mini(D.RUNES.size()-1, D.RI(1, L/2+1)))})
-		else: P.shr = {"k":S.k,"t":float(S.t),"n":S.n}
-		toast(S.n + " · " + S.d)
+		shrine_fx(o, L)
 	elif o.k == "well":
 		P.life = P.st.maxLife; P.mana = P.st.maxMana; Sfx.play("drink"); spawn_fx("heal", 0, 0, {"follow":true,"sc":1.2}); toast("우물물을 마셨습니다 · 완전 회복")
+
+## 디아2 성소 22종 효과 (지속형은 하나만 — 새 성소가 이전 것을 덮어씀)
+func shrine_fx(o: Dictionary, L: int) -> void:
+	var S := D.shrine(o.sk); var k: int = S.k
+	Sfx.play("lvl"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.5,"sc":1.4})
+	var st: Dictionary = P.st
+	var aoe := func(r: float, dmg: float, col: Color):
+		burst(o.x, o.y, col, 40, r); shake = maxf(shake, 5)
+		for m in area.mons:
+			if not m.dead and _d(m, {"x":o.x,"y":o.y}) < r:
+				m.hp -= dmg; m.hitT = .15; m.aggro = true; float_txt(m.x, m.y-.6, str(roundi(dmg)), col)
+				if m.hp <= 0: kill(m)
+	match k:
+		1: P.life = st.maxLife; P.mana = st.maxMana; spawn_fx("heal", 0, 0, {"follow":true})
+		2: P.life = st.maxLife; spawn_fx("heal", 0, 0, {"follow":true})
+		3: P.mana = st.maxMana; spawn_fx("sparkle", 0, 0, {"follow":true})
+		4: P.life = st.maxLife; P.mana = 0.0; spawn_fx("heal", 0, 0, {"follow":true})
+		5: P.mana = st.maxMana; P.life = maxf(1.0, P.life * .5); spawn_fx("sparkle", 0, 0, {"follow":true})
+		16: pass
+		17: portal = {"area":area,"x":pl.x,"y":pl.y}; enter_town(); toast(S.n + " · " + S.d); return
+		18:
+			var up := false
+			for it in P.inv:
+				if it.has("d2") and DB.is_type(it.d2.code, "gem"):
+					var nx := str(DB.base(it.d2.code).get("BetterGem", ""))
+					if nx != "" and nx != "non" and not DB.base(nx).is_empty():
+						var n := D.from_d2(DB.make_item(nx, 1)); n.gx = it.gx; n.gy = it.gy; P.inv[P.inv.find(it)] = n
+						toast(S.n + " · " + it.n + " → " + n.n); up = true; break
+			if not up:
+				var gm := D.from_d2(DB.make_item(D.pick(["gcv", "gcy", "gcb", "gcg", "gcr", "gcw", "skc"]), 1)); drop(o.x, o.y, {"kind":"item","it":gm})
+				toast(S.n + " · " + gm.n)
+			return
+		19:
+			aoe.call(4.0, 8.0 + L * 6.0, Color("#ff8a3a")); spawn_fx("fireball", o.x, o.y, {"sc":2.0})
+			if _d(pl, {"x":o.x,"y":o.y}) < 4.0: hurt(0, 5.0 + L * 3.0)
+		20:
+			var list := zone_mons(zone_at_a(area, o.x, o.y))
+			if not list.is_empty(): spawn_group(area, list[randi() % list.size()], 1, Vector2(o.x + 3, o.y + 1), zone_at_a(area, o.x, o.y))
+		21: aoe.call(5.0, 10.0 + L * 5.0, Color("#ffd27a")); spawn_fx("blast", o.x, o.y, {"sc":2.0})
+		22: aoe.call(5.0, 6.0 + L * 4.0, Color("#7ad04a")); spawn_fx("dark_mist", o.x, o.y, {"sc":2.0})
+		_: P.shr = {"k":k,"t":float(S.t),"n":S.n}; recalc()
+	toast(S.n + " · " + S.d)
 
 func interact() -> void:
 	var c = ctx_act
@@ -1026,9 +1090,18 @@ func interact() -> void:
 			var p = portal; portal = null; enter(p.area, p.x, p.y); toast("포털을 지나 돌아왔습니다")
 		"npc":
 			var k: String = c.n.k
-			if k == "merchant": P.life = P.st.maxLife; P.mana = P.st.maxMana; open_panel.emit("shop")
+			if k == "healer" or k == "merchant":
+				P.life = P.st.maxLife; P.mana = P.st.maxMana; pl.heal = null; claim_quests("healer"); open_panel.emit("shop")
+			elif k == "gambler": open_panel.emit("gamble")
+			elif k == "caravan": toast(NPC_NAME.caravan + " · \"동쪽 길은 아직 막혀 있소. 안다리엘... 아니, 그 마녀를 쓰러뜨리면 길을 열어 드리지.\"" if DB.skin else NPC_NAME.caravan + " · \"동쪽 고개는 아직 막혀 있소. 수도원의 마녀를 쓰러뜨리면 상단을 띄우지.\" (액트 2는 다음 단계)")
 			elif k == "stash": open_panel.emit("stash")
-			elif k == "elder": claim_quests("elder"); open_panel.emit("quest")
+			elif k == "elder":
+				claim_quests("elder")
+				var n := 0
+				for it in P.inv + P.eq.values():
+					if identify(it, true): n += 1
+				if n: toast(NPC_NAME.elder + " · 아이템 %d개를 무료로 감정했습니다" % n); Sfx.play("lvl")
+				open_panel.emit("sage")
 			elif k == "captain": claim_quests("captain"); open_panel.emit("merc")
 			elif k == "smith": claim_quests("smith"); open_panel.emit("smith")
 			elif k == "wp":
@@ -1050,6 +1123,8 @@ func pick_up(l: Dictionary) -> void:
 		var k := "h" if l.kind == "hp" else "m"
 		if P.pot[k] >= 20: toast("물약을 더 들 수 없습니다"); return
 		P.pot[k] += 1; Sfx.play("gold")
+	elif is_cube(l.it):
+		P.cube = 1; Sfx.play("lvl"); toast("호라드릭 큐브 획득 · 가방 위에 큐브 탭이 생겼습니다")
 	else:
 		if not place(P.inv, INV.x, INV.y, l.it): toast("가방이 가득 찼습니다"); return
 		Sfx.play("pick")
@@ -1087,8 +1162,10 @@ func update(dt: float) -> void:
 	time += dt
 	var A := area; var st: Dictionary = P.st
 	if pl.dead: up_parts(dt); return
-	P.mana = minf(st.maxMana, P.mana + st.maxMana/45.0*dt*(4.0 if shr("mana") else 1.0))
-	if P.has("shr") and P.shr != null and P.shr.t > 0: P.shr.t -= dt
+	P.mana = minf(st.maxMana, P.mana + st.maxMana/45.0*dt*(5.0 if shr(13) else 1.0))
+	if P.has("shr") and P.shr != null and P.shr.t > 0:
+		P.shr.t -= dt
+		if P.shr.t <= 0: recalc()
 	P.life = minf(st.maxLife, P.life + st.regen*dt)
 	if pl.heal:
 		P.life = minf(st.maxLife, P.life + pl.heal.rate*dt); pl.heal.t -= dt
@@ -1106,7 +1183,7 @@ func update(dt: float) -> void:
 	# 지구력: 달리면 소모(RunDrain), 멈추거나 걸으면 회복. 마을에서는 소모 없음
 	var moving := Vector2(inp.jx, inp.jy).length() > .15 or pl.chase != null or pl.goto != null
 	var running_now: bool = moving and P.sta > 0 and not in_town()
-	if running_now: P.sta = maxf(0.0, P.sta - float(DB.char_row(P.cls).get("RunDrain", 20)) * 25.0 / 256.0 * dt)
+	if running_now and not shr(14): P.sta = maxf(0.0, P.sta - float(DB.char_row(P.cls).get("RunDrain", 20)) * 25.0 / 256.0 * dt)
 	elif not moving or P.sta <= 0: P.sta = minf(float(st.maxSta), P.sta + (1.0 + st.maxSta * .02) * dt)
 	if A.has("wards"):
 		for w in A.wards: w.t -= dt
@@ -1405,6 +1482,31 @@ func unequip(slot: String) -> void:
 	if not place(P.inv, INV.x, INV.y, it): toast("가방에 자리가 없습니다"); return
 	P.eq.erase(slot); recalc()
 
+## 디아2 내구력: 무기는 타격 시, 방어구는 맞을 때 가끔 1씩 닳음. 0 이 되면 효과 없음 → 대장장이 수리
+func wear(it: Dictionary) -> void:
+	if not it.has("d2") or not it.d2.has("dur") or int(it.d2.dur[0]) <= 0: return
+	it.d2.dur[0] = int(it.d2.dur[0]) - 1
+	if it.d2.dur[0] == 0: toast(it.n + " 부서짐 · 대장장이에게 수리하세요"); recalc()
+	elif it.d2.dur[0] == 10: toast(it.n + " 내구력이 얼마 남지 않았습니다")
+func repair_cost(it: Dictionary) -> int:
+	if not it.has("d2") or not it.d2.has("dur"): return 0
+	var miss: int = int(it.d2.dur[1]) - int(it.d2.dur[0])
+	if miss <= 0: return 0
+	return maxi(1, int(item_val(it) * 4 * miss / float(maxi(1, int(it.d2.dur[1]))) / 2.0) + 1)
+func repair_all_cost() -> int:
+	var t := 0
+	for s in P.eq: t += repair_cost(P.eq[s])
+	for it in P.inv: t += repair_cost(it)
+	return t
+func repair_all() -> void:
+	var c := repair_all_cost()
+	if c == 0: toast("수리할 장비가 없습니다"); return
+	if P.gold < c: toast("금화가 부족합니다"); return
+	P.gold -= c
+	for it in P.eq.values() + P.inv:
+		if it.has("d2") and it.d2.has("dur"): it.d2.dur[0] = it.d2.dur[1]
+	recalc(); Sfx.play("equip"); toast("모두 수리했습니다 · %d 금화" % c)
+
 func item_val(it: Dictionary) -> int:
 	if it.has("d2"):
 		var cost := int(DB.base(it.d2.code).get("cost", 10))
@@ -1485,7 +1587,8 @@ const RWD := [
 	{"n":"왕의 귀환","r":[10,11,6,0],"sl":"W","m":{"ed":180,"allskill":2,"ias":30,"life":50}},
 ]
 
-func cube(sel: Array) -> void:
+func cube(sel: Array, box: Array = [], bw := 0, bh := 0) -> void:
+	if bw == 0: box = P.inv; bw = INV.x; bh = INV.y
 	# 디아2 호라드릭 큐브 기본 조합: 같은 룬 3개 → 다음 룬 (엘~암), 같은 보석 3개 → 한 단계 위 보석
 	var d2s: Array = sel.filter(func(i): return i.has("d2"))
 	if d2s.size() == 3 and d2s.size() == sel.size() and d2s.all(func(i): return i.d2.code == d2s[0].d2.code):
@@ -1496,39 +1599,62 @@ func cube(sel: Array) -> void:
 			if n < 11: nxt = "r%02d" % (n + 1)      # 1.10 기준 3:1 은 앰(11)까지, 이후는 보석이 필요
 		else: nxt = str(DB.base(c).get("BetterGem", ""))
 		if nxt != "" and nxt != "non" and not DB.base(nxt).is_empty():
-			for x in d2s: P.inv.erase(x)
-			var it := D.from_d2(DB.make_item(nxt, 1)); place(P.inv, INV.x, INV.y, it); toast(it.n + " 완성"); Sfx.play("lvl"); return
+			for x in d2s: box.erase(x)
+			var it := D.from_d2(DB.make_item(nxt, 1)); place(box, bw, bh, it); toast(it.n + " 완성"); Sfx.play("lvl"); return
 	var runes := sel.filter(func(i): return i.b == "rune"); var its := sel.filter(func(i): return i.b != "rune")
 	if its.is_empty() and runes.size() == 3 and runes.all(func(r): return r.rn == runes[0].rn):
 		if runes[0].rn >= D.RUNES.size() - 1: toast("가장 높은 룬입니다"); return
-		for x in runes: P.inv.erase(x)
-		var n := D.mk_rune(runes[0].rn + 1); place(P.inv, INV.x, INV.y, n); toast(n.n + " 완성"); Sfx.play("lvl"); return
+		for x in runes: box.erase(x)
+		var n := D.mk_rune(runes[0].rn + 1); place(box, bw, bh, n); toast(n.n + " 완성"); Sfx.play("lvl"); return
 	if its.size() == 1:
 		var it: Dictionary = its[0]
 		if it.r == 1 and not it.has("sk") and runes.size() == 3:
-			for x in runes: P.inv.erase(x)
-			P.inv.erase(it); var n := D.mk_item(it.b, 1, it.il); n.erase("sk"); n.erase("so"); place(P.inv, INV.x, INV.y, n)
+			for x in runes: box.erase(x)
+			box.erase(it); var n := D.mk_item(it.b, 1, it.il); n.erase("sk"); n.erase("so"); place(box, bw, bh, n)
 			toast(n.n + " (으)로 바뀌었습니다"); Sfx.play("lvl"); return
 		if it.r == 0 and not it.has("sk") and D.BASES[it.b].has("slot") and D.SOCKETABLE.has(D.BASES[it.b].slot) and runes.size() == 2:
-			for x in runes: P.inv.erase(x)
+			for x in runes: box.erase(x)
 			it.sk = D.RI(1, mini(D.BASES[it.b].w * D.BASES[it.b].h, 4)); it.so = []; toast("소켓 " + str(it.sk) + "개를 뚫었습니다"); Sfx.play("lvl"); return
 		if it.has("so") and not it.so.is_empty() and runes.size() == 1 and runes[0].rn == 0:
-			for x in runes: P.inv.erase(x)
+			for x in runes: box.erase(x)
 			strip_runes(it); toast("박힌 룬을 제거했습니다"); Sfx.play("equip"); return
 	toast("맞는 조합법이 없습니다")
 
 # ================= town services =================
 const STA := Vector2i(10, 6)
-var stock: Array = []
+var stock: Array = []            # 대장장이(찰시 역할)
+var stocks := {"shop": [], "smith": [], "gamble": []}
+## 디아2 상점: 마을에 돌아올 때마다 새로 진열. 상인별 품목은 weapons/armor/misc.txt 의 상인 열 그대로
 func refresh_stock() -> void:
-	# 디아2 상점: 노말·매직 장비(감정된 상태), 아이템 레벨 = 캐릭터 레벨 + 5 근처
-	var L := maxi(1, P.lvl + 5); stock = []
-	for i in 14:
-		var it := D.roll_item(L, 0, 1 if randf() < .4 else 0)
-		if it.has("d2"):
-			if not it.d2.q in ["normal", "superior", "magic"]: it = D.d2_item(it.d2.code, L)
-			it.d2.id = true; D.refresh_d2(it)
-		place(stock, STA.x, STA.y, it)
+	var L: int = P.lvl
+	for k in ["shop", "smith"]:
+		var list := []
+		for d in DB.vendor_stock(VENDOR[k], L):
+			place(list, STA.x, STA.y, D.from_d2(d))
+		stocks[k] = list
+	stock = stocks.smith
+	var g := []
+	for c in DB.gamble_list(L):
+		var b := DB.base(c)
+		var it := D.from_d2({"code": c, "ilvl": L, "q": "normal", "props": [], "id": true, "sock": 0, "eth": false})
+		it.gamble = DB.gamble_price(c, L); it.n = DB.base_name(c) if b.size() else c
+		place(g, STA.x, STA.y, it)
+	stocks.gamble = g
+func gamble(it: Dictionary) -> void:
+	var pr: int = it.gamble
+	if P.gold < pr: toast("금화가 부족합니다"); return
+	var n := D.from_d2(DB.gamble_roll(it.d2.code, P.lvl))
+	var t: Array = P.inv.duplicate()
+	if not place(t, INV.x, INV.y, n): toast("가방에 자리가 없습니다"); return
+	P.inv = t; P.gold -= pr; Sfx.play("gold")
+	toast("도박 · " + n.n + (" !!" if n.r >= 2 else ""))
+	if n.r >= 3: Sfx.play("lvl")
+func buy_scroll(k: String) -> void:
+	var pr := 100 if k == "tsc" else 80        # misc.txt cost
+	if not P.has("scr"): P.scr = {"tsc": 0, "isc": 0}
+	if int(P.scr.get(k, 0)) >= 20: toast("더 들 수 없습니다"); return
+	if P.gold < pr: toast("금화가 부족합니다"); return
+	P.gold -= pr; P.scr[k] = int(P.scr.get(k, 0)) + 1; Sfx.play("gold")
 func pot_price(k: String) -> int: return 20 + P.lvl*4 if k == "h" else 25 + P.lvl*4
 func buy_pot(k: String) -> void:
 	var p := pot_price(k)
@@ -1543,11 +1669,14 @@ func can_learn(i: int) -> Array:
 		if P.sk[pi] == 0: return [false, D.SK[pi].n + " 1레벨 이상 필요"]
 	return [true, ""]
 
+const NPC_NAME := {"healer":"치유사 오르사","smith":"대장장이 그라엔","gambler":"떠돌이 상인 게른","captain":"용병대장 카이라","caravan":"상단장 바릭","elder":"현자 케일"}
+## 디아2 상인 이름 (vendor 열 이름) ↔ 엠버폴 NPC
+const VENDOR := {"shop":"Akara","smith":"Charsi","gamble":"Gheed"}
 const QUESTS := [
-	{"k":"den","n":"썩은 굴","npc":"elder","giver":"촌장 아르벤","d":["잿빛 들판 1구역 어딘가의 굴에서 송장들이 기어 나옵니다. 굴 가장 깊은 곳의 시체불 그륵을 쓰러뜨려 주세요.","썩은 굴 가장 안쪽의 시체불 그륵을 쓰러뜨리세요.","굴이 정화되었습니다. 촌장에게 돌아가세요.","완료 · 보상: 기술 점수 +1"]},
-	{"k":"raven","n":"피까마귀","npc":"captain","giver":"용병대장 카이라","d":["내 부하였던 세라가 미쳐서 잿빛 들판 2구역의 묘지로 들어갔어. 시체들을 일으키고 있지. 끝내 줘.","잿빛 들판 2구역의 잊힌 묘지에서 피까마귀 세라를 쓰러뜨리세요.","세라가 쓰러졌습니다. 카이라에게 돌아가세요.","완료 · 보상: 용병 무료 고용(또는 부활), 금화 300"]},
+	{"k":"den","n":"악의 굴","npc":"healer","giver":"치유사 오르사","d":["핏빛 황야 어딘가의 굴에서 송장들이 기어 나옵니다. 굴 가장 깊은 곳의 시체불 그륵을 쓰러뜨려 주세요.","악의 굴 가장 안쪽의 시체불 그륵을 쓰러뜨리세요.","굴이 정화되었습니다. 오르사에게 돌아가세요.","완료 · 보상: 기술 점수 +1"]},
+	{"k":"raven","n":"피까마귀","npc":"captain","giver":"용병대장 카이라","d":["내 부하였던 세라가 미쳐서 잿빛 들판 2구역의 묘지로 들어갔어. 시체들을 일으키고 있지. 끝내 줘.","잊힌 묘역에서 피까마귀 세라를 쓰러뜨리세요.","세라가 쓰러졌습니다. 카이라에게 돌아가세요.","완료 · 보상: 용병 무료 고용(또는 부활), 금화 300"]},
 	{"k":"smith","n":"대장장이의 망치","npc":"smith","giver":"대장장이 그라엔","d":["내 망치를 납골당 2층 근처 버려진 병영의 도살자가 가져갔소. 되찾아 주면 장비 하나에 각인을 새겨 주지.","납골당 2층의 버려진 병영에서 도살자 하쿤을 쓰러뜨리세요.","망치를 되찾았습니다. 그라엔에게 돌아가세요.","완료 · 보상: 일반 장비 1개를 희귀 장비로 각인"]},
-	{"k":"boss","n":"잿불 군주","npc":"elder","giver":"촌장 아르벤","d":["납골당 깊은 곳, 3층의 군주의 방에 잿불 비룡 모르그란이 깨어났습니다.","무너진 납골당 3층에서 모르그란을 쓰러뜨리세요.","모르그란이 쓰러졌습니다. 촌장에게 돌아가세요.","완료 · 보상: 능력치 점수 +5, 금화 500"]},
+	{"k":"boss","n":"잿불 군주","npc":"elder","giver":"현자 케일","d":["납골당 깊은 곳, 3층의 군주의 방에 잿불 비룡 모르그란이 깨어났습니다.","무너진 납골당 3층에서 모르그란을 쓰러뜨리세요.","모르그란이 쓰러졌습니다. 케일에게 돌아가세요.","완료 · 보상: 능력치 점수 +5, 금화 500"]},
 ]
 func _quest_reward(k: String) -> String:
 	match k:

@@ -763,3 +763,55 @@ func class_skills(cls: String) -> Array:
 			"r": int(d.get("SkillRow", 1)) - 1, "c": int(d.get("SkillColumn", 1)) - 1, "req": int(r.get("reqlevel", 1)),
 			"passive": r.has("passivestat1") or r.get("passive", 0) == 1, "pre_keys": [r.get("reqskill1"), r.get("reqskill2"), r.get("reqskill3")].filter(func(x): return x != null)})
 	return out
+
+# ============================================================ 상인 (weapons/armor/misc.txt 의 <상인>Min/Max·MagicMin/Max 열)
+## 상인 진열품: 노말 Min~Max 개, 매직 MagicMin~MagicMax 개. 아이템 레벨 = 캐릭터 레벨 + 5 (디아2 상점 규칙)
+func vendor_stock(v: String, clvl: int) -> Array:
+	var out := []
+	var il := mini(99, clvl + 5)
+	for t in ["weapons", "armor", "misc"]:
+		for r in tab(t):
+			var code := str(r.get("code", ""))
+			if code == "" or code in ["hp1", "mp1", "tsc", "isc", "key"]: continue   # 물약·주문서는 버튼으로 판매
+			var nmin := int(r.get(v + "Min", 0)); var nmax := int(r.get(v + "Max", 0))
+			var mmin := int(r.get(v + "MagicMin", 0)); var mmax := int(r.get(v + "MagicMax", 0))
+			if nmax <= 0 and mmax <= 0: continue
+			if int(r.get("level", 1)) > il: continue
+			for i in randi_range(nmin, maxi(nmin, nmax)):
+				var d := {"code": code, "ilvl": il, "q": "normal", "props": [], "id": true, "sock": 0, "eth": false}
+				out.append(_finish(d))
+			for i in randi_range(mmin, maxi(mmin, mmax)):
+				var d := {"code": code, "ilvl": il, "q": "magic", "props": [], "id": true, "sock": 0, "eth": false}
+				_make_magic(d); out.append(_finish(d))
+	out.shuffle()
+	return out
+
+## 도박 목록: 반지·목걸이·서클릿 + 캐릭터 레벨 이하 장비 베이스 (노말 → 익셉셔널 → 엘리트 순으로 열림)
+func gamble_list(clvl: int) -> Array:
+	var pool := []
+	for t in ["weapons", "armor"]:
+		for r in tab(t):
+			var c := str(r.get("code", ""))
+			if c == "" or c == "ci0" or not int(r.get("spawnable", 0)) or int(r.get("gamble cost", 0)) <= 0: continue
+			if int(r.get("level", 1)) <= maxi(1, clvl): pool.append(c)
+	pool.shuffle()
+	return ["rin", "amu", "ci0"] + pool.slice(0, 21)
+
+## 디아2 도박: 아이템 레벨 = 캐릭터 레벨 −5~+4, 대부분 매직 · 레어 약 10% · 세트/유니크 아주 드묾. 감정된 상태로 나옴
+func gamble_roll(code: String, clvl: int) -> Dictionary:
+	var il := clampi(clvl + randi_range(-5, 4), 1, 99)
+	var x := randf(); var d: Dictionary
+	if x < .0005: d = make_item(code, il, 0, {"Unique": 1024}, clvl)
+	elif x < .0015: d = make_item(code, il, 0, {"Set": 1024}, clvl)
+	elif x < .1015: d = make_item(code, il, 0, {"Rare": 1024}, clvl)
+	else:
+		d = {"code": code, "ilvl": il, "q": "magic", "props": [], "id": true, "sock": 0, "eth": false}
+		_make_magic(d); d = _finish(d)
+	d.id = true
+	return d
+
+func gamble_price(code: String, clvl: int) -> int:
+	var b := base(code)
+	var gc := int(b.get("gamble cost", 0))     # 디아2 gamble cost 열 (반지 50000, 모자 3016 …)
+	if gc <= 0: gc = int(b.get("cost", 100)) * 8
+	return maxi(100, int(gc * (0.25 + 0.75 * clampf(clvl / 70.0, 0, 1))))

@@ -128,8 +128,8 @@ func _physics_process(_dt: float) -> void:
 	if _frames == 6 and _shot.has("act"): G.act(int(_shot.act))
 	if _frames == 6 and _shot.has("panel"):
 		var P: Dictionary = G.P
-		for i in 6: G.place(P.inv, 10, 4, D.roll_item(12, 200, 1 + i % 3))
-		G.place(P.inv, 10, 4, D.mk_rune(3)); G.P.sp = 5; G.P.kp = 2
+		for i in 6: G.place(P.inv, G.INV.x, G.INV.y, D.roll_item(12, 200, 1 + i % 3))
+		G.place(P.inv, G.INV.x, G.INV.y, D.mk_rune(3)); G.P.sp = 5; G.P.kp = 2
 		P.merc = {"hired":1,"dead":0,"hp":null,"eq":{},"name":"궁수 세린"}; G.mk_merc()
 		panel.open(_shot.panel)
 		if _shot.has("tip"): panel.show_tip(P.inv[0], "inv", "")
@@ -147,7 +147,7 @@ func _bot_step() -> void:
 		_bot = 1
 		G.slot = "zz_loadtest"
 		G.start(false); G.P.gold = 777; G.P.merc = {"hired":1,"dead":0,"hp":null,"eq":{},"name":"궁수 하나"}; G.mk_merc()
-		var it := D.mk_item("sword", 0, 5); it.sk = 2; it.so = []; G.place(G.P.inv, 10, 4, it); G.insert_rune(D.mk_rune(1), it); G.place(G.P.stash, 10, 6, D.mk_rune(2))
+		var it := D.mk_item("sword", 0, 5); it.sk = 2; it.so = []; G.place(G.P.inv, G.INV.x, G.INV.y, it); G.insert_rune(D.mk_rune(1), it); G.place(G.P.stash, 10, 6, D.mk_rune(2))
 		G.P.q.den = 2; G.save_game()
 		G.start(true)
 		print("LOAD gold=", G.P.gold, " merc=", G.merc.get("name"), " inv=", G.P.inv.size(), " so=", G.P.inv[0].so, " stash=", G.P.stash.size(), " q=", G.P.q, " eq=", G.P.eq.keys())
@@ -176,7 +176,11 @@ func _bot_step() -> void:
 	if _bot % 400 == 0: G.drink("h"); G.P.mana = G.P.st.maxMana
 	if _bot % 1500 == 0: (G.travel(8, "entrance") if G.area.floor == 0 else _to_moor())
 	if _bot % 700 == 350:
-		for pg in ["inv","char","skills","quest","shop","stash","smith","merc","cube","wp","cfg"]:
+		for pg in ["inv","char","skills","quest","shop","stash","smith","merc","gamble","sage","wp","cfg"]:
+			for itab in ["bag","charm","cube"]:
+				panel.inv_tab = itab; panel.open(pg)
+				if not G.P.inv.is_empty(): panel.show_tip(G.P.inv[0], "inv", "")
+				panel.close()
 			panel.open(pg)
 			if not G.P.inv.is_empty(): panel.show_tip(G.P.inv[0], "inv", "")
 			panel.close()
@@ -277,9 +281,9 @@ func _d2test() -> void:
 	print("ROLL12 ", cc)
 	# 3단계: 디아2 아이템 — 룬워드 '강철'(티르+엘, 2소켓 검)
 	var sw: Dictionary = D.d2_item("ssd", 10); sw.sk = 2; sw.so = []
-	G.P.inv = []; G.place(G.P.inv, 10, 4, sw)
+	G.P.inv = []; G.place(G.P.inv, G.INV.x, G.INV.y, sw)
 	var tir := D.rune_d2(2); var el := D.rune_d2(0)
-	G.place(G.P.inv, 10, 4, tir); G.place(G.P.inv, 10, 4, el)
+	G.place(G.P.inv, G.INV.x, G.INV.y, tir); G.place(G.P.inv, G.INV.x, G.INV.y, el)
 	G.insert_sock(tir, sw); G.insert_sock(el, sw)
 	print("RW ", sw.get("rw", "-"), " name ", sw.n, " m ", sw.m)
 	print("TIP ", panel.tip_d2(sw).replace("\n", " | "))
@@ -287,6 +291,34 @@ func _d2test() -> void:
 	G.P.eq.weapon = sw; G.recalc(); print("EQ dmg ", G.P.st.dmin, "-", G.P.st.dmax, " ias ", G.P.st.ias, " ar ", G.P.st.ar)
 	G.P.sk[G.sks.idx("Stun")] = 10
 	print("BASH L1 w/ Stun 10 synergy: ", " / ".join(G.sks.desc(G.sks.idx("Bash"), 1)))
+	# 3c: 참·큐브·상인·도박·수리·성소
+	var ch := D.from_d2(DB.make_item("cm3", 40, 0, {"Magic": 1024})); ch.d2.id = true; D.refresh_d2(ch)
+	G.recalc(); var l0: int = G.P.st.maxLife
+	G.P.charms = []; G.place(G.P.charms, G.CHARM.x, G.CHARM.y, ch); G.recalc()
+	print("CHARM ", ch.n, " m ", ch.m, " life ", l0, " -> ", G.P.st.maxLife, " is_charm ", G.is_charm(ch))
+	G.P.cube = 1; G.P.cubebox = []
+	for i in 3: G.place(G.P.cubebox, G.CUBE.x, G.CUBE.y, D.rune_d2(0))
+	G.cube(G.P.cubebox.duplicate(), G.P.cubebox, G.CUBE.x, G.CUBE.y); print("CUBE box -> ", G.P.cubebox.map(func(i): return i.n))
+	for v in ["Akara", "Charsi", "Gheed"]:
+		var vs := DB.vendor_stock(v, 8); var cs := {}
+		for d in vs: cs[d.code + ("*" if d.q == "magic" else "")] = 1
+		print("VENDOR ", v, " ", vs.size(), " ", cs.keys())
+	G.P.lvl = 20; G.P.gold = 2000000; G.refresh_stock()
+	var gq := {}
+	for i in 400:
+		var gi: Dictionary = G.stocks.gamble[i % G.stocks.gamble.size()]
+		var d := DB.gamble_roll(gi.d2.code, 20); gq[d.q] = gq.get(d.q, 0) + 1
+	print("GAMBLE list ", G.stocks.gamble.size(), " price ring ", DB.gamble_price("rin", 20), " cap ", DB.gamble_price("cap", 20), " q ", gq)
+	G.P.eq.weapon.d2.dur[0] = 0; G.recalc(); print("BROKEN dmg ", G.P.st.dmin, "-", G.P.st.dmax, " repair ", G.repair_all_cost()); G.repair_all(); print("REPAIRED dmg ", G.P.st.dmin, "-", G.P.st.dmax, " dur ", G.P.eq.weapon.d2.dur)
+	G.travel(0, "start")
+	for k in range(1, 23):
+		var o := {"k":"shrine","x":G.pl.x,"y":G.pl.y,"sk":k,"used":false}
+		if k == 17: continue
+		G.shrine_fx(o, 10)
+		if G.P.get("shr") != null and G.P.shr.t > 0: print("SHRINE ", k, " ", G.P.shr.n, " ar ", G.P.st.ar, " allsk ", G.P.st.allskill, " res ", G.P.st.res)
+	var sc := {}
+	for i in 1000: var kk := D.pick_shrine(5); sc[kk] = sc.get(kk, 0) + 1
+	print("SHRINE pick lv5 ", sc)
 
 func _smp_zoo() -> void:
 	_to_moor()
@@ -332,6 +364,13 @@ func _smp_setup() -> void:
 		["panel_char", func(): panel.open("char")],
 		["panel_skills", func(): panel.open("skills")],
 		["panel_tip", func(): panel.open("inv"); panel.show_tip(G.P.inv[0], "inv", "")],
+		["panel_charm", func(): panel.close(); panel.inv_tab = "charm"; panel.open("inv")],
+		["panel_cube", func(): panel.close(); panel.inv_tab = "cube"; panel.open("inv")],
+		["panel_shop", func(): panel.close(); panel.inv_tab = "bag"; panel.open("shop")],
+		["panel_smith", func(): panel.close(); panel.open("smith")],
+		["panel_gamble", func(): panel.close(); panel.open("gamble")],
+		["panel_sage", func(): panel.close(); panel.open("sage")],
+		["town_npcs", func(): panel.close(); G.travel(0, "start"); G.pl.x = G.TOWN_FIRE.x; G.pl.y = G.TOWN_FIRE.y + 1.0],
 	]
 
 func _smp_step() -> void:
@@ -340,7 +379,13 @@ func _smp_step() -> void:
 		_smp_i = 0; _smp_setup()
 		hud.mode = "play"; G.start(false)
 		G.P.lvl = 14; G.P.kp = 14; G.auto_skills(); G.P.sp = 5; G.P.kp = 2
-		for i in 6: G.place(G.P.inv, 10, 4, D.roll_item(12, 200, 1 + i % 3))
+		for i in 14: G.place(G.P.inv, G.INV.x, G.INV.y, D.roll_item(12, 200, 1 + i % 3))
+		for c in ["cm1", "cm2", "cm3", "cm1"]:
+			var ch := D.from_d2(DB.make_item(c, 40, 0, {"Magic": 1024})); ch.d2.id = true; D.refresh_d2(ch)
+			G.place(G.P.charms if c != "cm2" else G.P.inv, G.CHARM.x if c != "cm2" else G.INV.x, G.CHARM.y if c != "cm2" else G.INV.y, ch)
+		G.P.cube = 1
+		for i in 3: G.place(G.P.cubebox, G.CUBE.x, G.CUBE.y, D.rune_d2(1))
+		G.P.gold = 25000; G.recalc()
 		G.P.merc = {"hired":1,"dead":0,"hp":null,"eq":{},"name":"궁수 세린"}; G.mk_merc()
 		_smp[0][1].call(); _smp_wait = 0
 		return

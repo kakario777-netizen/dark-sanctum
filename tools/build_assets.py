@@ -121,7 +121,8 @@ for key, f in [('zombie', 'zombie'), ('skel', 'skeleton'), ('archer', 'skeleton_
                ('fallen', 'goblin'), ('fshaman', 'goblin_elite'), ('qrat', 'antlion_small'), ('zdark', 'zombie_dark'),
                ('goat', 'hobgoblin'), ('goatarch', 'hobgoblin_archer'), ('skelw', 'skeleton_weak'), ('grave', 'cursed_grave')]:
     A['spr'][key] = sprite('m_' + key, 'animations/enemies/%s.txt' % f, MON_ANIMS)
-for key, f in [('merchant', 'wandering_trader'), ('elder', 'guild_man'), ('captain', 'knight'), ('smith', 'peasant_man2'), ('wp', 'return_obelisk1')]:
+for key, f in [('merchant', 'wandering_trader'), ('elder', 'guild_man'), ('captain', 'knight'), ('smith', 'peasant_man2'), ('wp', 'return_obelisk1'),
+                 ('healer', 'peasant_woman1'), ('caravan', 'peasant_man1')]:
     A['spr'][key] = sprite('n_' + key, 'animations/npcs/%s.txt' % f, ['stance'])
 HERO_ANIMS = ['stance', 'run', 'swing', 'hit', 'die', 'cast', 'block']
 for p in ['head_short', 'default_chest', 'cloth_shirt', 'leather_chest', 'chain_cuirass', 'plate_cuirass', 'default_legs', 'cloth_pants',

@@ -3,7 +3,8 @@ extends Node2D
 
 var n: Dictionary
 var light: PointLight2D
-const NPC_DIR := {"merchant":6,"elder":6,"captain":7,"smith":5,"wp":0}
+const NPC_DIR := {"merchant":6,"healer":6,"gambler":7,"elder":6,"captain":7,"smith":5,"caravan":5,"wp":0}
+const SPR := {"gambler":"merchant"}
 
 func _process(_dt: float) -> void:
 	queue_redraw()
@@ -22,7 +23,7 @@ func _draw() -> void:
 		if randf() < .3:
 			G.parts.append({"x":n.x+D.R(-.2,.2),"y":n.y+D.R(-.2,.2),"vx":D.R(-.3,.3),"vy":-D.R(.3,.8),"t":0.0,"life":1.0,"col":Color("#ffb867"),"sz":2.0})
 		return
-	var S = AS.A.spr.get(n.k)
+	var S = AS.A.spr.get(SPR.get(n.k, n.k))
 	if S == null: return
 	if n.k != "wp":
 		draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 12, Color(0,0,0,.45)); draw_set_transform(Vector2.ZERO)
