@@ -136,6 +136,7 @@ func start_slot(id: String, diff: int) -> void:
 # ================= lifecycle =================
 func start(cont: bool) -> void:
 	areas = {}; town = {}; portal = null
+	load_shared(); test = {"spd": 1.0, "god": false, "mf": 0, "drop": 1}
 	reset_pl()
 	if cont and load_game():
 		pass
@@ -165,8 +166,60 @@ func start(cont: bool) -> void:
 
 func has_save() -> bool: return slot != "" and FileAccess.file_exists(CHAR_DIR + slot + ".json")
 
+# ================= 보관함 (D2R 최신: 개인 10×10 + 공유 5칸 + 보석·룬·소모품·재료 전용 탭, 계정 공용) =================
+const STASH := Vector2i(10, 10)
+const GEM_ROWS := [["자수정", ["gcv", "gfv", "gsv", "glv", "gpv"]], ["황옥", ["gcy", "gfy", "gsy", "gly", "gpy"]], ["사파이어", ["gcb", "gfb", "gsb", "glb", "gpb"]],
+	["에메랄드", ["gcg", "gfg", "gsg", "glg", "gpg"]], ["루비", ["gcr", "gfr", "gsr", "glr", "gpr"]], ["다이아몬드", ["gcw", "gfw", "gsw", "glw", "gpw"]], ["해골", ["skc", "skf", "sku", "skl", "skz"]]]
+var shared := {}
+func load_shared() -> void:
+	shared = {"tabs": [[], [], [], [], []], "gems": {}, "runes": {}, "cons": {"key": 0, "tsc": 0, "isc": 0}, "mats": {}}
+	if not FileAccess.file_exists("user://shared_stash.json"): return
+	var j = JSON.parse_string(FileAccess.open("user://shared_stash.json", FileAccess.READ).get_as_text())
+	if j == null: return
+	for k in j: shared[k] = j[k]
+	for t in shared.tabs:
+		for it in t: _fix_item(it)
+	for k in ["gems", "runes", "cons", "mats"]:
+		for c in shared[k]: shared[k][c] = int(shared[k][c])
+func save_shared() -> void:
+	if shared.is_empty() or P.get("sandbox", false): return
+	var f := FileAccess.open("user://shared_stash.json", FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(shared))
+## 보석·룬은 전용 탭에 99개씩 쌓임
+func stack_kind(it: Dictionary) -> String:
+	if not it.has("d2"): return ""
+	if DB.is_type(it.d2.code, "rune"): return "runes"
+	if DB.is_type(it.d2.code, "gem"): return "gems"
+	return ""
+func stack_put(it: Dictionary, from: Array) -> bool:
+	var k := stack_kind(it)
+	if k == "": return false
+	var c: String = it.d2.code
+	if int(shared[k].get(c, 0)) >= 99: toast("99개까지 보관됩니다"); return false
+	shared[k][c] = int(shared[k].get(c, 0)) + 1; from.erase(it); Sfx.play("pick"); return true
+func stack_take(k: String, c: String) -> void:
+	if int(shared[k].get(c, 0)) <= 0: return
+	var it := D.from_d2(DB.make_item(c, 1)); it.d2.id = true; D.refresh_d2(it)
+	if not place(P.inv, INV.x, INV.y, it): toast("가방이 가득 찼습니다"); return
+	shared[k][c] = int(shared[k][c]) - 1; Sfx.play("pick")
+## 소모품 탭: 열쇠·귀환·감정 (가지고 있는 수 ↔ 보관함, 99개까지)
+func cons_move(c: String, deposit: bool) -> void:
+	var have: int = int(P.get("keys", 0)) if c == "key" else int(P.scr.get(c, 0))
+	var cap: int = 12 if c == "key" else 50
+	var st: int = int(shared.cons.get(c, 0))
+	var n: int = mini(have, 99 - st) if deposit else mini(st, cap - have)
+	if n <= 0: return
+	have += -n if deposit else n; st += n if deposit else -n
+	if c == "key": P.keys = have
+	else: P.scr[c] = have
+	shared.cons[c] = st; Sfx.play("pick")
+
+## 시험 모드(샌드박스) 조절값
+var test := {"spd": 1.0, "god": false, "mf": 0, "drop": 1}
+
 func save_game() -> void:
 	if P.is_empty(): return
+	save_shared()
 	if P.merc != null and not merc.is_empty(): P.merc.hp = merc.hp; P.merc.dead = 1 if merc.dead else 0; P.merc.kills = merc.get("kills", 0)
 	if slot == "": return
 	var d := P.duplicate(true); d.erase("st")
@@ -300,7 +353,7 @@ func recalc() -> void:
 	# 이동 속도: 아이템(체감) + 스킬
 	var fr: float = m.get("fr", 0)
 	st.fr = int(150 * fr / (150 + fr) + pas.vel + float(fz.get("vel", 0))) if fr + pas.vel + float(fz.get("vel", 0)) != 0 else 0
-	st.mf = m.get("mf", 0); st.leech = m.get("leech", 0); st.regen = m.get("regen", 0); st.dr = m.get("dr", 0); st.cb = m.get("cb", 0); st.ds = m.get("ds", 0)
+	st.mf = m.get("mf", 0) + (int(test.mf) if P.get("sandbox", false) else 0); st.leech = m.get("leech", 0); st.regen = m.get("regen", 0); st.dr = m.get("dr", 0); st.cb = m.get("cb", 0); st.ds = m.get("ds", 0)
 	P.st = st
 	P.life = minf(P.life, st.maxLife); P.mana = minf(P.mana, st.maxMana); P.sta = minf(float(P.get("sta", st.maxSta)), st.maxSta)
 	if P.has("belt") and not pl.is_empty(): fit_belt()
@@ -944,7 +997,9 @@ func kill(m: Dictionary) -> void:
 	# 디아2 트레저 클래스 그대로 (몬스터 TC → 품질 → 옵션)
 	if m.has("id"):
 		var diff := clampi(int(P.get("diff", 0)), 0, 2)
-		for d in DB.kill_drops(m.id, diff, m.lvl, mini(m.rank, 2), int(P.st.mf), P.lvl, str(m.get("tc", ""))):
+		var rolls: Array = []
+		for ri in (int(test.drop) if P.get("sandbox", false) else 1): rolls.append_array(DB.kill_drops(m.id, diff, m.lvl, mini(m.rank, 2), int(P.st.mf), P.lvl, str(m.get("tc", ""))))
+		for d in rolls:
 			drop_d2(m.x, m.y, d)
 	burst(m.x, m.y, Color("#ff8a3c") if m.rank == 3 else Color("#6b1a1c"), 40 if m.rank == 3 else 10, 5 if m.rank == 3 else 3)
 	if m.rank: spawn_fx("blast", m.x, m.y, {"sc":1.4 if m.rank == 3 else .8})
@@ -983,6 +1038,7 @@ func gain_exp(x: int) -> void:
 
 func hurt(dmg: float, fire: float) -> void:
 	if pl.dead: return
+	if P.get("sandbox", false) and test.god: return
 	var di := maxi(1, roundi(dmg + (fire*(1 - P.st.res.f/100.0) if fire > 0 else 0.0)))
 	P.life -= di; pl.hitT = .15
 	if randf() < .1:
@@ -1608,7 +1664,7 @@ func update(dt: float) -> void:
 				pl.cast = null; open_portal(); return
 	# 디아2: 달리기 9 / 걷기 6 야드/초, 이동 속도% 는 걷기 기준으로 더함
 	var base_spd: float = D.SPD if (P.sta > 0 or in_town()) else D.SPD * 6.0 / 9.0
-	var speed: float = (base_spd + D.SPD * 6.0 / 9.0 * st.fr / 100.0) * (.5 if has_buff("chill") else 1.0)
+	var speed: float = (base_spd + D.SPD * 6.0 / 9.0 * st.fr / 100.0) * (.5 if has_buff("chill") else 1.0) * (float(test.spd) if P.get("sandbox", false) else 1.0)
 	if pl.get("ww") != null:
 		_ww_step(dt)
 	elif pl.leap != null:

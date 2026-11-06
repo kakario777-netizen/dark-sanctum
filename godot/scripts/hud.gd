@@ -63,7 +63,7 @@ func L() -> Dictionary:
 	# 디아2R 컨트롤러식 벨트: 왼쪽 가운데 십자 (위·오른쪽·아래·왼쪽 = 벨트 1~4줄 = 패드 십자키), 가운데 귀환 주문서
 	var bc := Vector2(14.5*u, 49.5*u); var bo := 9.2*u
 	d.pots = [bc + Vector2(0, -bo), bc + Vector2(bo, 0), bc + Vector2(0, bo), bc + Vector2(-bo, 0)]
-	d.tp = bc + Vector2(0, -bo * 1.95)          # 귀환 주문서는 십자 위에 따로
+	d.tp = Vector2(d.orb.x + d.orbr + 12 + 33*u, d.orb.y)     # 귀환 포털: 이름·마나 옆
 	d.swap = a + Vector2(13*u, 15*u)             # 무기 바꾸기 Ⅰ/Ⅱ
 	d.potr = 4.4*u
 	d.ctx = Vector2(W / 2.0, H - 12*u)
@@ -281,7 +281,15 @@ func _draw_actions(l: Dictionary) -> void:
 		var col: Array = G.P.belt[j] if j < 4 else []
 		if j < 4 and col.is_empty():
 			_str(c + Vector2(0, pr*.3), ["↑", "→", "↓", "←"][j] if G.has_meta("pad") else str(j + 1), int(pr*.7), Color("#5a4a38"), HORIZONTAL_ALIGNMENT_CENTER, font, 2); continue
-		var code: String = col[0] if j < 4 else "tsc"
+		if j == 4:      # 귀환 포털 아이콘 (파란 소용돌이)
+			draw_set_transform(c, 0, Vector2(.62, 1.0))
+			draw_circle(Vector2.ZERO, pr * .75, Color(.15, .35, .95, .45))
+			for q in 3: draw_arc(Vector2.ZERO, pr * (.72 - q * .2), G.time * (2 + q), G.time * (2 + q) + 4.4, 20, Color(.6, .8, 1, .9), 2.0)
+			draw_set_transform(Vector2.ZERO)
+			var tn: int = int(G.P.scr.get("tsc", 0))
+			_str(c + Vector2(pr*.75, pr*.95), str(tn), int(pr*.55), Color("#f0e0c0") if tn > 0 else Color("#e2554a"), HORIZONTAL_ALIGNMENT_RIGHT, font_num, 3)
+			continue
+		var code: String = col[0]
 		var f = LT.l.get(lootview_icon(code))
 		if f != null:
 			var s2 := pr * 1.3 / maxf(f[2], f[3])

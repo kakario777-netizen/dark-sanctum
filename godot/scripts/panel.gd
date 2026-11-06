@@ -95,7 +95,7 @@ func _layout() -> void:
 	var gap := 12.0; var pad := 14.0
 	var inner := frame.size.x - pad*2 - gap
 	# item pages give the bag more room (bigger cells); text pages split evenly like D2
-	var ratio := .58 if page in ["inv", "shop", "stash", "smith", "merc", "gamble", "sage"] else .5
+	var ratio := .58 if page in ["inv", "merc", "sage"] else .5
 	var ph := frame.end.y - 12 - top
 	paneL = Rect2(frame.position.x + pad, top, inner * (1.0 - ratio), ph)
 	paneR = Rect2(paneL.end.x + gap, top, inner * ratio, ph)
@@ -156,6 +156,12 @@ func kv(a: String, b: String, sz := 13) -> Control:
 	return h
 func vbox() -> VBoxContainer: return VBoxContainer.new()
 func hbox() -> HBoxContainer: return HBoxContainer.new()
+## 버튼 줄: 칸이 모자라면 다음 줄로 넘어감 (가로로 화면을 넘지 않게)
+func flow() -> HFlowContainer:
+	var f := HFlowContainer.new(); f.alignment = FlowContainer.ALIGNMENT_CENTER
+	f.add_theme_constant_override("h_separation", 6); f.add_theme_constant_override("v_separation", 6)
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return f
 func center(n: Control) -> CenterContainer:
 	var cc := CenterContainer.new(); cc.add_child(n); return cc
 
@@ -175,7 +181,7 @@ func _pane(r: Rect2) -> VBoxContainer:
 	scrolls.append(sc)
 	body.add_child(sc)
 	var v := vbox(); v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.custom_minimum_size = sc.size; v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.custom_minimum_size = Vector2(sc.size.x - 20, sc.size.y); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL      # 스크롤 바 자리만큼 비움
 	v.add_theme_constant_override("separation", 8)
 	sc.add_child(v)
 	return v
@@ -204,7 +210,7 @@ func _input(ev: InputEvent) -> void:
 		if _dragged: _drag_sc.scroll_vertical = int(_drag_from - dy)
 
 func cell_for(r: Rect2, gw: int, gh: int, extra_h := 70.0) -> float:
-	return clampf(floorf(minf((r.size.x - 22) / gw, (r.size.y - extra_h) / gh)), 20, 72)
+	return clampf(floorf(minf((r.size.x - 56) / gw, (r.size.y - extra_h) / gh)), 18, 72)
 
 func grid(list: Array, gw: int, gh: int, src: String, cs := -1.0) -> Control:
 	var cc: float = cs if cs > 0 else c
@@ -259,15 +265,18 @@ func render() -> void:
 		"skills": _page_skills(L, R)
 		"quest": _page_quest(L, R)
 		"wp": _page_wp(L, R)
+		"test": _page_test(L, R)
 		"cfg": _page_cfg(L, R)
 	queue_redraw()
 	_focus_first.call_deferred(body)
 
 func _build_tabs() -> void:
 	var tabs := TABS.duplicate()
+	if G.P.get("sandbox", false): tabs.append(["test", "시험"])
 	if NPC_TAB.has(page): tabs.append([page, NPC_TAB[page]])
 	var tw := 100.0; var th := 38.0; var gap := 6.0
-	var total := (TABS.size() + 1) * tw + TABS.size() * gap   # fixed slots: 6 base tabs + 1 reserved NPC slot, so nothing ever moves
+	var ns: int = TABS.size() + 1 + (1 if G.P.get("sandbox", false) else 0)
+	var total := ns * tw + (ns - 1) * gap   # fixed slots: 6 base tabs + 1 reserved NPC slot, so nothing ever moves
 	var x0 := frame.position.x + (frame.size.x - total) / 2
 	for i in tabs.size():
 		var t: Array = tabs[i]
@@ -319,23 +328,18 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 			L.add_child(head(G.NPC_NAME.healer))
 			L.add_child(_say("\"자매들의 수도원이 무너진 뒤로 우린 여기서 버티고 있어요. 다치면 언제든 오세요. 공짜로 치료해 드릴게요.\""))
 			var bw := minf((paneL.size.x - 50) / 2.0, 230)
-			var pr := hbox(); pr.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(pr)
+			var pr := flow(); L.add_child(pr)
 			for pc in (["hp2", "mp2"] if P.lvl >= 10 else ["hp1", "mp1"]):
 				var cc: String = pc
 				var pb := btn("%s %d" % [DB.base_name(cc), G.pot_price(cc)], func(): G.buy_pot(cc); render(), false, 32, bw); pb.fsize = 13; pr.add_child(pb)
-			var pr2 := hbox(); pr2.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(pr2)
+			var pr2 := flow(); L.add_child(pr2)
 			var t1 := btn("귀환 주문서 100 (%d)" % int(P.scr.get("tsc", 0)), func(): G.buy_scroll("tsc"); render(), false, 32, bw); t1.fsize = 13; pr2.add_child(t1)
 			var t2 := btn("감정 주문서 80 (%d)" % int(P.scr.get("isc", 0)), func(): G.buy_scroll("isc"); render(), false, 32, bw); t2.fsize = 13; pr2.add_child(t2)
-			var pr3 := hbox(); pr3.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(pr3)
+			var pr3 := flow(); L.add_child(pr3)
 			var kb := btn("열쇠 45 (%d)" % int(P.get("keys", 0)), func(): G.buy_key(); render(), false, 30, bw); kb.fsize = 13; pr3.add_child(kb)
 			var sb := btn("일반 등급 일괄 판매", _sell_all, false, 30, bw); sb.fsize = 13; pr3.add_child(sb)
 			_vendor_grid(L, "shop", 300)
-		"stash":
-			L.add_child(head("보관함 · 10×6")); L.add_child(grid(P.stash, 10, 6, "stash", cell_for(paneL, 10, 6, 110)))
-			var gr := hbox(); gr.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(gr)
-			gr.add_child(lab("보관 금화 %d  " % int(P.get("sgold", 0)), 14, Color("#cfa765")))
-			gr.add_child(btn("모두 맡기기", func(): G.stash_gold(true); render(), false, 34))
-			gr.add_child(btn("모두 찾기", func(): G.stash_gold(false); render(), false, 34))
+		"stash": _page_stash(L)
 		"smith":
 			if G.stocks.smith.is_empty(): G.refresh_stock()
 			L.add_child(head(G.NPC_NAME.smith))
@@ -373,13 +377,137 @@ func _vendor_grid(L: VBoxContainer, k: String, extra: float, gamble := false) ->
 	var ok := false
 	for n in names: ok = ok or n[0] == vtab
 	if not ok: vtab = names[0][0]
-	var tr := hbox(); tr.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(tr)
+	var tr := flow(); L.add_child(tr)
 	for n in names:
 		var key: String = n[0]
 		var cnt: int = 0 if key == "g" else tabs[key].size()
 		var b := btn(n[1] + ("" if key == "g" else " %d" % cnt), func(): vtab = key; _close_tip(); render(), vtab == key, 30, 0); b.fsize = 13; tr.add_child(b)
 	if vtab == "g": return
 	L.add_child(grid(tabs[vtab], G.VTAB.x, G.VTAB.y, "stock", cell_for(paneL, G.VTAB.x, G.VTAB.y, extra)))
+
+## D2R 최신 보관함: 개인 · 공유 1~5 (10×10) · 보석 · 룬 · 소모품 · 재료 (보석·룬·소모품은 99개씩, 계정 공용)
+var stash_tab := "p"
+func stash_list() -> Array:
+	if stash_tab == "p": return G.P.stash
+	if stash_tab.begins_with("s"): return G.shared.tabs[int(stash_tab.substr(1)) - 1]
+	return []
+func _page_stash(L: VBoxContainer) -> void:
+	var P: Dictionary = G.P
+	L.add_child(head("보관함"))
+	var tw := floorf((paneL.size.x - 80) / 6.0)
+	var r1 := flow(); L.add_child(r1)
+	for t in [["p", "개인"], ["s1", "공유1"], ["s2", "공유2"], ["s3", "공유3"], ["s4", "공유4"], ["s5", "공유5"]]:
+		var k: String = t[0]
+		var b := btn(t[1], func(): stash_tab = k; _close_tip(); render(), stash_tab == k, 28, 0); b.fsize = 12; r1.add_child(b)
+	var r2 := flow(); L.add_child(r2)
+	for t in [["gems", "보석"], ["runes", "룬"], ["cons", "소모품"], ["mats", "재료"]]:
+		var k: String = t[0]
+		var b := btn(t[1], func(): stash_tab = k; _close_tip(); render(), stash_tab == k, 28, 0); b.fsize = 12; r2.add_child(b)
+	match stash_tab:
+		"gems":
+			var cs := clampf(floorf((paneL.size.x - 140) / 5.0), 24, 46)
+			for row in G.GEM_ROWS:
+				var h := hbox(); h.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(h)
+				var nl := lab(row[0], 12, Color("#a89878")); nl.custom_minimum_size.x = 64; h.add_child(nl)
+				for c in row[1]: h.add_child(_stack_cell("gems", c, cs))
+			L.add_child(cdim("이빠진 · 흠집 · 보통 · 무결점 · 완벽 순 · 누르면 1개 꺼냄 · 99개까지"))
+		"runes":
+			var cs2 := clampf(floorf((paneL.size.x - 60) / 9.0), 24, 46)
+			var h2: HBoxContainer = null
+			for n in 33:
+				if n % 9 == 0: h2 = hbox(); h2.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(h2)
+				h2.add_child(_stack_cell("runes", "r%02d" % (n + 1), cs2))
+			L.add_child(cdim("엘 ~ 조드 33종 · 누르면 1개 꺼냄 · 99개까지"))
+		"cons":
+			for c in [["key", "열쇠", int(P.get("keys", 0)), 12], ["tsc", "귀환 주문서", int(P.scr.get("tsc", 0)), 50], ["isc", "감정 주문서", int(P.scr.get("isc", 0)), 50]]:
+				var h3 := hbox(); h3.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(h3)
+				var cc: String = c[0]
+				var l3 := lab("%s  보관 %d / 99 · 소지 %d / %d" % [c[1], int(G.shared.cons.get(cc, 0)), c[2], c[3]], 13); l3.custom_minimum_size.x = 260; h3.add_child(l3)
+				h3.add_child(btn("넣기", func(): G.cons_move(cc, true); render(), false, 28, 70))
+				h3.add_child(btn("꺼내기", func(): G.cons_move(cc, false); render(), false, 28, 80))
+		"mats":
+			L.add_child(ctext("재료 · 세계석 조각 같은 제작 재료가 여기에 99개씩 쌓입니다", 13, Color("#a89878")))
+			L.add_child(cdim("(아직 얻을 수 있는 재료가 없습니다)"))
+		_:
+			L.add_child(grid(stash_list(), G.STASH.x, G.STASH.y, "stash", cell_for(paneL, G.STASH.x, G.STASH.y, 190)))
+			var gr := hbox(); gr.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(gr)
+			gr.add_child(lab("보관 금화 %d  " % int(P.get("sgold", 0)), 13, Color("#cfa765")))
+			gr.add_child(btn("맡기기", func(): G.stash_gold(true); render(), false, 28, 0))
+			gr.add_child(btn("찾기", func(): G.stash_gold(false); render(), false, 28, 0))
+	L.add_child(btn("가방의 보석·룬 모두 넣기", _stack_all, false, 30, 0))
+
+func _stack_cell(k: String, c: String, cs: float) -> Control:
+	var n: int = int(G.shared[k].get(c, 0))
+	var cell := ItemCell.new(); cell.custom_minimum_size = Vector2(cs, cs)
+	if n > 0:
+		var it := D.from_d2({"code": c, "ilvl": 1, "q": "normal", "props": [], "id": true, "sock": 0, "eth": false}); cell.it = it
+	else: cell.empty_label = ""
+	cell.modulate = Color.WHITE if n > 0 else Color(1, 1, 1, .35)
+	cell.pressed.connect(func(): if not _dragged and n > 0: G.stack_take(k, c); render())
+	var nl := lab(str(n) if n > 0 else "", 11, Color("#ffe0a0")); nl.position = Vector2(2, cs - 16); cell.add_child(nl)
+	return cell
+
+func _stack_all() -> void:
+	for it in G.P.inv.duplicate():
+		if G.stack_kind(it) != "": G.stack_put(it, G.P.inv)
+	render()
+
+## 시험 모드 (샌드박스 캐릭터만)
+func _page_test(L: VBoxContainer, R: VBoxContainer) -> void:
+	var P: Dictionary = G.P; var T: Dictionary = G.test
+	var row := func(title: String, items: Array) -> void:
+		var t := lab(title, 13, Color("#cfa765")); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; L.add_child(t)
+		var h := flow(); L.add_child(h)
+		for e in items:
+			var b := btn(e[0], e[1], e[2], 30, 0); b.fsize = 12; h.add_child(b)
+	L.add_child(head("시험 모드"))
+	var sp: Array = []
+	for v in [1.0, 1.5, 2.0, 3.0]:
+		var vv: float = v; sp.append(["×%s" % str(v), func(): T.spd = vv; render(), absf(T.spd - v) < .01])
+	row.call("이동 속도", sp)
+	row.call("레벨", [["-1", func(): _set_lvl(P.lvl - 1), false], ["+1", func(): _set_lvl(P.lvl + 1), false], ["+10", func(): _set_lvl(P.lvl + 10), false], ["99", func(): _set_lvl(99), false]])
+	row.call("경험치", [["+10%", func(): G.gain_exp(int((DB.exp_for(P.lvl + 1, P.cls) - DB.exp_for(P.lvl, P.cls)) * .1)); render(), false], ["+50%", func(): G.gain_exp(int((DB.exp_for(P.lvl + 1, P.cls) - DB.exp_for(P.lvl, P.cls)) * .5)); render(), false]])
+	var mf: Array = []
+	for v in [0, 300, 1000]:
+		var vv: int = v; mf.append(["MF +%d" % v, func(): T.mf = vv; G.recalc(); render(), T.mf == v])
+	row.call("마법 발견", mf)
+	var dr: Array = []
+	for v in [1, 3, 10]:
+		var vv: int = v; dr.append(["×%d" % v, func(): T.drop = vv; render(), T.drop == v])
+	row.call("드랍 횟수", dr)
+	row.call("생명·마나", [["완전 회복", func(): P.life = P.st.maxLife; P.mana = P.st.maxMana; render(), false], ["무적 " + ("켜짐" if T.god else "꺼짐"), func(): T.god = not T.god; render(), T.god]])
+	row.call("점수·금화", [["능력치 +10", func(): P.sp += 10; render(), false], ["기술 +10", func(): P.kp += 10; render(), false], ["금화 +10만", func(): P.gold = mini(G.gold_cap(), P.gold + 100000); render(), false]])
+	row.call("몬스터", [["일반 무리", func(): _spawn_test(0), false], ["챔피언", func(): _spawn_test(1), false], ["유니크", func(): _spawn_test(2), false]])
+	# 오른쪽: 보스 소환 + 지역 바로 가기
+	R.add_child(head("보스 소환 (내 옆)"))
+	var bosses := [["피까마귀", "bloodraven", 3], ["시체불 그륵", "zombie1", 2], ["고통의 여왕", "andariel", 3]]
+	for f in G.SU: bosses.append([G.SU[f][2], G.SU[f][1], 2])
+	var fl := HFlowContainer.new(); fl.alignment = FlowContainer.ALIGNMENT_CENTER; R.add_child(fl)
+	for bo in bosses:
+		var bb: Array = bo
+		var b := btn(bb[0], func(): _spawn_boss(bb), false, 28, 0); b.fsize = 12; fl.add_child(b)
+	R.add_child(head("바로 가기 (모든 지역)"))
+	var fl2 := HFlowContainer.new(); fl2.alignment = FlowContainer.ALIGNMENT_CENTER; R.add_child(fl2)
+	var dests := [0] + G.LV.keys()
+	dests.sort()
+	for f in dests:
+		var ff: int = f
+		var b := btn(DB.area_name(1 if f == 0 else (26 if f == 27 else f)), func(): close(); G.travel(ff, "start"), false, 28, 0); b.fsize = 12; fl2.add_child(b)
+	R.add_child(btn("웨이포인트 모두 활성화", func(): P.wps = G.WPS.keys(); G.toast("웨이포인트 모두 활성화"); render(), false, 30, 0))
+
+func _set_lvl(l: int) -> void:
+	var P: Dictionary = G.P
+	l = clampi(l, 1, 99)
+	if l > P.lvl: P.sp += (l - P.lvl) * 5; P.kp += l - P.lvl
+	P.lvl = l; P.exp = DB.exp_for(l, P.cls); G.recalc(); G.merc_sync(); render()
+func _spawn_test(rank: int) -> void:
+	var z: int = G.zone_now(); var list: Array = G.zone_mons(z)
+	if list.is_empty(): list = G.zone_mons(2)
+	close(); G.spawn_group(G.area, list[randi() % list.size()], rank, Vector2(G.pl.x + 3, G.pl.y + 1), z if z > 1 else 2)
+func _spawn_boss(b: Array) -> void:
+	close()
+	var m = G.spawn_d2(G.area, b[1], b[2], G.pl.x + 3, G.pl.y + 1, G.GID, maxi(2, G.zone_now())); G.GID += 1
+	m.name = b[0]; m.aggro = true
 
 func _sage_id() -> void:
 	var n := 0
@@ -402,7 +530,7 @@ func _inv_side(R: VBoxContainer) -> void:
 	var P: Dictionary = G.P
 	var tabs := [["bag", "가방 10×8"], ["charm", "참 10×4"]]
 	if int(P.get("cube", 0)): tabs.append(["cube", "호라드릭 큐브"])
-	var tr := hbox(); tr.alignment = BoxContainer.ALIGNMENT_CENTER; R.add_child(tr)
+	var tr := flow(); R.add_child(tr)
 	for t in tabs:
 		var k: String = t[0]
 		var b := btn(t[1], func(): if inv_tab != k: Sfx.play("pick"); _close_tip(); inv_tab = k; render(), inv_tab == k, 34, 0); b.fsize = 14
@@ -652,19 +780,39 @@ func _first_in_tab(t: int) -> int:
 		if D.SK[i].tab == t: return i
 	return 0
 
+## 임무: 디아2 액트 1 여섯 개 + 아래 세 칸은 나중에 넣을 긴급·추가·일일 임무 자리
+const EXTRA_Q := [["긴급 임무", "아직 없음 · 나중에 열립니다"], ["추가 임무", "아직 없음 · 나중에 열립니다"], ["일일 임무", "아직 없음 · 나중에 열립니다"]]
 func _page_quest(L: VBoxContainer, R: VBoxContainer) -> void:
-	L.add_child(head("임무 목록"))
-	var tags := ["진행", "진행", "보고", "완료"]
+	L.add_child(head("액트 1 임무"))
+	var tags := ["시작 전", "진행 중", "보고", "완료"]
+	var bw := minf(paneL.size.x - 60, 420)
 	for qi in G.QUESTS.size():
 		var q: Dictionary = G.QUESTS[qi]; var st: int = G.P.q.get(q.k, 0)
-		var b := btn("%s  ·  %s" % [q.n, tags[st]], func(): sel_quest = qi; render(), qi == sel_quest, 46, minf(paneL.size.x - 40, 360)); b.fsize = 16
+		var b := btn("%d. %s · %s" % [qi + 1, q.n, tags[st]], func(): sel_quest = qi; render(), qi == sel_quest, 40, bw); b.fsize = 15
+		if st == 3: b.col = Color("#a89878")
+		elif st == 2: b.col = Color("#ffb867")
 		L.add_child(b)
-	L.add_child(cdim("임무 보상은 의뢰한 사람과 이야기하면 받습니다"))
-	var q: Dictionary = G.QUESTS[sel_quest]; var st: int = G.P.q.get(q.k, 0)
-	R.add_child(head(q.n))
-	R.add_child(ctext(["진행 중", "진행 중", "보고하러 가세요", "완료"][st], 14, [Color("#e8dcc0"), Color("#e8dcc0"), Color("#ffb867"), Color("#cfa765")][st]))
-	var d := ctext(q.d[st], 15); d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; R.add_child(d)
+	L.add_child(cdim("─ 특별 임무 ─"))
+	for ei in EXTRA_Q.size():
+		var e: Array = EXTRA_Q[ei]; var k: int = 100 + ei
+		var b2 := btn("%s · 비어 있음" % e[0], func(): sel_quest = k; render(), sel_quest == k, 36, bw); b2.fsize = 14; b2.col = Color("#7a6a58")
+		L.add_child(b2)
+	if sel_quest >= 100:
+		var e2: Array = EXTRA_Q[sel_quest - 100]
+		R.add_child(head(e2[0])); R.add_child(ctext(e2[1], 15, Color("#a89878")))
+		R.add_child(cdim("긴급·추가·일일 임무는 이후 업데이트에서 이 칸에 들어옵니다"))
+		return
+	var q: Dictionary = G.QUESTS[sel_quest]; var st2: int = G.P.q.get(q.k, 0)
+	R.add_child(head("%d. %s" % [sel_quest + 1, q.n]))
+	R.add_child(ctext(["시작 전 · 의뢰인과 이야기하세요", "진행 중", "보고하러 가세요", "완료"][st2], 14, [Color("#a89878"), Color("#e8dcc0"), Color("#ffb867"), Color("#cfa765")][st2]))
+	var desc: String = q.d[st2] if q.d[st2] != "" else q.d[1]
+	var d := ctext(desc, 15); R.add_child(d)
+	if q.k == "cain" and st2 == 1:
+		var f: Dictionary = G.P.get("qf", {})
+		for stp in [["scroll", "이니퍼스 나무의 두루마리"], ["decoded", "오르사의 해독"], ["cairn", "돌무덤 다섯 개 · 붉은 포털"]]:
+			R.add_child(ctext(("✔ " if int(f.get(stp[0], 0)) else "· ") + stp[1], 14, Color("#8fd08f") if int(f.get(stp[0], 0)) else Color("#a89878")))
 	R.add_child(cdim("의뢰: " + q.giver))
+	R.add_child(cdim("보상: " + q.d[3].trim_prefix("완료 · 보상: ")))
 
 func _page_wp(L: VBoxContainer, R: VBoxContainer) -> void:
 	L.add_child(head("웨이포인트 · 액트 1"))
@@ -820,10 +968,12 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 				if old != null and not G.place(P.inv, G.INV.x, G.INV.y, old): P.inv.append(it); G.toast("가방에 자리가 없습니다")
 				else: P.merc.eq[sl] = it; G.merc_sync(); Sfx.play("equip"), true, G.merc.lvl >= it.req)
 		if page == "stash":
+			if G.stack_kind(it) != "": act.call("보석·룬 탭에 넣기", func(): G.stack_put(it, P.inv), true)
 			act.call("보관함으로", func():
-				var t: Array = P.stash.duplicate()
-				if G.place(t, 10, 6, it): P.stash = t; P.inv.erase(it)
-				else: G.toast("보관함이 가득 찼습니다"))
+				if stash_tab in ["gems", "runes", "cons", "mats"]: stash_tab = "p"
+				var lst: Array = stash_list()
+				if G.place(lst, G.STASH.x, G.STASH.y, it): P.inv.erase(it)
+				else: G.toast("이 보관함 칸이 가득 찼습니다"))
 		if page == "inv": act.call("바닥에 버리기", func(): P.inv.erase(it); G.drop(G.pl.x, G.pl.y, {"kind":"item","it":it}))
 	elif src == "eq": act.call("해제", func(): G.unequip(slot), true)
 	elif src == "belt":
@@ -838,7 +988,7 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 	elif src == "stash":
 		act.call("가방으로", func():
 			var t: Array = P.inv.duplicate()
-			if G.place(t, G.INV.x, G.INV.y, it): P.inv = t; P.stash.erase(it)
+			if G.place(t, G.INV.x, G.INV.y, it): P.inv = t; stash_list().erase(it)
 			else: G.toast("가방이 가득 찼습니다"), true)
 	elif src == "meq":
 		act.call("가방으로 해제", func():
