@@ -545,7 +545,7 @@ func _inv_side(R: VBoxContainer) -> void:
 			var row := hbox(); row.alignment = BoxContainer.ALIGNMENT_CENTER; R.add_child(row)
 			var go := btn("변환", func(): G.cube(P.cubebox.duplicate(), P.cubebox, G.CUBE.x, G.CUBE.y); render(), true, 40, 120); go.disabled = P.cubebox.is_empty(); row.add_child(go)
 			var back := btn("모두 가방으로", _cube_back, false, 40); back.disabled = P.cubebox.is_empty(); row.add_child(back)
-			var rl := ctext("같은 룬 3개 → 다음 룬 · 같은 보석 3개 → 윗 단계 보석\n마법 장비 + 룬 3개 → 옵션 다시 · 일반 장비 + 룬 2개 → 소켓", 12, Color("#a89878")); R.add_child(rl)
+			var rl := ctext("디아2 큐브 조합법 전부: 룬·보석 올리기, 회춘 물약, 소켓 뚫기, 옵션 다시 굴리기, 제작 장비(피·시전·안전·적중), 무기 수리, 장비 등급 올리기", 12, Color("#a89878")); R.add_child(rl)
 		_:
 			R.add_child(grid(P.inv, G.INV.x, G.INV.y, "inv"))
 	var info := hbox(); info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -635,6 +635,11 @@ func _page_char(L: VBoxContainer, R: VBoxContainer) -> void:
 	R.add_child(kv("지구력", "%d / %d" % [floori(P.get("sta", 0)), st.get("maxSta", 0)], 14))
 	R.add_child(kv("화염 / 냉기 / 번개 / 독 저항", "%d%% / %d%% / %d%% / %d%%" % [st.res.f, st.res.c, st.res.l, st.res.get("p", 0)], 14))
 	R.add_child(kv("마법 아이템 발견", "%d%%" % st.mf, 14)); R.add_child(kv("생명력 흡수", "%d%%" % st.leech, 14)); R.add_child(kv("이동 속도", "+%d%%" % st.fr, 14))
+	var sp := []
+	for e in [["cb", "강타 %d%%"], ["ds", "죽음의 일격 %d%%"], ["ow", "상처 악화 %d%%"], ["mleech", "마나 흡수 %d%%"], ["laek", "처치 시 생명력 +%d"], ["maek", "처치 시 마나 +%d"],
+			["thorns", "가시 %d"], ["dr", "피해 감소 %d"], ["drp", "피해 감소 %d%%"], ["mdr", "마법 피해 감소 %d"], ["gf", "금화 발견 %d%%"], ["fhr", "타격 회복 %d%%"]]:
+		if int(st.get(e[0], 0)) != 0: sp.append(e[1] % int(st[e[0]]))
+	if not sp.is_empty(): R.add_child(ctext(" · ".join(sp), 13, Color("#8d96ff")))
 	R.add_child(cdim("시험용 도구"))
 	var fl := HFlowContainer.new(); fl.alignment = FlowContainer.ALIGNMENT_CENTER; R.add_child(fl)
 	fl.add_child(btn("레벨 +1", func(): G.gain_exp(DB.exp_for(P.lvl+1, P.get("cls", "bar")) - P.exp); render(), false, 30))

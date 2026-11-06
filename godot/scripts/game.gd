@@ -354,6 +354,9 @@ func recalc() -> void:
 	var fr: float = m.get("fr", 0)
 	st.fr = int(150 * fr / (150 + fr) + pas.vel + float(fz.get("vel", 0))) if fr + pas.vel + float(fz.get("vel", 0)) != 0 else 0
 	st.mf = m.get("mf", 0) + (int(test.mf) if P.get("sandbox", false) else 0); st.leech = m.get("leech", 0); st.regen = m.get("regen", 0); st.dr = m.get("dr", 0); st.cb = m.get("cb", 0); st.ds = m.get("ds", 0)
+	# 디아2 특수 옵션: 상처 악화·처치 시 회복·가시·피해 감소·골드 발견·마나 흡수
+	st.ow = m.get("ow", 0); st.laek = m.get("laek", 0); st.maek = m.get("maek", 0); st.thorns = m.get("thorns", 0); st.mdr = m.get("mdr", 0)
+	st.drp = mini(50, m.get("drp", 0)); st.gf = m.get("gf", 0); st.mleech = m.get("mleech", 0); st.fhr = m.get("fhr", 0); st.cbf = m.get("cbf", 0)
 	P.st = st
 	P.life = minf(P.life, st.maxLife); P.mana = minf(P.mana, st.maxMana); P.sta = minf(float(P.get("sta", st.maxSta)), st.maxSta)
 	if P.has("belt") and not pl.is_empty(): fit_belt()
@@ -930,7 +933,7 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 	var fl = o.get("flat", Vector2.ZERO)
 	if fl is Vector2: dmg += randf_range(fl.x, fl.y)
 	else: dmg += float(fl)
-	var crit: bool = randf() * 100 < st.get("crit", 0)
+	var crit: bool = randf() * 100 < st.get("crit", 0) or randf() * 100 < st.get("ds", 0)      # 치명타 · 죽음의 일격 = 피해 2배
 	if crit: dmg *= 2
 	dmg *= mult * buff_dmg()
 	if st.fmax: dmg += D.RI(st.fmin, st.fmax) * (1 - m.get("mres", 0) / 100.0)
@@ -944,6 +947,12 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 			var tx: float = m.x + randf_range(-5, 5); var ty: float = m.y + randf_range(-5, 5)
 			if free_at(tx, ty, m.r): burst(m.x, m.y, Color("#b0a0ff"), 10, 2); m.x = tx; m.y = ty; break
 	if st.leech: P.life = minf(st.maxLife, P.life + di*st.leech/100.0)
+	if st.get("mleech", 0): P.mana = minf(st.maxMana, P.mana + di*st.mleech/100.0)
+	# 강타(크러싱 블로): 현재 생명력의 1/4 (보스·챔피언은 1/8)
+	if st.get("cb", 0) and randf() * 100 < st.cb and m.hp > 0:
+		var cbd: float = m.hp * (.125 if m.rank > 0 else .25); m.hp -= cbd; float_txt(m.x, m.y - .9, "강타 " + str(roundi(cbd)), Color("#ff6a3a"))
+	# 상처 악화: 8초 동안 출혈 (디아2: (9×레벨+31)/256 × 25 초당)
+	if st.get("ow", 0) and randf() * 100 < st.ow: m.bleed = {"t": 8.0, "dps": (9.0 * P.lvl + 31) / 256.0 * 25.0 * (.5 if m.rank > 0 else 1.0)}
 	decal(m)
 	if randf() < .7: spawn_fx("spark_red", m.x, m.y, {"up":22.0,"sc":.7,"dir":D.RI(0,7)})
 	float_txt(m.x, m.y-.6, ("치명 " if crit else "") + str(di), Color("#c8a0ff") if o.get("mag", false) else (Color("#ffb867") if st.fmax or crit else Color("#f2ecdf")), crit)
@@ -960,7 +969,7 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 func _d(a: Dictionary, b: Dictionary) -> float: return Vector2(a.x-b.x, a.y-b.y).length()
 ## 디아2 드랍 하나를 땅에 떨굼: 금화 / 물약(벨트) / 주문서 / 장비·룬·보석
 func drop_d2(x: float, y: float, d: Dictionary) -> void:
-	if d.code == "gld": drop(x, y, {"kind":"gold","amt":int(d.gold)}); return
+	if d.code == "gld": drop(x, y, {"kind":"gold","amt":int(int(d.gold) * (100 + P.st.get("gf", 0)) / 100.0)}); return
 	var c: String = d.code
 	if is_pot(c): drop(x, y, {"kind":"pot","code":c}); return
 	if c in ["tsc", "isc"]: drop(x, y, {"kind":"scroll","sc":c}); return
@@ -986,6 +995,8 @@ func kill_xp(m: Dictionary) -> int:
 
 func kill(m: Dictionary) -> void:
 	m.dead = true; m.deadT = 0.0
+	if P.st.get("laek", 0): P.life = minf(P.st.maxLife, P.life + P.st.laek)
+	if P.st.get("maek", 0): P.mana = minf(P.st.maxMana, P.mana + P.st.maek)
 	if not merc.is_empty() and not merc.dead and _d(merc, m) < 14: merc_gain(kill_xp(m))
 	if (m.get("fire", 0) and m.rank == 2 and "화염 강화" in m.mods) or m.get("cold", 0) and m.rank == 2:
 		var cold: bool = m.get("cold", 0) and not ("화염 강화" in m.mods)
@@ -1039,7 +1050,9 @@ func gain_exp(x: int) -> void:
 func hurt(dmg: float, fire: float) -> void:
 	if pl.dead: return
 	if P.get("sandbox", false) and test.god: return
-	var di := maxi(1, roundi(dmg + (fire*(1 - P.st.res.f/100.0) if fire > 0 else 0.0)))
+	var phys: float = maxf(0, dmg * (1 - P.st.get("drp", 0) / 100.0) - P.st.get("dr", 0))        # 피해 감소 % → 고정 감소
+	var fd: float = maxf(0, fire*(1 - P.st.res.f/100.0) - P.st.get("mdr", 0)) if fire > 0 else 0.0
+	var di := maxi(1, roundi(phys + fd))
 	P.life -= di; pl.hitT = .15
 	if randf() < .1:
 		var arm: Array = ["helm", "armor", "shield", "gloves", "boots", "belt"].filter(func(k): return P.eq.has(k))
@@ -1063,6 +1076,9 @@ func mon_attack(m: Dictionary) -> void:
 	if m.get("manahit", 0): P.mana = maxf(0, P.mana - phys)
 	if m.get("curse", 0) and randf() < .25: add_buff("amp", 8.0); float_txt(pl.x, pl.y - 1.1, "저주: 피해 증폭", Color("#d07aff"))
 	hurt(phys + el, D.R(m.d[0], m.d[1])*.6*dm if m.fire else 0.0)
+	if P.st.get("thorns", 0) and not m.dead and _d(m, pl) < 3:      # 공격자가 피해를 받음
+		m.hp -= P.st.thorns; m.hitT = .15
+		if m.hp <= 0: kill(m)
 
 signal died(lost: int)
 func die() -> void:
@@ -1766,6 +1782,11 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 	for m in act:
 		if m.dead: m.deadT += dt; continue
 		m.hitT -= dt; m.atkT -= dt; m.swing -= dt
+		if m.has("bleed"):
+			m.bleed.t -= dt; m.hp -= m.bleed.dps * dt
+			if randf() < dt * 3: burst(m.x, m.y - .2, Color("#8a1f22"), 2, 1.5)
+			if m.bleed.t <= 0: m.erase("bleed")
+			if m.hp <= 0: kill(m); continue
 		if m.has("spd0"):
 			m.chillT -= dt
 			if m.chillT <= 0: m.spd = m.spd0; m.erase("spd0")
@@ -2054,8 +2075,128 @@ const RWD := [
 	{"n":"왕의 귀환","r":[10,11,6,0],"sl":"W","m":{"ed":180,"allskill":2,"ias":30,"life":50}},
 ]
 
+## ===== 디아2 호라드릭 큐브: cubemain.txt 조합법 그대로 해석 =====
+## 입력 "종류코드,조건,qty=N" (조건: low nor hiq mag rar set uni crf sock nos eth noe bas exc eli)
+## 출력 "useitem"(그 아이템을 고침) / "usetype"(같은 베이스 새로) / 아이템 코드 + mag·rar·crf·nor·sock=N·exc·eli·rep·uns 등
+func _cube_spec(v) -> Dictionary:
+	var t := str(v).strip_edges().trim_prefix("\"").trim_suffix("\"")
+	var parts := t.split(",")
+	var o := {"base": parts[0], "f": {}, "qty": 1}
+	for i in range(1, parts.size()):
+		var kv := parts[i].split("=")
+		if kv[0] == "qty": o.qty = int(kv[1])
+		else: o.f[kv[0]] = kv[1] if kv.size() > 1 else true
+	return o
+func _cube_match(it: Dictionary, sp: Dictionary) -> bool:
+	if not it.has("d2"): return false
+	var d: Dictionary = it.d2; var c: String = d.code
+	var b: String = sp.base
+	if b != "any" and b != c and not DB.is_type(c, b): return false
+	var f: Dictionary = sp.f
+	var qm := {"low": "low", "nor": "normal", "hiq": "superior", "mag": "magic", "rar": "rare", "set": "set", "uni": "unique"}
+	for k in qm:
+		if f.has(k) and d.q != qm[k]: return false
+	if f.has("crf") and not d.get("crafted", false): return false
+	if f.has("sock") and not it.has("sk"): return false
+	if f.has("nos") and it.has("sk"): return false
+	if f.has("eth") and not d.get("eth", false): return false
+	if f.has("noe") and d.get("eth", false): return false
+	var tier := DB.tier(c)
+	if f.has("bas") and tier != 0: return false
+	if f.has("exc") and tier != 1: return false
+	if f.has("eli") and tier != 2: return false
+	return true
+var _cube_rows: Array = []
+func cube_d2(sel: Array, box: Array, bw: int, bh: int) -> bool:
+	if _cube_rows.is_empty():
+		for r in DB.tab("cubemain"):
+			if not int(r.get("enabled", 0)): continue
+			var outs := str(r.get("output", "")).strip_edges().trim_prefix("\"").split(",")[0]
+			if outs.ends_with("Portal") or outs.begins_with("Crafted ") or outs in ["hst", "qf2"]: continue
+			var ins := []
+			for k in 7:
+				var v = r.get("input %d" % (k + 1))
+				if v != null and str(v) != "": ins.append(_cube_spec(v))
+			_cube_rows.append({"r": r, "ins": ins})
+	var d2s: Array = sel.filter(func(i): return i.has("d2"))
+	if d2s.size() != sel.size() or d2s.is_empty(): return false
+	for row in _cube_rows:
+		var need := 0
+		for sp in row.ins: need += int(sp.qty)
+		if need != sel.size(): continue
+		var used := {}; var first = null; var ok := true
+		for sp in row.ins:
+			for q in int(sp.qty):
+				var hit = null
+				for it in sel:
+					if not used.has(it.id) and _cube_match(it, sp): hit = it; break
+				if hit == null: ok = false; break
+				used[hit.id] = true
+				if first == null: first = hit
+			if not ok: break
+		if not ok: continue
+		return _cube_make(row.r, first, sel, box, bw, bh)
+	return false
+func _cube_make(r: Dictionary, first: Dictionary, sel: Array, box: Array, bw: int, bh: int) -> bool:
+	var o := _cube_spec(r.output)
+	var f: Dictionary = o.f
+	var ilvl := int(r.get("lvl", 0) if r.get("lvl") != null else 0) + int(P.lvl * int(r.get("plvl", 0) if r.get("plvl") != null else 0) / 100) + int(int(first.d2.ilvl) * int(r.get("ilvl", 0) if r.get("ilvl") != null else 0) / 100)
+	if ilvl <= 0: ilvl = int(first.d2.ilvl)
+	var mods := []
+	var socks := 0
+	for k in range(1, 6):
+		var mc = r.get("mod %d" % k)
+		if mc == null: continue
+		if str(mc) == "sock": socks += randi_range(int(r.get("mod %d min" % k, 1)), int(r.get("mod %d max" % k, 1))); continue
+		mods.append_array(DB.roll_prop(str(mc), r.get("mod %d param" % k), r.get("mod %d min" % k), r.get("mod %d max" % k)))
+	var res: Dictionary
+	if o.base == "useitem":
+		res = first
+		for it in sel:
+			if it != first: box.erase(it)
+		var d: Dictionary = res.d2
+		if f.has("exc") or f.has("eli"):
+			var nb: String = str(DB.base(d.code).get("ubercode" if f.has("exc") else "ultracode", d.code))
+			if not DB.base(nb).is_empty(): d.code = nb; res.b = D.d2key(nb)
+		if f.has("rep") and d.has("dur"): d.dur[0] = d.dur[1]
+		if f.has("qty") or str(r.output).contains("qty="): d.qty = int(DB.base(d.code).get("maxstack", d.get("qty", 1)))
+		if f.has("uns") and res.has("socks"): strip_runes(res)
+		if f.has("sock"): socks += int(f.sock)
+		d.props.append_array(mods)
+		if socks > 0:
+			var mx: int = int(DB.base(d.code).get("gemsockets", 2))
+			res.sk = mini(int(res.get("sk", 0)) + socks, maxi(1, mx))
+			if not res.has("so"): res.so = []
+		D.refresh_d2(res)
+		toast(res.n + " · 큐브 변환 완료"); Sfx.play("lvl"); recalc(); return true
+	var code: String = first.d2.code if o.base == "usetype" else str(o.base)
+	if DB.base(code).is_empty(): return false
+	var q := {"mag": "Magic", "rar": "Rare", "crf": "Rare"}
+	var qm := {}
+	for k in q:
+		if f.has(k): qm[q[k]] = 1024
+	var d2: Dictionary
+	if f.has("nor") or qm.is_empty() and DB.base_kind(code) != "m":
+		d2 = {"code": code, "ilvl": ilvl, "q": "normal", "props": [], "id": true, "sock": 0, "eth": false}; d2 = DB._finish(d2)
+	elif f.has("mag"):
+		d2 = {"code": code, "ilvl": ilvl, "q": "magic", "props": [], "id": true, "sock": 0, "eth": false}; DB._make_magic(d2); d2 = DB._finish(d2)
+	elif f.has("rar") or f.has("crf"):
+		d2 = {"code": code, "ilvl": ilvl, "q": "rare", "props": [], "id": true, "sock": 0, "eth": false}; DB._make_rare(d2); d2 = DB._finish(d2)
+		if f.has("crf"):          # 제작: 무작위 옵션 1~4개 + 고정 옵션
+			d2.crafted = true
+			while d2.props.size() > 4: d2.props.pop_back()
+	else: d2 = DB.make_item(code, ilvl, 0, {}, P.lvl)
+	d2.id = true; d2.props.append_array(mods)
+	var n := D.from_d2(d2)
+	if socks > 0: n.sk = mini(socks, maxi(1, int(DB.base(code).get("gemsockets", 2)))); n.so = []
+	for it in sel: box.erase(it)
+	if not place(box, bw, bh, n) and not place(P.inv, INV.x, INV.y, n): drop(pl.x, pl.y, {"kind":"item","it":n})
+	toast(n.n + " · 큐브 변환 완료"); Sfx.play("lvl")
+	return true
+
 func cube(sel: Array, box: Array = [], bw := 0, bh := 0) -> void:
 	if bw == 0: box = P.inv; bw = INV.x; bh = INV.y
+	if cube_d2(sel, box, bw, bh): return
 	# 디아2 호라드릭 큐브 기본 조합: 같은 룬 3개 → 다음 룬 (엘~암), 같은 보석 3개 → 한 단계 위 보석
 	var d2s: Array = sel.filter(func(i): return i.has("d2"))
 	if d2s.size() == 3 and d2s.size() == sel.size() and d2s.all(func(i): return i.d2.code == d2s[0].d2.code):

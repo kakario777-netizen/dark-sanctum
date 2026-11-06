@@ -366,7 +366,9 @@ const STATMAP := {"strength":"str","dexterity":"dex","vitality":"vit","energy":"
 	"lifedrainmindam":"leech","hpregen":"regen","item_fastermovevelocity":"fr","toblock":"blk","item_allskills":"allskill",
 	"item_maxdamage_percent":"ed","maxdamage":"maxd","mindamage":"mind","item_armor_percent":"edef","armorclass":"adef","item_tohit_percent":"arp",
 	"firemaxdam":"fdmg","manadrainmindam":"mleech","item_goldbonus":"gf","item_crushingblow":"cb","item_openwounds":"ow","item_deadlystrike":"ds",
-	"normal_damage_reduction":"dr","magic_damage_reduction":"mdr","item_fastergethitrate":"fhr","item_fasterblockrate":"fbr","item_addclassskills":"clsk"}
+	"normal_damage_reduction":"dr","magic_damage_reduction":"mdr","item_fastergethitrate":"fhr","item_fasterblockrate":"fbr","item_addclassskills":"clsk",
+	"item_healafterkill":"laek","item_manaafterkill":"maek","item_attackertakesdamage":"thorns","damageresist":"drp","item_fastercastrate":"fcr",
+	"item_poisonlengthresist":"plr","item_slow":"slow","item_preventheal":"pmh","item_freeze":"frz","item_cannotbefrozen":"cbf"}
 func d2_mods(props: Array) -> Dictionary:
 	var m := {}
 	for st in props:

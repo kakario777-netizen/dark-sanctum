@@ -360,6 +360,29 @@ func _d2test() -> void:
 	G.travel(37, "start"); var an = G.area.mons.filter(func(m): return m.get("su", "") == "Andariel"); print("ANDARIEL ", an.size(), " hp ", an[0].hp if an.size() else 0)
 	if an.size(): G.kill(an[0]); G.claim_quests("caravan"); print("BOSS q ", G.P.q.boss)
 	G.P.keys = 1; var lc := {"k":"lchest","x":G.pl.x,"y":G.pl.y,"used":false}; G.use_obj(lc); print("LCHEST used ", lc.used, " keys ", G.P.keys, " loot ", G.area.loot.size())
+	# 큐브 조합 (cubemain.txt)
+	var mk := func(c: String, q := "normal") -> Dictionary:
+		var d: Dictionary
+		if q == "magic": d = DB.make_item(c, 20, 0, {"Magic": 1024})
+		else:
+			d = {"code": c, "ilvl": 20, "q": "normal", "props": [], "id": true, "sock": 0, "eth": false}; d = DB._finish(d)
+		d.id = true; return D.from_d2(d)
+	var tests := [["3 이빠진 자수정", ["gcv", "gcv", "gcv"]], ["물약 3+3+이빠진 보석", ["hp1", "hp1", "hp1", "mp1", "mp1", "mp1", "gcr"]], ["노말 무기 소켓", ["ssd", "r08", "r11", "gpv"]],
+		["마법 아이템 재굴림", ["ring:magic", "gpr", "gpb", "gpg"]], ["피의 반지(제작)", ["ring:magic", "jew", "r12", "gpr"]], ["3 탈 룬", ["r07", "r07", "r07"]], ["오르트+무기 수리", ["ssd", "r09"]]]
+	for t in tests:
+		var box := []
+		for c in t[1]:
+			var ccode: String = c
+			var it: Dictionary = mk.call("rin", "magic") if ccode == "ring:magic" else mk.call(ccode)
+			if ccode == "jew": it = mk.call("jew", "magic")
+			G.place(box, 3, 4, it)
+		var before: String = box[0].n
+		G.cube(box.duplicate(), box, 3, 4)
+		print("CUBE ", t[0], " : ", before, " -> ", box.map(func(i): return i.n + ("[소켓%d]" % i.sk if i.has("sk") else "") + (" 제작" if i.d2.get("crafted", false) else "")))
+	G.P.eq = {}; var tw: Dictionary = mk.call("ssd"); tw.d2.props.append({"s": "item_crushingblow", "v": 100}); tw.d2.props.append({"s": "item_openwounds", "v": 100}); tw.d2.props.append({"s": "item_healafterkill", "v": 7}); D.refresh_d2(tw); G.P.eq.weapon = tw; G.recalc()
+	var tm = G.spawn_d2(G.area, "fallen1", 1, G.pl.x + 1, G.pl.y, 993, 2); tm.def = 0; var hp0: float = tm.hp
+	for i in 5: G.strike(tm, 1)
+	print("STATS cb ", G.P.st.cb, " ow ", G.P.st.ow, " laek ", G.P.st.laek, " mon hp ", hp0, " -> ", tm.hp, " bleed ", tm.has("bleed"))
 	# 포털·원거리·세트·무기 바꾸기
 	G.travel(4, "start"); G.P.scr.tsc = 3; G.open_portal(); var bp = G.area.objs.filter(func(o): return o.k == "bportal" and not o.used)
 	print("PORTAL objs here ", bp.size(), " town ", G.get_area(0).objs.filter(func(o): return o.k == "bportal" and not o.used).size())

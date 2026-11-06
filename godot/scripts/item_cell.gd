@@ -47,7 +47,7 @@ static func icon_idx(item: Dictionary) -> int:
 			"claw": return 96
 			"gem":
 				var g: String = c.substr(2, 1) if c.length() == 3 else ""
-				return {"b": 68, "s": 68, "g": 69, "e": 69, "r": 70, "w": 71, "y": 71, "v": 70, "k": 71}.get(g, 70)
+				return {"b": 68, "s": 68, "g": 69, "e": 69, "r": 70, "w": 71, "y": 71, "v": 71, "k": 71}.get(g if not c.begins_with("sk") else "k", 70)
 			"jewel": return 205
 			"charm": return 224
 		return 0
@@ -62,6 +62,17 @@ static func rcol(item: Dictionary) -> Color:
 	if item.has("d2") and item.has("sk") and item.r == 0 and not item.has("rw"): return Color("#9a9a9a")
 	return [Color("#e6dfd2"), Color("#6f86ff"), Color("#f2e34c"), Color("#c7b377"), Color("#3ce03c")][D.rcls(item)]
 
+## 그림이 없는 보석 색 (자수정 보라 · 황옥 노랑 · 해골 회색)은 흰 보석에 색을 입힘
+static func icon_tint(item: Dictionary) -> Color:
+	if not item.has("d2"): return Color.WHITE
+	var c: String = item.d2.code
+	if c.begins_with("sk") and c.length() == 3: return Color(.75, .72, .66)
+	if c.length() == 3 and c.begins_with("g") and DB.is_type(c, "gem"):
+		match c.substr(2, 1):
+			"v": return Color(.78, .42, 1.15)
+			"y": return Color(1.25, 1.0, .3)
+	return Color.WHITE
+
 static func draw_icon(ci: CanvasItem, item: Dictionary, r: Rect2) -> void:
 	var tex := AS.tex("img/icons.png")
 	var cw := tex.get_width() / 8.0; var ch := tex.get_height() / 32.0
@@ -69,7 +80,7 @@ static func draw_icon(ci: CanvasItem, item: Dictionary, r: Rect2) -> void:
 	var src_r := Rect2((i % 8) * cw, (i / 8) * ch, cw, ch)
 	var s := minf(r.size.x, r.size.y)
 	var d := Rect2(r.get_center() - Vector2(s, s) / 2, Vector2(s, s))
-	ci.draw_texture_rect_region(tex, d, src_r)
+	ci.draw_texture_rect_region(tex, d, src_r, icon_tint(item))
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
