@@ -15,6 +15,7 @@ func _key() -> String:
 	if l.kind == "gold": return "coins100" if l.amt > 60 else ("coins25" if l.amt > 15 else "coins5")
 	if l.kind == "pot": return "mp_potion" if str(l.code).begins_with("mp") else "hp_potion"
 	if l.kind == "scroll": return "scroll"
+	if l.kind == "key": return "pouch"
 	var b: Dictionary = D.BASES[l.it.b]
 	if l.it.has("d2"):
 		return {"dagger":"dagger","sword":"shortsword","axe":"hand_axe","hammer":"war_hammer","spear":"longsword","pole":"greatsword","staff":"greatsword",

@@ -151,13 +151,15 @@ func start(cont: bool) -> void:
 		recalc()
 		start_kit()
 		recalc(); P.life = P.st.maxLife; P.mana = P.st.maxMana
-	for k in ["raven","smith","den","boss"]:
+	if not P.has("qf"): P.qf = {}
+	if not P.has("keys"): P.keys = 0
+	for k in ["raven","smith","den","boss","cain","tower"]:
 		if not P.q.has(k): P.q[k] = 0
 	_fit_skills(); recalc()
 	running = true
 	merc = {}
 	if P.merc != null and P.merc.get("hired"): mk_merc()
-	stock = []; stocks = {"shop": [], "smith": [], "gamble": []}
+	stock = []; stocks = {"shop": [], "smith": [], "gamble": []}; trade = {}
 	travel(0, "start")
 	if not cont: toast("야영지 동문을 나서면 " + DB.area_name(2) + "입니다")
 
@@ -374,7 +376,31 @@ func auto_equip(it: Dictionary) -> void:
 ## 지역 id = 디아2 levels.txt Id.  area 0 = 액트 1 야외 한 장(야영지 1, 핏빛 황야 2, 서리 평원 3, 잊힌 묘역 17)
 ## area 8 = 악의 굴.  1칸 = 디아2 2야드.
 const AREA_OUT := 0
-const WPS := {1: "town_wp", 3: "wpPos"}       # 웨이포인트 id → 야외 맵 좌표 키
+## 웨이포인트 (디아2 levels.txt Waypoint 순서): 지역 id → 그 웨이포인트가 있는 area 키
+const WPS := {1: 0, 3: 0, 4: 4, 5: 5, 6: 5, 27: 27, 29: 29, 32: 32, 35: 35}
+## 액트 1 지역 연결 (area 키 = 디아2 level id, 야외 묶음은 0·4·5·27).  up = 올라가는 곳, down = 다음 층, out = 다른 출구, pz/oz = 그 출구가 있는 지역 이름
+const LV := {
+	4: {"gen":"stony"}, 5: {"gen":"wood"}, 27: {"gen":"cloister"}, 38: {"gen":"tristram"},
+	8: {"gen":"den","up":0,"pz":2},
+	9: {"gen":"cave","up":0,"pz":3,"down":13}, 13: {"gen":"cave_s","up":9},
+	10: {"gen":"cave","up":4,"pz":4,"out":5,"oz":5,"down":14}, 14: {"gen":"cave_s","up":10},
+	11: {"gen":"cave","up":5,"pz":6,"down":15}, 15: {"gen":"cave_s","up":11},
+	12: {"gen":"cave","up":5,"pz":7,"down":16}, 16: {"gen":"cave_s","up":12},
+	18: {"gen":"crypt","up":0,"pz":17}, 19: {"gen":"crypt","up":0,"pz":17},
+	21: {"gen":"crypt","up":5,"pz":6,"down":22}, 22: {"gen":"crypt","up":21,"down":23}, 23: {"gen":"crypt","up":22,"down":24}, 24: {"gen":"crypt","up":23,"down":25}, 25: {"gen":"crypt_s","up":24},
+	28: {"gen":"crypt","up":27,"pz":27,"down":29}, 29: {"gen":"crypt","up":28,"down":30}, 30: {"gen":"crypt","up":29,"down":31}, 31: {"gen":"crypt","up":30,"down":32},
+	32: {"gen":"crypt_s","up":31,"down":33}, 33: {"gen":"crypt_s","up":32,"down":34},
+	34: {"gen":"crypt","up":33,"down":35}, 35: {"gen":"crypt","up":34,"down":36}, 36: {"gen":"crypt","up":35,"down":37}, 37: {"gen":"crypt_s","up":36},
+}
+const OUTDOOR := [0, 4, 5, 27, 38]
+## 야외끼리 이어지는 출구 이름 (어느 지역으로 나가는지)
+const CZ := {"0>4": 4, "4>0": 3, "5>27": 26, "27>5": 7, "5>21": 20}
+## 슈퍼유니크 (superuniques.txt): 지역 → [디아2 이름, monstats id, 엠버폴 이름, 보물 TC]
+const SU := {9: ["Coldcrow", "cr_archer1", "서리발톱 카라", "Act 1 Super A"], 18: ["Bonebreak", "skeleton1", "뼈부수개", "Act 1 Super A"],
+	4: ["Rakanishu", "fallen2", "번개 꼬마귀 라칸", "Act 1 Super B"], 5: ["Treehead WoodFist", "brute2", "나무머리 우드", "Act 1 Super B"],
+	38: ["Griswold", "griswold", "저주받은 대장장이 그리솔", "Griswold"], 25: ["The Countess", "corruptrogue3", "피의 백작부인", "Countess"],
+	28: ["The Smith", "smith", "병영의 도살자 하쿤", "Act 1 Super B"], 30: ["Pitspawn Fouldog", "bighead2", "구덩이 사냥개", "Act 1 Super B"],
+	33: ["Boneash", "skmage_pois3", "뼈재 사제", "Act 1 Super C"]}
 
 func mk_area(kind: String, f := 0) -> Dictionary:
 	var a := {"kind":kind,"floor":f,"mons":[],"loot":[],"proj":[],"npcs":[],"objs":[],"decals":[],"noExit":false,"wp":false}
@@ -386,24 +412,76 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 		a.npcs = [{"k":"healer","n":NPC_NAME.healer,"x":F.x-6.5,"y":F.y-4.0},{"k":"stash","n":"보관함","x":F.x+.0,"y":F.y-4.6},
 			{"k":"fire","n":"","x":F.x,"y":F.y},{"k":"elder","n":NPC_NAME.elder,"x":F.x-3.0,"y":F.y+2.6},{"k":"captain","n":NPC_NAME.captain,"x":F.x+6.0,"y":F.y+3.5},
 			{"k":"smith","n":NPC_NAME.smith,"x":F.x-2.5,"y":F.y-6.8},{"k":"gambler","n":NPC_NAME.gambler,"x":F.x+5.5,"y":F.y-3.0},{"k":"caravan","n":NPC_NAME.caravan,"x":F.x-7.5,"y":F.y+4.5}]
-		for wid in WPS:
-			var wp: Vector2 = a.map[WPS[wid]]
-			a.npcs.append({"k":"wp","n":"웨이포인트","x":wp.x,"y":wp.y,"wid":wid})
-		a.wp = true
+		if int(P.q.get("cain", 0)) < 3: a.npcs = a.npcs.filter(func(n): return n.k != "elder")   # 디아2: 케인은 구해 온 뒤에 야영지에
+		var m: Dictionary = a.map
+		m.wps = {1: m.town_wp, 3: m.wpPos}; m.links = []; m.spots = {}
+		for cv in m.caves: m.links.append({"x": cv.x, "y": cv.y, "to": cv.to})
+		m.links.append({"x": m.stairs.x, "y": m.stairs.y, "to": 4})
+		var bg: Array = m.rooms.filter(func(r): return r.z == 17 and Vector2(r.cx, r.cy).distance_to(m.raven) > 12)
+		bg.shuffle()
+		for i in mini(2, bg.size()): MapGen._link(m, bg[i].cx, bg[i].cy, [18, 19][i])
+		for l in m.links: l.z = CZ.get("0>%d" % l.to, l.to)
+		_npc_wps(a)
 		populate_d2(a)
-	elif f == 8:
-		a.th = "cave"; a.map = MapGen.gen_den(); a.name = DB.area_name(8); a.sub = "액트 1"
-		a.noExit = true
-		var st: Vector2 = a.map.stairs
-		a.map.t[int(st.y)*a.map.W + int(st.x)] = 1
-		a.map.zone_id = 8
-		populate_d2(a)
+	else:
+		_mk_level(a, f)
 	for cp in P.get("corpses", []):
 		if int(cp.f) != f: continue
 		if cp.get("town", false): cp.x = TOWN_FIRE.x + 2.0 + randf(); cp.y = TOWN_FIRE.y + 1.5
 		a.objs.append({"k":"corpse","x":float(cp.x),"y":float(cp.y),"cid":cp.id,"used":false})
 	a.exp = PackedByteArray(); a.exp.resize(a.map.W * a.map.H)
 	return a
+
+func _npc_wps(a: Dictionary) -> void:
+	for wid in a.map.get("wps", {}):
+		var wp: Vector2 = a.map.wps[wid]
+		a.npcs.append({"k":"wp","n":"웨이포인트","x":wp.x,"y":wp.y,"wid":wid})
+	a.wp = not a.map.get("wps", {}).is_empty()
+
+## 액트 1 나머지 지역 만들기 (야외 묶음 · 동굴 · 지하 묘지 · 감옥 · 카타콤 …)
+func _mk_level(a: Dictionary, f: int) -> void:
+	var L: Dictionary = LV.get(f, {"gen": "crypt", "up": 0})
+	a.name = DB.area_name(f); a.sub = "액트 1"
+	match str(L.gen):
+		"stony": a.th = "field"; a.map = MapGen.gen_stony()
+		"wood": a.th = "field"; a.map = MapGen.gen_wood()
+		"cloister": a.th = "field"; a.map = MapGen.gen_cloister()
+		"tristram": a.th = "field"; a.map = MapGen.gen_tristram()
+		"den": a.th = "cave"; a.map = MapGen.gen_den()
+		"cave": a.th = "cave"; a.map = MapGen.gen_cave2(140, 110, 9, f)
+		"cave_s": a.th = "cave"; a.map = MapGen.gen_cave2(66, 56, 3, f)
+		"crypt_s": a.th = "crypt"; a.map = MapGen.gen_dungeon(false)
+		_: a.th = "crypt"; a.map = MapGen.gen_dungeon(true)
+	var m: Dictionary = a.map
+	if not m.has("links"):
+		m.links = []; m.wps = {}; m.spots = {}; m.zone_id = f
+		m.links.append({"x": m.entr.x, "y": m.entr.y, "to": int(L.up)})
+		var st: Vector2 = m.stairs
+		if L.has("down"): m.links.append({"x": st.x, "y": st.y, "to": int(L.down)})
+		else: m.t[int(st.y) * m.W + int(st.x)] = 1
+		if L.has("out"):
+			var mid: Dictionary = m.rooms[m.rooms.size() / 2]
+			MapGen._link(m, mid.cx, mid.cy, int(L.out))
+		if WPS.has(f): m.wps[f] = m.wpPos
+	# 링크 이름(어느 지역으로 가는지)
+	for l in m.links:
+		var to: int = l.to
+		if to in OUTDOOR:
+			if L.get("up", -1) == to: l.z = L.get("pz", to)
+			elif L.get("out", -1) == to: l.z = L.get("oz", to)
+			else: l.z = CZ.get("%d>%d" % [f, to], to)
+		else: l.z = CZ.get("%d>%d" % [f, to], to)
+	if f == 38: m.links.append({"x": m.portal_back.x, "y": m.portal_back.y, "to": 4, "z": 4, "portal": true})
+	if f == 4 and int(P.get("qf", {}).get("cairn", 0)): _open_tristram(a)
+	_npc_wps(a)
+	populate_d2(a)
+
+## 돌무덤 다섯 개를 모두 건드리면 붉은 포털(트리스트럼)
+func _open_tristram(a: Dictionary) -> void:
+	var c: Vector2 = a.map.spots.cairn
+	if a.map.links.any(func(l): return l.to == 38): return
+	a.map.links.append({"x": c.x, "y": c.y, "to": 38, "z": 38, "portal": true})
+	a.objs.append({"k":"rportal","x":c.x,"y":c.y,"used":false})
 
 ## 지역(디아2 level id)
 func zone_at_a(a: Dictionary, x: float, y: float) -> int:
@@ -520,7 +598,10 @@ func zone_mons(z: int) -> Array:
 	var pre := "mon" if int(P.get("diff", 0)) == 0 else "nmon"
 	var out := []
 	for i in range(1, 11):
-		if l.has(pre + str(i)): out.append(str(l[pre + str(i)]))
+		if l.has(pre + str(i)):
+			var id := str(l[pre + str(i)])
+			if id.begins_with("crownest"): id = "foulcrow" + id.substr(8)      # 까마귀 둥지 = 까마귀 떼
+			out.append(id)
 	return out
 
 ## 무리 하나: 몬스터 + monstats 하수인(minion1, PartyMin~Max), 무리 크기 MinGrp~MaxGrp
@@ -545,7 +626,7 @@ func spawn_group(a: Dictionary, id: String, rank: int, c: Vector2, zid: int, rad
 
 func populate_d2(a: Dictionary) -> void:
 	var mp: Dictionary = a.map
-	var rooms: Array = mp.rooms if a.floor == AREA_OUT else mp.rooms.slice(1)
+	var rooms: Array = mp.rooms if mp.has("zone") else mp.rooms.slice(1)
 	var uniq_left := {}
 	for r in rooms:
 		var z: int = r.get("z", int(mp.get("zone_id", a.floor)))
@@ -571,6 +652,36 @@ func populate_d2(a: Dictionary) -> void:
 			var r0: Dictionary = cp[randi() % cp.size()]
 			var g := spawn_group(a, "fallenshaman1", 2, Vector2(r0.cx + .5, r0.cy + .5), 3)
 			if g.size(): g[0].name = "비쉬보쉬" if DB.skin else "불꽃 주술사 비쉬"; g[0].fire = 1
+	var f: int = a.floor
+	var spot_of := func() -> Vector2:
+		if f == 4: return mp.spots.cairn + Vector2(5, 3)
+		if f == 5: return mp.spots.tree + Vector2(4, 2)
+		if f == 38:
+			var b := Vector2(55, 30)
+			for r in mp.rooms:
+				if Vector2(r.cx, r.cy).distance_to(mp.start) > b.distance_to(mp.start): b = Vector2(r.cx + .5, r.cy + .5)
+			return b
+		return Vector2(mp.far.cx + .5, mp.far.cy + .5)
+	if SU.has(f):
+		var su: Array = SU[f]
+		var sp: Vector2 = spot_of.call()
+		var sz: int = f if not mp.has("zone") else zone_at_a(a, sp.x, sp.y)
+		var g := spawn_group(a, su[1], 2, sp, sz)
+		if g.is_empty(): g = [spawn_d2(a, su[1], 2, sp.x, sp.y, GID, sz)]; GID += 1
+		if g.size(): g[0].name = DB.s(su[0]) if DB.skin else su[2]; g[0].su = su[0]; g[0].tc = su[3]
+	if f == 37:
+		var far2: Dictionary = mp.far
+		var an := spawn_d2(a, "andariel", 3, far2.cx + .5, far2.cy + .5, GID, 37); GID += 1
+		an.name = DB.mon_name("andariel") if DB.skin else "고통의 여왕 안다엘"; an.su = "Andariel"; an.tc = "Andarielq" if int(P.q.get("boss", 0)) < 2 else "Andariel"
+	# 퀘스트 오브젝트
+	if f == 4:
+		var c: Vector2 = mp.spots.cairn
+		for i in 5:
+			var ang := TAU * i / 5.0 - PI / 2
+			a.objs.append({"k":"cairn","x":c.x + cos(ang) * 4.2,"y":c.y + sin(ang) * 3.2,"used":int(P.get("qf", {}).get("cairn", 0)) == 1})
+	if f == 5: a.objs.append({"k":"tree","x":mp.spots.tree.x,"y":mp.spots.tree.y - 1.0,"used":false})
+	if f == 38 and int(P.q.get("cain", 0)) < 2: a.objs.append({"k":"cage","x":mp.spots.cage.x,"y":mp.spots.cage.y,"used":false})
+	if f == 38: a.objs.append({"k":"rportal","x":mp.portal_back.x,"y":mp.portal_back.y,"used":false})
 	if a.floor == 8:
 		var far: Dictionary = mp.far
 		var g := spawn_group(a, "zombie1", 2, Vector2(far.cx + .5, far.cy + .5), 8)
@@ -595,7 +706,7 @@ func populate_d2(a: Dictionary) -> void:
 			if p != null: a.objs.append({"k":"well","x":p.x,"y":p.y,"used":false})
 		if rr < .18:
 			var p = ospot.call(r)
-			if p != null: a.objs.append({"k":"gchest" if randf() < .12 else "chest","x":p.x,"y":p.y,"used":false})
+			if p != null: a.objs.append({"k":"gchest" if randf() < .12 else ("lchest" if randf() < .15 else "chest"),"x":p.x,"y":p.y,"used":false})
 		if randf() < .25:
 			for n in D.RI(1, 3):
 				var p = ospot.call(r)
@@ -622,21 +733,21 @@ func enter(a: Dictionary, x: float, y: float) -> void:
 	area_entered.emit()
 
 ## at: "start"(야영지) / "wp"(웨이포인트 wid) / "cave"(던전에서 나와 입구 앞) / "entrance"(던전 입구)
+## at: "start" | "wp"(wid = 웨이포인트) | "link"(wid = 떠나온 area 키 → 그쪽으로 이어진 출입구 앞)
 func travel(f: int, at: String, wid := 0) -> void:
 	var a := get_area(f)
 	var p: Vector2 = a.map.start
-	if f == AREA_OUT:
-		if at == "wp" and WPS.has(wid): p = a.map[WPS[wid]] + Vector2(0, 1.4)
-		elif at == "cave":
-			for c in a.map.caves:
-				if c.to == wid: p = Vector2(c.x, c.y + 1.4)
+	if at == "wp" and a.map.get("wps", {}).has(wid): p = a.map.wps[wid] + Vector2(0, 1.4)
+	elif at == "link" or at == "cave":
+		for l in a.map.get("links", []):
+			if l.to == wid: p = Vector2(l.x, l.y + 1.4); break
 	area = a
 	if not free_at(p.x, p.y, pl.r):
 		for k in 40:
 			var q := p + Vector2(randf_range(-2, 2), randf_range(-2, 2))
 			if free_at(q.x, q.y, pl.r): p = q; break
 	enter(a, p.x, p.y)
-	if f != AREA_OUT: toast(a.name)
+	if not (f == AREA_OUT and zone_at_a(a, p.x, p.y) == 1): toast(DB.area_name(zone_at_a(a, p.x, p.y)))
 	else: refresh_stock(); refresh_merc_list()
 	save_game()
 
@@ -645,8 +756,7 @@ func enter_town() -> void:
 
 func wp_go(wid: int) -> void:
 	if not WPS.has(wid): return
-	travel(AREA_OUT, "wp", wid)
-	toast(DB.area_name(wid))
+	travel(int(WPS[wid]), "wp", wid)
 
 func float_txt(x: float, y: float, txt: String, col: Color, big := false) -> void:
 	floats.append({"x":x,"y":y,"txt":txt,"col":col,"t":0.0,"big":big})
@@ -718,7 +828,8 @@ func drop_d2(x: float, y: float, d: Dictionary) -> void:
 	var c: String = d.code
 	if is_pot(c): drop(x, y, {"kind":"pot","code":c}); return
 	if c in ["tsc", "isc"]: drop(x, y, {"kind":"scroll","sc":c}); return
-	if c in ["key", "aqv", "cqv", "tbk", "ibk"]: return     # 아직 쓰지 않는 소모품
+	if c == "key": drop(x, y, {"kind":"key","amt":int(d.get("qty", 1))}); return
+	if c in ["aqv", "cqv", "tbk", "ibk"]: return     # 아직 쓰지 않는 소모품
 	drop(x, y, {"kind":"item","it":D.from_d2(d)})
 func drop(x: float, y: float, l: Dictionary) -> void:
 	for k in 10:
@@ -750,7 +861,7 @@ func kill(m: Dictionary) -> void:
 	# 디아2 트레저 클래스 그대로 (몬스터 TC → 품질 → 옵션)
 	if m.has("id"):
 		var diff := clampi(int(P.get("diff", 0)), 0, 2)
-		for d in DB.kill_drops(m.id, diff, m.lvl, mini(m.rank, 2), int(P.st.mf), P.lvl):
+		for d in DB.kill_drops(m.id, diff, m.lvl, mini(m.rank, 2), int(P.st.mf), P.lvl, str(m.get("tc", ""))):
 			drop_d2(m.x, m.y, d)
 	burst(m.x, m.y, Color("#ff8a3c") if m.rank == 3 else Color("#6b1a1c"), 40 if m.rank == 3 else 10, 5 if m.rank == 3 else 3)
 	if m.rank: spawn_fx("blast", m.x, m.y, {"sc":1.4 if m.rank == 3 else .8})
@@ -764,6 +875,13 @@ func kill(m: Dictionary) -> void:
 		# 임시: 디아2에선 액트2 망자의 전당. 액트2가 열리기 전까지 피까마귀가 떨어뜨림
 		var cb := D.from_d2(DB.make_item("box", 1)); cb.d2.id = true; D.refresh_d2(cb)
 		drop(m.x, m.y, {"kind":"item","it":cb})
+	match str(m.get("su", "")):
+		"The Countess":
+			if P.q.get("tower", 0) < 3: P.q.tower = 3; toast("잊힌 탑 완료 · 백작부인이 쓰러졌습니다"); Sfx.play("lvl")
+		"The Smith":
+			if P.q.get("smith", 0) < 2: P.q.smith = 2; toast("대장장이의 망치를 되찾았습니다 · 그라엔에게 돌아가세요"); Sfx.play("lvl")
+		"Andariel":
+			if P.q.get("boss", 0) < 2: P.q.boss = 2; toast("고통의 여왕이 쓰러졌습니다 · 야영지로 돌아가세요"); Sfx.play("lvl"); shake = 10
 	if m.get("id", "") == "bloodraven" and P.q.get("raven",0) < 2:
 		P.q.raven = 2; toast("임무 완료 · 용병대장 카이라에게 돌아가세요"); Sfx.play("lvl")
 	if a.floor == 8 and P.q.get("den",0) < 2 and not a.mons.any(func(o): return not o.dead):
@@ -1162,6 +1280,26 @@ func use_obj(o: Dictionary) -> void:
 			var m := spawn_d2(area, "zombie1", 0, o.x, o.y, GID, zone_at_a(area, o.x, o.y)); GID += 1; m.aggro = true; toast("통 안에서 무언가 튀어나왔습니다!")
 	elif o.k == "shrine":
 		shrine_fx(o, L)
+	elif o.k == "cairn":
+		if not int(P.qf.get("decoded", 0)): o.used = false; toast("돌이 꿈쩍도 않습니다 · 해독된 이니퍼스의 두루마리가 필요합니다"); return
+		Sfx.play("lvl"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.2})
+		if area.objs.filter(func(x): return x.k == "cairn" and not x.used).is_empty():
+			P.qf.cairn = 1; _open_tristram(area); toast("붉은 포털이 열렸습니다 · 트리스트럼으로!"); shake = 6
+	elif o.k == "tree":
+		o.used = false
+		if int(P.qf.get("scroll", 0)): toast("이니퍼스 나무 · 이미 두루마리를 얻었습니다"); return
+		P.qf.scroll = 1
+		if P.q.get("cain", 0) == 0: P.q.cain = 1
+		Sfx.play("lvl"); toast("이니퍼스의 두루마리를 얻었습니다 · 치유사 오르사에게 가져가세요")
+	elif o.k == "cage":
+		P.q.cain = 2; Sfx.play("lvl"); burst(o.x, o.y, Color("#ffe3a8"), 30, 4)
+		toast("현자 케일을 구했습니다! \"고맙네, 젊은이… 야영지에서 보세.\" · 오르사에게 보고하세요")
+	elif o.k == "rportal": o.used = false
+	elif o.k == "lchest":
+		if int(P.get("keys", 0)) <= 0: o.used = false; toast("잠겨 있습니다 · 열쇠가 필요합니다 (치유사·떠돌이 상인)"); return
+		P.keys = int(P.keys) - 1; Sfx.play("pick")
+		for i in D.RI(2, 4): drop(o.x, o.y, {"kind":"item","it":D.roll_item(L + 2, P.st.mf, 1 if i == 0 else 0)})
+		drop(o.x, o.y, {"kind":"gold","amt":D.RI(10, 16*L+20)})
 	elif o.k == "corpse":
 		for cp in P.corpses.duplicate():
 			if cp.id != o.cid: continue
@@ -1221,12 +1359,8 @@ func interact() -> void:
 	if c == null: return
 	match c.type:
 		"loot": pick_up(c.l)
-		"stairs": toast(DB.area_name(4) + " · 다음 단계에서 열립니다")
-		"entr": travel(AREA_OUT, "cave", area.floor)
+		"link": travel(int(c.l.to), "link", int(area.floor))
 		"obj": use_obj(c.o)
-		"cave":
-			if c.to == 8: travel(8, "entrance")
-			else: toast(DB.area_name(c.to) + " · 다음 단계에서 열립니다")
 		"portal":
 			var p = portal; portal = null; enter(p.area, p.x, p.y); toast("포털을 지나 돌아왔습니다")
 		"npc":
@@ -1274,6 +1408,9 @@ func pick_up(l: Dictionary) -> void:
 		if not P.has("scr"): P.scr = {"tsc": 0, "isc": 0}
 		P.scr[l.sc] = int(P.scr.get(l.sc, 0)) + 1; Sfx.play("pick")
 		float_txt(l.x, l.y-.4, "감정 주문서" if l.sc == "isc" else "귀환 주문서", Color("#c8d4ff"))
+	elif l.kind == "key":
+		if int(P.get("keys", 0)) >= 12: toast("열쇠를 더 들 수 없습니다"); return
+		P.keys = mini(12, int(P.get("keys", 0)) + int(l.amt)); Sfx.play("pick"); float_txt(l.x, l.y-.4, "열쇠", Color("#e8dcc0"))
 	elif l.kind == "pot":
 		if not get_pot(l.code): return
 		Sfx.play("pick")
@@ -1290,6 +1427,7 @@ func loot_name(l: Dictionary) -> String:
 	match l.kind:
 		"gold": return str(l.amt) + " 금화"
 		"pot": return DB.base_name(l.code)
+		"key": return "열쇠"
 		"scroll": return "감정 주문서" if l.sc == "isc" else "귀환 주문서"
 	return l.it.n
 ## 감정: 주문서 1장 (케인은 무료 — NPC 단계)
@@ -1567,14 +1705,11 @@ func _update_ctx(A: Dictionary) -> void:
 			var lab: String = n.n
 			if n.k == "wp": lab = "웨이포인트" if P.wps.has(n.get("wid", 1)) else "웨이포인트 활성화"
 			c = {"type":"npc","n":n,"label":lab}
-	if A.floor == AREA_OUT:
-		if portal != null and pp.distance_to(TOWN_PORTAL) < 1.4: c = {"type":"portal","label":"포털 · " + portal.area.name}
-		if c == null and pp.distance_to(A.map.stairs) < 2.2: c = {"type":"stairs","label":DB.area_name(4) + "(으)로"}
-		if c == null:
-			for cv in A.map.caves:
-				if pp.distance_to(Vector2(cv.x, cv.y)) < 1.6: c = {"type":"cave","to":cv.to,"label":DB.area_name(cv.to) + "(으)로"}
-	else:
-		if pp.distance_to(A.map.entr) < 1.6: c = {"type":"entr","label":DB.area_name(2) + "(으)로"}
+	if A.floor == AREA_OUT and portal != null and pp.distance_to(TOWN_PORTAL) < 1.4: c = {"type":"portal","label":"포털 · " + DB.area_name(zone_at_a(portal.area, portal.x, portal.y))}
+	if c == null:
+		for l in A.map.get("links", []):
+			if pp.distance_to(Vector2(l.x, l.y)) < (2.2 if l.get("portal", false) else 1.7):
+				c = {"type":"link","l":l,"label":("붉은 포털 · " if l.get("portal", false) else "") + DB.area_name(int(l.get("z", l.to))) + "(으)로"}
 	if c == null:
 		var bo = null; var bd := 1.25
 		for o in A.objs:
@@ -1784,14 +1919,34 @@ func cube(sel: Array, box: Array = [], bw := 0, bh := 0) -> void:
 const STA := Vector2i(10, 6)
 var stock: Array = []            # 대장장이(찰시 역할)
 var stocks := {"shop": [], "smith": [], "gamble": []}
+var trade := {}                          # 상인별 {w: 무기, a: 방어구, m: 기타}
+const VTAB := Vector2i(10, 10)
+func vtab_of(it: Dictionary) -> String:
+	if not it.has("d2"): return "m"
+	var k := DB.base_kind(it.d2.code)
+	return "w" if k == "w" else ("a" if k == "a" else "m")
+func vendor_tabs(k: String) -> Dictionary:
+	if trade.is_empty() or not trade.has(k): refresh_stock()
+	return trade[k]
+## 디아2: 상인에게 판 물건은 그 상인 진열대에 올라가 다시 살 수 있음 (마을을 나갔다 오면 사라짐)
+func sell_to(k: String, it: Dictionary) -> void:
+	P.gold += item_val(it); P.inv.erase(it); Sfx.play("gold")
+	if not trade.has(k): return
+	var tk := vtab_of(it); it.vtab = tk; it.sold = true
+	place(trade[k][tk], VTAB.x, VTAB.y, it)
 ## 디아2 상점: 마을에 돌아올 때마다 새로 진열. 상인별 품목은 weapons/armor/misc.txt 의 상인 열 그대로
 func refresh_stock() -> void:
 	var L: int = P.lvl
-	for k in ["shop", "smith"]:
-		var list := []
-		for d in DB.vendor_stock(VENDOR[k], L):
-			place(list, STA.x, STA.y, D.from_d2(d))
-		stocks[k] = list
+	for k in ["shop", "smith", "gamble"]:
+		var tabs := {"w": [], "a": [], "m": []}
+		var its: Array = DB.vendor_stock(VENDOR[k], L).map(func(d): return D.from_d2(d))
+		# 디아2 상점 창: 무기·방어구·기타 탭 (각 10×10), 큰 물건부터 채움
+		its.sort_custom(func(a, b): return D.BASES[a.b].w * D.BASES[a.b].h > D.BASES[b.b].w * D.BASES[b.b].h)
+		for it in its:
+			var tk := vtab_of(it); it.vtab = tk
+			place(tabs[tk], VTAB.x, VTAB.y, it)
+		trade[k] = tabs
+	stocks.shop = trade.shop.w; stocks.smith = trade.smith.w
 	stock = stocks.smith
 	var g := []
 	for c in DB.gamble_list(L):
@@ -1809,6 +1964,10 @@ func gamble(it: Dictionary) -> void:
 	P.inv = t; P.gold -= pr; Sfx.play("gold")
 	toast("도박 · " + n.n + (" !!" if n.r >= 2 else ""))
 	if n.r >= 3: Sfx.play("lvl")
+func buy_key() -> void:
+	if int(P.get("keys", 0)) >= 12: toast("열쇠는 12개까지"); return
+	if P.gold < 45: toast("금화가 부족합니다"); return
+	P.gold -= 45; P.keys = int(P.get("keys", 0)) + 1; Sfx.play("gold")
 func buy_scroll(k: String) -> void:
 	var pr := 100 if k == "tsc" else 80        # misc.txt cost
 	if not P.has("scr"): P.scr = {"tsc": 0, "isc": 0}
@@ -1834,26 +1993,36 @@ func can_learn(i: int) -> Array:
 const NPC_NAME := {"healer":"치유사 오르사","smith":"대장장이 그라엔","gambler":"떠돌이 상인 게른","captain":"용병대장 카이라","caravan":"상단장 바릭","elder":"현자 케일"}
 ## 디아2 상인 이름 (vendor 열 이름) ↔ 엠버폴 NPC
 const VENDOR := {"shop":"Akara","smith":"Charsi","gamble":"Gheed"}
+## 디아2 액트 1 임무 6개 (순서·의뢰인·보상 그대로, 이름만 엠버폴식)
 const QUESTS := [
-	{"k":"den","n":"악의 굴","npc":"healer","giver":"치유사 오르사","d":["핏빛 황야 어딘가의 굴에서 송장들이 기어 나옵니다. 굴 가장 깊은 곳의 시체불 그륵을 쓰러뜨려 주세요.","악의 굴 가장 안쪽의 시체불 그륵을 쓰러뜨리세요.","굴이 정화되었습니다. 오르사에게 돌아가세요.","완료 · 보상: 기술 점수 +1"]},
-	{"k":"raven","n":"피까마귀","npc":"captain","giver":"용병대장 카이라","d":["내 부하였던 세라가 미쳐서 잿빛 들판 2구역의 묘지로 들어갔어. 시체들을 일으키고 있지. 끝내 줘.","잊힌 묘역에서 피까마귀 세라를 쓰러뜨리세요.","세라가 쓰러졌습니다. 카이라에게 돌아가세요.","완료 · 보상: 용병 무료 고용(또는 부활), 금화 300"]},
-	{"k":"smith","n":"대장장이의 망치","npc":"smith","giver":"대장장이 그라엔","d":["내 망치를 납골당 2층 근처 버려진 병영의 도살자가 가져갔소. 되찾아 주면 장비 하나에 각인을 새겨 주지.","납골당 2층의 버려진 병영에서 도살자 하쿤을 쓰러뜨리세요.","망치를 되찾았습니다. 그라엔에게 돌아가세요.","완료 · 보상: 일반 장비 1개를 희귀 장비로 각인"]},
-	{"k":"boss","n":"잿불 군주","npc":"elder","giver":"현자 케일","d":["납골당 깊은 곳, 3층의 군주의 방에 잿불 비룡 모르그란이 깨어났습니다.","무너진 납골당 3층에서 모르그란을 쓰러뜨리세요.","모르그란이 쓰러졌습니다. 케일에게 돌아가세요.","완료 · 보상: 능력치 점수 +5, 금화 500"]},
+	{"k":"den","n":"악의 굴","npc":"healer","giver":"치유사 오르사","d":["핏빛 황야 어딘가의 굴에서 악한 것들이 기어 나옵니다. 굴 안의 괴물을 모두 없애 주세요.","악의 굴 안의 괴물을 모두 처치하세요.","굴이 정화되었습니다. 오르사에게 돌아가세요.","완료 · 보상: 기술 점수 +1"]},
+	{"k":"raven","n":"잊힌 묘역의 자매","npc":"captain","giver":"용병대장 카이라","d":["내 부하였던 세라가 미쳐서 잊힌 묘역으로 들어갔어. 시체들을 일으키고 있지. 끝내 줘.","서리 평원 북쪽 잊힌 묘역에서 피까마귀 세라를 쓰러뜨리세요.","세라가 쓰러졌습니다. 카이라에게 돌아가세요.","완료 · 보상: 용병 무료 고용"]},
+	{"k":"cain","n":"현자 케일 구출","npc":"healer","giver":"치유사 오르사","d":["트리스트럼의 마지막 현자 케일이 갇혀 있어요. 어두운 숲의 이니퍼스 나무에서 두루마리를 찾아오세요.","이니퍼스 나무의 두루마리 → 오르사가 해독 → 돌무덤 들판의 돌 다섯 개 → 붉은 포털 → 트리스트럼에서 케일 구출","케일을 구했습니다. 오르사에게 돌아가세요.","완료 · 보상: 케일의 무료 감정, 반지"]},
+	{"k":"tower","n":"잊힌 탑","npc":"","giver":"검은 습지의 낡은 책","d":["검은 습지의 잊힌 탑 아래, 피의 백작부인이 잠들어 있다고 합니다.","잊힌 탑 지하 5층의 백작부인을 쓰러뜨리세요.","","완료 · 보상: 백작부인의 보물 (룬)"]},
+	{"k":"smith","n":"대장장이의 망치","npc":"smith","giver":"대장장이 그라엔","d":["수도원 병영의 도살자가 내 망치를 가져갔소. 되찾아 주면 장비 하나에 각인을 새겨 주지.","바깥 회랑 너머 병영에서 도살자 하쿤을 쓰러뜨리세요.","망치를 되찾았습니다. 그라엔에게 돌아가세요.","완료 · 보상: 일반 장비 1개를 희귀 장비로 각인"]},
+	{"k":"boss","n":"자매들의 학살","npc":"caravan","giver":"상단장 바릭","d":["수도원 깊은 카타콤에 고통의 여왕이 자리 잡았소. 그녀를 쓰러뜨려야 동쪽 길이 열리오.","카타콤 4층의 고통의 여왕을 쓰러뜨리세요.","고통의 여왕이 쓰러졌습니다. 바릭에게 돌아가세요.","완료 · 보상: 동쪽(액트 2) 길이 열림"]},
 ]
 func _quest_reward(k: String) -> String:
 	match k:
 		"den": P.kp += 1; return "기술 점수 +1"
+		"cain":
+			var rg := D.from_d2(DB.make_item("rin", P.lvl, 0, {"Magic": 1024}, P.lvl)); rg.d2.id = true; D.refresh_d2(rg)
+			if not place(P.inv, INV.x, INV.y, rg): drop(pl.x, pl.y, {"kind":"item","it":rg})
+			var t := get_area(AREA_OUT); var F := TOWN_FIRE
+			if not t.npcs.any(func(n): return n.k == "elder"): t.npcs.append({"k":"elder","n":NPC_NAME.elder,"x":F.x-3.0,"y":F.y+2.6}); area_entered.emit()
+			return "반지 " + rg.n + " · 현자 케일이 야영지에 머뭅니다"
 		"raven":
-			P.gold += 300
 			if merc.is_empty():
 				P.merc = {"hired":1,"dead":0,"hp":null,"name":D.pick(MERC_NAMES),"eq":{},"id":randi() % 2,"lvl":P.lvl,"exp":merc_exp_for_l(0, P.lvl)}
-				mk_merc(); return merc.name + " 합류, 금화 300"
+				mk_merc(); return merc.name + " 합류"
 			if merc.dead: merc.dead = false; merc.hp = merc.maxhp; P.merc.dead = 0; merc.x = pl.x + .7; merc.y = pl.y
-			return "용병 회복, 금화 300"
+			return "용병 회복"
 		"smith": P.imbue = 1; return "각인 1회 (대장장이 창에서 사용)"
-		"boss": P.sp += 5; P.gold += 500; return "능력치 점수 +5, 금화 500"
+		"boss": return "동쪽 길이 열렸습니다 (액트 2는 다음 단계)"
 	return ""
 func claim_quests(npc: String) -> void:
+	if npc == "healer" and int(P.qf.get("scroll", 0)) and int(P.qf.get("decoded", 0)) == 0:
+		P.qf.decoded = 1; toast("오르사가 두루마리를 해독했습니다 · 돌무덤 들판의 돌 다섯 개를 건드리세요"); Sfx.play("lvl")
 	for q in QUESTS:
 		if npc != "" and q.npc != npc: continue
 		if P.q.get(q.k, 0) == 0: P.q[q.k] = 1
@@ -1906,7 +2075,7 @@ var merc_list: Array = []
 func refresh_merc_list() -> void:
 	merc_list = []
 	var names := MERC_NAMES.duplicate(); names.shuffle()
-	for i in 5:
+	for i in randi_range(6, 9):
 		var id := randi() % 2; var lv := clampi(P.lvl - randi_range(0, 3), 1, 98)
 		var nm: String = DB.s("merc%02d" % randi_range(1, 41)) if DB.skin else names[i]
 		merc_list.append({"id": id, "lvl": lv, "name": nm, "price": merc_price(id, lv)})
@@ -1919,6 +2088,8 @@ func hire(c: Dictionary) -> void:
 func merc_exp_for_l(id: int, lvl: int) -> int: return int(merc_base(id, lvl).xpl) * lvl * lvl * (lvl + 1)
 func merc_gain(x: int) -> void:
 	if merc.is_empty() or merc.dead or P.merc == null: return
+	if not P.merc.has("lvl"): P.merc.lvl = P.lvl
+	if not P.merc.has("id"): P.merc.id = 0
 	P.merc.exp = int(P.merc.get("exp", 0)) + x
 	while int(P.merc.get("lvl", 1)) < P.lvl and P.merc.exp >= merc_exp_for(int(P.merc.lvl) + 1):
 		P.merc.lvl = int(P.merc.lvl) + 1; merc_sync(); toast(merc.name + " 레벨 " + str(P.merc.lvl)); burst(merc.x, merc.y, Color("#ffd28a"), 14, 2)

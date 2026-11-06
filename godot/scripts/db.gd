@@ -272,8 +272,8 @@ func _tc_entry(name: String, mlvl: int, q: Dictionary, depth: int) -> Array:
 	return roll_tc(name, mlvl, q, depth + 1)
 
 ## 몬스터 한 마리 처치 → 실제 아이템들
-func kill_drops(mon_id: String, diff: int, mlvl: int, rank: int = 0, mf: int = 0, clvl: int = 1) -> Array:
-	var tcn := tc_upgrade(mon_tc(mon_id, diff, rank), mlvl)
+func kill_drops(mon_id: String, diff: int, mlvl: int, rank: int = 0, mf: int = 0, clvl: int = 1, tc_over: String = "") -> Array:
+	var tcn: String = tc_upgrade(mon_tc(mon_id, diff, rank), mlvl) if tc_over == "" else tc_over + ("" if diff == 0 else " " + DIFF_SUF[diff])
 	var res := []
 	for d in roll_tc(tcn, mlvl):
 		if d.has("gold"): res.append({"code": "gld", "gold": d.gold, "q": "normal"})

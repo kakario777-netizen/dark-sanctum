@@ -59,7 +59,7 @@ func _ready() -> void:
 	G.open_panel.connect(func(k): panel.open(k))
 	G.cfg_changed.connect(_resize)
 	get_viewport().size_changed.connect(_resize)
-	G.area_entered.connect(func(): world.build(G.area))
+	G.area_entered.connect(func(): if not _shot.has("d2test"): world.build(G.area))
 	_resize()
 
 var _upd_us := 0
@@ -165,8 +165,8 @@ func _bot_step() -> void:
 	var tgt = G.nearest_mon(400)
 	if tgt != null and G._d(tgt, G.pl) > 2.5 and G.free_at(tgt.x + .8, tgt.y, G.pl.r):
 		G.pl.x = tgt.x + .8; G.pl.y = tgt.y
-	var goal := Vector2(G.area.map.stairs) if tgt == null else Vector2(tgt.x, tgt.y)
-	if tgt == null and G.area.floor == 8: goal = Vector2(G.area.map.far.cx, G.area.map.far.cy)
+	var goal := Vector2(G.area.map.get("stairs", G.area.map.start)) if tgt == null else Vector2(tgt.x, tgt.y)
+	if tgt == null and G.area.map.has("far") and G.area.map.far is Dictionary and G.area.map.far.has("cx"): goal = Vector2(G.area.map.far.cx, G.area.map.far.cy)
 	var dv := goal - Vector2(G.pl.x, G.pl.y)
 	var sv := D.iso(dv.x, dv.y).normalized()
 	G.inp.jx = sv.x if dv.length() > 1.2 else 0.0; G.inp.jy = sv.y if dv.length() > 1.2 else 0.0
@@ -174,7 +174,10 @@ func _bot_step() -> void:
 	if _bot % 90 == 0: G.act(randi() % 4)
 	if _bot % 40 == 0 and G.ctx_act != null and G.ctx_act.type in ["loot", "obj"]: G.interact()
 	if _bot % 400 == 0: G.drink("h"); G.P.mana = G.P.st.maxMana
-	if _bot % 1500 == 0: (G.travel(8, "entrance") if G.area.floor == 0 else _to_moor())
+	if _bot % 600 == 0:
+		var tour := [8, 4, 9, 13, 10, 5, 11, 12, 18, 21, 25, 27, 28, 29, 32, 33, 34, 37, 38, 0]
+		var nx: int = tour[(_bot / 600) % tour.size()]
+		G.travel(nx, "start"); print("TOUR ", nx, " ", G.area.name, " mons ", G.area.mons.size(), " links ", G.area.map.get("links", []).map(func(l): return l.to), " wps ", G.area.map.get("wps", {}).keys())
 	if _bot % 700 == 350:
 		for pg in ["inv","char","skills","quest","shop","stash","smith","merc","gamble","sage","wp","cfg"]:
 			for itab in ["bag","charm","cube"]:
@@ -337,6 +340,26 @@ func _d2test() -> void:
 	G.P.scr.tsc = 0; G.area = G.areas.get(0, G.area); G.pl.x += 30; G.town_portal(); print("TP w/o scroll cast ", G.pl.cast)
 	G.P.eq.weapon = D.d2_item("hax", 1); G.recalc(); G.die(); print("DIED corpses ", G.P.corpses.size(), " eq ", G.P.eq.keys(), " objs corpse ", G.area.objs.filter(func(o): return o.k == "corpse").size())
 	var co = G.area.objs.filter(func(o): return o.k == "corpse")[0]; G.pl.dead = false; G.use_obj(co); print("RECOVER eq ", G.P.eq.keys(), " corpses ", G.P.corpses.size())
+	# 액트 1 임무 사슬: 이니퍼스 나무 → 해독 → 돌무덤 → 트리스트럼 → 케일 구출 → 보상
+	G.P.q.cain = 0; G.P.qf = {}
+	G.travel(5, "start"); var tr = G.area.objs.filter(func(o): return o.k == "tree")[0]; G.use_obj(tr)
+	G.claim_quests("healer"); print("CAIN q ", G.P.q.cain, " qf ", G.P.qf)
+	G.travel(4, "start")
+	for o in G.area.objs.filter(func(o): return o.k == "cairn"): G.use_obj(o)
+	print("CAIRN links ", G.area.map.links.map(func(l): return l.to), " qf ", G.P.qf)
+	G.travel(38, "link", 4); var cg = G.area.objs.filter(func(o): return o.k == "cage")[0]; G.use_obj(cg)
+	G.claim_quests("healer"); print("CAIN done q ", G.P.q.cain, " town elder ", G.get_area(0).npcs.any(func(n): return n.k == "elder"))
+	var gri = G.area.mons.filter(func(m): return m.get("su", "") == "Griswold"); print("GRISWOLD ", gri.size(), " ", gri[0].name if gri.size() else "-")
+	G.travel(25, "start"); var co2 = G.area.mons.filter(func(m): return m.get("su", "") == "The Countess")
+	print("COUNTESS ", co2.size(), " tc ", co2[0].tc if co2.size() else "-")
+	var cd := {}
+	for i in 30:
+		for d in DB.kill_drops("corruptrogue3", 0, 11, 2, 0, 10, "Countess"): cd[d.code] = cd.get(d.code, 0) + 1
+	print("COUNTESS drops x30 ", cd)
+	if co2.size(): G.kill(co2[0]); print("TOWER q ", G.P.q.tower)
+	G.travel(37, "start"); var an = G.area.mons.filter(func(m): return m.get("su", "") == "Andariel"); print("ANDARIEL ", an.size(), " hp ", an[0].hp if an.size() else 0)
+	if an.size(): G.kill(an[0]); G.claim_quests("caravan"); print("BOSS q ", G.P.q.boss)
+	G.P.keys = 1; var lc := {"k":"lchest","x":G.pl.x,"y":G.pl.y,"used":false}; G.use_obj(lc); print("LCHEST used ", lc.used, " keys ", G.P.keys, " loot ", G.area.loot.size())
 
 func _smp_zoo() -> void:
 	_to_moor()
@@ -391,6 +414,13 @@ func _smp_setup() -> void:
 		["panel_merc", func(): panel.close(); G.merc = {}; G.P.merc = null; G.refresh_merc_list(); panel.open("merc")],
 		["fight_mods", func(): panel.close(); _smp_zoo(); var u = G.spawn_d2(G.area, "fallen1", 2, G.pl.x + 1.5, G.pl.y + 1.0, 995, 2); G.target = u; G.target_t = 9],
 		["town_npcs", func(): panel.close(); G.travel(0, "start"); G.pl.x = G.TOWN_FIRE.x; G.pl.y = G.TOWN_FIRE.y + 1.0],
+		["menu_slide", func(): hud.menu_open = true; hud.menu_k = 1.0],
+		["stony_cairn", func(): hud.menu_open = false; G.travel(4, "start"); var c: Vector2 = G.area.map.spots.cairn; G.enter(G.area, c.x + 2, c.y + 4)],
+		["dark_wood", func(): G.travel(5, "start"); var t: Vector2 = G.area.map.spots.tree; G.enter(G.area, t.x + 1, t.y + 3)],
+		["tristram", func(): G.travel(38, "start"); var c: Vector2 = G.area.map.spots.cage; G.enter(G.area, c.x, c.y + 4)],
+		["cloister", func(): G.travel(27, "wp", 27)],
+		["catacombs", func(): G.travel(34, "start")],
+		["shop_tabs", func(): G.travel(0, "start"); panel.vtab = "a"; panel.open("smith"); panel.vtab = "a"; panel.render()],
 	]
 
 func _smp_step() -> void:

@@ -63,7 +63,7 @@ func _ready() -> void:
 		if not InputMap.action_has_event(a[0], e): InputMap.action_add_event(a[0], e)
 
 func open(k: String) -> void:
-	page = k; visible = true; G.paused = true; cube_sel.clear(); _close_tip()
+	page = k; vtab = "g" if k == "gamble" else "w"; visible = true; G.paused = true; cube_sel.clear(); _close_tip()
 	render()
 
 func close() -> void:
@@ -144,7 +144,10 @@ func btn(t: String, cb: Callable, pri := false, h := 34.0, w := 0.0) -> UBtn:
 	var b := UBtn.new(t, pri, h)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if w > 0: b.custom_minimum_size.x = w
-	b.pressed.connect(func(): Sfx.play("pick"); cb.call())
+	b.maxw = (w if w > 0 else minf(paneL.size.x, paneR.size.x) - 40)
+	b.pressed.connect(func():
+		if _dragged: return       # 끌어서 스크롤한 손가락이 버튼 위에서 떨어진 경우
+		Sfx.play("pick"); cb.call())
 	return b
 func kv(a: String, b: String, sz := 13) -> Control:
 	var h := HBoxContainer.new()
@@ -161,12 +164,44 @@ func _pane(r: Rect2) -> VBoxContainer:
 	var sc := ScrollContainer.new()
 	sc.position = r.position + Vector2(14, 10); sc.size = r.size - Vector2(28, 20)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# 디아2풍 청동 스크롤 바 (얇은 홈 + 금빛 손잡이)
+	var vs := sc.get_v_scroll_bar()
+	var tr := StyleBoxFlat.new(); tr.bg_color = Color(0, 0, 0, .45); tr.border_color = Color("#3a2c1c"); tr.set_border_width_all(1); tr.set_corner_radius_all(4); tr.content_margin_left = 6; tr.content_margin_right = 6
+	var gr := StyleBoxFlat.new(); gr.bg_color = Color("#8a6a3c"); gr.border_color = Color("#d8b070"); gr.set_border_width_all(1); gr.set_corner_radius_all(4)
+	var gh := gr.duplicate(); gh.bg_color = Color("#b08a4c")
+	vs.add_theme_stylebox_override("scroll", tr); vs.add_theme_stylebox_override("grabber", gr)
+	vs.add_theme_stylebox_override("grabber_highlight", gh); vs.add_theme_stylebox_override("grabber_pressed", gh)
+	vs.custom_minimum_size.x = 12
+	scrolls.append(sc)
 	body.add_child(sc)
 	var v := vbox(); v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.custom_minimum_size = sc.size; v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 8)
 	sc.add_child(v)
 	return v
+
+## 터치로 끌어 스크롤 (버튼·아이템 위에서 시작해도 됨). 12px 넘게 끌면 그 손가락의 누름은 취소
+var scrolls: Array = []
+var _drag_sc: ScrollContainer = null
+var _drag_y := 0.0
+var _drag_from := 0.0
+var _dragged := false
+func _input(ev: InputEvent) -> void:
+	if not visible: return
+	if (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT) or ev is InputEventScreenTouch:
+		if ev.pressed:
+			_dragged = false; _drag_sc = null
+			if tip != null: return
+			for sc in scrolls:
+				if is_instance_valid(sc) and sc.get_global_rect().has_point(ev.position) and sc.get_v_scroll_bar().visible:
+					_drag_sc = sc; _drag_y = ev.position.y; _drag_from = sc.scroll_vertical
+		else:
+			_drag_sc = null
+			if _dragged: (func(): _dragged = false).call_deferred()
+	elif (ev is InputEventMouseMotion or ev is InputEventScreenDrag) and _drag_sc != null and is_instance_valid(_drag_sc):
+		var dy: float = ev.position.y - _drag_y
+		if absf(dy) > 12: _dragged = true
+		if _dragged: _drag_sc.scroll_vertical = int(_drag_from - dy)
 
 func cell_for(r: Rect2, gw: int, gh: int, extra_h := 70.0) -> float:
 	return clampf(floorf(minf((r.size.x - 22) / gw, (r.size.y - extra_h) / gh)), 20, 72)
@@ -202,7 +237,7 @@ func doll(u: float) -> Control:
 	return d
 
 func _cell_pressed(cell: ItemCell) -> void:
-	if cell.it == null: return
+	if cell.it == null or _dragged: return
 	show_tip(cell.it, cell.src, cell.slot)
 
 # ===================== pages =====================
@@ -213,6 +248,8 @@ func render() -> void:
 	add_child(body)
 	if tip: move_child(tip, -1)
 	_build_tabs()
+	scrolls = scrolls.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
+	scrolls.clear()
 	var L := _pane(paneL); var R := _pane(paneR)
 	c = cell_for(paneR, G.INV.x, G.INV.y, 150)
 	if inv_tab == "cube" and not int(G.P.get("cube", 0)): inv_tab = "bag"
@@ -285,8 +322,7 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 			var t1 := btn("귀환 주문서 100 (%d)" % int(P.scr.get("tsc", 0)), func(): G.buy_scroll("tsc"); render(), false, 32, bw); t1.fsize = 13; pr2.add_child(t1)
 			var t2 := btn("감정 주문서 80 (%d)" % int(P.scr.get("isc", 0)), func(): G.buy_scroll("isc"); render(), false, 32, bw); t2.fsize = 13; pr2.add_child(t2)
 			var sb := btn("일반 등급 일괄 판매", _sell_all, false, 30, bw); sb.fsize = 13; L.add_child(sb)
-			if G.stocks.shop.is_empty(): G.refresh_stock()
-			L.add_child(grid(G.stocks.shop, 10, 6, "stock", cell_for(paneL, 10, 6, 300)))
+			_vendor_grid(L, "shop", 300)
 		"stash":
 			L.add_child(head("보관함 · 10×6")); L.add_child(grid(P.stash, 10, 6, "stash", cell_for(paneL, 10, 6, 110)))
 			var gr := hbox(); gr.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(gr)
@@ -301,13 +337,14 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 			var row := hbox(); row.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(row)
 			var rb := btn("모두 수리 · %d 금화" % rc if rc > 0 else "수리할 장비 없음", func(): G.repair_all(); render(), rc > 0, 36); rb.disabled = rc == 0 or P.gold < rc; row.add_child(rb)
 			if P.get("imbue", 0): row.add_child(btn("각인하기 (1회)", _imbue_menu, true, 36))
-			L.add_child(grid(G.stocks.smith, 10, 6, "stock", cell_for(paneL, 10, 6, 180)))
+			_vendor_grid(L, "smith", 190)
 		"gamble":
 			if G.stocks.gamble.is_empty(): G.refresh_stock()
 			L.add_child(head(G.NPC_NAME.gambler))
 			L.add_child(_say("\"운을 시험해 보겠소? 겉보기엔 평범해도 사 보면 뭐가 나올지 아무도 모르지. 환불은 없소.\""))
 			L.add_child(cdim("디아2 도박: 대부분 마법 · 희귀 약 10% · 세트·고유는 아주 드묾 · 아이템 레벨 = 내 레벨 −5~+4"))
-			L.add_child(grid(G.stocks.gamble, 10, 6, "gamble", cell_for(paneL, 10, 6, 170)))
+			_vendor_grid(L, "gamble", 220, true)
+			if vtab == "g": L.add_child(grid(G.stocks.gamble, 10, 6, "gamble", cell_for(paneL, 10, 6, 220)))
 		"sage":
 			L.add_child(head(G.NPC_NAME.elder))
 			L.add_child(_say("\"내가 살아 돌아온 것도 운명이겠지. 그 물건들, 이 늙은이가 공짜로 봐 주겠네. 가까이 와 보게.\""))
@@ -319,6 +356,23 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 				L.add_child(kv(q.n, ["시작 전", "진행 중", "보고하러 가세요", "완료"][stq], 13))
 		"merc": _merc_info(L)
 	_inv_side(R)
+
+## 디아2 상점 탭 (무기 · 방어구 · 기타 [· 도박]) + 10×10 진열대
+var vtab := "w"
+func _vendor_grid(L: VBoxContainer, k: String, extra: float, gamble := false) -> void:
+	var tabs: Dictionary = G.vendor_tabs(k)
+	var names := [["w", "무기"], ["a", "방어구"], ["m", "기타"]]
+	if gamble: names = [["g", "도박"]] + names
+	var ok := false
+	for n in names: ok = ok or n[0] == vtab
+	if not ok: vtab = names[0][0]
+	var tr := hbox(); tr.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(tr)
+	for n in names:
+		var key: String = n[0]
+		var cnt: int = 0 if key == "g" else tabs[key].size()
+		var b := btn(n[1] + ("" if key == "g" else " %d" % cnt), func(): vtab = key; _close_tip(); render(), vtab == key, 30, 0); b.fsize = 13; tr.add_child(b)
+	if vtab == "g": return
+	L.add_child(grid(tabs[vtab], G.VTAB.x, G.VTAB.y, "stock", cell_for(paneL, G.VTAB.x, G.VTAB.y, extra)))
 
 func _sage_id() -> void:
 	var n := 0
@@ -339,12 +393,12 @@ func _say(t: String) -> Label:
 ## 오른쪽: 가방 위 탭 (가방 10×8 · 참 10×4 · 호라드릭 큐브 3×4 — 큐브는 주운 뒤에만 보임)
 func _inv_side(R: VBoxContainer) -> void:
 	var P: Dictionary = G.P
-	var tabs := [["bag", "가방 · 10×8"], ["charm", "참 · 10×4"]]
+	var tabs := [["bag", "가방 10×8"], ["charm", "참 10×4"]]
 	if int(P.get("cube", 0)): tabs.append(["cube", "호라드릭 큐브"])
 	var tr := hbox(); tr.alignment = BoxContainer.ALIGNMENT_CENTER; R.add_child(tr)
 	for t in tabs:
 		var k: String = t[0]
-		var b := btn(t[1], func(): if inv_tab != k: Sfx.play("pick"); _close_tip(); inv_tab = k; render(), inv_tab == k, 34, 150)
+		var b := btn(t[1], func(): if inv_tab != k: Sfx.play("pick"); _close_tip(); inv_tab = k; render(), inv_tab == k, 34, 0); b.fsize = 14
 		tr.add_child(b)
 	match inv_tab:
 		"charm":
@@ -369,7 +423,7 @@ func _inv_side(R: VBoxContainer) -> void:
 func _sell_all() -> void:
 	var g := 0
 	for it in G.P.inv.duplicate():
-		if it.r == 0 and it.b != "rune" and not it.has("rw") and not it.has("sk"):
+		if it.r == 0 and it.b != "rune" and not it.has("rw") and not it.has("sk") and not (it.has("d2") and DB.base_kind(it.d2.code) == "m"):
 			g += G.item_val(it); G.P.inv.erase(it)
 	G.P.gold += g
 	if g: Sfx.play("gold")
@@ -616,7 +670,6 @@ func _page_wp(L: VBoxContainer, R: VBoxContainer) -> void:
 	R.add_child(head("웨이포인트"))
 	var d := lab("디아2와 같은 자리에 있습니다. 한 번 밟으면 활성화되고, 어느 웨이포인트에서든 이동할 수 있어요.\n\n현재 위치: " + DB.area_name(cur), 14)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; R.add_child(d)
-	R.add_child(cdim("돌무덤 들판 이후는 다음 단계에서 열립니다"))
 
 func _page_cfg(L: VBoxContainer, R: VBoxContainer) -> void:
 	L.add_child(head("화면"))
@@ -631,8 +684,8 @@ func _page_cfg(L: VBoxContainer, R: VBoxContainer) -> void:
 	var mm := btn("저장하고 메인 메뉴로", func(): G.to_menu.emit(), false, 40)
 	L.add_child(mm)
 	R.add_child(head("조작 안내"))
-	for p in [["이동","왼쪽 화면 드래그 · 패드 왼쪽 스틱"],["공격","공격 버튼 · 패드 A"],["기술","기술 버튼 · 패드 X / Y / B / R1"],["물약","하단 물약 · 패드 L1 / L2"],
-			["상호작용","하단 안내 버튼 · 패드 R2"],["창 열기","패드 Start 가방 · Select 능력치 · ↑ 기술 · ← 임무"],["지도","미니맵 탭 · 패드 →"],["귀환","두루마리 · 패드 ↓"]]:
+	for p in [["이동","왼쪽 화면 드래그 · 패드 왼쪽 스틱"],["공격","공격 버튼 · 패드 A"],["기술","기술 버튼 · 패드 X / Y / B / R1"],["물약","왼쪽 십자 벨트 · 패드 십자키 (↑→↓← = 벨트 1~4줄)"],
+			["상호작용","하단 안내 버튼 · 패드 R2"],["창 열기","우상단 ≡ 버튼 · 패드 Start 가방 · Select 능력치"],["지도","미니맵 탭 · 패드 L2"],["귀환","벨트 가운데 주문서 · 패드 L1"]]:
 		R.add_child(kv(p[0], p[1], 13))
 
 # ===================== tooltip =====================
@@ -750,7 +803,7 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 				else: G.toast("벨트에 자리가 없습니다"))
 		if G.is_charm(it): act.call("참 가방으로 이동", func(): _move(it, P.inv, P.charms, G.CHARM, "참 가방이 가득 찼습니다"), true)
 		if int(P.get("cube", 0)): act.call("큐브로 이동", func(): _move(it, P.inv, P.cubebox, G.CUBE, "큐브가 가득 찼습니다"))
-		if page in ["shop", "smith", "gamble"]: act.call("판매 · %d 금화" % G.item_val(it), func(): P.gold += G.item_val(it); P.inv.erase(it); Sfx.play("gold"))
+		if page in ["shop", "smith", "gamble"]: act.call("판매 · %d 금화" % G.item_val(it), func(): G.sell_to(page, it))
 		if page == "merc" and not G.merc.is_empty() and b.get("slot", "") in ["weapon","helm","armor"] and (b.slot != "weapon" or b.get("cat", "") == "bow"):
 			act.call("용병에게 장착", func():
 				var sl: String = b.slot; var old = P.merc.eq.get(sl); P.inv.erase(it)
@@ -786,7 +839,10 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 		act.call("구매 · %d 금화" % pr, func():
 			var t: Array = P.inv.duplicate()
 			if P.gold < pr: G.toast("금화가 부족합니다")
-			elif G.place(t, G.INV.x, G.INV.y, it): P.inv = t; P.gold -= pr; G.stocks.get(page, G.stock).erase(it); Sfx.play("gold")
+			elif G.place(t, G.INV.x, G.INV.y, it):
+				P.inv = t; P.gold -= pr; Sfx.play("gold")
+				if G.trade.has(page): G.trade[page][it.get("vtab", "w")].erase(it)
+				it.erase("vtab"); it.erase("sold")
 			else: G.toast("가방이 가득 찼습니다"), true, P.gold >= pr)
 	var cl := btn("닫기", func(): _close_tip(); render()); fl.add_child(cl)
 	_place_tip()

@@ -77,13 +77,11 @@ func build(area: Dictionary) -> void:
 		if not o.used and (o.k == "shrine" or o.k == "well"):
 			var l := _mk_light(iso(o.x, o.y), 2.2, .7*dark, Color(.75,.6,1) if o.k == "shrine" else Color(.6,.85,1))
 			add_child(l); v.light = l
-	if A.floor == 0:
-		add_child(_mk_light(iso(G.TOWN_FIRE.x, G.TOWN_FIRE.y), 9, .85*dark + .25, Color(1, .78, .55)))
-		for cv in mp.caves: add_child(_mk_light(iso(cv.x, cv.y), 2.4, .5*dark, Color(1,.85,.7)))
-		add_child(_mk_light(iso(mp.wpPos.x, mp.wpPos.y) + Vector2(0, -20), 2.2, .6*dark, Color(.7,.8,1)))
-		add_child(_mk_light(iso(mp.stairs.x, mp.stairs.y), 2, .5*dark, Color(1,.9,.8)))
-	else:
-		add_child(_mk_light(iso(mp.entr.x, mp.entr.y), 2.4, .6*dark, Color(1,.9,.8)))
+	if A.floor == 0: add_child(_mk_light(iso(G.TOWN_FIRE.x, G.TOWN_FIRE.y), 9, .85*dark + .25, Color(1, .78, .55)))
+	for l in mp.get("links", []):
+		add_child(_mk_light(iso(l.x, l.y), 3.2 if l.get("portal", false) else 2.4, .6*dark, Color(1, .35, .3) if l.get("portal", false) else Color(1,.85,.7)))
+	for wid in mp.get("wps", {}):
+		var wp: Vector2 = mp.wps[wid]; add_child(_mk_light(iso(wp.x, wp.y) + Vector2(0, -20), 2.2, .6*dark, Color(.7,.8,1)))
 	hero_view = preload("res://scripts/heroview.gd").new(); hero_view.world = self; ysort.add_child(hero_view)
 	var mv := preload("res://scripts/mercview.gd").new(); mv.world = self; ysort.add_child(mv)
 	hero_light = _mk_light(Vector2.ZERO, D.THEMES[A.th].light, dark * 1.02, Color(1, .96, .9))

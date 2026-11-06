@@ -30,6 +30,32 @@ func _draw() -> void:
 				draw_circle(Vector2.ZERO, 46, Color(.69, .5, 1, a*.6))
 				draw_set_transform(Vector2.ZERO)
 		"well": AS.draw_tile(self, Dg, 264 if o.used else 265, off, .45)
+		"lchest":
+			AS.draw_tile(self, Dg, 160 if o.used else 144, off)
+			if not o.used: draw_circle(Vector2(0, -10), 4, Color("#d8b070")); draw_rect(Rect2(-3, -10, 6, 6), Color("#8a6a3c"))
+		"cairn":
+			# 돌무덤: 납작한 돌 네 개를 쌓은 모양
+			for i in 4:
+				var w := 22.0 - i * 4.0; var yy := -i * 9.0
+				draw_set_transform(Vector2(sin(i * 1.7) * 2, yy), 0, Vector2(1, .5))
+				draw_circle(Vector2.ZERO, w * .5, Color(.32, .3, .28)); draw_arc(Vector2.ZERO, w * .5, PI, TAU, 16, Color(.55, .52, .48), 2.0)
+				draw_set_transform(Vector2.ZERO)
+			if o.used:
+				var a2 := .4 + .2 * sin(G.time * 4)
+				draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 20, Color(1, .4, .3, a2)); draw_set_transform(Vector2.ZERO)
+		"tree":
+			AS.draw_tile(self, Gs, 252, Vector2(0, 10), 1.6)
+			draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2(0, 18), 26, Color(.6, .9, .5, .12 + .06 * sin(G.time * 2))); draw_set_transform(Vector2.ZERO)
+		"cage":
+			if o.used: return
+			for i in 7: draw_line(Vector2(-18 + i * 6, -40), Vector2(-18 + i * 6, 6), Color("#5a4a3a"), 2.5)
+			draw_line(Vector2(-20, -40), Vector2(20, -40), Color("#6a5a4a"), 3.0); draw_line(Vector2(-20, 6), Vector2(20, 6), Color("#6a5a4a"), 3.0)
+			draw_string(ThemeDB.fallback_font, Vector2(-60, -48), "갇힌 현자", HORIZONTAL_ALIGNMENT_CENTER, 120, 13, Color("#ffd28a"))
+		"rportal":
+			var k := .5 + .5 * sin(G.time * 3)
+			for i in 4:
+				draw_set_transform(Vector2(0, -26), 0, Vector2(.55, 1.0)); draw_arc(Vector2.ZERO, 22 - i * 4, 0, TAU, 30, Color(1, .25 + i * .1, .2, .5 + k * .3), 3.0)
+			draw_circle(Vector2.ZERO, 0, Color.WHITE); draw_set_transform(Vector2.ZERO)
 		"corpse":
 			if o.used: return
 			draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 22, Color(.35, 0, 0, .55)); draw_set_transform(Vector2.ZERO)

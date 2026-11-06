@@ -33,8 +33,15 @@ func _ready() -> void:
 	G.died.connect(func(lost): dead_lost = lost)
 	G.wp_menu.connect(func(): wp_open = true)
 
+var menu_k := 0.0          # 0 = 숨김, 1 = 다 나옴 (오른쪽에서 슬라이드)
+var menu_since := 0.0
 func _process(dt: float) -> void:
 	size = get_viewport_rect().size
+	menu_k = move_toward(menu_k, 1.0 if menu_open else 0.0, dt * 5.0)
+	if menu_open:
+		menu_since += dt
+		if menu_since > 4.0 or (mode == "play" and (absf(G.inp.jx) + absf(G.inp.jy) > .3 or G.inp.atk)): menu_open = false
+	else: menu_since = 0.0
 	for t in toasts: t.time += dt
 	toasts = toasts.filter(func(t): return t.time < 3.2)
 	queue_redraw()
@@ -53,8 +60,10 @@ func L() -> Dictionary:
 	}
 	var a: Vector2 = d.atk
 	d.sk = [a + Vector2(-20*u, 5*u), a + Vector2(-18.5*u, -10.5*u), a + Vector2(-8*u, -20*u), a + Vector2(7.5*u, -21*u)]
-	d.pots = [Vector2(a.x - 55*u, H - 8*u), Vector2(a.x - 46*u, H - 8*u), Vector2(a.x - 37*u, H - 8*u), Vector2(a.x - 28*u, H - 8*u)]   # 디아2 벨트 4줄
-	d.tp = Vector2(a.x - 65*u, H - 8*u)
+	# 디아2R 컨트롤러식 벨트: 왼쪽 가운데 십자 (위·오른쪽·아래·왼쪽 = 벨트 1~4줄 = 패드 십자키), 가운데 귀환 주문서
+	var bc := Vector2(14.5*u, 47*u); var bo := 9.2*u
+	d.pots = [bc + Vector2(0, -bo), bc + Vector2(bo, 0), bc + Vector2(0, bo), bc + Vector2(-bo, 0)]
+	d.tp = bc
 	d.potr = 4.4*u
 	d.ctx = Vector2(W / 2.0, H - 12*u)
 	var mb: Vector2 = d.menu_btn
@@ -193,9 +202,11 @@ func _draw_menu(l: Dictionary) -> void:
 	for i in 3: draw_line(c + Vector2(-r*.45, (i - 1) * r * .38), c + Vector2(r*.45, (i - 1) * r * .38), Color("#e8d8b4"), 2.0)
 	if (P.sp > 0 or P.kp > 0) and not menu_open:
 		draw_circle(c + Vector2(r*.75, -r*.75), r*.32, Color("#c0392b"))
-	if not menu_open: return
+	if menu_k <= 0.0: return
+	var ease := 1.0 - pow(1.0 - menu_k, 3)
 	for i in MENU_ITEMS.size():
 		var it: Array = MENU_ITEMS[i]; var p: Vector2 = l.menu_items[i]
+		p.x += (1.0 - ease) * (size.x - p.x + r * 2)        # 오른쪽 화면 밖에서 스르륵
 		draw_circle(p, r + 1, Color(0, 0, 0, .75)); draw_circle(p, r, Color(.12, .09, .06, .95)); draw_arc(p, r, 0, TAU, 24, Color("#6a5434"), 1.5)
 		if it[2] != "": _tex_c(AS.ui(it[2]), p, Vector2(r*1.3, r*1.3), Color(1, 1, 1, .9))
 		else: _str(p + Vector2(0, r*.25), "◎" if it[0] == "map" else "⚙", int(r*.9), Color("#e8d8b4"))
@@ -262,7 +273,8 @@ func _draw_actions(l: Dictionary) -> void:
 		var c: Vector2 = l.pots[j] if j < 4 else l.tp
 		draw_circle(c, pr, Color(0, 0, 0, .8)); _tex_c(ring, c, Vector2(pr*2 + 8, pr*2 + 8))
 		var col: Array = G.P.belt[j] if j < 4 else []
-		if j < 4 and col.is_empty(): _str(c + Vector2(0, pr*.3), str(j + 1), int(pr*.7), Color("#5a4a38"), HORIZONTAL_ALIGNMENT_CENTER, font_num, 2); continue
+		if j < 4 and col.is_empty():
+			_str(c + Vector2(0, pr*.3), ["↑", "→", "↓", "←"][j] if G.has_meta("pad") else str(j + 1), int(pr*.7), Color("#5a4a38"), HORIZONTAL_ALIGNMENT_CENTER, font, 2); continue
 		var code: String = col[0] if j < 4 else "tsc"
 		var f = LT.l.get(lootview_icon(code))
 		if f != null:
@@ -365,8 +377,8 @@ func _draw_minimap(l: Dictionary) -> void:
 	var inner := r.grow(-6)
 	var IW := 32.0; var IH := 16.0
 	var k: float; var ox: float; var oy: float
-	var whole: bool = big_map and A.floor != 0
-	if big_map and A.floor == 0:
+	var whole: bool = big_map and not mp.has("zone")
+	if big_map and mp.has("zone"):
 		k = 1.0 / IW
 		ox = inner.get_center().x - (G.pl.x - G.pl.y)*IW*k
 		oy = inner.get_center().y - (G.pl.x + G.pl.y)*IH*k
@@ -403,14 +415,10 @@ func _draw_minimap(l: Dictionary) -> void:
 		var c: Vector2 = P2.call(x, y)
 		if inner.has_point(c): draw_circle(c, rr, col)
 	var seen := func(x: float, y: float) -> bool: return ex[int(y)*W + int(x)] != 0
-	if A.floor == 0:
-		for n in A.npcs:
-			if n.k == "wp" and seen.call(n.x, n.y): dot.call(n.x, n.y, Color("#9ab0ff"), 3)
-		for cv in mp.caves:
-			if seen.call(cv.x, cv.y): dot.call(cv.x, cv.y, Color("#ffb867"), 3)
-		if seen.call(mp.stairs.x, mp.stairs.y): dot.call(mp.stairs.x, mp.stairs.y, Color("#ffb867"), 3.5)
-	else:
-		dot.call(mp.entr.x, mp.entr.y, Color("#9ab0ff"), 2.5)
+	for n in A.npcs:
+		if n.k == "wp" and seen.call(n.x, n.y): dot.call(n.x, n.y, Color("#9ab0ff"), 3)
+	for lk in mp.get("links", []):
+		if seen.call(lk.x, lk.y): dot.call(lk.x, lk.y, Color("#ff5a4a") if lk.get("portal", false) else Color("#ffb867"), 3.2)
 	for o in A.objs:
 		if o.used or not seen.call(o.x, o.y): continue
 		if o.k == "shrine": dot.call(o.x, o.y, Color("#c8a0ff"), 3)
@@ -509,6 +517,7 @@ func _touch_down(id: int, p: Vector2) -> void:
 	var l := L()
 	if menu_open:
 		menu_open = false
+		if menu_k < .8: return
 		for i in MENU_ITEMS.size():
 			if p.distance_to(l.menu_items[i]) < l.menu_r + 6:
 				var k: String = MENU_ITEMS[i][0]
@@ -516,7 +525,7 @@ func _touch_down(id: int, p: Vector2) -> void:
 				else: panel.open(k)
 				return
 		if p.distance_to(l.menu_btn) < l.menu_r + 8: return
-	if p.distance_to(l.menu_btn) < l.menu_r + 8: menu_open = true; return
+	if p.distance_to(l.menu_btn) < l.menu_r + 8: menu_open = true; menu_since = 0.0; return
 	if big_map: big_map = false; return
 	if l.mini.grow(6).has_point(p): big_map = true; return
 	if p.distance_to(l.atk) < l.atkr + 8: atk_id = id; return
@@ -581,15 +590,16 @@ func poll_input() -> void:
 			if pr.call(JOY_BUTTON_Y): G.act(1)
 			if pr.call(JOY_BUTTON_B): G.act(2)
 			if pr.call(JOY_BUTTON_RIGHT_SHOULDER): G.act(3)
-			if pr.call(JOY_BUTTON_LEFT_SHOULDER): G.drink("h")
-			if pr.call("l2"): G.drink("m")
+			if pr.call(JOY_BUTTON_LEFT_SHOULDER): G.town_portal()
+			if pr.call("l2"): big_map = not big_map
 			if pr.call("r2"): G.interact()
-			if pr.call(JOY_BUTTON_DPAD_DOWN): G.town_portal()
+			# 디아2R 컨트롤러: 십자키 = 벨트 (위 1 · 오른쪽 2 · 아래 3 · 왼쪽 4)
+			if pr.call(JOY_BUTTON_DPAD_UP): G.use_belt(0)
+			if pr.call(JOY_BUTTON_DPAD_RIGHT): G.use_belt(1)
+			if pr.call(JOY_BUTTON_DPAD_DOWN): G.use_belt(2)
+			if pr.call(JOY_BUTTON_DPAD_LEFT): G.use_belt(3)
 			if pr.call(JOY_BUTTON_START): panel.open("inv")
 			if pr.call(JOY_BUTTON_BACK): panel.open("char")
-			if pr.call(JOY_BUTTON_DPAD_UP): panel.open("skills")
-			if pr.call(JOY_BUTTON_DPAD_LEFT): panel.open("quest")
-			if pr.call(JOY_BUTTON_DPAD_RIGHT): big_map = not big_map
 		pad_prev = cur
 	if panel and panel.visible: jx = 0; jy = 0; atk = false; joy_id = -1; atk_id = -1
 	G.inp.jx = jx; G.inp.jy = jy; G.inp.atk = atk and mode == "play" and dead_lost < 0
