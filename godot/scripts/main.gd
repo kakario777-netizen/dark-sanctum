@@ -175,7 +175,7 @@ func _bot_step() -> void:
 	if _bot % 40 == 0 and G.ctx_act != null and G.ctx_act.type in ["loot", "obj"]: G.interact()
 	if _bot % 400 == 0: G.drink("h"); G.P.mana = G.P.st.maxMana
 	if _bot % 600 == 0:
-		var tour := [8, 4, 9, 13, 10, 5, 11, 12, 18, 21, 25, 27, 28, 29, 32, 33, 34, 37, 38, 0]
+		var tour := [8, 4, 9, 13, 10, 5, 11, 12, 18, 21, 25, 27, 28, 29, 32, 33, 34, 37, 38, 40, 47, 49, 55, 56, 60, 43, 62, 64, 65, 58, 61, 0]
 		var nx: int = tour[(_bot / 600) % tour.size()]
 		G.travel(nx, "start"); print("TOUR ", nx, " ", G.area.name, " rooms ", G.area.map.rooms.size(), " mons ", G.area.mons.size(), " links ", G.area.map.get("links", []).map(func(l): return l.to), " wps ", G.area.map.get("wps", {}).keys())
 	if _bot % 700 == 350:
@@ -383,6 +383,19 @@ func _d2test() -> void:
 	var tm = G.spawn_d2(G.area, "fallen1", 1, G.pl.x + 1, G.pl.y, 993, 2); tm.def = 0; var hp0: float = tm.hp
 	for i in 5: G.strike(tm, 1)
 	print("STATS cb ", G.P.st.cb, " ow ", G.P.st.ow, " laek ", G.P.st.laek, " mon hp ", hp0, " -> ", tm.hp, " bleed ", tm.has("bleed"))
+	# 액트 2
+	G.P.q.boss = 3; G.travel(0, "start"); G.P.act = 2; G.travel(40, "start")
+	print("ACT2 town ", G.area.name, " zone ", G.zone_now(), " in_town ", G.in_town(), " npcs ", G.area.npcs.map(func(n): return n.n), " links ", G.area.map.links.map(func(l): return l.to), " wps ", G.area.map.wps.keys())
+	G.refresh_merc_list(); print("MERC2 ", G.merc_list.map(func(c): return "%s L%d %s %d" % [c.name, c.lvl, G.merc_base(c.id, c.lvl, c.act).skill, c.price]))
+	G.P.gold = 99999; var c2 = G.merc_list[0]; G.hire(c2); var d0: int = G.P.st.def; var ar0: int = G.P.st.ar
+	print("HIRED2 ", G.merc.name, " melee ", G.merc.melee, " aura ", G.merc_aura(), " def ", G.P.st.def, " ar ", G.P.st.ar)
+	G.refresh_stock(); print("VEND2 ", G.trade.keys(), " magic ", G.trade.magic.w.size() + G.trade.magic.m.size())
+	G.travel(49, "start"); var ra = G.area.mons.filter(func(m): return m.get("su", "") == "Radament"); print("RADAMENT ", ra.size())
+	if ra.size(): G.kill(ra[0]); G.claim_quests("atma"); print("RAD q ", G.P.q.radament)
+	G.P.cube = 0; G.travel(60, "start"); var hc = G.area.objs.filter(func(o): return o.k == "hchest"); print("HCHEST ", hc.size())
+	if hc.size(): G.use_obj(hc[0]); print("cube loot ", G.area.loot.filter(func(l): return l.kind == "item" and G.is_cube(l.it)).size())
+	G.travel(43, "start"); print("A2B links ", G.area.map.links.map(func(l): return l.to), " wps ", G.area.map.wps.keys(), " mons ", G.area.mons.size())
+	G.P.act = 1
 	# 포털·원거리·세트·무기 바꾸기
 	G.travel(4, "start"); G.P.scr.tsc = 3; G.open_portal(); var bp = G.area.objs.filter(func(o): return o.k == "bportal" and not o.used)
 	print("PORTAL objs here ", bp.size(), " town ", G.get_area(0).objs.filter(func(o): return o.k == "bportal" and not o.used).size())
@@ -466,7 +479,12 @@ func _smp_setup() -> void:
 		["tristram", func(): G.travel(38, "start"); var c: Vector2 = G.area.map.spots.cage; G.enter(G.area, c.x, c.y + 4)],
 		["cloister", func(): G.travel(27, "wp", 27)],
 		["catacombs", func(): G.travel(34, "start")],
-		["shop_tabs", func(): G.travel(0, "start"); panel.vtab = "a"; panel.open("smith"); panel.vtab = "a"; panel.render()],
+		["act2_town", func(): panel.close(); G.P.act = 2; G.travel(40, "start")],
+		["act2_rocky", func(): var r: Array = G.area.map.rooms.filter(func(q): return q.z == 41); G.enter(G.area, r[0].cx + .5, r[0].cy + .5)],
+		["act2_merc", func(): G.merc = {}; G.P.merc = null; G.refresh_merc_list(); panel.open("merc")],
+		["act2_sewer", func(): panel.close(); G.travel(47, "start")],
+		["act2_oasis", func(): G.travel(43, "start")],
+		["shop_tabs", func(): G.P.act = 1; G.travel(0, "start"); panel.vtab = "a"; panel.open("smith"); panel.vtab = "a"; panel.render()],
 	]
 
 func _smp_step() -> void:

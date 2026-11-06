@@ -16,6 +16,9 @@ const CAVE_FL := [16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,16,17,18,19,20
 func _floor(x: int, y: int, h: int) -> Array:
 	var road: bool = A.map.has("road") and A.map.road[y*A.map.W + x] != 0
 	var town: bool = A.map.has("zone") and A.map.zone[y*A.map.W + x] == 1
+	if A.map.get("desert", false):        # 사막: 흙·모래 바닥, 마을과 길은 돌 포장
+		if road or (A.map.has("zone") and A.map.zone[y*A.map.W + x] == 40): return [AS.A.tiles.grass, FL.cobble[h % 16]] if road else [AS.A.tiles.cave, CAVE_FL[h % 16]]
+		return [AS.A.tiles.cave, CAVE_FL[h % CAVE_FL.size()]]
 	if town: return [TSd, FL.cobble[h % 16] if road else FL.grass[h % 16]]
 	if A.th == "field":
 		if road: return [AS.A.tiles.cave, CAVE_FL[h % 16]]

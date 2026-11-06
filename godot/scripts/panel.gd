@@ -80,7 +80,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 ## Fixed layout (D2 style): tab strip always in the same place at the top, two equal panes (left | right)
 ## filling the whole frame, content centred vertically inside each pane.
 const TABS := [["char","능력치"],["inv","가방"],["skills","기술"],["quest","임무"],["cfg","설정"]]
-const NPC_TAB := {"shop":"치유사","stash":"보관함","smith":"대장장이","merc":"용병","wp":"길목석","gamble":"도박","sage":"현자"}
+const NPC_TAB := {"magic":"마법상","shop":"상인","stash":"보관함","smith":"대장장이","merc":"용병","wp":"길목석","gamble":"도박","sage":"현자"}
 var inv_tab := "bag"      # 가방 위 탭: bag 10×8 | charm 10×4 | cube 3×4 (큐브를 주운 뒤에만)
 var paneL := Rect2()
 var paneR := Rect2()
@@ -260,7 +260,7 @@ func render() -> void:
 	c = cell_for(paneR, G.INV.x, G.INV.y, 150)
 	if inv_tab == "cube" and not int(G.P.get("cube", 0)): inv_tab = "bag"
 	match page:
-		"inv", "shop", "stash", "smith", "merc", "gamble", "sage": _page_items(L, R)
+		"inv", "shop", "stash", "smith", "merc", "gamble", "sage", "magic": _page_items(L, R)
 		"char": _page_char(L, R)
 		"skills": _page_skills(L, R)
 		"quest": _page_quest(L, R)
@@ -325,8 +325,9 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 			var bv := vbox(); row.add_child(bv)
 			bv.add_child(dim("   벨트 %d줄" % rows)); bv.add_child(grid(bl, 4, rows, "belt", 22))
 		"shop":
-			L.add_child(head(G.NPC_NAME.healer))
-			L.add_child(_say("\"자매들의 수도원이 무너진 뒤로 우린 여기서 버티고 있어요. 다치면 언제든 오세요. 공짜로 치료해 드릴게요.\""))
+			L.add_child(head(npc_n("healer")))
+			if act2(): L.add_child(_say("\"사막에선 물약 한 병이 목숨값이지. 넉넉히 챙겨 가게.\""))
+			else: L.add_child(_say("\"자매들의 수도원이 무너진 뒤로 우린 여기서 버티고 있어요. 다치면 언제든 오세요. 공짜로 치료해 드릴게요.\""))
 			var bw := minf((paneL.size.x - 50) / 2.0, 230)
 			var pr := flow(); L.add_child(pr)
 			for pc in (["hp2", "mp2"] if P.lvl >= 10 else ["hp1", "mp1"]):
@@ -342,8 +343,9 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 		"stash": _page_stash(L)
 		"smith":
 			if G.stocks.smith.is_empty(): G.refresh_stock()
-			L.add_child(head(G.NPC_NAME.smith))
-			L.add_child(_say("\"망치질 소리가 그리웠나? 무기든 갑옷이든 고쳐 주지. 부서진 장비는 아무 힘도 못 쓴다고.\""))
+			L.add_child(head(npc_n("smith")))
+			if act2(): L.add_child(_say("\"다쳤나? 이리 와, 치료부터 해 주지. 칼날은 내가 벼려 두마.\""))
+			else: L.add_child(_say("\"망치질 소리가 그리웠나? 무기든 갑옷이든 고쳐 주지. 부서진 장비는 아무 힘도 못 쓴다고.\""))
 			var rc: int = G.repair_all_cost()
 			var row := hbox(); row.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(row)
 			var rb := btn("모두 수리 · %d 금화" % rc if rc > 0 else "수리할 장비 없음", func(): G.repair_all(); render(), rc > 0, 36); rb.disabled = rc == 0 or P.gold < rc; row.add_child(rb)
@@ -351,11 +353,15 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 			_vendor_grid(L, "smith", 190)
 		"gamble":
 			if G.stocks.gamble.is_empty(): G.refresh_stock()
-			L.add_child(head(G.NPC_NAME.gambler))
+			L.add_child(head(npc_n("gambler")))
 			L.add_child(_say("\"운을 시험해 보겠소? 겉보기엔 평범해도 사 보면 뭐가 나올지 아무도 모르지. 환불은 없소.\""))
 			L.add_child(cdim("디아2 도박: 대부분 마법 · 희귀 약 10% · 세트·고유는 아주 드묾 · 아이템 레벨 = 내 레벨 −5~+4"))
 			_vendor_grid(L, "gamble", 220, true)
 			if vtab == "g": L.add_child(grid(G.stocks.gamble, 10, 6, "gamble", cell_for(paneL, 10, 6, 220)))
+		"magic":
+			L.add_child(head(G.NPC2.magic))
+			L.add_child(_say("\"별이 이상하게 움직이고 있소. 마법 물품이 필요하면 골라 보시오.\""))
+			_vendor_grid(L, "magic", 200)
 		"sage":
 			L.add_child(head(G.NPC_NAME.elder))
 			L.add_child(_say("\"내가 살아 돌아온 것도 운명이겠지. 그 물건들, 이 늙은이가 공짜로 봐 주겠네. 가까이 와 보게.\""))
@@ -520,6 +526,12 @@ func _cube_back() -> void:
 		if G.place(G.P.inv, G.INV.x, G.INV.y, it): G.P.cubebox.erase(it)
 	render()
 
+## 지금 액트의 NPC 이름 (액트 1 야영지 / 액트 2 루트 골레인)
+func npc_n(k: String) -> String:
+	if int(G.P.get("act", 1)) == 2: return G.NPC2.get({"healer": "potion", "elder": "magic"}.get(k, k), G.NPC_NAME.get(k, k))
+	return G.NPC_NAME.get(k, k)
+func act2() -> bool: return int(G.P.get("act", 1)) == 2
+
 func _say(t: String) -> Label:
 	var l := ctext(t, 13, Color("#d8c8a0")); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = minf(paneL.size.x - 40, 520); l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -572,17 +584,18 @@ func _imbue_menu() -> void:
 
 func _merc_info(L: VBoxContainer) -> void:
 	var M: Dictionary = G.merc
-	L.add_child(head(G.NPC_NAME.captain))
+	L.add_child(head(npc_n("captain")))
 	if G.merc_list.is_empty(): G.refresh_merc_list()
 	if M.is_empty() or M.dead:
 		if not M.is_empty():
 			L.add_child(_say("\"%s이(가) 쓰러졌어. 금화 %d이면 다시 일으켜 세우지. 아니면 새로 데려가.\"" % [M.name, G.merc_revive_cost()]))
 			L.add_child(btn("되살리기 · %d 금화" % G.merc_revive_cost(), func(): G.revive_merc(); render(), true, 38))
 		else:
-			L.add_child(_say("\"우리 자매들 중 활 좀 쏘는 애들이야. 마음에 드는 애를 골라.\""))
+			L.add_child(_say("\"사막에서 잔뼈가 굵은 창잡이들이다. 오라를 두르고 싸우지.\"" if act2() else "\"우리 자매들 중 활 좀 쏘는 애들이야. 마음에 드는 애를 골라.\""))
 		for c in G.merc_list:
 			var B: Dictionary = G.merc_base(c.id, c.lvl); var cc: Dictionary = c
-			var t := "%s · 레벨 %d · %s · 생명력 %d · 피해 %d-%d · %d 금화" % [c.name, c.lvl, "불화살" if c.id == 0 else "얼음 화살", B.hp, B.dmin, B.dmax, c.price]
+			var B2: Dictionary = G.merc_base(c.id, c.lvl, int(c.get("act", 1)))
+			var t := "%s · 레벨 %d · %s · 생명력 %d · 피해 %d-%d · %d 금화" % [c.name, c.lvl, G.MERC_SK.get(B2.skill, B2.skill), B2.hp, B2.dmin, B2.dmax, c.price]
 			var b := btn(t, func(): G.hire(cc); render(), false, 34, minf(paneL.size.x - 30, 560)); b.disabled = G.P.gold < c.price; b.fsize = 13; L.add_child(b)
 		L.add_child(cdim("디아2 로그 정찰병 (hireling.txt) · 레벨은 내 레벨 이하 · 용병도 경험치로 성장"))
 		return
@@ -590,14 +603,14 @@ func _merc_info(L: VBoxContainer) -> void:
 	var row := hbox(); row.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(row)
 	var eq: Dictionary = G.P.merc.eq
 	var u := clampf(floorf(minf((paneL.size.x - 60) / 6.4, (paneL.size.y - 270) / 3.0)), 22, 56)
-	for sl in [["weapon",2,3,"활"],["helm",2,2,"투구"],["armor",2,3,"갑옷"]]:
+	for sl in [["weapon",2,3,"창" if M.get("melee", false) else "활"],["helm",2,2,"투구"],["armor",2,3,"갑옷"]]:
 		var cell := ItemCell.new(); cell.it = eq.get(sl[0]); cell.src = "meq"; cell.slot = sl[0]; cell.empty_label = sl[3]
 		cell.custom_minimum_size = Vector2(sl[1]*u, sl[2]*u); cell.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		cell.pressed.connect(_cell_pressed.bind(cell)); row.add_child(cell)
 	var nx: int = G.merc_exp_for(M.lvl + 1)
 	L.add_child(kv(M.name + " · 레벨", "%d  (경험치 %d / %d)" % [M.lvl, int(G.P.merc.get("exp", 0)), nx]))
 	L.add_child(kv("생명력", "%d / %d" % [ceili(M.hp), M.maxhp]))
-	L.add_child(kv("피해 · 기술", "%d-%d · %s %d레벨 (%d%%)" % [roundi(M.d[0]), roundi(M.d[1]), "불화살" if M.skill == "Fire Arrow" else "얼음 화살", M.sk_lv, mini(100, M.sk_ch)]))
+	L.add_child(kv("피해 · 기술", "%d-%d · %s %d레벨" % [roundi(M.d[0]), roundi(M.d[1]), G.MERC_SK.get(M.skill, M.skill), M.sk_lv] + ("" if M.get("melee", false) else " (%d%%)" % mini(100, M.sk_ch))))
 	L.add_child(kv("명중률 / 방어력", "%d / %d" % [M.ar, M.def]))
 	L.add_child(kv("저항 · 흡수 · 처치", "%d%% · %d%% · %d" % [M.res, M.leech, M.get("kills", 0)]))
 	L.add_child(cdim("가방의 활·투구·갑옷을 눌러 용병에게 줄 수 있어요"))
@@ -787,12 +800,18 @@ func _first_in_tab(t: int) -> int:
 
 ## 임무: 디아2 액트 1 여섯 개 + 아래 세 칸은 나중에 넣을 긴급·추가·일일 임무 자리
 const EXTRA_Q := [["긴급 임무", "아직 없음 · 나중에 열립니다"], ["추가 임무", "아직 없음 · 나중에 열립니다"], ["일일 임무", "아직 없음 · 나중에 열립니다"]]
+var q_act := 0
 func _page_quest(L: VBoxContainer, R: VBoxContainer) -> void:
-	L.add_child(head("액트 1 임무"))
+	if q_act == 0: q_act = int(G.P.get("act", 1))
+	var tr := flow(); L.add_child(tr)
+	for a in [1, 2]:
+		var aa: int = a
+		var tb := btn("액트 %d" % a, func(): q_act = aa; sel_quest = 0; render(), q_act == a, 30, 0); tb.disabled = a == 2 and not G.P.wps.has(40); tr.add_child(tb)
+	var QL: Array = G.act_quests(q_act)
 	var tags := ["시작 전", "진행 중", "보고", "완료"]
 	var bw := minf(paneL.size.x - 60, 420)
-	for qi in G.QUESTS.size():
-		var q: Dictionary = G.QUESTS[qi]; var st: int = G.P.q.get(q.k, 0)
+	for qi in QL.size():
+		var q: Dictionary = QL[qi]; var st: int = G.P.q.get(q.k, 0)
 		var b := btn("%d. %s · %s" % [qi + 1, q.n, tags[st]], func(): sel_quest = qi; render(), qi == sel_quest, 40, bw); b.fsize = 15
 		if st == 3: b.col = Color("#a89878")
 		elif st == 2: b.col = Color("#ffb867")
@@ -807,7 +826,7 @@ func _page_quest(L: VBoxContainer, R: VBoxContainer) -> void:
 		R.add_child(head(e2[0])); R.add_child(ctext(e2[1], 15, Color("#a89878")))
 		R.add_child(cdim("긴급·추가·일일 임무는 이후 업데이트에서 이 칸에 들어옵니다"))
 		return
-	var q: Dictionary = G.QUESTS[sel_quest]; var st2: int = G.P.q.get(q.k, 0)
+	var q: Dictionary = QL[mini(sel_quest, QL.size() - 1)]; var st2: int = G.P.q.get(q.k, 0)
 	R.add_child(head("%d. %s" % [sel_quest + 1, q.n]))
 	R.add_child(ctext(["시작 전 · 의뢰인과 이야기하세요", "진행 중", "보고하러 가세요", "완료"][st2], 14, [Color("#a89878"), Color("#e8dcc0"), Color("#ffb867"), Color("#cfa765")][st2]))
 	var desc: String = q.d[st2] if q.d[st2] != "" else q.d[1]
@@ -819,16 +838,22 @@ func _page_quest(L: VBoxContainer, R: VBoxContainer) -> void:
 	R.add_child(cdim("의뢰: " + q.giver))
 	R.add_child(cdim("보상: " + q.d[3].trim_prefix("완료 · 보상: ")))
 
+var wp_act := 0
 func _page_wp(L: VBoxContainer, R: VBoxContainer) -> void:
-	L.add_child(head("웨이포인트 · 액트 1"))
+	if wp_act == 0: wp_act = int(G.P.get("act", 1))
+	var tr := flow(); L.add_child(tr)
+	for a in [1, 2]:
+		var aa: int = a
+		var open_: bool = a == 1 or G.P.wps.has(40)
+		var tb := btn("액트 %d" % a, func(): wp_act = aa; render(), wp_act == a, 30, 0); tb.disabled = not open_; tr.add_child(tb)
 	var cur: int = G.zone_now()
-	for wid in [1, 3, 4, 5, 6, 27, 29, 32, 35]:
-		var on: bool = wid == 1 or (G.P.wps.has(wid) and G.WPS.has(wid))
+	for wid in G.WP_ACT[wp_act]:
+		var on: bool = (wid == 1 or G.P.wps.has(wid)) and G.WPS.has(wid)
 		var w = wid
-		var b := btn(DB.area_name(wid), func(): close(); G.wp_go(w), false, 44, minf(paneL.size.x - 40, 360)); b.fsize = 16
+		var b := btn(DB.area_name(wid), func(): close(); G.wp_go(w), false, 40, minf(paneL.size.x - 40, 360)); b.fsize = 15
 		b.disabled = not on or wid == cur; L.add_child(b)
 	R.add_child(head("웨이포인트"))
-	var d := lab("디아2와 같은 자리에 있습니다. 한 번 밟으면 활성화되고, 어느 웨이포인트에서든 이동할 수 있어요.\n\n현재 위치: " + DB.area_name(cur), 14)
+	var d := lab("디아2와 같은 자리에 있습니다. 한 번 밟으면 활성화되고, 어느 웨이포인트에서든 이동할 수 있어요. 다른 액트로도 바로 갈 수 있습니다.\n\n현재 위치: " + DB.area_name(cur), 14)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; R.add_child(d)
 
 func _page_cfg(L: VBoxContainer, R: VBoxContainer) -> void:
@@ -967,7 +992,7 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 		if G.is_charm(it): act.call("참 가방으로 이동", func(): _move(it, P.inv, P.charms, G.CHARM, "참 가방이 가득 찼습니다"), true)
 		if int(P.get("cube", 0)): act.call("큐브로 이동", func(): _move(it, P.inv, P.cubebox, G.CUBE, "큐브가 가득 찼습니다"))
 		if page in ["shop", "smith", "gamble"]: act.call("판매 · %d 금화" % G.item_val(it), func(): G.sell_to(page, it))
-		if page == "merc" and not G.merc.is_empty() and b.get("slot", "") in ["weapon","helm","armor"] and (b.slot != "weapon" or b.get("cat", "") == "bow"):
+		if page == "merc" and not G.merc.is_empty() and b.get("slot", "") in ["weapon","helm","armor"] and (b.slot != "weapon" or b.get("cat", "") == ("pole" if G.merc.get("melee", false) else "bow") or (G.merc.get("melee", false) and b.get("cat", "") == "spear")):
 			act.call("용병에게 장착", func():
 				var sl: String = b.slot; var old = P.merc.eq.get(sl); P.inv.erase(it)
 				if old != null and not G.place(P.inv, G.INV.x, G.INV.y, old): P.inv.append(it); G.toast("가방에 자리가 없습니다")

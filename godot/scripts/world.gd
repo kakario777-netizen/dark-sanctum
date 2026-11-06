@@ -53,9 +53,10 @@ func build(area: Dictionary) -> void:
 	chunks.clear(); mon_views.clear(); loot_views.clear(); torches.clear(); cave_glow.clear()
 	A = area; TSd = AS.tileset(A.th)
 	dark = D.THEMES[A.th].dark
+	if A.map.get("desert", false): dark = .48         # 사막은 밝게
 	modulate_node = CanvasModulate.new()
 	var k := 1.0 - dark
-	modulate_node.color = Color(k*1.02, k, k*1.05)
+	modulate_node.color = Color(k*1.02, k, k*1.05) if not A.map.get("desert", false) else Color(minf(1, k*1.25), k*1.05, k*.78)
 	add_child(modulate_node)
 	floor_layer = Node2D.new(); floor_layer.z_index = -20; add_child(floor_layer)
 	decal_node = preload("res://scripts/decals.gd").new(); decal_node.z_index = -15; add_child(decal_node)
@@ -78,6 +79,7 @@ func build(area: Dictionary) -> void:
 			var l := _mk_light(iso(o.x, o.y), 2.2, .7*dark, Color(.75,.6,1) if o.k == "shrine" else Color(.6,.85,1))
 			add_child(l); v.light = l
 	if A.floor == 0: add_child(_mk_light(iso(G.TOWN_FIRE.x, G.TOWN_FIRE.y), 9, .85*dark + .25, Color(1, .78, .55)))
+	elif mp.has("fire"): add_child(_mk_light(iso(mp.fire.x, mp.fire.y), 12, .85*dark + .3, Color(1, .92, .75)))
 	for l in mp.get("links", []):
 		add_child(_mk_light(iso(l.x, l.y), 3.2 if l.get("portal", false) else 2.4, .6*dark, Color(1, .35, .3) if l.get("portal", false) else Color(1,.85,.7)))
 	for wid in mp.get("wps", {}):
@@ -112,10 +114,10 @@ func _build_chunk(c: Vector2i) -> void:
 					var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd if field else AS.A.tiles.dungeon; p.id = pid; p.sc = sc; p.position = iso(x+.5, y+.5); props.add_child(p)
 				elif tv == 4:
 					var p := preload("res://scripts/prop.gd").new(); p.cave = true; p.position = iso(x+.5, y+.5); props.add_child(p)
-				elif tv == 1 and _zone(x, y) != 1:
+				elif tv == 1 and not _zone(x, y) in [1, 40]:
 					var did := _deco(x, y, h)
 					if did >= 0:
-						var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd; p.id = did; p.position = iso(x+.5, y+.5) + Vector2(0, -.8); props.add_child(p)
+						var p := preload("res://scripts/prop.gd").new(); p.TSd = AS.A.tiles.cave if A.map.get("desert", false) else TSd; p.id = did; p.position = iso(x+.5, y+.5) + Vector2(0, -.8); props.add_child(p)
 				continue
 			var adj := false
 			for dy in range(-1, 2):
@@ -149,6 +151,14 @@ func _build_chunk(c: Vector2i) -> void:
 ## a few cliff stacks — at least 3–4 variants of everything, randomly scaled and nudged so nothing looks tiled.
 const TREES := [[240,241,242,243],[244,245,246,247],[248,249,250,251],[252,253,254,255]]
 func _nature(x: int, y: int, h: int, adj: bool) -> Array:
+	if A.map.get("desert", false):     # 사막: 바위·절벽 위주, 가끔 마른 나무
+		var jit := Vector2(((h >> 3) % 21) - 10, ((h >> 8) % 11) - 5)
+		var r2 := (h >> 4) % 100
+		if not adj and r2 > 55: return []
+		if r2 < 12: return [TREES[1][(h >> 6) % 4], .9, jit]
+		if r2 < 50: return [[138, 139, 140, 141][(h >> 6) % 4], .85 + ((h >> 11) % 7) * .06, jit * .5]
+		if r2 < 75: return [[132, 133, 134, 135][(h >> 6) % 4], 1.0, Vector2.ZERO]
+		return [[48, 52, 56, 60, 64, 68][(h >> 6) % 6], 1.0, Vector2.ZERO]
 	var town: bool = _zone(x, y) == 1
 	var region: int = int((x / 11) * 7 + (y / 9) * 13 + (x / 23) * 5) % 4
 	if town and region == 1: region = 3          # no dead trees in the camp
@@ -205,6 +215,7 @@ const DECO := {"dungeon":{"common":[176,177,178,179,180,181,196,197,198,199,200,
 	"grass":{"common":[112,113,114,115,120,121,122,123,124,125,126,127],"edge":[128,129,130,131,136,137,116,117,118,119],"rare":[132,133,134,135]}}
 func _deco(x: int, y: int, h: int) -> int:
 	var set_: Dictionary = DECO.grass if A.th == "field" else (DECO.cave if A.th == "cave" else DECO.dungeon)
+	if A.map.get("desert", false): set_ = DECO.cave
 	var mp: Dictionary = A.map; var W: int = mp.W
 	if _zone(x, y) == 17 and h % 9 == 0: return [140,141,142,143][(h >> 3) % 4]
 	var near: bool = mp.t[(y-1)*W+x] == 0 or mp.t[y*W+x-1] == 0

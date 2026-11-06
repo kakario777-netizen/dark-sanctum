@@ -4,7 +4,7 @@ extends Node2D
 var n: Dictionary
 var light: PointLight2D
 const NPC_DIR := {"merchant":6,"healer":6,"gambler":7,"elder":6,"captain":7,"smith":5,"caravan":5,"wp":0}
-const SPR := {"gambler":"merchant"}
+const SPR := {"gambler":"merchant","magic":"elder","potion":"healer","atma":"healer"}
 
 func _process(_dt: float) -> void:
 	queue_redraw()
@@ -14,6 +14,13 @@ func _draw() -> void:
 	var Gs: Dictionary = AS.A.tiles.grass
 	if n.k == "stash":
 		AS.draw_tile(self, Gs, 76, Vector2.ZERO); return
+	if n.k == "fountain":
+		draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5))
+		draw_circle(Vector2.ZERO, 44, Color(.55, .5, .4)); draw_circle(Vector2.ZERO, 38, Color(.18, .4, .65))
+		draw_arc(Vector2.ZERO, 26 + 3 * sin(G.time * 2), 0, TAU, 32, Color(.6, .85, 1, .5), 2.0)
+		draw_set_transform(Vector2.ZERO)
+		draw_rect(Rect2(-5, -34, 10, 34), Color(.62, .56, .46)); draw_circle(Vector2(0, -36), 8, Color(.7, .64, .52))
+		return
 	if n.k == "fire":
 		AS.draw_tile(self, Gs, 102, Vector2.ZERO)
 		for i in 6:

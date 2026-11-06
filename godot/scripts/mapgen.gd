@@ -744,3 +744,70 @@ static func gen_cave2(W: int, H: int, nodes: int, zid: int) -> Dictionary:
 	var res := _finish(g, rooms, rooms[0])
 	res.zone_id = zid
 	return res
+
+# ================================================================ 액트 2 (사막)
+## 루트 골레인: 성벽 안 광장 + 건물(바위·천막 장식), 동문 밖은 바위 황무지
+static func _desert_town(g: Grid, ox: int, oy: int, W: int, H: int) -> Dictionary:
+	for y in range(oy, oy + H):
+		for x in range(ox, ox + W):
+			var e := mini(mini(x - ox, ox + W - 1 - x), mini(y - oy, oy + H - 1 - y))
+			if e >= 3: g.s(x, y, 1); g.road[y * g.W + x] = 1 if (absi(y - (oy + H / 2)) < 4 or absi(x - (ox + W / 2)) < 4) else 0
+	# 건물 블록 (막힌 칸 + 천막·궤짝 장식)
+	var blocks := [[8, 8, 14, 10], [W - 24, 8, 14, 10], [8, H - 20, 12, 10], [W - 22, H - 20, 12, 10], [W / 2 - 8, 6, 16, 8]]
+	var props := [72, 73, 74, 75, 96, 98, 99, 100]
+	for b in blocks:
+		for y in range(oy + b[1], oy + b[1] + b[3]):
+			for x in range(ox + b[0], ox + b[0] + b[2]):
+				g.s(x, y, 0)
+				if (x + y) % 5 == 0: g.deco[Vector2i(x, y)] = ["grass", props[(x * 7 + y) % props.size()], 1.0]
+	# 동문
+	for y in range(oy + H / 2 - 3, oy + H / 2 + 4):
+		for x in range(ox + W - 4, ox + W + 2): g.s(x, y, 1); g.road[y * g.W + x] = 1
+	return {"fire": Vector2(ox + W / 2 + .5, oy + H / 2 + .5), "portal": Vector2(ox + W / 2 - 3.5, oy + H / 2 + 4.5),
+		"town_wp": Vector2(ox + W / 2 + 6.5, oy + H / 2 - 5.5), "start": Vector2(ox + W / 2 + .5, oy + H / 2 + 2.5),
+		"sewer": Vector2(ox + 22.5, oy + H / 2 + 6.5)}
+
+## 루트 골레인(40) · 바위 황무지(41) · 메마른 언덕(42)
+static func gen_act2a() -> Dictionary:
+	var W := 540; var H := 230
+	var zones := {40: Rect2i(0, 60, 120, 110), 41: Rect2i(120, 10, 210, 210), 42: Rect2i(330, 10, 205, 210)}
+	var o := _out_base(W, H, zones, .44, {40: .99})
+	var t := _desert_town(o.g, 8, 70, 100, 90)
+	var yA := randf_range(60, 170); var yB := randf_range(60, 170); var ye := randf_range(70, 160)
+	_gate(o.g, Vector2(100, 115), Vector2(140, 115), 6.0)
+	_gate(o.g, Vector2(310, yA), Vector2(350, yA + randf_range(-8, 8)), 7.5)
+	_road(o.g, [Vector2(108, 115), Vector2(220, yB), Vector2(330, yA), Vector2(430, randf_range(60, 170)), Vector2(530, ye)])
+	_out_rooms(o, zones, {41: 48, 42: 48})
+	var sx := int(t.start.x); var sy := int(t.start.y)
+	var dist := _out_finish(o, sx, sy)
+	var m := _out_dict(o, dist, t.start)
+	m.fire = t.fire; m.portal = t.portal; m.desert = true
+	var used := {}
+	_link(m, t.sewer.x, t.sewer.y, 47)
+	m.wps[40] = t.town_wp
+	var st: Dictionary = _pick(o, 41, Vector2(220, 20), false, used); _link(m, st.cx, st.cy, 55)
+	var w42: Dictionary = _pick(o, 42, Vector2(360, yA), false, used); m.wps[42] = Vector2(w42.cx + .5, w42.cy + .5)
+	var hd: Dictionary = _pick(o, 42, Vector2(470, 20), false, used); _link(m, hd.cx, hd.cy, 56)
+	_link(m, 531, ye, 43, 2)
+	return m
+
+## 먼 오아시스(43) · 잃어버린 도시(44) · 뱀의 골짜기(45, 북쪽)
+static func gen_act2b() -> Dictionary:
+	var W := 430; var H := 300
+	var zones := {43: Rect2i(5, 80, 205, 210), 44: Rect2i(210, 80, 210, 210), 45: Rect2i(250, 2, 90, 80)}
+	var o := _out_base(W, H, zones, .44, {45: .40})
+	var y0 := randf_range(140, 230); var ya := randf_range(130, 240)
+	_gate(o.g, Vector2(190, ya), Vector2(230, ya + randf_range(-8, 8)), 7.5)
+	_gate(o.g, Vector2(295, 70), Vector2(295, 100), 6.0)
+	_road(o.g, [Vector2(10, y0), Vector2(110, randf_range(130, 240)), Vector2(210, ya), Vector2(310, randf_range(130, 240)), Vector2(400, randf_range(130, 240))])
+	_out_rooms(o, zones, {43: 48, 44: 48, 45: 8})
+	var dist := _out_finish(o, 12, int(y0))
+	var m := _out_dict(o, dist, Vector2(14.5, y0 + .5)); m.desert = true
+	var used := {}
+	_link(m, 10, y0, 40, 2)
+	var w43: Dictionary = _pick(o, 43, Vector2(60, y0), false, used); m.wps[43] = Vector2(w43.cx + .5, w43.cy + .5)
+	var ml: Dictionary = _pick(o, 43, Vector2(110, 290), false, used); _link(m, ml.cx, ml.cy, 62)
+	var w44: Dictionary = _pick(o, 44, Vector2(240, ya), false, used); m.wps[44] = Vector2(w44.cx + .5, w44.cy + .5)
+	var at: Dictionary = _pick(o, 44, Vector2(400, 280), false, used); _link(m, at.cx, at.cy, 65)
+	var cv: Dictionary = _pick(o, 45, Vector2(295, 10), false, used); _link(m, cv.cx, cv.cy, 58)
+	return m

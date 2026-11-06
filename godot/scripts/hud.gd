@@ -445,7 +445,7 @@ func _draw_minimap(l: Dictionary) -> void:
 		var z := G.zone_now()
 		var u := size.y / 100.0
 		_str(Vector2(r.end.x, r.end.y + 4.6*u), DB.area_name(z) if z > 0 else A.name, int(3.6*u), Color("#e8dcc0"), HORIZONTAL_ALIGNMENT_RIGHT)
-		var sub: String = "안전 지대" if z == 1 else "%s · 몬스터 레벨 %d" % [DB.DIFF_NAME[clampi(int(G.P.get("diff", 0)), 0, 2)], G.zone_mlvl(z)]
+		var sub: String = "안전 지대" if z in G.TOWN_Z else "%s · 몬스터 레벨 %d" % [DB.DIFF_NAME[clampi(int(G.P.get("diff", 0)), 0, 2)], G.zone_mlvl(z)]
 		_str(Vector2(r.end.x, r.end.y + 8.2*u), sub, int(2.6*u), Color("#a89878"), HORIZONTAL_ALIGNMENT_RIGHT)
 
 func _wp_list() -> Array:
