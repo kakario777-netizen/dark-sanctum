@@ -665,3 +665,103 @@ func exp_for(level: int, cls: String = "bar") -> int:   # 해당 레벨에 도�
 
 func char_row(cls: String) -> Dictionary:
 	return row("charstats", "class", CLASS_ROW.get(cls, "Barbarian"))
+
+# ============================================================ 스킬 계산식 (skills.txt calc 문자열)
+## 지원: 숫자, + - * / ( ), min/max, lnXY, dmXY, parN, lvl, blvl, skill('이름'.blvl/.lvl), 단항 -
+## ctx: {"row": skills 행, "lvl": 스킬 레벨(장비 포함), "blvl": 투자 레벨, "sk": Callable(이름, "blvl"/"lvl") -> int}
+func calc(expr, ctx: Dictionary) -> float:
+	if expr == null: return 0.0
+	if expr is float or expr is int: return float(expr)
+	var s: String = str(expr).replace("\"", "").strip_edges()
+	if s == "": return 0.0
+	var p := {"s": s, "i": 0, "ctx": ctx}
+	return _c_expr(p)
+
+func _c_ws(p: Dictionary) -> void:
+	while p.i < p.s.length() and p.s[p.i] == " ": p.i += 1
+
+func _c_expr(p: Dictionary) -> float:
+	var v := _c_term(p)
+	while true:
+		_c_ws(p)
+		if p.i >= p.s.length(): break
+		var c: String = p.s[p.i]
+		if c == "+": p.i += 1; v += _c_term(p)
+		elif c == "-": p.i += 1; v -= _c_term(p)
+		else: break
+	return v
+
+func _c_term(p: Dictionary) -> float:
+	var v := _c_unary(p)
+	while true:
+		_c_ws(p)
+		if p.i >= p.s.length(): break
+		var c: String = p.s[p.i]
+		if c == "*": p.i += 1; v *= _c_unary(p)
+		elif c == "/":
+			p.i += 1; var d := _c_unary(p)
+			v = float(int(v / d)) if d != 0 else 0.0     # D2는 정수 나눗셈
+		else: break
+	return v
+
+func _c_unary(p: Dictionary) -> float:
+	_c_ws(p)
+	if p.i < p.s.length() and p.s[p.i] == "-": p.i += 1; return -_c_unary(p)
+	if p.i < p.s.length() and p.s[p.i] == "+": p.i += 1; return _c_unary(p)
+	return _c_atom(p)
+
+func _c_atom(p: Dictionary) -> float:
+	_c_ws(p)
+	var s: String = p.s
+	if p.i >= s.length(): return 0.0
+	var c: String = s[p.i]
+	if c == "(":
+		p.i += 1; var v := _c_expr(p); _c_ws(p)
+		if p.i < s.length() and s[p.i] == ")": p.i += 1
+		return v
+	if c.is_valid_int():
+		var j: int = p.i
+		while j < s.length() and (s[j].is_valid_int() or s[j] == "."): j += 1
+		var v := float(s.substr(p.i, j - p.i)); p.i = j
+		return v
+	var j2: int = p.i
+	while j2 < s.length() and (s[j2].is_valid_identifier() or s[j2].is_valid_int() or s[j2] == "_"): j2 += 1
+	var id := s.substr(p.i, j2 - p.i); p.i = j2
+	var ctx: Dictionary = p.ctx
+	var r: Dictionary = ctx.get("row", {})
+	var lvl: int = int(ctx.get("lvl", 1))
+	var par := func(n: int) -> float: return float(r.get("Param%d" % n, 0))
+	if id == "skill":
+		# skill('Name'.blvl)
+		_c_ws(p); if s[p.i] == "(": p.i += 1
+		var q1 := s.find("'", p.i); var q2 := s.find("'", q1 + 1)
+		var nm := s.substr(q1 + 1, q2 - q1 - 1)
+		var dot := s.find(".", q2); var cl := s.find(")", dot)
+		var what := s.substr(dot + 1, cl - dot - 1)
+		p.i = cl + 1
+		var f: Callable = ctx.get("sk", Callable())
+		return float(f.call(nm, what)) if f.is_valid() else 0.0
+	if id == "min" or id == "max":
+		_c_ws(p); p.i += 1
+		var a := _c_expr(p); _c_ws(p); p.i += 1   # ,
+		var b := _c_expr(p); _c_ws(p); p.i += 1   # )
+		return minf(a, b) if id == "min" else maxf(a, b)
+	if id == "lvl": return float(lvl)
+	if id == "blvl": return float(ctx.get("blvl", lvl))
+	if id.begins_with("par") and id.length() == 4: return par.call(int(id[3]))
+	if id.length() == 4 and (id.begins_with("ln") or id.begins_with("dm")):
+		var a: float = par.call(int(id[2])); var b: float = par.call(int(id[3]))
+		if id.begins_with("ln"): return a + (lvl - 1) * b
+		return a + float(int((b - a) * int(110 * lvl / (lvl + 6)) / 100))
+	return 0.0
+
+## 직업 스킬 목록 (스킬트리 배치 포함)
+func class_skills(cls: String) -> Array:
+	var out := []
+	for r in tab("skills"):
+		if r.get("charclass", "") != cls: continue
+		var d := row("skilldesc", "skilldesc", r.get("skilldesc", ""))
+		out.append({"key": r.skill, "id": int(r.get("Id", 0)), "row": r, "tab": int(d.get("SkillPage", 1)) - 1,
+			"r": int(d.get("SkillRow", 1)) - 1, "c": int(d.get("SkillColumn", 1)) - 1, "req": int(r.get("reqlevel", 1)),
+			"passive": r.has("passivestat1") or r.get("passive", 0) == 1, "pre_keys": [r.get("reqskill1"), r.get("reqskill2"), r.get("reqskill3")].filter(func(x): return x != null)})
+	return out

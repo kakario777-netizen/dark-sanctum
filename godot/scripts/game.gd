@@ -48,13 +48,30 @@ func load_cfg() -> void:
 	if j is Dictionary:
 		for k in j: cfg[k] = int(j[k])
 
-func new_player() -> Dictionary:
-	return {"lvl":1,"exp":0,"gold":20,"base":{"str":30,"dex":20,"vit":25,"ene":10},"sp":0,"kp":1,"sk":[0,0,0,0,0,0,0,0],"inv":[],"stash":[],"eq":{},
-		"pot":{"h":4,"m":3},"maxFloor":0,"wps":[],"q":{"den":0,"boss":0},"merc":null,"life":55.0,"mana":10.0,"st":{}}
+var sks = preload("res://scripts/skills.gd").new()
+
+func new_player(cls := "bar") -> Dictionary:
+	var cr := DB.char_row(cls)
+	var b := {"str":int(cr.get("str", 30)),"dex":int(cr.get("dex", 20)),"vit":int(cr.get("vit", 25)),"ene":int(cr.get("int", 10))}
+	return {"lvl":1,"exp":0,"gold":0,"base":b,"sp":0,"kp":0,"sk":[],"slots":[-1,-1,-1,-1],"inv":[],"stash":[],"eq":{},"cls":cls,
+		"pot":{"h":4,"m":3},"maxFloor":0,"wps":[],"q":{"den":0,"boss":0},"merc":null,"life":float(b.vit + int(cr.get("hpadd", 30))),"mana":float(b.ene),"sta":float(cr.get("stamina", 80)),"st":{}}
+
+## 스킬 배열 크기 맞추기 + 예전(8스킬) 저장은 스킬 점수 돌려받기
+func _fit_skills() -> void:
+	sks.build(P.get("cls", "bar"))
+	if P.sk.size() != D.SK.size():
+		var spent := 0
+		for v in P.sk: spent += int(v)
+		P.sk = []; P.sk.resize(D.SK.size()); P.sk.fill(0)
+		P.kp = int(P.kp) + spent
+		P.slots = [-1, -1, -1, -1]
+	if not P.has("slots") or P.slots.size() != 4: P.slots = [-1, -1, -1, -1]
+	P.slots = P.slots.map(func(v): return int(v))
+	if not P.has("sta"): P.sta = 100.0
 
 func reset_pl() -> void:
 	pl = {"x":0.0,"y":0.0,"r":.32,"fx":0.0,"fy":1.0,"walk":0.0,"swing":0.0,"swingMax":.3,"spin":0.0,"actT":0.0,"chase":null,"chaseAct":null,
-		"cast":null,"leap":null,"buff":null,"heal":null,"mheal":null,"hitT":0.0,"blockT":0.0,"dead":false,"goto":null,"ptile":-1,"castA":0.0,"mvT":-9.0,"deadAt":0.0}
+		"cast":null,"leap":null,"buff":null,"heal":null,"mheal":null,"hitT":0.0,"blockT":0.0,"dead":false,"goto":null,"ptile":-1,"castA":0.0,"mvT":-9.0,"deadAt":0.0,"buffs":{},"ww":null}
 
 func _ready() -> void:
 	randomize()
@@ -119,18 +136,20 @@ func start(cont: bool) -> void:
 	if cont and load_game():
 		pass
 	else:
-		P = new_player(); D.UID = 1
-		P.name = pending.get("name", "방랑자"); P.cls = pending.get("cls", "bar")
+		P = new_player(pending.get("cls", "bar")); D.UID = 1
+		P.name = pending.get("name", "방랑자")
+		_fit_skills()
 		P.diff = int(pending.get("diff", 0)); P.dmax = P.diff; P.act = 1
 		P.sandbox = bool(pending.get("sandbox", false))
 		if int(pending.get("lvl", 1)) > 1:
 			P.lvl = int(pending.lvl); P.sp = (P.lvl - 1) * 5; P.kp = P.lvl - 1
 			P.exp = DB.exp_for(P.lvl, P.cls)
 		recalc()
-		P.eq.weapon = D.mk_item("sword", 0, 1); P.eq.armor = D.mk_item("quilt", 0, 1)
+		P.eq.weapon = D.mk_item("axe", 0, 1); P.eq.shield = D.mk_item("buckler", 0, 1)   # 디아2 바바리안: 손도끼 + 버클러
 		recalc(); P.life = P.st.maxLife; P.mana = P.st.maxMana
 	for k in ["raven","smith","den","boss"]:
 		if not P.q.has(k): P.q[k] = 0
+	_fit_skills(); recalc()
 	running = true
 	merc = {}
 	if P.merc != null and P.merc.get("hired"): mk_merc()
@@ -153,7 +172,7 @@ func load_game() -> bool:
 	var f := FileAccess.open(CHAR_DIR + slot + ".json", FileAccess.READ)
 	var j = JSON.parse_string(f.get_as_text())
 	if j == null or not j.has("P"): return false
-	P = new_player()
+	P = new_player(j.P.get("cls", "bar"))
 	for k in j.P: P[k] = j.P[k]
 	# JSON numbers come back as float — normalise the integer fields we index with
 	for k in ["lvl","exp","gold","sp","kp","maxFloor","diff","dmax","act"]:
@@ -165,7 +184,6 @@ func load_game() -> bool:
 	if not P.has("act"): P.act = 1
 	for k in P.base: P.base[k] = int(P.base[k])
 	P.sk = P.sk.map(func(v): return int(v))
-	while P.sk.size() < D.SK.size(): P.sk.append(0)
 	P.pot = {"h":int(P.pot.h),"m":int(P.pot.m)}
 	P.wps = P.wps.map(func(v): return int(v))
 	for k in P.q: P.q[k] = int(P.q[k])
@@ -198,50 +216,83 @@ func recalc() -> void:
 			if k != "ed" and k != "maxd" and k != "edef": m[k] = m.get(k, 0) + it.m[k]
 		if it.has("def"): df += D.def_of(it)
 		if D.BASES[it.b].has("blk"): blk += D.BASES[it.b].blk
+	var cr := DB.char_row(P.get("cls", "bar"))
+	var q := func(k: String) -> float: return float(cr.get(k, 0)) / 4.0       # charstats 값은 1/4 단위
+	var vit0 := int(cr.get("vit", 25)); var ene0 := int(cr.get("int", 10))
 	var st := {}
+	st.allskill = m.get("allskill", 0) + (1 if has_buff("bc") else 0)
+	P.st = st   # 스킬 레벨 계산에 allskill 이 먼저 필요
 	st.str = P.base.str + m.get("str", 0); st.dex = P.base.dex + m.get("dex", 0); st.vit = P.base.vit + m.get("vit", 0); st.ene = P.base.ene
-	st.maxLife = roundi(55 + (P.lvl-1)*2 + (st.vit-25)*4 + m.get("life", 0))
-	st.maxMana = roundi(10 + (P.lvl-1) + (st.ene-10) + m.get("mana", 0))
+	var wcat: String = D.BASES[P.eq.weapon.b].cat if P.eq.has("weapon") else ""
+	var pas: Dictionary = sks.passives(wcat)
+	st.pas = pas
+	var bo: float = buff_v("bo", "v")
+	# 생명력·마나·지구력 (charstats: 시작 = 활력 + hpadd, 레벨·활력·에너지당 증가)
+	var life: float = vit0 + int(cr.get("hpadd", 30)) + (st.vit - vit0) * q.call("LifePerVitality") + (P.lvl - 1) * q.call("LifePerLevel") + m.get("life", 0)
+	var mana: float = ene0 + (st.ene - ene0) * q.call("ManaPerMagic") + (P.lvl - 1) * q.call("ManaPerLevel") + m.get("mana", 0)
+	var sta: float = int(cr.get("stamina", 80)) + (st.vit - vit0) * q.call("StaminaPerVitality") + (P.lvl - 1) * q.call("StaminaPerLevel")
+	st.maxLife = int(life * (1 + bo / 100.0)); st.maxMana = int(mana * (1 + bo / 100.0)); st.maxSta = int(sta * (1 + (pas.sta + bo) / 100.0))
+	# 무기 피해: 무기(아이템 ED 포함) × (100 + 힘 + 숙련 + 버프)%
 	var mn := 1; var mx := 2; var spd := .48
 	if P.eq.has("weapon"):
 		var dm := D.dmg_of(P.eq.weapon); mn = dm[0]; mx = dm[1]; spd = D.BASES[P.eq.weapon.b].spd
-	var sb: float = 1 + st.str / 100.0
-	# passive skills (D2 barbarian masteries)
-	var pl_ws := _sk(4); var pl_is := _sk(5); var pl_sp := _sk(6); var pl_nr := _sk(7)
-	if pl_ws: sb += (20 + 8*pl_ws) / 100.0
-	st.dmin = maxi(1, int(floor(mn*sb))); st.dmax = maxi(st.dmin, int(floor(mx*sb)))
+	st.wmin = mn; st.wmax = mx
+	st.ed = float(st.str) + pas.ed      # 근접 무기: 힘 1당 1%
+	st.dmin = maxi(1, int(mn * (100 + st.ed) / 100.0)); st.dmax = maxi(st.dmin, int(mx * (100 + st.ed) / 100.0))
 	st.fmax = m.get("fdmg", 0); st.fmin = int(ceil(st.fmax / 2.0))
-	st.ar = maxi(10, (st.dex-7)*5 + m.get("ar", 0) + (25 + 10*pl_ws if pl_ws else 0))
-	st.ias = m.get("ias", 0); st.aspd = spd * (1 - minf(.45, float(st.ias)/(st.ias+120)*1.3))
-	st.def = roundi((df + st.dex/4.0) * (1 + (30 + 10*pl_is)/100.0 if pl_is else 1.0))
-	st.blk = clampf(blk + m.get("blk", 0) + (st.dex-15)*.25, 0, 75) if P.eq.has("shield") else 0.0
-	var ar: int = m.get("allres", 0) + (12 + 4*pl_nr if pl_nr else 0)
-	st.res = {"f":mini(75, m.get("fres", 0)+ar),"c":mini(75, m.get("cres", 0)+ar),"l":mini(75, m.get("lres", 0)+ar)}
-	st.mf = m.get("mf", 0); st.leech = m.get("leech", 0); st.fr = m.get("fr", 0) + (mini(40, 13 + 2*pl_sp) if pl_sp else 0); st.regen = m.get("regen", 0); st.allskill = m.get("allskill", 0)
+	st.crit = pas.crit
+	# 명중률: 민첩×5 − 35 + 직업 보정, 숙련 %
+	st.ar = maxi(1, int((st.dex * 5 - 35 + int(cr.get("ToHitFactor", 0)) + m.get("ar", 0)) * (1 + pas.th / 100.0)))
+	var fz: Dictionary = pl.get("buffs", {}).get("frenzy", {})
+	st.ias = m.get("ias", 0) + int(fz.get("ias", 0))
+	st.aspd = spd * (1 - minf(.45, float(st.ias)/(st.ias+120)*1.3))
+	# 방어: (방어구 + 민첩/4) × (1 + 강철 피부 + 고함 + 집중)%
+	var defp: float = pas.def + buff_v("shout", "v") + (buff_v("conc", "v") if has_buff("conc") else 0.0)
+	st.def = roundi((df + st.dex/4.0) * (1 + defp / 100.0))
+	if has_buff("berserk"): st.def = 0
+	# 막기: (방패 + 직업 보정) × (민첩 − 15) / (레벨 × 2), 최대 75
+	st.blk = clampf((blk + m.get("blk", 0) + int(cr.get("BlockFactor", 25))) * maxf(0, st.dex - 15) / (P.lvl * 2.0), 0, 75) if P.eq.has("shield") else 0.0
+	# 저항: 아이템 + 천연 저항 − 난이도 페널티
+	var pen := int(DB.tab("difficultylevels")[clampi(int(P.get("diff", 0)), 0, 2)].get("ResistPenalty", 0))
+	var ar: int = m.get("allres", 0) + int(pas.res)
+	st.res = {"f":mini(75, m.get("fres", 0)+ar+pen),"c":mini(75, m.get("cres", 0)+ar+pen),"l":mini(75, m.get("lres", 0)+ar+pen),"p":mini(75, ar+pen)}
+	# 이동 속도: 아이템(체감) + 스킬
+	var fr: float = m.get("fr", 0)
+	st.fr = int(150 * fr / (150 + fr) + pas.vel + float(fz.get("vel", 0))) if fr + pas.vel + float(fz.get("vel", 0)) != 0 else 0
+	st.mf = m.get("mf", 0); st.leech = m.get("leech", 0); st.regen = m.get("regen", 0)
 	P.st = st
-	P.life = minf(P.life, st.maxLife); P.mana = minf(P.mana, st.maxMana)
+	P.life = minf(P.life, st.maxLife); P.mana = minf(P.mana, st.maxMana); P.sta = minf(float(P.get("sta", st.maxSta)), st.maxSta)
 
-func _sk(i: int) -> int: return P.sk[i] + P.get("st", {}).get("allskill", 0) if i < P.sk.size() and P.sk[i] > 0 else 0
-func sk_lv(i: int) -> int: return P.sk[i] + P.st.allskill if P.sk[i] > 0 else 0
+func all_skills() -> int: return int(P.get("st", {}).get("allskill", 0))
+func sk_lv(i: int) -> int: return sks.lvl_i(i)
 func shr(k: String) -> bool: return P.has("shr") and P.shr != null and P.shr.k == k and P.shr.t > 0
-func buff_def() -> float: return (1 + (50 + 10*pl.buff.lv)/100.0 if pl.buff else 1.0) * (2.0 if shr("def") else 1.0)
-func buff_dmg() -> float: return (1 + (8 + 3*pl.buff.lv)/100.0 if pl.buff else 1.0) * (1.5 if shr("dmg") else 1.0)
+func has_buff(k: String) -> bool: return pl.has("buffs") and pl.buffs.has(k)
+func buff_v(k: String, f: String) -> float: return float(pl.buffs[k].get(f, 0)) if has_buff(k) else 0.0
+func add_buff(k: String, t: float, o := {}) -> void:
+	if not pl.has("buffs"): pl.buffs = {}
+	o.t = t; pl.buffs[k] = o; recalc()
+func buff_def() -> float: return 2.0 if shr("def") else 1.0
+func buff_dmg() -> float: return 1.5 if shr("dmg") else 1.0
 
-## Phase-1 stand-in for the skill tree panel: spend skill points automatically in D2 order.
+## 시험용(자동 플레이)만: 디아2 순서로 스킬 점수를 자동 분배
 func auto_skills() -> void:
+	var order := ["Bash", "Howl", "Leap", "Double Swing", "Stun", "Shout", "Blade Mastery", "Leap Attack", "Concentrate", "Iron Skin", "Battle Cry", "Battle Orders", "Whirlwind", "Natural Resistance"]
 	while P.kp > 0:
 		var best := -1
-		for i in D.SK.size():
-			var s: Dictionary = D.SK[i]
-			if P.lvl < s.req: continue
-			if s.pre >= 0 and P.sk[s.pre] == 0: continue
-			if P.sk[i] == 0: best = i; break
+		for k in order:
+			var i: int = sks.idx(k)
+			if i >= 0 and P.sk[i] == 0 and can_learn(i)[0]: best = i; break
 		if best < 0:
-			for i in [2, 0, 3, 1]:
-				if P.sk[i] > 0 and P.lvl >= D.SK[i].req: best = i; break
-		if best < 0: return
+			for k in ["Whirlwind", "Bash", "Blade Mastery"]:
+				var i: int = sks.idx(k)
+				if i >= 0 and can_learn(i)[0]: best = i; break
+		if best < 0: break
 		P.sk[best] += 1; P.kp -= 1
-	# stat points: D2-ish auto split until the stat panel arrives
+	var sl := []
+	for k in ["Bash", "Whirlwind", "Leap Attack", "Shout", "Battle Orders", "Leap", "Howl"]:
+		if sl.size() < 4 and sks.blvl(k) > 0: sl.append(sks.idx(k))
+	while sl.size() < 4: sl.append(-1)
+	P.slots = sl
 	while P.sp > 0:
 		var k := "str" if P.sp % 3 == 0 else ("vit" if P.sp % 3 == 1 else "dex")
 		P.base[k] += 1; P.sp -= 1
@@ -306,7 +357,7 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 		for k in D.SIDE:
 			if D.SIDE[k].from == f:
 				var rs: Array = a.map.rooms.filter(func(r): return r != a.map.rooms[0] and r != a.map.far)
-				var r: Dictionary = rs[rs.size()/2] if not rs.is_empty() else a.map.rooms[1]
+				var r: Dictionary = rs[rs.size()/2] if not rs.is_empty() else a.map.rooms[mini(1, a.map.rooms.size() - 1)]
 				a.map.t[r.cy*a.map.W + r.cx] = 4
 				a.map.cave = {"x":r.cx+.5,"y":r.cy+.5,"to":k}
 		a.wp = D.is_wp(f)
@@ -486,20 +537,29 @@ func arc_fx(o: Dictionary) -> void:
 	fx.append({"k":"arc","t":0.0,"dur":o.get("dur",.35),"spd":1.0,"follow":true,"x":0.0,"y":0.0,"a0":o.get("a0",0.0),"span":o.get("span",TAU),
 		"turns":o.get("turns",1.0),"r":o.get("r",1.6),"w":o.get("w",10.0),"col":o.get("col",Color8(255,190,110))})
 
-func strike(m: Dictionary, mult: float, o := {}) -> void:
+## 근접 타격 (디아2): 무기 피해 × (100 + 힘 + 숙련 + 스킬 %) + 스킬 고정 피해, 치명타 ×2
+## o: ed(스킬 피해%), flat(Vector2), arb(명중 %), kb(밀쳐내기), mag(마법 피해로)
+func strike(m: Dictionary, mult: float, o := {}) -> bool:
 	var st: Dictionary = P.st
 	var ar: float = st.ar * (1 + o.get("arb", 0)/100.0)
 	target = m; target_t = 4
-	if randf() > D.hit_chance(ar, m.def, P.lvl, m.lvl):
-		float_txt(m.x, m.y-.6, "빗나감", Color("#9d9081")); return
-	var dmg: float = D.RI(st.dmin, st.dmax) * mult * buff_dmg()
+	var mdef: float = m.def * (1 + float(m.get("bcry", {}).get("def", 0)) / 100.0)
+	if randf() > D.hit_chance(ar, mdef, P.lvl, m.lvl):
+		float_txt(m.x, m.y-.6, "빗나감", Color("#9d9081")); return false
+	var dmg: float = D.RI(st.wmin, st.wmax) * (100 + st.ed + o.get("ed", 0.0)) / 100.0
+	var fl = o.get("flat", Vector2.ZERO)
+	if fl is Vector2: dmg += randf_range(fl.x, fl.y)
+	else: dmg += float(fl)
+	var crit: bool = randf() * 100 < st.get("crit", 0)
+	if crit: dmg *= 2
+	dmg *= mult * buff_dmg()
 	if st.fmax: dmg += D.RI(st.fmin, st.fmax)
 	var di := maxi(1, roundi(dmg))
 	m.hp -= di; m.hitT = .15; m.aggro = true
 	if st.leech: P.life = minf(st.maxLife, P.life + di*st.leech/100.0)
 	decal(m)
 	if randf() < .7: spawn_fx("spark_red", m.x, m.y, {"up":22.0,"sc":.7,"dir":D.RI(0,7)})
-	float_txt(m.x, m.y-.6, str(di), Color("#ffb867") if st.fmax else Color("#f2ecdf"))
+	float_txt(m.x, m.y-.6, ("치명 " if crit else "") + str(di), Color("#c8a0ff") if o.get("mag", false) else (Color("#ffb867") if st.fmax or crit else Color("#f2ecdf")), crit)
 	burst(m.x, m.y-.2, Color("#ddd3bf") if (m.type == "skel" or m.type == "archer") else Color("#8a1f22"), 5, 2.5)
 	if o.has("kb"):
 		var a := atan2(m.y-pl.y, m.x-pl.x)
@@ -508,6 +568,7 @@ func strike(m: Dictionary, mult: float, o := {}) -> void:
 		if o2.gid == m.gid and _d(o2, m) < 4.5: o2.aggro = true
 	Sfx.play("hit")
 	if m.hp <= 0: kill(m)
+	return true
 
 func _d(a: Dictionary, b: Dictionary) -> float: return Vector2(a.x-b.x, a.y-b.y).length()
 func drop(x: float, y: float, l: Dictionary) -> void:
@@ -548,9 +609,9 @@ func gain_exp(x: int) -> void:
 	if P.lvl >= 99: return
 	if shr("xp"): x = roundi(x*1.5)
 	P.exp += x
-	while P.lvl < 99 and P.exp >= D.EXP[P.lvl+1]:
+	while P.lvl < 99 and P.exp >= DB.exp_for(P.lvl + 1, P.cls):
 		P.lvl += 1; P.sp += 5; P.kp += 1
-		recalc(); merc_sync(); P.life = P.st.maxLife; P.mana = P.st.maxMana
+		recalc(); merc_sync()     # 디아2: 레벨업해도 생명력·마나는 채워지지 않음
 		lvl_fx = time
 		spawn_fx("runes_orange", 0, 0, {"follow":true,"dur":1.6,"sc":1.4}); spawn_fx("heal", 0, 0, {"follow":true,"sc":1.3}); spawn_fx("thunderstrike", pl.x, pl.y, {"al":.7})
 		toast("레벨 " + str(P.lvl) + " 달성! 능력치 +5, 기술 +1"); burst(pl.x, pl.y, Color("#ffb867"), 30, 4); Sfx.play("lvl"); save_game()
@@ -564,20 +625,28 @@ func hurt(dmg: float, fire: float) -> void:
 	if P.life <= 0: die()
 
 func mon_attack(m: Dictionary) -> void:
-	if randf() > D.hit_chance(m.ar, P.st.def*buff_def(), m.lvl, P.lvl):
+	var tar: float = m.ar * (1 + float(m.get("taunt", {}).get("ar", 0)) / 100.0)
+	if randf() > D.hit_chance(tar, P.st.def*buff_def(), m.lvl, P.lvl):
 		float_txt(pl.x, pl.y-.8, "회피", Color("#9d9081")); return
 	if P.st.blk > 0 and randf()*100 < P.st.blk:
 		float_txt(pl.x, pl.y-.8, "막음", Color("#cfa765")); pl.blockT = .25; Sfx.play("block"); return
-	hurt(D.R(m.d[0], m.d[1]), D.R(m.d[0], m.d[1])*.6 if m.fire else 0.0)
+	var dm: float = 1 + (float(m.get("bcry", {}).get("dmg", 0)) + float(m.get("taunt", {}).get("dmg", 0))) / 100.0
+	hurt(D.R(m.d[0], m.d[1]) * dm, D.R(m.d[0], m.d[1])*.6*dm if m.fire else 0.0)
 
 signal died(lost: int)
 func die() -> void:
 	pl.dead = true; pl.deadAt = time; P.life = 0
 	var lost := int(P.gold*.15); P.gold -= lost
+	# 나이트메어·헬: 다음 레벨까지 필요한 경험치의 일부를 잃음 (difficultylevels DeathExpPenalty)
+	var pen := int(DB.tab("difficultylevels")[clampi(int(P.get("diff", 0)), 0, 2)].get("DeathExpPenalty", 0))
+	if pen > 0 and P.lvl < 99:
+		var need: int = DB.exp_for(P.lvl + 1, P.cls) - DB.exp_for(P.lvl, P.cls)
+		P.exp = maxi(DB.exp_for(P.lvl, P.cls), P.exp - need * pen / 100)
+	pl.buffs = {}
 	save_game(); died.emit(lost)
 
 func respawn() -> void:
-	pl.dead = false; P.life = P.st.maxLife; P.mana = P.st.maxMana; enter_town()
+	pl.dead = false; recalc(); P.life = P.st.maxLife; P.mana = P.st.maxMana; P.sta = P.st.maxSta; enter_town()
 
 # ================= player actions =================
 func nearest_mon(rng: float):
@@ -591,94 +660,219 @@ func nearest_mon(rng: float):
 func reach(m: Dictionary) -> float: return m.r + pl.r + .55
 func face(m: Dictionary) -> void:
 	var a := atan2(m.y-pl.y, m.x-pl.x); pl.fx = cos(a); pl.fy = sin(a)
-func busy() -> bool: return pl.actT > 0 or pl.leap != null or pl.cast != null or pl.dead or paused
+func busy() -> bool: return pl.actT > 0 or pl.leap != null or pl.get("ww") != null or pl.cast != null or pl.dead or paused
 
+const MELEE_SK := ["Bash", "Double Swing", "Stun", "Concentrate", "Frenzy", "Berserk"]
+const CRY_SK := ["Howl", "Taunt", "Shout", "Battle Cry", "Battle Orders", "War Cry", "Battle Command"]
+const CORPSE_SK := ["Find Potion", "Find Item", "Grim Ward"]
+
+## kind: "atk"(기본 공격) 또는 단축 버튼 번호 0~3
 func act(kind) -> void:
-	if busy() or area.kind == "town": return
+	if busy(): return
 	if kind is int:
-		if kind == 1: return shout()
-		if kind == 2: return whirl()
-		if kind == 3: return leap()
-		if kind == 0 and (sk_lv(0) == 0 or P.mana < 2):
-			toast("일격을 아직 배우지 않았습니다" if sk_lv(0) == 0 else "마나가 부족합니다"); return
+		var i: int = P.slots[kind] if kind < P.slots.size() else -1
+		if i < 0: toast("스킬 창에서 이 버튼에 스킬을 넣으세요"); return
+		return use_skill(i)
+	if area.kind == "town": return
 	var m = nearest_mon(8)
 	if m == null:
-		if kind is String:
-			pl.swing = maxf(.3, P.st.aspd*.9); pl.swingMax = pl.swing; pl.actT = P.st.aspd
+		pl.swing = maxf(.3, P.st.aspd*.9); pl.swingMax = pl.swing; pl.actT = P.st.aspd
 		return
 	face(m)
 	if _d(m, pl) > reach(m): pl.chase = m; pl.chaseAct = kind; return
 	do_act(kind, m)
 
+func use_skill(i: int) -> void:
+	var S: Dictionary = D.SK[i]; var key: String = S.key
+	var l := sk_lv(i)
+	if l == 0: toast(S.n + "을(를) 아직 배우지 않았습니다"); return
+	if S.passive: toast(S.n + "은(는) 지속 효과 스킬입니다"); return
+	if area.kind == "town" and not key in ["Shout", "Battle Orders", "Battle Command"]: toast("마을에서는 쓸 수 없습니다"); return
+	if P.mana < sks.mana(i, l): toast("마나가 부족합니다"); return
+	if key in MELEE_SK:
+		var m = nearest_mon(8)
+		if m == null: return
+		face(m)
+		if _d(m, pl) > reach(m): pl.chase = m; pl.chaseAct = i; return
+		do_act(i, m)
+	elif key == "Leap" or key == "Leap Attack": leap(i, l)
+	elif key == "Whirlwind": whirl(i, l)
+	elif key == "Double Throw": toast("투척 무기가 필요합니다")
+	elif key in CRY_SK: cry(i, l)
+	elif key in CORPSE_SK: corpse_skill(i, l)
+
+func _pay(i: int, l: int) -> void: P.mana -= sks.mana(i, l)
+
 func do_act(kind, m: Dictionary) -> void:
 	face(m); pl.swing = maxf(.3, P.st.aspd*.9); pl.swingMax = pl.swing; pl.actT = P.st.aspd
-	if kind is int and kind == 0:
-		var lv := sk_lv(0); P.mana -= 2
-		var fa := atan2((pl.fx+pl.fy)*D.IH, (pl.fx-pl.fy)*D.IW*.5)
-		arc_fx({"a0":fa-1.3,"span":2.6,"r":1.3,"w":11.0,"dur":.22})
-		spawn_fx("cleave", pl.x, pl.y, {"dir":D.dir_of(pl.fx, pl.fy),"sc":2.0}); spawn_fx("spark_orange", m.x, m.y, {"up":24.0})
-		strike(m, 1 + (.5 + .15*(lv-1)), {"arb":20 + 5*(lv-1), "kb":.7}); burst(m.x, m.y, Color("#ffcf8a"), 8, 3)
-	else:
-		strike(m, 1)
+	if not kind is int:
+		strike(m, 1); return
+	var i: int = kind; var key: String = D.SK[i].key; var l := sk_lv(i)
+	if P.mana < sks.mana(i, l): strike(m, 1); return
+	_pay(i, l)
+	var ar := sks.tohit(key, l)
+	var fa := atan2((pl.fx+pl.fy)*D.IH, (pl.fx-pl.fy)*D.IW*.5)
+	match key:
+		"Bash":
+			arc_fx({"a0":fa-1.3,"span":2.6,"r":1.3,"w":11.0,"dur":.22})
+			spawn_fx("cleave", pl.x, pl.y, {"dir":D.dir_of(pl.fx, pl.fy),"sc":2.0}); spawn_fx("spark_orange", m.x, m.y, {"up":24.0})
+			strike(m, 1, {"ed": sks.c(key, "calc1", l), "flat": sks.c(key, "calc2", l), "arb": ar, "kb": .7}); burst(m.x, m.y, Color("#ffcf8a"), 8, 3)
+		"Double Swing":
+			arc_fx({"a0":fa-1.3,"span":2.6,"r":1.3,"w":9.0,"dur":.18})
+			strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar})
+			var m2 = m
+			for o in area.mons:
+				if not o.dead and o != m and _d(o, pl) < reach(o) + .3: m2 = o; break
+			if not m2.dead: arc_fx({"a0":fa+1.3,"span":-2.6,"r":1.2,"w":9.0,"dur":.18}); strike(m2, 1, {"ed": sks.c(key, "calc1", l), "arb": ar})
+		"Stun":
+			spawn_fx("spark_orange", m.x, m.y, {"up":24.0})
+			if strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar}) and not m.dead:
+				var r: Dictionary = D.SK[i].data
+				m.stun = sks.frames(float(r.get("ELen", 0)) + float(r.get("ELevLen1", 0)) * (l - 1) + sks.c(key, "ELenSymPerCalc", l))
+				float_txt(m.x, m.y-1.0, "기절", Color("#a0c8ff"))
+		"Concentrate":
+			add_buff("conc", 1.0, {"v": sks.c(key, "aurastatcalc1", l)})
+			strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar})
+		"Frenzy":
+			var hit1 := strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar})
+			var hit2 := false
+			if not m.dead: hit2 = strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar})
+			if hit1 or hit2:
+				var fz: Dictionary = pl.get("buffs", {}).get("frenzy", {"k": 0.0})
+				var k: float = minf(1.0, float(fz.get("k", 0)) + .25)
+				add_buff("frenzy", sks.frames(sks.c(key, "auralencalc", l)), {"k": k, "vel": sks.c(key, "aurastatcalc1", l) * k, "ias": sks.c(key, "aurastatcalc2", l) * k})
+		"Berserk":
+			spawn_fx("spark_red", m.x, m.y, {"up":24.0,"sc":1.2})
+			strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar, "mag": true})
+			add_buff("berserk", sks.frames(sks.c(key, "calc2", l)))
 
-func need_skill(i: int) -> int:
-	var lv := sk_lv(i)
-	if lv == 0: toast(D.SK[i].n + "을(를) 아직 배우지 않았습니다"); return 0
-	if P.mana < D.SK[i].mana: toast("마나가 부족합니다"); return 0
-	return lv
-
-var buff_fx = null
-func shout() -> void:
-	var lv := need_skill(1)
-	if lv == 0: return
-	P.mana -= 6; pl.buff = {"t":12.0 + 3*lv, "lv":lv}
-	spawn_fx("runes_orange", pl.x, pl.y, {"follow":true,"dur":1.2,"sc":1.9}); spawn_fx("blast", pl.x, pl.y, {"sc":.7,"al":.6})
-	if buff_fx is Dictionary and not buff_fx.is_empty(): buff_fx.t = buff_fx.dur
-	buff_fx = spawn_fx("shield_orange", 0, 0, {"follow":true,"dur":pl.buff.t,"al":.5,"up":6.0})
-	pl.actT = .5; pl.castA = .5
-	for i in 24:
-		var a := i/24.0*TAU
-		parts.append({"x":pl.x,"y":pl.y,"vx":cos(a)*5,"vy":sin(a)*5,"t":0.0,"life":.45,"col":Color("#ffb867"),"sz":3.0})
-	toast("전투 함성"); Sfx.play("shout")
-
-func whirl() -> void:
-	var lv := need_skill(2)
-	if lv == 0: return
-	P.mana -= 7
-	arc_fx({"turns":2.0,"r":1.7,"w":12.0,"dur":.38}); arc_fx({"turns":2.0,"r":1.25,"w":7.0,"dur":.38,"a0":PI})
-	for d in [0, 2, 4, 6]: spawn_fx("cleave", pl.x, pl.y, {"dir":d,"sc":2.4,"spd":1.1})
-	spawn_fx("dark_mist", pl.x, pl.y, {"sc":1.2,"al":.6})
-	shake = maxf(shake, 2); pl.spin = .38; pl.actT = maxf(.38, P.st.aspd)
-	var mult: float = (.7 + .1*(lv-1)) * (1 + .06*P.sk[0])
-	for m in area.mons.duplicate():
-		if not m.dead and _d(m, pl) < 2.3 + m.r: strike(m, mult)
-	for i in 30:
-		var a := i/30.0*TAU
-		parts.append({"x":pl.x+cos(a)*1.8,"y":pl.y+sin(a)*1.8,"vx":-sin(a)*3,"vy":cos(a)*3,"t":0.0,"life":.35,"col":Color("#e6dfd2"),"sz":2.5})
-	Sfx.play("whirl")
-
-func leap() -> void:
-	var lv := need_skill(3)
-	if lv == 0: return
-	var m = nearest_mon(6)
+func leap(i: int, l: int) -> void:
+	var key: String = D.SK[i].key
+	var m = nearest_mon(8 if key == "Leap Attack" else 6)
 	var tx: float; var ty: float
 	if m != null: tx = m.x; ty = m.y; face(m)
 	else: tx = pl.x + pl.fx*4; ty = pl.y + pl.fy*4
-	var d := Vector2(tx-pl.x, ty-pl.y).length(); var mx := minf(5, d)
+	var rng: float = sks.leap_range(sks.lvl("Leap") if key == "Leap" else maxi(1, sks.lvl("Leap"))) * sks.YD + 1.5
+	var d := Vector2(tx-pl.x, ty-pl.y).length(); var mx := minf(rng, d)
 	var ux = (tx-pl.x)/(d if d > 0 else 1.0); var uy = (ty-pl.y)/(d if d > 0 else 1.0)
 	var L := mx
 	while L > 0 and not free_at(pl.x+ux*L, pl.y+uy*L, pl.r): L -= .2
 	if m != null: L = maxf(0, L - m.r - .2)
 	L = maxf(0, L)
-	P.mana -= 9
-	pl.leap = {"sx":pl.x,"sy":pl.y,"tx":pl.x+ux*L,"ty":pl.y+uy*L,"t":0.0,"dur":.4,"lv":lv}; pl.actT = .55; Sfx.play("whirl")
+	_pay(i, l)
+	pl.leap = {"sx":pl.x,"sy":pl.y,"tx":pl.x+ux*L,"ty":pl.y+uy*L,"t":0.0,"dur":.4,"lv":l,"key":key,"m":m}; pl.actT = .55; Sfx.play("whirl")
 
-func land_leap(lv: int) -> void:
+func land_leap(L: Dictionary) -> void:
 	burst(pl.x, pl.y, Color("#c9a463"), 26, 4.5); shake = 6
 	spawn_fx("quake", pl.x, pl.y, {"sc":1.3}); spawn_fx("blast", pl.x, pl.y, {"sc":.9})
-	for m in area.mons.duplicate():
-		if not m.dead and _d(m, pl) < 1.7 + m.r: strike(m, 1 + .2*(lv-1), {"arb":100, "kb":.5})
+	var l: int = L.lv
+	if L.key == "Leap Attack":
+		var m = L.m
+		if m != null and not m.dead and _d(m, pl) < reach(m) + .6:
+			strike(m, 1, {"ed": sks.c("Leap Attack", "calc1", l), "flat": sks.flat_dmg("Leap Attack", l), "arb": sks.tohit("Leap Attack", l), "kb": .4})
+	else:
+		var rad: float = sks.c("Leap", "calc1", l) * 2 / 3.0 * sks.YD
+		for m in area.mons:
+			if not m.dead and _d(m, pl) < rad + m.r:
+				var a := atan2(m.y-pl.y, m.x-pl.x)
+				for k in 4: try_move(m, cos(a)*.3, sin(a)*.3)
 	Sfx.play("hit")
+
+func whirl(i: int, l: int) -> void:
+	var m = nearest_mon(7)
+	var tx: float = pl.x + pl.fx * 4; var ty: float = pl.y + pl.fy * 4
+	if m != null:
+		var d := _d(m, pl); var ux: float = (m.x - pl.x) / maxf(d, .01); var uy: float = (m.y - pl.y) / maxf(d, .01)
+		tx = m.x + ux * 1.5; ty = m.y + uy * 1.5
+	_pay(i, l)
+	pl.ww = {"t": 0.0, "dur": .7, "sx": pl.x, "sy": pl.y, "tx": tx, "ty": ty, "hit": {}, "lv": l, "tick": 0.0}
+	pl.actT = .7
+	arc_fx({"turns":3.0,"r":1.7,"w":12.0,"dur":.7}); arc_fx({"turns":3.0,"r":1.25,"w":7.0,"dur":.7,"a0":PI})
+	spawn_fx("dark_mist", pl.x, pl.y, {"sc":1.2,"al":.6}); Sfx.play("whirl")
+
+func _ww_step(dt: float) -> void:
+	var W: Dictionary = pl.ww
+	W.t += dt
+	var k := minf(1.0, W.t / W.dur)
+	var nx: float = W.sx + (W.tx - W.sx) * k; var ny: float = W.sy + (W.ty - W.sy) * k
+	try_move(pl, nx - pl.x, ny - pl.y)
+	pl.spin = .38 * (1.0 - fmod(W.t * 2.6, 1.0))
+	W.tick -= dt
+	if W.tick <= 0:
+		W.tick = .16    # 디아2: 4프레임마다 타격 판정
+		for m in area.mons.duplicate():
+			if m.dead or _d(m, pl) > 1.6 + m.r: continue
+			if W.hit.get(m.get("uid", m.gid * 1000 + int(m.x * 10)), 0) >= 2: continue
+			var key2 = m.get("uid", m.gid * 1000 + int(m.x * 10))
+			W.hit[key2] = W.hit.get(key2, 0) + 1
+			strike(m, 1, {"ed": sks.c("Whirlwind", "calc1", W.lv), "arb": sks.tohit("Whirlwind", W.lv)})
+	if k >= 1: pl.ww = null
+
+## 함성 계열
+func cry(i: int, l: int) -> void:
+	var key: String = D.SK[i].key
+	_pay(i, l)
+	pl.actT = .5; pl.castA = .5
+	spawn_fx("runes_orange", pl.x, pl.y, {"follow":true,"dur":1.0,"sc":1.6})
+	for k in 20:
+		var a := k/20.0*TAU
+		parts.append({"x":pl.x,"y":pl.y,"vx":cos(a)*5,"vy":sin(a)*5,"t":0.0,"life":.45,"col":Color("#ffb867"),"sz":3.0})
+	Sfx.play("shout")
+	var rad: float = 8.0 * sks.YD    # 함성 기본 반경 근사(디아2 약 8야드)
+	match key:
+		"Howl":
+			rad = minf(sks.howl_radius(l), 26.0) * sks.YD
+			for m in area.mons:
+				if not m.dead and _d(m, pl) < rad and m.rank < 3:
+					m.flee = sks.frames(sks.c(key, "calc3", l)); m.aggro = true
+		"Taunt":
+			var m = nearest_mon(8)
+			if m != null:
+				m.taunt = {"t": 10.0, "ar": sks.c(key, "aurastatcalc1", l), "dmg": sks.c(key, "aurastatcalc2", l)}; m.aggro = true; m.flee = 0.0
+				float_txt(m.x, m.y-1.0, "도발", Color("#ff9090"))
+		"Shout": add_buff("shout", sks.frames(sks.c(key, "auralencalc", l)), {"v": sks.c(key, "aurastatcalc1", l)}); toast(D.SK[i].n)
+		"Battle Orders":
+			var ol: float = P.st.maxLife; var om: float = P.st.maxMana
+			add_buff("bo", sks.frames(sks.c(key, "auralencalc", l)), {"v": sks.c(key, "aurastatcalc1", l)})
+			P.life *= P.st.maxLife / ol; P.mana *= P.st.maxMana / maxf(1, om); toast(D.SK[i].n)
+		"Battle Command": add_buff("bc", sks.frames(sks.c(key, "auralencalc", l))); toast(D.SK[i].n)
+		"Battle Cry":
+			for m in area.mons:
+				if not m.dead and _d(m, pl) < rad:
+					m.bcry = {"t": sks.frames(sks.c(key, "auralencalc", l)), "def": sks.c(key, "aurastatcalc1", l), "dmg": sks.c(key, "aurastatcalc2", l)}; m.aggro = true
+		"War Cry":
+			var fd: Vector2 = sks.flat_dmg(key, l)
+			shake = maxf(shake, 4); spawn_fx("blast", pl.x, pl.y, {"sc":1.3})
+			for m in area.mons.duplicate():
+				if m.dead or _d(m, pl) > rad * .7: continue
+				var di := maxi(1, int(randf_range(fd.x, fd.y)))
+				m.hp -= di; m.aggro = true; float_txt(m.x, m.y-.6, str(di), Color("#ffd28a"))
+				if m.hp <= 0: kill(m)
+				else: m.stun = sks.frames(sks.c(key, "calc4", l))
+
+## 시체 스킬: 물약 찾기 / 전리품 찾기 / 공포의 토템
+func corpse_skill(i: int, l: int) -> void:
+	var key: String = D.SK[i].key
+	var best = null; var bd := 3.0
+	for m in area.mons:
+		if m.dead and not m.get("used", false) and _d(m, pl) < bd: bd = _d(m, pl); best = m
+	if best == null: toast("가까운 시체가 없습니다"); return
+	_pay(i, l)
+	best.used = true; pl.actT = .5; pl.castA = .5
+	spawn_fx("sparkle", best.x, best.y, {"sc":1.2})
+	match key:
+		"Find Potion":
+			if randf() * 100 < sks.c(key, "calc1", l): drop(best.x, best.y, {"kind":"hp" if randf() < .6 else "mp"})
+			else: float_txt(best.x, best.y-.6, "없음", Color("#9d9081"))
+		"Find Item":
+			if randf() * 100 < sks.c(key, "calc1", l):
+				if randf() < .5: drop(best.x, best.y, {"kind":"item","it":D.roll_item(best.lvl, P.st.mf, best.rank)})
+				else: drop(best.x, best.y, {"kind":"gold","amt":D.RI(1, 5*best.lvl+6)})
+			else: float_txt(best.x, best.y-.6, "없음", Color("#9d9081"))
+		"Grim Ward":
+			if not area.has("wards"): area.wards = []
+			area.wards.append({"x": best.x, "y": best.y, "t": sks.frames(sks.c(key, "calc1", l)), "r": sks.c(key, "calc2", l) * 2 / 3.0 * sks.YD})
+			float_txt(best.x, best.y-.8, D.SK[i].n, Color("#d0d0d0"))
 
 func drink(k: String) -> void:
 	if pl.dead or paused: return
@@ -791,9 +985,21 @@ func update(dt: float) -> void:
 	if pl.mheal:
 		P.mana = minf(st.maxMana, P.mana + pl.mheal.rate*dt); pl.mheal.t -= dt
 		if pl.mheal.t <= 0: pl.mheal = null
-	if pl.buff:
-		pl.buff.t -= dt
-		if pl.buff.t <= 0: pl.buff = null
+	var bchg := false
+	for k in pl.buffs.keys():
+		pl.buffs[k].t -= dt
+		if pl.buffs[k].t <= 0:
+			pl.buffs.erase(k); bchg = true
+			if k == "bo": P.life = minf(P.life, P.st.maxLife)
+	if bchg: recalc()
+	# 지구력: 달리면 소모(RunDrain), 멈추거나 걸으면 회복. 마을에서는 소모 없음
+	var moving := Vector2(inp.jx, inp.jy).length() > .15 or pl.chase != null or pl.goto != null
+	var running_now: bool = moving and P.sta > 0 and A.kind != "town"
+	if running_now: P.sta = maxf(0.0, P.sta - float(DB.char_row(P.cls).get("RunDrain", 20)) * 25.0 / 256.0 * dt)
+	elif not moving or P.sta <= 0: P.sta = minf(float(st.maxSta), P.sta + (1.0 + st.maxSta * .02) * dt)
+	if A.has("wards"):
+		for w in A.wards: w.t -= dt
+		A.wards = A.wards.filter(func(w): return w.t > 0)
 	for k in ["actT","swing","castA","spin","hitT","blockT"]: pl[k] -= dt
 	# input: screen-space stick → world (iso) direction
 	var mx: float = inp.jx; var my: float = inp.jy
@@ -809,11 +1015,15 @@ func update(dt: float) -> void:
 			pl.cast.t -= dt; cast_prog = 1 - pl.cast.t/pl.cast.dur
 			if pl.cast.t <= 0:
 				pl.cast = null; portal = {"area":A,"x":pl.x,"y":pl.y}; enter_town(); toast("야영지로 귀환했습니다"); return
-	var speed: float = D.SPD * (1 + st.fr/100.0)
-	if pl.leap != null:
+	# 디아2: 달리기 9 / 걷기 6 야드/초, 이동 속도% 는 걷기 기준으로 더함
+	var base_spd: float = D.SPD if (P.sta > 0 or A.kind == "town") else D.SPD * 6.0 / 9.0
+	var speed: float = base_spd + D.SPD * 6.0 / 9.0 * st.fr / 100.0
+	if pl.get("ww") != null:
+		_ww_step(dt)
+	elif pl.leap != null:
 		var L: Dictionary = pl.leap; L.t += dt; var k := minf(1, L.t/L.dur)
 		pl.x = L.sx + (L.tx-L.sx)*k; pl.y = L.sy + (L.ty-L.sy)*k
-		if k >= 1: pl.leap = null; land_leap(L.lv)
+		if k >= 1: pl.leap = null; land_leap(L)
 	elif mag > .15:
 		pl.chase = null; pl.goto = null
 		var n := minf(1, mag); var ux := mx/mag; var uy := my/mag
@@ -832,8 +1042,7 @@ func update(dt: float) -> void:
 					face(m); var sp := speed*dt; try_move(pl, pl.fx*sp, pl.fy*sp); pl.walk += sp*3; pl.mvT = time
 			elif pl.actT <= 0:
 				var k = pl.chaseAct; pl.chase = null
-				if k is int and k == 0 and P.mana < 2: do_act("atk", m)
-				else: do_act(k, m)
+				do_act(k, m)
 	elif pl.goto != null:
 		var g: Dictionary = pl.goto; var d := Vector2(g.x-pl.x, g.y-pl.y).length()
 		if d < .6:
@@ -898,6 +1107,25 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 		if m.dead: m.deadT += dt; continue
 		m.hitT -= dt; m.atkT -= dt; m.swing -= dt
 		var d := _d(m, pl)
+		# 상태이상: 기절 / 공포(울부짖음·공포의 토템) / 전투의 외침 / 도발
+		if m.has("bcry"):
+			m.bcry.t -= dt
+			if m.bcry.t <= 0: m.erase("bcry")
+		if m.has("taunt"):
+			m.taunt.t -= dt
+			if m.taunt.t <= 0: m.erase("taunt")
+		if m.get("stun", 0.0) > 0:
+			m.stun -= dt; continue
+		if A.has("wards") and m.rank < 3:
+			for w in A.wards:
+				if Vector2(m.x - w.x, m.y - w.y).length() < w.r: m.flee = maxf(m.get("flee", 0.0), .5)
+		if m.get("flee", 0.0) > 0:
+			m.flee -= dt
+			var fd := maxf(d, .01)
+			var fsp: float = m.spd * dt
+			try_move(m, (m.x - pl.x) / fd * fsp, (m.y - pl.y) / fd * fsp); m.walk += dt * m.spd * 3; m.mvT = time
+			m.fx = (m.x - pl.x) / fd; m.fy = (m.y - pl.y) / fd
+			continue
 		if not m.aggro and d < (7.0 if m.rank == 3 else 5.5):
 			m.aggro = true; m.atkT = maxf(m.atkT, .6)
 			for o in A.mons:
@@ -951,7 +1179,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 		var dx: float = pl.x-a.x; var dy: float = pl.y-a.y; var dd := Vector2(dx, dy).length(); var mn: float = a.r + pl.r
 		if dd < mn and dd > .001:
 			var p := (mn-dd)/dd; try_move(a, -dx*p, -dy*p)
-	A.mons = ms.filter(func(m): return not m.dead or m.deadT < 8)
+	A.mons = ms.filter(func(m): return not m.dead or m.deadT < 120)   # 디아2처럼 시체가 남음 (시체 스킬용)
 
 func _update_ctx(A: Dictionary) -> void:
 	var c = null
@@ -1106,7 +1334,8 @@ func can_learn(i: int) -> Array:
 	var s: Dictionary = D.SK[i]
 	if P.sk[i] >= 20: return [false, "최대 레벨"]
 	if P.lvl < s.req: return [false, "레벨 " + str(s.req) + " 필요"]
-	if s.pre >= 0 and P.sk[s.pre] == 0: return [false, D.SK[s.pre].n + " 1레벨 이상 필요"]
+	for pi in s.pre:
+		if P.sk[pi] == 0: return [false, D.SK[pi].n + " 1레벨 이상 필요"]
 	return [true, ""]
 
 const QUESTS := [

@@ -254,6 +254,19 @@ func _d2test() -> void:
 	print("RUNE ", DB.base_name("r08"), " / skin ", (func(): DB.skin = true; var x := DB.base_name("r08"); DB.skin = false; return x).call())
 	print("EXP lv2 ", DB.exp_for(2), " lv10 ", DB.exp_for(10), " lv99 ", DB.exp_for(99))
 	print("BAR ", DB.char_row("bar").get("str"), " ", DB.class_name_ko("bar"), " ", DB.skill_name("Bash"), " ", DB.area_name(2))
+	# 2단계 검증: 광전사 레벨별 수치 + 스킬 수치
+	G.slot = ""; G.pending = {"name": "검증", "cls": "bar"}; G.start(false)
+	for L in [1, 2, 6, 12]:
+		G.P.lvl = L; G.recalc()
+		print("BARB lv%d life %d mana %d sta %d ar %d def %d" % [L, G.P.st.maxLife, G.P.st.maxMana, G.P.st.maxSta, G.P.st.ar, G.P.st.def])
+	G.P.base.vit += 10; G.P.base.ene += 5; G.recalc()
+	print("BARB lv12 +10vit +5ene life %d mana %d sta %d" % [G.P.st.maxLife, G.P.st.maxMana, G.P.st.maxSta])
+	for k in ["Bash", "Double Swing", "Stun", "Leap", "Leap Attack", "Whirlwind", "Berserk", "Frenzy", "Blade Mastery", "Iron Skin", "Increased Speed", "Natural Resistance", "Howl", "Shout", "Battle Orders", "Battle Cry", "War Cry", "Grim Ward", "Find Item"]:
+		var i: int = G.sks.idx(k)
+		G.P.sk[i] = 1
+		print("SK %s(%s) L1: %s | L20: %s" % [D.SK[i].n, k, " / ".join(G.sks.desc(i, 1)), " / ".join(G.sks.desc(i, 20))])
+	G.P.sk[G.sks.idx("Stun")] = 10
+	print("BASH L1 w/ Stun 10 synergy: ", " / ".join(G.sks.desc(G.sks.idx("Bash"), 1)))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:

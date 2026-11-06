@@ -86,6 +86,20 @@ func _draw() -> void:
 	draw_texture_rect(st, Rect2(l.orbL.x + l.orbr - 8, size.y - sh, sw, sh), false)
 	draw_texture_rect(sr, Rect2(l.orbR.x - l.orbr + 8 - sw, size.y - sh, sw, sh), false)
 	_draw_actions(l)
+	# 지구력 바 (디아2 하단 중앙의 노란 막대)
+	var sr2 := Rect2(l.bar.position.x + 8, l.bar.position.y - 7, 160, 5)
+	draw_rect(sr2, Color(0, 0, 0, .7))
+	var sfr: float = clampf(G.P.get("sta", 0.0) / maxf(1.0, G.P.st.get("maxSta", 1)), 0, 1)
+	draw_rect(Rect2(sr2.position, Vector2(sr2.size.x * sfr, sr2.size.y)), Color(.85, .7, .15) if sfr > .15 else Color(.85, .3, .1))
+	# 버프 표시
+	var bx := 14.0
+	for k in G.pl.get("buffs", {}):
+		var nm: String = {"shout": "고함", "bo": "전투 명령", "bc": "전투 지휘", "frenzy": "광란", "berserk": "폭주", "conc": "집중"}.get(k, k)
+		var w := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 30
+		var br := Rect2(bx, 64, w, 20)
+		draw_rect(br, Color(0, 0, 0, .65)); draw_rect(br, Color("#8a6a3c"), false, 1.0)
+		_str(Vector2(bx + 6, 79), nm + " " + str(ceili(G.pl.buffs[k].t)), 12, Color("#ffd28a"), HORIZONTAL_ALIGNMENT_LEFT)
+		bx += w + 4
 	_draw_ctx(l)
 	_draw_minimap(l)
 	_draw_toasts()
@@ -147,7 +161,7 @@ func _draw_bar(l: Dictionary) -> void:
 	_tex_c(kn, Vector2(r.end.x - 6, r.position.y), Vector2(34, 33))
 	# xp sliver
 	var P: Dictionary = G.P
-	var e0: int = D.EXP[P.lvl]; var e1: int = D.EXP[mini(100, P.lvl+1)]
+	var e0: int = DB.exp_for(P.lvl, P.get("cls", "bar")); var e1: int = DB.exp_for(mini(99, P.lvl+1), P.get("cls", "bar"))
 	var k := clampf(float(P.exp - e0) / maxf(1, e1 - e0), 0, 1)
 	draw_rect(Rect2(r.position.x + 20, r.end.y - 5, r.size.x - 40, 3), Color(0,0,0,.6))
 	draw_rect(Rect2(r.position.x + 20, r.end.y - 5, (r.size.x - 40) * k, 3), Color("#cfa765"))
@@ -213,15 +227,22 @@ func _draw_actions(l: Dictionary) -> void:
 	_tex_c(stn, a, Vector2(l.atkr*1.5, l.atkr*1.5), Color(1, 1, 1, .5))
 	_tex_c(ring, a, Vector2(l.atkr*2 + 16, l.atkr*2 + 16))
 	_str(a + Vector2(0, 7), "공격", 20, Color("#e8dcc0") if atk_id < 0 else Color("#ffd28a"))
-	for i in 4:
-		var c: Vector2 = l.sk[i]
-		var lv := G.sk_lv(i)
-		var ic := AS.ui("sk_" + D.SK[i].img + ".jpg")
+	for k in 4:
+		var c: Vector2 = l.sk[k]
+		var i: int = G.P.slots[k] if G.P.has("slots") and k < G.P.slots.size() else -1
 		draw_circle(c, 26, Color.BLACK)
-		draw_texture_rect(ic, Rect2(c - Vector2(24, 24), Vector2(48, 48)), false, Color(1,1,1,1) if lv > 0 else Color(.35,.35,.35,1))
-		if lv > 0 and G.P.mana < D.SK[i].mana: draw_rect(Rect2(c - Vector2(24, 24), Vector2(48, 48)), Color(0, 0, .3, .45))
-		_tex_c(ring, c, Vector2(66, 66))
-		if lv > 0: _str(c + Vector2(0, 38), "Lv" + str(lv), 11, Color("#9ab0ff"), HORIZONTAL_ALIGNMENT_CENTER, font_num, 3)
+		if i >= 0 and i < D.SK.size():
+			var S: Dictionary = D.SK[i]
+			var lv := G.sk_lv(i)
+			var ic := AS.ui("sk_" + S.img + ".jpg")
+			var tint: Color = S.tint if lv > 0 else Color(.35, .35, .35)
+			draw_texture_rect(ic, Rect2(c - Vector2(24, 24), Vector2(48, 48)), false, tint)
+			if lv > 0 and G.P.mana < G.sks.mana(i, lv): draw_rect(Rect2(c - Vector2(24, 24), Vector2(48, 48)), Color(0, 0, .3, .45))
+			_tex_c(ring, c, Vector2(66, 66))
+			_str(c + Vector2(0, 38), S.n, 10, Color("#d8ccb0"), HORIZONTAL_ALIGNMENT_CENTER, font, 3)
+		else:
+			_tex_c(ring, c, Vector2(66, 66))
+			_str(c + Vector2(0, 5), "+", 18, Color("#6a5a44"))
 
 func _draw_ctx(l: Dictionary) -> void:
 	var c = G.ctx_act

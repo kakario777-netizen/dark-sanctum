@@ -44,16 +44,7 @@ static func mt(k: String, v) -> String:
 	return k
 
 static func sk_desc(i: int, l: int) -> String:
-	match i:
-		0: return "피해 +%d%%, 명중률 +%d%%, 적을 밀쳐냄" % [50+15*(l-1), 20+5*(l-1)]
-		1: return "%d초 동안 방어력 +%d%%, 피해 +%d%%" % [12+3*l, 50+10*l, 8+3*l]
-		2: return "주변 모든 적에게 무기 피해 %d%% (시너지: 일격 레벨당 +6%%)" % [70+10*(l-1)]
-		3: return "최대 5칸 도약해 착지 지점 적들에게 무기 피해 %d%%" % [100+20*(l-1)]
-		4: return "무기 피해 +%d%%, 명중률 +%d" % [20+8*l, 25+10*l]
-		5: return "방어력 +%d%%" % [30+10*l]
-		6: return "이동 속도 +%d%%" % [mini(40, 13+2*l)]
-		7: return "모든 저항 +%d%%" % [12+4*l]
-	return ""
+	return "\n".join(G.sks.desc(i, l))
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -341,11 +332,16 @@ func _merc_info(L: VBoxContainer) -> void:
 	if M.dead: L.add_child(btn("되살리기 · %d 금화" % G.merc_revive_cost(), func(): G.revive_merc(); render(), true))
 	L.add_child(cdim("가방의 무기·투구·갑옷을 눌러 용병에게 줄 수 있어요"))
 
+static func _q4(v) -> String:
+	var f := float(v) / 4.0
+	return str(int(f)) if f == floorf(f) else "%.2f" % f
+
 func _page_char(L: VBoxContainer, R: VBoxContainer) -> void:
 	var P: Dictionary = G.P; var st: Dictionary = P.st
-	L.add_child(head("잿불 투사 · 레벨 %d" % P.lvl))
+	L.add_child(head("%s · %s · 레벨 %d" % [P.get("name", ""), DB.class_name_ko(P.get("cls", "bar")), P.lvl]))
+	var cr := DB.char_row(P.get("cls", "bar"))
 	L.add_child(ctext(("남은 능력치 점수 %d" % P.sp) if P.sp else "남은 능력치 점수 없음", 15, Color("#ffd28a") if P.sp else Color("#a89878")))
-	for k in [["str","힘","피해 +1%"],["dex","민첩","명중률 · 방어력"],["vit","활력","생명력 +4"],["ene","에너지","마나 +1"]]:
+	for k in [["str","힘","피해 +1%"],["dex","민첩","명중률 +5"],["vit","활력","생명력 +%s" % _q4(cr.get("LifePerVitality", 0))],["ene","에너지","마나 +%s" % _q4(cr.get("ManaPerMagic", 0))]]:
 		var row := hbox(); row.alignment = BoxContainer.ALIGNMENT_CENTER
 		var l := lab(k[1], 17); l.custom_minimum_size.x = 70; row.add_child(l)
 		var bonus: int = st[k[0]] - P.base[k[0]]
@@ -359,17 +355,19 @@ func _page_char(L: VBoxContainer, R: VBoxContainer) -> void:
 				P.base[key] += P.sp; P.sp = 0; G.recalc(); G.merc_sync(); Sfx.play("lvl")), false, 36, 78))
 		else: var sp := Control.new(); sp.custom_minimum_size.x = 140; row.add_child(sp)
 		L.add_child(row)
-	L.add_child(kv("경험치", "%d / %d" % [P.exp, D.EXP[mini(100, P.lvl+1)]], 14))
+	L.add_child(kv("경험치", "%d / %d" % [P.exp, DB.exp_for(mini(99, P.lvl+1), P.get("cls", "bar"))], 14))
 	R.add_child(head("전투 능력"))
 	R.add_child(kv("피해", "%d-%d%s" % [st.dmin, st.dmax, (" (+화염 %d-%d)" % [st.fmin, st.fmax]) if st.fmax else ""], 14))
 	R.add_child(kv("명중률", str(st.ar), 14)); R.add_child(kv("공격 간격", "%.2f초" % st.aspd, 14))
+	if st.get("crit", 0) > 0: R.add_child(kv("치명타 확률", "%d%%" % st.crit, 14))
 	R.add_child(kv("방어력", str(st.def), 14)); R.add_child(kv("막기 확률", "%d%%" % roundi(st.blk), 14))
 	R.add_child(kv("생명력", "%d / %d" % [ceili(P.life), st.maxLife], 14)); R.add_child(kv("마나", "%d / %d" % [floori(P.mana), st.maxMana], 14))
-	R.add_child(kv("화염 / 냉기 / 번개 저항", "%d%% / %d%% / %d%%" % [st.res.f, st.res.c, st.res.l], 14))
+	R.add_child(kv("지구력", "%d / %d" % [floori(P.get("sta", 0)), st.get("maxSta", 0)], 14))
+	R.add_child(kv("화염 / 냉기 / 번개 / 독 저항", "%d%% / %d%% / %d%% / %d%%" % [st.res.f, st.res.c, st.res.l, st.res.get("p", 0)], 14))
 	R.add_child(kv("마법 아이템 발견", "%d%%" % st.mf, 14)); R.add_child(kv("생명력 흡수", "%d%%" % st.leech, 14)); R.add_child(kv("이동 속도", "+%d%%" % st.fr, 14))
 	R.add_child(cdim("시험용 도구"))
 	var fl := HFlowContainer.new(); fl.alignment = FlowContainer.ALIGNMENT_CENTER; R.add_child(fl)
-	fl.add_child(btn("레벨 +1", func(): G.gain_exp(D.EXP[P.lvl+1] - P.exp); render(), false, 30))
+	fl.add_child(btn("레벨 +1", func(): G.gain_exp(DB.exp_for(P.lvl+1, P.get("cls", "bar")) - P.exp); render(), false, 30))
 	fl.add_child(btn("금화 +1000", func(): P.gold += 1000; render(), false, 30))
 	fl.add_child(btn("희귀 아이템", func():
 		var it := D.roll_item(maxi(P.lvl, D.mlvl(maxi(1, P.maxFloor))), P.st.mf, 2)
@@ -398,7 +396,8 @@ class SkillCell extends Button:
 		var lv: int = G.P.sk[idx]
 		draw_rect(r.grow(3), Color(0, 0, 0, .9))
 		draw_texture_rect(AS.ui("slot.png"), r.grow(3), false)
-		draw_texture_rect(AS.ui("sk_" + D.SK[idx].img + ".jpg"), r.grow(-3), false, Color.WHITE if lv else (Color(.55, .5, .45) if can else Color(.28, .26, .25)))
+		var tint: Color = D.SK[idx].tint
+		draw_texture_rect(AS.ui("sk_" + D.SK[idx].img + ".jpg"), r.grow(-3), false, tint if lv else (tint * Color(.55, .5, .45) if can else tint * Color(.28, .26, .25)))
 		draw_rect(r.grow(-1), Color("#8a6a3c") if lv else Color("#3a2e20"), false, 2.0)
 		if can: draw_rect(r.grow(2), Color(1, .75, .35, .55 + .25*sin(G.time*5)), false, 2.0)
 		if sel or has_focus(): draw_rect(r.grow(5), Color(1, .85, .45), false, 3.0)
@@ -445,12 +444,15 @@ func _page_skills(L: VBoxContainer, R: VBoxContainer) -> void:
 		tree.draw_rect(Rect2(Vector2.ZERO, Vector2(tw, th)), Color("#6a5434"), false, 2.0)
 		for i in D.SK.size():
 			var s: Dictionary = D.SK[i]
-			if s.tab != sel_tab or s.pre < 0: continue
-			var a: Vector2 = cellpos.call(s.pre) + Vector2(0, isz/2 + 3); var b: Vector2 = cellpos.call(i) - Vector2(0, isz/2 + 5)
-			var col := Color("#d8a860") if G.P.sk[s.pre] > 0 else Color("#6a5434")
-			tree.draw_line(a, b, Color(0, 0, 0, .8), 6.0); tree.draw_line(a, b, col, 3.0)
-			var dv := (b - a).normalized(); var nv := Vector2(-dv.y, dv.x)
-			tree.draw_colored_polygon(PackedVector2Array([b + dv*4, b - dv*9 + nv*7, b - dv*9 - nv*7]), col))
+			if s.tab != sel_tab: continue
+			for pi in s.pre:
+				var a: Vector2 = cellpos.call(pi); var b: Vector2 = cellpos.call(i)
+				var dv0 := (b - a).normalized()
+				a += dv0 * (isz/2 + 3); b -= dv0 * (isz/2 + 5)
+				var col := Color("#d8a860") if G.P.sk[pi] > 0 else Color("#6a5434")
+				tree.draw_line(a, b, Color(0, 0, 0, .8), 6.0); tree.draw_line(a, b, col, 3.0)
+				var dv := (b - a).normalized(); var nv := Vector2(-dv.y, dv.x)
+				tree.draw_colored_polygon(PackedVector2Array([b + dv*4, b - dv*9 + nv*7, b - dv*9 - nv*7]), col))
 	for i in D.SK.size():
 		if D.SK[i].tab != sel_tab: continue
 		var sc := SkillCell.new(); sc.idx = i; sc.sel = i == sel_skill
@@ -462,17 +464,46 @@ func _page_skills(L: VBoxContainer, R: VBoxContainer) -> void:
 	L.add_child(tree)
 	# --- right: details of the selected skill ---
 	var i := sel_skill; var s: Dictionary = D.SK[i]; var lv: int = P.sk[i]; var ok := G.can_learn(i)
-	var big := SkillCell.new(); big.idx = i; big.focus_mode = Control.FOCUS_NONE; big.custom_minimum_size = Vector2(72, 72)
-	big.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; R.add_child(big)
-	R.add_child(head(s.n))
-	R.add_child(ctext(("레벨 %d" % lv + ((" (+%d)" % P.st.allskill) if P.st.allskill else "")) if lv else "미습득", 15, Color("#9ab0ff")))
-	R.add_child(ctext(D.SK_TABS[s.tab] + (" · 패시브" if s.get("passive") else " · 마나 %d" % s.mana), 13, Color("#a89878")))
-	if lv: R.add_child(ctext("현재: " + sk_desc(i, G.sk_lv(i)), 15))
-	R.add_child(ctext(("다음 레벨: " + sk_desc(i, (G.sk_lv(i) if lv else 0) + 1)) if lv < 20 else "최대 레벨", 15, Color("#8d96ff")))
-	R.add_child(cdim("요구 레벨 %d%s" % [s.req, (" · 선행 기술: " + D.SK[s.pre].n) if s.pre >= 0 else ""]))
+	var big := SkillCell.new(); big.idx = i; big.focus_mode = Control.FOCUS_NONE; big.custom_minimum_size = Vector2(54, 54)
+	var hrow := hbox(); hrow.alignment = BoxContainer.ALIGNMENT_CENTER; R.add_child(hrow)
+	hrow.add_child(big)
+	var nv := vbox(); hrow.add_child(nv)
+	nv.add_child(lab(s.n, 19, Color("#f0c27a")))
+	var el := G.sk_lv(i)
+	nv.add_child(lab(("레벨 %d" % lv + ((" (+%d)" % (el - lv)) if el > lv else "")) if lv else "미습득", 15, Color("#9ab0ff")))
+	var info := ScrollContainer.new(); info.size_flags_vertical = Control.SIZE_EXPAND_FILL; info.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	info.custom_minimum_size.y = maxf(120, paneR.size.y - 300)
+	var iv := vbox(); iv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; info.add_child(iv); R.add_child(info)
+	if lv: iv.add_child(ctext("현재 레벨\n" + sk_desc(i, el), 14))
+	iv.add_child(ctext(("다음 레벨\n" + sk_desc(i, (el if lv else 0) + 1)) if lv < 20 else "최대 레벨", 14, Color("#8d96ff")))
+	var syn: String = G.sks.synergy_text(i)
+	if syn != "": iv.add_child(cdim(syn))
+	var pre_n := ", ".join(s.pre.map(func(pi): return D.SK[pi].n))
+	iv.add_child(cdim("요구 레벨 %d%s" % [s.req, (" · 선행: " + pre_n) if pre_n != "" else ""]))
 	if not ok[0]: R.add_child(ctext(ok[1], 14, Color("#e2554a")))
-	var lb := btn("배우기  (기술 점수 1)", func(): P.sk[i] += 1; P.kp -= 1; G.recalc(); Sfx.play("equip"); render(), true, 46)
-	lb.fsize = 17; lb.disabled = not (P.kp > 0 and ok[0]); R.add_child(lb)
+	var learn := func():
+		P.sk[i] += 1; P.kp -= 1; G.recalc(); Sfx.play("equip")
+		if P.slots.count(i) == 0 and not s.passive and P.sk[i] == 1:
+			var fr: int = P.slots.find(-1)
+			if fr >= 0: P.slots[fr] = i
+		render()
+	var lb := btn("배우기  (기술 점수 1)", learn, true, 44)
+	lb.fsize = 16; lb.disabled = not (P.kp > 0 and ok[0]); R.add_child(lb)
+	if not s.passive:
+		var hb := hbox(); hb.alignment = BoxContainer.ALIGNMENT_CENTER; R.add_child(hb)
+		hb.add_child(lab("버튼", 13, Color("#a89878")))
+		for k in 4:
+			var kk := k
+			var on: bool = P.slots[k] == i
+			var assign := func():
+				if P.slots[kk] == i: P.slots[kk] = -1
+				else:
+					for j in 4:
+						if P.slots[j] == i: P.slots[j] = -1
+					P.slots[kk] = i
+				Sfx.play("pick"); render()
+			var sb := btn(str(k + 1), assign, on, 34, 48)
+			sb.pad = 20; sb.disabled = lv == 0; hb.add_child(sb)
 
 func _first_in_tab(t: int) -> int:
 	for i in D.SK.size():

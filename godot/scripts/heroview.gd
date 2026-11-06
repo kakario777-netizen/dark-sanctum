@@ -47,9 +47,13 @@ func _draw() -> void:
 	var lift := 0.0
 	if pl.leap != null: lift = sin(pl.leap.t / pl.leap.dur * PI) * 30
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 14, Color(0,0,0,.45)); draw_set_transform(Vector2.ZERO)
-	if pl.buff:
+	if not pl.get("buffs", {}).is_empty():
 		draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5))
-		draw_arc(Vector2.ZERO, 22, 0, TAU, 40, Color(1, .72, .4, .35 + .15*sin(G.time*6)), 2.0)
+		var bi := 0
+		for k in pl.buffs:
+			var c: Color = {"shout": Color(1, .72, .4), "bo": Color(1, .85, .3), "bc": Color(.6, .8, 1), "frenzy": Color(1, .4, .4), "berserk": Color(.8, .4, 1), "conc": Color(.9, .9, .9)}.get(k, Color.WHITE)
+			c.a = .35 + .15*sin(G.time*6 + bi)
+			draw_arc(Vector2.ZERO, 22 + bi * 3, 0, TAU, 40, c, 2.0); bi += 1
 		draw_set_transform(Vector2.ZERO)
 	var dir := D.dir_of(pl.fx, pl.fy)
 	if pl.spin > 0: dir = (dir + int(floor((1 - pl.spin/.38) * 16))) % 8

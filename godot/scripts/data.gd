@@ -110,17 +110,8 @@ const UMODS := ["빠름","강력함","돌 피부","화염 강화"]
 const UN1 := ["검은","굶주린","뼈갈이","핏물","썩은 손","외눈"]
 const UN2 := ["그륵","모라","악샤","바르그","텐","쿨돔"]
 
-const SK := [
-	{"n":"일격","s":"일격","req":1,"pre":-1,"mana":2,"img":"bash","tab":0,"row":0,"col":1},
-	{"n":"전투 함성","s":"함성","req":1,"pre":-1,"mana":6,"img":"shout","tab":2,"row":0,"col":1},
-	{"n":"회전 베기","s":"회전","req":6,"pre":0,"mana":7,"img":"whirl","tab":0,"row":1,"col":1},
-	{"n":"도약 강타","s":"도약","req":12,"pre":2,"mana":9,"img":"leap","tab":0,"row":2,"col":1},
-	{"n":"무기 숙련","s":"숙련","req":1,"pre":-1,"mana":0,"img":"mastery","tab":1,"row":0,"col":0,"passive":1},
-	{"n":"강철 피부","s":"피부","req":12,"pre":-1,"mana":0,"img":"iron","tab":1,"row":2,"col":2,"passive":1},
-	{"n":"신속","s":"신속","req":18,"pre":-1,"mana":0,"img":"haste","tab":1,"row":3,"col":1,"passive":1},
-	{"n":"천연 저항","s":"저항","req":24,"pre":5,"mana":0,"img":"resist","tab":1,"row":4,"col":2,"passive":1},
-]
-const SK_TABS := ["전투 기술", "전투 숙련", "함성"]
+var SK: Array = []          # 직업 스킬 (G.sks.build 가 DB에서 채움)
+var SK_TABS: Array = ["전투 기술", "전투 숙련", "함성"]
 const SK_ROWS := [1, 6, 12, 18, 24, 30]
 const THEMES := {
 	"town": {"dark":.38,"light":13.0},
