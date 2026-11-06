@@ -213,8 +213,6 @@ func _auto_tc(n: String) -> Array:
 				if not r.get("spawnable", 0) or not r.has("rarity"): continue
 				var il := int(r.get("level", 0))
 				if il > lv or il <= lv - 3: continue
-				var it := row("itemtypes", "Code", r.get("type", ""))
-				if not it.get("TreasureClass", 0): continue
 				if not is_type(c, cat): continue
 				out.append([c, int(r.rarity)])
 	_ix["A|" + n] = out

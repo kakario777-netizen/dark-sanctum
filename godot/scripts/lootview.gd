@@ -9,13 +9,18 @@ func _ready() -> void:
 	position.y -= 6   # sort just behind actors standing on the same spot
 
 func _process(_dt: float) -> void:
-	if l.kind == "item" and (l.it.r >= 2 or l.it.b == "rune"): queue_redraw()
+	if l.kind == "item" and (l.it.r >= 2 or D.is_rune(l.it)): queue_redraw()
 
 func _key() -> String:
 	if l.kind == "gold": return "coins100" if l.amt > 60 else ("coins25" if l.amt > 15 else "coins5")
 	if l.kind == "hp": return "hp_potion"
 	if l.kind == "mp": return "mp_potion"
+	if l.kind == "scroll": return "scroll"
 	var b: Dictionary = D.BASES[l.it.b]
+	if l.it.has("d2"):
+		return {"dagger":"dagger","sword":"shortsword","axe":"hand_axe","hammer":"war_hammer","spear":"longsword","pole":"greatsword","staff":"greatsword",
+			"armor":"leather_armor","helm":"clothes","shield":"shield","gloves":"pouch","boots":"boots","belt":"belt","ring":"ring","amulet":"gem",
+			"rune":"scroll","gem":"gem","jewel":"gem","charm":"pouch"}.get(b.cat, "pouch")
 	var k: String = LOOT_MAP.get(b.cat, "pouch")
 	if b.cat == "armor": k = "clothes" if l.it.b == "quilt" else ("steel_armor" if (l.it.b == "chain" or l.it.b == "plate") else "leather_armor")
 	if l.it.b == "broad": k = "longsword"
@@ -26,7 +31,7 @@ func _draw() -> void:
 	var L: Dictionary = AS.A.loot
 	var f = L.l.get(_key())
 	var o := Vector2(0, 6)
-	if l.kind == "item" and (l.it.r >= 2 or l.it.b == "rune"):
+	if l.kind == "item" and (l.it.r >= 2 or D.is_rune(l.it)):
 		var c: Color = G.loot_col(l); c.a = .2
 		draw_set_transform(o, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 16 + sin(G.time*4)*3, c); draw_set_transform(Vector2.ZERO)
 	if f == null:

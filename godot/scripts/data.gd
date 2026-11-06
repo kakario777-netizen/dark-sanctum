@@ -24,7 +24,7 @@ func iso(x: float, y: float) -> Vector2: return Vector2((x - y) * IW, (x + y) * 
 func dir_of(fx: float, fy: float) -> int:
 	return int(posmod(roundi(atan2(fy, fx) / (PI / 4.0)) + 5, 8))
 
-const BASES := {
+var BASES := {
 	"dagger": {"n":"단검","cat":"dagger","slot":"weapon","w":1,"h":2,"min":2,"max":5,"spd":.42,"q":1,"str":0},
 	"sword": {"n":"짧은 칼","cat":"sword","slot":"weapon","w":1,"h":3,"min":2,"max":7,"spd":.5,"q":1,"str":0},
 	"axe": {"n":"손도끼","cat":"axe","slot":"weapon","w":1,"h":3,"min":3,"max":6,"spd":.5,"q":1,"str":0},
@@ -154,10 +154,15 @@ func area_label(f: int) -> String:
 # ---------- items ----------
 var UID := 1
 func mk_rune(i: int) -> Dictionary:
+	if i >= 0: return rune_d2(i)
 	UID += 1
 	return {"id":UID,"b":"rune","r":0,"il":RUNES[i].lv,"m":{},"n":RUNES[i].n+" 룬","rn":i,"req":RUNES[i].lv}
 
 func mk_item(bk: String, rar: int, il: int, u = null) -> Dictionary:
+	if OLD2D2.has(bk) and u == null:
+		if rar == 0: return d2_item(OLD2D2[bk], il)
+		var qm: Dictionary = [{}, {"Magic": 1024}, {"Rare": 1024}, {"Unique": 1024}][clampi(rar, 0, 3)]
+		return from_d2(DB.make_item(OLD2D2[bk], il, 0, qm, 1))
 	var b: Dictionary = BASES[bk]
 	UID += 1
 	var it := {"id":UID,"b":bk,"r":rar,"il":il,"m":{},"n":""}
@@ -196,6 +201,9 @@ func mk_item(bk: String, rar: int, il: int, u = null) -> Dictionary:
 	return it
 
 func roll_item(L: int, mf: float, minR := 0) -> Dictionary:
+	return roll_d2(L, mf, minR)
+
+func roll_item_old(L: int, mf: float, minR := 0) -> Dictionary:
 	var el: Array = BASES.keys().filter(func(k): return BASES[k].q <= L)
 	var w: Array = el.map(func(k): return 1 + (2 if L - BASES[k].q < 6 else 0))
 	var tot := 0.0
@@ -221,8 +229,153 @@ func roll_item(L: int, mf: float, minR := 0) -> Dictionary:
 
 func dmg_of(it: Dictionary) -> Array:
 	var b: Dictionary = BASES[it.b]; var e = 1.0 + it.m.get("ed", 0) / 100.0
+	if it.has("d2"):
+		var eth := 1.5 if it.d2.get("eth", false) else 1.0
+		var mn = int(floor(b.min * e * eth)) + it.m.get("mind", 0); var mx = int(floor(b.max * e * eth)) + it.m.get("maxd", 0)
+		return [mn, maxi(mn, mx)]
 	return [int(floor(b.min * e)), int(floor((b.max + it.m.get("maxd", 0)) * e))]
-func def_of(it: Dictionary) -> int: return roundi(it.def * (1.0 + it.m.get("edef", 0) / 100.0))
+func def_of(it: Dictionary) -> int: return roundi(it.get("def", 0) * (1.0 + it.m.get("edef", 0) / 100.0)) + it.m.get("adef", 0)
 func rcls(it: Dictionary) -> int: return 3 if it.has("rw") else it.r
 func hit_chance(ar: float, df: float, al: float, dl: float) -> float:
 	return clampf(2*ar/(ar+df)*al/(al+dl), .05, .95)
+
+# ============================================================ 디아2 아이템 ↔ 게임 아이템 (3단계)
+## 게임 안 아이템은 예전 모양({id,b,r,il,m,n,req,def,sk,so})을 유지하고, 디아2 원본은 it.d2 에 그대로 둔다.
+## b = "d2:<코드>" (BASES 에 디아2 베이스를 동적으로 등록)
+const OLD2D2 := {"dagger":"dgr","sword":"ssd","axe":"hax","broad":"bsd","hammer":"whm","great":"2hs","quilt":"qui","leather":"lea","chain":"chn",
+	"plate":"plt","hood":"cap","helm":"hlm","horn":"fhl","buckler":"buc","round":"sml","tower":"tow","lgloves":"lgl","cgloves":"mgl","lboots":"lbt",
+	"cboots":"mbt","sash":"lbl","hbelt":"tbl","ring":"rin","amulet":"amu"}
+const D2_SLOT := {"tors":"armor","helm":"helm","circ":"helm","pelt":"helm","phlm":"helm","shie":"shield","ashd":"shield","head":"shield",
+	"glov":"gloves","boot":"boots","belt":"belt","ring":"ring","amul":"amulet"}
+
+func is_d2(it: Dictionary) -> bool: return it.has("d2")
+func is_rune(it: Dictionary) -> bool: return it.b == "rune" or (it.has("d2") and DB.is_type(it.d2.code, "rune"))
+func is_socketable(it: Dictionary) -> bool:
+	return it.has("d2") and (DB.is_type(it.d2.code, "rune") or DB.is_type(it.d2.code, "gem") or DB.is_type(it.d2.code, "jewl"))
+
+func _d2_cat(code: String) -> String:
+	var ty := DB.types_of(code)
+	for k in [["rune", "rune"], ["gem", "gem"], ["jewl", "jewel"], ["char", "charm"], ["ring", "ring"], ["amul", "amulet"], ["knif", "dagger"], ["swor", "sword"],
+			["axe", "axe"], ["blun", "hammer"], ["spea", "spear"], ["pole", "pole"], ["bow", "bow"], ["xbow", "bow"], ["staf", "staff"], ["wand", "wand"],
+			["thro", "throw"], ["h2h", "claw"], ["orb", "orb"], ["tors", "armor"], ["shld", "shield"], ["helm", "helm"], ["circ", "helm"], ["pelt", "helm"],
+			["phlm", "helm"], ["glov", "gloves"], ["boot", "boots"], ["belt", "belt"]]:
+		if ty.has(k[0]): return k[1]
+	return "misc"
+
+## 디아2 베이스 등록 → BASES 키
+func d2key(code: String) -> String:
+	var k := "d2:" + code
+	if BASES.has(k): return k
+	var r := DB.base(code)
+	var kind := DB.base_kind(code)
+	var b := {"n": DB.base_name(code), "cat": _d2_cat(code), "w": int(r.get("invwidth", 1)), "h": int(r.get("invheight", 1)),
+		"q": int(r.get("level", 1)), "str": int(r.get("reqstr", 0)), "dex": int(r.get("reqdex", 0)), "code": code}
+	if kind == "w":
+		b.slot = "weapon"
+		var two := int(r.get("2handed", 0)) == 1 and not r.has("1or2handed")
+		if two: b.two = 1
+		b.min = int(r.get("2handmindam", r.get("mindam", 1)) if two else r.get("mindam", r.get("2handmindam", 1)))
+		b.max = int(r.get("2handmaxdam", r.get("maxdam", 2)) if two else r.get("maxdam", r.get("2handmaxdam", 2)))
+		# 공격 간격(근사): 디아2 바바리안 한손 휘두르기 약 0.64초, 무기 속도(WSM) 1당 약 1.5%
+		b.spd = snappedf(.64 * (100 + float(r.get("speed", 0)) * 1.5) / 100.0 * (1.12 if two else 1.0), .01)
+	elif kind == "a":
+		for t in DB.types_of(code):
+			if D2_SLOT.has(t): b.slot = D2_SLOT[t]; break
+		b.def = [int(r.get("minac", 0)), int(r.get("maxac", 0))]
+		if r.has("block") and int(r.block) > 0: b.blk = int(r.block)
+	else:
+		var ty := DB.types_of(code)
+		if ty.has("ring"): b.slot = "ring"; b.jew = 1
+		elif ty.has("amul"): b.slot = "amulet"; b.jew = 1
+	BASES[k] = b
+	return k
+
+const RCOL := {"low": 0, "normal": 0, "superior": 0, "magic": 1, "rare": 2, "unique": 3, "set": 4}
+
+## 디아2 아이템 → 게임 아이템
+func from_d2(d: Dictionary) -> Dictionary:
+	UID += 1
+	var it := {"id": UID, "b": d2key(d.code), "d2": d, "il": int(d.ilvl), "m": {}, "n": "", "req": 1}
+	if d.has("def"): it.def = int(d.def)
+	var ns := 0
+	for st in d.props:
+		if st.s == "item_numsockets": ns = int(st.v)
+	if ns > 0 or int(d.get("sock", 0)) > 0:
+		it.sk = mini(maxi(ns, int(d.get("sock", 0))), BASES[it.b].w * BASES[it.b].h); it.so = []
+	refresh_d2(it)
+	return it
+
+## 이름·색·요구 레벨·능력치(감정된 경우만, 디아2처럼 미확인 아이템은 효과 없음) 다시 계산
+func refresh_d2(it: Dictionary) -> void:
+	var d: Dictionary = it.d2
+	it.r = RCOL.get(d.q, 0)
+	it.n = DB.item_name(d) if d.id or d.q in ["low", "normal", "superior"] else DB.base_name(d.code)
+	if it.has("rw"): it.n = DB.nm("runeword", it.rw, it.rw)
+	it.req = DB.req_level(d)
+	var m := {}
+	if d.id:
+		var props: Array = d.props.duplicate()
+		for x in it.get("sockprops", []): props.append(x)
+		m = d2_mods(props)
+	it.m = m
+
+## 디아2 능력치 → 게임 능력치 키 (recalc 가 쓰는 것)
+const STATMAP := {"strength":"str","dexterity":"dex","vitality":"vit","energy":"ene","maxhp":"life","maxmana":"mana","tohit":"ar",
+	"item_fasterattackrate":"ias","fireresist":"fres","coldresist":"cres","lightresist":"lres","poisonresist":"pres","item_magicbonus":"mf",
+	"lifedrainmindam":"leech","hpregen":"regen","item_fastermovevelocity":"fr","toblock":"blk","item_allskills":"allskill",
+	"item_maxdamage_percent":"ed","maxdamage":"maxd","mindamage":"mind","item_armor_percent":"edef","armorclass":"adef","item_tohit_percent":"arp",
+	"firemaxdam":"fdmg","manadrainmindam":"mleech","item_goldbonus":"gf","item_crushingblow":"cb","item_openwounds":"ow","item_deadlystrike":"ds",
+	"normal_damage_reduction":"dr","magic_damage_reduction":"mdr","item_fastergethitrate":"fhr","item_fasterblockrate":"fbr","item_addclassskills":"clsk"}
+func d2_mods(props: Array) -> Dictionary:
+	var m := {}
+	for st in props:
+		var k: String = STATMAP.get(st.s, "")
+		if k == "": continue
+		var v := int(st.v)
+		if st.get("perlvl", false): v = int(v * G.P.get("lvl", 1) / 8)
+		m[k] = m.get(k, 0) + v
+	# 모든 저항이 따로 들어오므로 allres 는 쓰지 않음
+	return m
+
+## 디아2 소켓 아이템(룬·보석·주얼)의 효과: gems.txt (무기 / 투구·갑옷 / 방패)
+func sock_props(sock: Dictionary, host: Dictionary) -> Array:
+	var cat: String = BASES[host.b].get("slot", "")
+	var g := DB.row("gems", "code", sock.d2.code)
+	var pre := "weapon" if cat == "weapon" else ("shield" if cat == "shield" else "helm")
+	var out := []
+	if g.is_empty():   # 주얼: 자기 능력치 그대로
+		return sock.d2.props.duplicate()
+	for i in range(1, 4):
+		var c = g.get(pre + "Mod%dCode" % i)
+		if c == null: continue
+		out.append_array(DB.roll_prop(str(c), g.get(pre + "Mod%dParam" % i), g.get(pre + "Mod%dMin" % i), g.get(pre + "Mod%dMax" % i)))
+	return out
+
+## 예전 키(시작 장비 등)도 디아2 아이템으로
+func d2_item(code: String, ilvl: int, q := "normal") -> Dictionary:
+	var d := DB.make_item(code, ilvl, 0, {}, 1)
+	if q == "normal" and d.q != "normal" and DB.base_kind(code) != "m":
+		d = {"code": code, "ilvl": ilvl, "q": "normal", "props": [], "id": true, "sock": 0, "eth": false}
+		var b := DB.base(code)
+		if b.has("minac"): d.def = int(b.get("minac", 0))
+		if b.has("durability"): d.dur = [int(b.durability), int(b.durability)]
+	return from_d2(d)
+
+## 레벨 L 근처의 장비 하나 (상자·상점·시험용): 디아2 자동 TC(weapN/armoN) + 품질 판정
+func roll_d2(L: int, mf: float, minR := 0) -> Dictionary:
+	var band := clampi(int(ceil(L / 3.0)) * 3, 3, 87)
+	var pool := ["weap%d" % band, "armo%d" % band]
+	var code := ""
+	for k in 6:
+		var dr := DB.roll_tc(pool[randi() % 2], L)
+		if dr.size() and dr[0].has("code"): code = dr[0].code; break
+	if code == "": code = "hax"
+	var qm := {}
+	if minR >= 3: qm = {"Unique": 1024}
+	elif minR == 2: qm = {"Rare": 1024}
+	elif minR == 1: qm = {"Magic": 1024}
+	var d := DB.make_item(code, L, int(mf), qm, G.P.get("lvl", 1))
+	return from_d2(d)
+
+func rune_d2(i: int) -> Dictionary:
+	return from_d2(DB.make_item("r%02d" % (i + 1), 1))

@@ -15,6 +15,34 @@ func _init() -> void:
 
 static func icon_idx(item: Dictionary) -> int:
 	var b: String = item.b
+	if item.has("d2"):
+		var B: Dictionary = D.BASES[b]; var c: String = item.d2.code; var tq: int = int(B.get("q", 1))
+		match B.cat:
+			"rune": return 72 + (int(c.substr(1)) - 1) % 8
+			"ring": return [198,199,206,207,204,205][item.id % 6]
+			"amulet": return [212,213,214,215][item.id % 4]
+			"dagger": return 96
+			"sword": return 99 if B.has("two") else (97 if tq < 10 else 100)
+			"axe", "throw": return 117
+			"hammer", "staff", "wand", "orb": return 103
+			"spear", "pole": return 99
+			"armor": return 129 if tq <= 2 else (145 if tq <= 8 else (153 if tq <= 20 else 161))
+			"helm": return 136 if tq <= 5 else (152 if tq <= 20 else 160)
+			"shield": return 120 if tq <= 5 else (121 if tq <= 15 else 123)
+			"gloves": return 146 if tq <= 7 else 154
+			"boots": return 148 if tq <= 7 else 156
+			"belt": return 208
+			"bow": return 115 if DB.is_type(c, "xbow") else 112 + clampi(tq / 8, 0, 2)
+			"staff": return 104
+			"wand": return 105
+			"orb": return 107
+			"claw": return 96
+			"gem":
+				var g: String = c.substr(2, 1) if c.length() == 3 else ""
+				return {"b": 68, "s": 68, "g": 69, "e": 69, "r": 70, "w": 71, "y": 71, "v": 70, "k": 71}.get(g, 70)
+			"jewel": return 205
+			"charm": return 224
+		return 0
 	if b == "rune": return 72 + item.rn % 8
 	if b == "ring": return [198,199,206,207,204,205][item.id % 6]
 	if b == "amulet": return [212,213,214,215][item.id % 4]
@@ -22,8 +50,9 @@ static func icon_idx(item: Dictionary) -> int:
 		"buckler":120,"round":121,"tower":123,"lgloves":146,"cgloves":154,"lboots":148,"cboots":156,"sash":208,"hbelt":208}.get(b, 0)
 
 static func rcol(item: Dictionary) -> Color:
-	if item.b == "rune": return Color("#ffa64a")
-	return [Color("#e6dfd2"), Color("#8d96ff"), Color("#f0d95c"), Color("#cfa765")][D.rcls(item)]
+	if D.is_rune(item): return Color("#ffa64a")
+	if item.has("d2") and item.has("sk") and item.r == 0 and not item.has("rw"): return Color("#9a9a9a")
+	return [Color("#e6dfd2"), Color("#6f86ff"), Color("#f2e34c"), Color("#c7b377"), Color("#3ce03c")][D.rcls(item)]
 
 static func draw_icon(ci: CanvasItem, item: Dictionary, r: Rect2) -> void:
 	var tex := AS.tex("img/icons.png")
@@ -45,15 +74,17 @@ func _draw() -> void:
 	else:
 		var rc := rcol(it)
 		var bg := Color(0, 0, 0, .55)
-		if it.b == "rune" or it.r > 0: bg = Color(rc.r*.25, rc.g*.25, rc.b*.25, .7)
+		if D.is_rune(it) or it.r > 0: bg = Color(rc.r*.25, rc.g*.25, rc.b*.25, .7)
 		if bad: bg = Color(.45, .05, .05, .55)
+		if it.has("d2") and not it.d2.id and it.d2.q in ["magic", "rare", "set", "unique"]: bg = Color(.08, .08, .12, .7)
 		draw_rect(r.grow(-1), bg)
 		draw_icon(self, it, r.grow(-3))
+		if it.has("d2") and D.BASES[it.b].has("slot") and not G.can_equip(it): draw_rect(r.grow(-1), Color(.55, 0, 0, .3))
 		if it.has("sk"):
 			for k in it.sk:
 				var p := Vector2(size.x - 7, 7 + k * 9)
 				draw_circle(p, 3.5, Color(0, 0, 0, .8)); draw_arc(p, 3.5, 0, TAU, 12, Color(.7, .7, .7), 1.0)
 				if k < it.so.size(): draw_circle(p, 2.5, Color("#ffa64a"))
-		draw_rect(r.grow(-1), Color(rc.r, rc.g, rc.b, .45 if it.r > 0 or it.b == "rune" else .18), false, 1.0)
+		draw_rect(r.grow(-1), Color(rc.r, rc.g, rc.b, .45 if it.r > 0 or D.is_rune(it) else .18), false, 1.0)
 	if selected: draw_rect(r.grow(-2), Color(1, .7, .3), false, 3.0)
 	if has_focus(): draw_rect(r.grow(-1), Color(1, .85, .45), false, 2.0)

@@ -200,6 +200,8 @@ func load_game() -> bool:
 	return true
 
 func _fix_item(it: Dictionary) -> void:
+	if it.has("d2"):
+		D.d2key(str(it.d2.code)); it.d2.ilvl = int(it.d2.ilvl)
 	for k in ["id","r","il","req","def","sk","rn","gx","gy"]:
 		if it.has(k): it[k] = int(it[k])
 	if it.has("so"): it.so = it.so.map(func(v): return int(v))
@@ -223,7 +225,7 @@ func recalc() -> void:
 	var st := {}
 	st.allskill = m.get("allskill", 0) + (1 if has_buff("bc") else 0)
 	P.st = st   # 스킬 레벨 계산에 allskill 이 먼저 필요
-	st.str = P.base.str + m.get("str", 0); st.dex = P.base.dex + m.get("dex", 0); st.vit = P.base.vit + m.get("vit", 0); st.ene = P.base.ene
+	st.str = P.base.str + m.get("str", 0); st.dex = P.base.dex + m.get("dex", 0); st.vit = P.base.vit + m.get("vit", 0); st.ene = P.base.ene + m.get("ene", 0)
 	var wcat: String = D.BASES[P.eq.weapon.b].cat if P.eq.has("weapon") else ""
 	var pas: Dictionary = sks.passives(wcat)
 	st.pas = pas
@@ -243,7 +245,7 @@ func recalc() -> void:
 	st.fmax = m.get("fdmg", 0); st.fmin = int(ceil(st.fmax / 2.0))
 	st.crit = pas.crit
 	# 명중률: 민첩×5 − 35 + 직업 보정, 숙련 %
-	st.ar = maxi(1, int((st.dex * 5 - 35 + int(cr.get("ToHitFactor", 0)) + m.get("ar", 0)) * (1 + pas.th / 100.0)))
+	st.ar = maxi(1, int((st.dex * 5 - 35 + int(cr.get("ToHitFactor", 0)) + m.get("ar", 0)) * (1 + (pas.th + m.get("arp", 0)) / 100.0)))
 	var fz: Dictionary = pl.get("buffs", {}).get("frenzy", {})
 	st.ias = m.get("ias", 0) + int(fz.get("ias", 0))
 	st.aspd = spd * (1 - minf(.45, float(st.ias)/(st.ias+120)*1.3))
@@ -256,11 +258,11 @@ func recalc() -> void:
 	# 저항: 아이템 + 천연 저항 − 난이도 페널티
 	var pen := int(DB.tab("difficultylevels")[clampi(int(P.get("diff", 0)), 0, 2)].get("ResistPenalty", 0))
 	var ar: int = m.get("allres", 0) + int(pas.res)
-	st.res = {"f":mini(75, m.get("fres", 0)+ar+pen),"c":mini(75, m.get("cres", 0)+ar+pen),"l":mini(75, m.get("lres", 0)+ar+pen),"p":mini(75, ar+pen)}
+	st.res = {"f":mini(75, m.get("fres", 0)+ar+pen),"c":mini(75, m.get("cres", 0)+ar+pen),"l":mini(75, m.get("lres", 0)+ar+pen),"p":mini(75, m.get("pres", 0)+ar+pen)}
 	# 이동 속도: 아이템(체감) + 스킬
 	var fr: float = m.get("fr", 0)
 	st.fr = int(150 * fr / (150 + fr) + pas.vel + float(fz.get("vel", 0))) if fr + pas.vel + float(fz.get("vel", 0)) != 0 else 0
-	st.mf = m.get("mf", 0); st.leech = m.get("leech", 0); st.regen = m.get("regen", 0)
+	st.mf = m.get("mf", 0); st.leech = m.get("leech", 0); st.regen = m.get("regen", 0); st.dr = m.get("dr", 0); st.cb = m.get("cb", 0); st.ds = m.get("ds", 0)
 	P.st = st
 	P.life = minf(P.life, st.maxLife); P.mana = minf(P.mana, st.maxMana); P.sta = minf(float(P.get("sta", st.maxSta)), st.maxSta)
 
@@ -648,6 +650,15 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 	return true
 
 func _d(a: Dictionary, b: Dictionary) -> float: return Vector2(a.x-b.x, a.y-b.y).length()
+## 디아2 드랍 하나를 땅에 떨굼: 금화 / 물약(벨트) / 주문서 / 장비·룬·보석
+func drop_d2(x: float, y: float, d: Dictionary) -> void:
+	if d.code == "gld": drop(x, y, {"kind":"gold","amt":int(d.gold)}); return
+	var c: String = d.code
+	if c.begins_with("hp") or c in ["rvs", "rvl"]: drop(x, y, {"kind":"hp"}); return
+	if c.begins_with("mp"): drop(x, y, {"kind":"mp"}); return
+	if c in ["tsc", "isc"]: drop(x, y, {"kind":"scroll","sc":c}); return
+	if c in ["key", "aqv", "cqv", "yps", "wms", "vps", "tbk", "ibk"]: return     # 아직 쓰지 않는 소모품
+	drop(x, y, {"kind":"item","it":D.from_d2(d)})
 func drop(x: float, y: float, l: Dictionary) -> void:
 	for k in 10:
 		var a := randf()*TAU; var r := D.R(.2, 1)
@@ -668,15 +679,11 @@ func kill_xp(m: Dictionary) -> int:
 func kill(m: Dictionary) -> void:
 	m.dead = true; m.deadT = 0.0
 	gain_exp(kill_xp(m))
-	var rolls: Array = [[.2,0],[.6,0],[.85,1],[1.0,2]][m.rank]; var n: int = [1,2,3,6][m.rank]
-	for i in n:
-		if randf() < rolls[0]: drop(m.x, m.y, {"kind":"item","it":D.roll_item(m.lvl, P.st.mf, rolls[1] if i < 2 else 0)})
-	if randf() < .32 + m.rank*.3: drop(m.x, m.y, {"kind":"gold","amt":D.RI(1, 5*m.lvl+6) * (3 if m.rank else 1)})
-	if randf() < .11 + m.rank*.2: drop(m.x, m.y, {"kind":"hp" if randf() < .6 else "mp"})
-	for i in (2 if m.rank == 3 else 1):
-		if randf() < [.035,.12,.25,1.0][m.rank]:
-			var mx := mini(D.RUNES.size()-1, m.lvl/2)
-			drop(m.x, m.y, {"kind":"item","it":D.mk_rune(mini(mx, int(floor((mx+1)*pow(randf(), 2)))))})
+	# 디아2 트레저 클래스 그대로 (몬스터 TC → 품질 → 옵션)
+	if m.has("id"):
+		var diff := clampi(int(P.get("diff", 0)), 0, 2)
+		for d in DB.kill_drops(m.id, diff, m.lvl, mini(m.rank, 2), int(P.st.mf), P.lvl):
+			drop_d2(m.x, m.y, d)
 	burst(m.x, m.y, Color("#ff8a3c") if m.rank == 3 else Color("#6b1a1c"), 40 if m.rank == 3 else 10, 5 if m.rank == 3 else 3)
 	if m.rank: spawn_fx("blast", m.x, m.y, {"sc":1.4 if m.rank == 3 else .8})
 	# 디아2 폴른: 동료가 죽으면 주변 폴른이 비명을 지르며 흩어짐
@@ -1035,6 +1042,10 @@ signal open_panel(k: String)
 func pick_up(l: Dictionary) -> void:
 	if l.kind == "gold":
 		P.gold += l.amt; float_txt(l.x, l.y-.4, "+" + str(l.amt) + " 금화", Color("#cfa765")); Sfx.play("gold")
+	elif l.kind == "scroll":
+		if not P.has("scr"): P.scr = {"tsc": 0, "isc": 0}
+		P.scr[l.sc] = int(P.scr.get(l.sc, 0)) + 1; Sfx.play("pick")
+		float_txt(l.x, l.y-.4, "감정 주문서" if l.sc == "isc" else "귀환 주문서", Color("#c8d4ff"))
 	elif l.kind == "hp" or l.kind == "mp":
 		var k := "h" if l.kind == "hp" else "m"
 		if P.pot[k] >= 20: toast("물약을 더 들 수 없습니다"); return
@@ -1042,7 +1053,7 @@ func pick_up(l: Dictionary) -> void:
 	else:
 		if not place(P.inv, INV.x, INV.y, l.it): toast("가방이 가득 찼습니다"); return
 		Sfx.play("pick")
-		if l.it.r >= 2 or l.it.b == "rune": toast(l.it.n + " 획득")
+		if l.it.r >= 2 or D.is_rune(l.it): toast(l.it.n + " 획득")
 	area.loot.erase(l)
 	if pl.goto != null and pl.goto.get("l") == l: pl.goto = null
 
@@ -1051,11 +1062,22 @@ func loot_name(l: Dictionary) -> String:
 		"gold": return str(l.amt) + " 금화"
 		"hp": return "체력 물약"
 		"mp": return "마나 물약"
+		"scroll": return "감정 주문서" if l.sc == "isc" else "귀환 주문서"
 	return l.it.n
+## 감정: 주문서 1장 (케인은 무료 — NPC 단계)
+func identify(it: Dictionary, free := false) -> bool:
+	if not it.has("d2") or it.d2.id: return false
+	if not free:
+		if int(P.get("scr", {}).get("isc", 0)) <= 0: toast("감정 주문서가 없습니다"); return false
+		P.scr.isc = int(P.scr.isc) - 1
+	it.d2.id = true; D.refresh_d2(it); recalc(); Sfx.play("pick")
+	return true
+
 func loot_col(l: Dictionary) -> Color:
 	if l.kind == "item":
-		if l.it.b == "rune": return Color("#ffa64a")
-		return [Color("#e6dfd2"), Color("#8d96ff"), Color("#f0d95c"), Color("#cfa765")][D.rcls(l.it)]
+		if D.is_rune(l.it): return Color("#ffa64a")
+		if l.it.has("sk") and l.it.r == 0: return Color("#9a9a9a")
+		return [Color("#e6dfd2"), Color("#6f86ff"), Color("#f2e34c"), Color("#c7b377"), Color("#3ce03c")][D.rcls(l.it)]
 	return Color("#cfa765") if l.kind == "gold" else (Color("#e2554a") if l.kind == "hp" else Color("#7f95ff"))
 
 # ================= update =================
@@ -1350,7 +1372,12 @@ func up_parts(dt: float) -> void:
 # ================= equipment rules (D2) =================
 func can_equip(it: Dictionary) -> bool:
 	var b: Dictionary = D.BASES[it.b]
-	return P.lvl >= it.req and P.st.str >= b.str
+	if it.has("d2") and not it.d2.id and it.d2.q in ["magic", "rare", "set", "unique"]: return P.lvl >= it.req and P.st.str >= b.str and P.st.dex >= b.get("dex", 0)
+	if b.has("code"):
+		for t in DB.types_of(b.code):
+			var ic := DB.row("itemtypes", "Code", t)
+			if ic.has("Class") and ic.Class != P.get("cls", "bar"): return false
+	return P.lvl >= it.req and P.st.str >= b.str and P.st.dex >= b.get("dex", 0)
 
 func equip(it: Dictionary) -> void:
 	var b: Dictionary = D.BASES[it.b]
@@ -1379,6 +1406,10 @@ func unequip(slot: String) -> void:
 	P.eq.erase(slot); recalc()
 
 func item_val(it: Dictionary) -> int:
+	if it.has("d2"):
+		var cost := int(DB.base(it.d2.code).get("cost", 10))
+		var mult: float = {"low": .5, "normal": 1.0, "superior": 1.5, "magic": 2.0, "rare": 3.0, "set": 4.0, "unique": 5.0}.get(it.d2.q, 1.0)
+		return maxi(1, int(cost * mult / 4.0))
 	if it.b == "rune": return roundi(15 * pow(it.rn + 1, 1.6))
 	var b: Dictionary = D.BASES[it.b]
 	return roundi((8 + it.il*3) * [1,3,6,12][it.r] + b.get("max", 0)*3 + it.get("def", 0)*2)
@@ -1389,7 +1420,44 @@ func _add_m(it: Dictionary, m: Dictionary, sg: int) -> void:
 		it.m[k] = it.m.get(k, 0) + sg * m[k]
 		if it.m[k] == 0: it.m.erase(k)
 
+## 디아2 소켓: 룬·보석·주얼 효과(gems.txt), 노말 아이템 + 룬 순서가 맞으면 룬워드(runes.txt)
+func insert_sock(sock: Dictionary, it: Dictionary) -> void:
+	P.inv.erase(sock)
+	if not it.has("sockprops"): it.sockprops = []
+	if not it.has("socks"): it.socks = []
+	it.socks.append(sock.d2.code)
+	it.so.append(it.socks.size() - 1)
+	it.sockprops.append_array(D.sock_props(sock, it))
+	if it.socks.size() == it.sk and it.d2.q in ["normal", "superior"]:
+		var rw := _find_runeword(it)
+		if not rw.is_empty():
+			it.rw = rw.Name
+			for i in range(1, 8):
+				if rw.has("T1Code%d" % i): it.sockprops.append_array(DB.roll_prop(str(rw["T1Code%d" % i]), rw.get("T1Param%d" % i), rw.get("T1Min%d" % i), rw.get("T1Max%d" % i)))
+			toast("룬워드 완성 · " + DB.nm("runeword", rw.Name, rw.Name)); Sfx.play("lvl")
+	D.refresh_d2(it)
+	var rq := 1
+	for c in it.socks: rq = maxi(rq, int(DB.base(c).get("levelreq", 1)))
+	it.req = maxi(it.req, rq)
+	Sfx.play("equip"); recalc()
+
+func _find_runeword(it: Dictionary) -> Dictionary:
+	var ty := DB.types_of(it.d2.code)
+	for rw in DB.tab("runes"):
+		if not rw.get("complete", 0): continue
+		var rs := []
+		for i in range(1, 7):
+			if rw.has("Rune%d" % i): rs.append(str(rw["Rune%d" % i]))
+		if rs != it.socks: continue
+		for i in range(1, 7):
+			if rw.has("itype%d" % i) and ty.has(rw["itype%d" % i]): return rw
+	return {}
+
 func insert_rune(rune: Dictionary, it: Dictionary) -> void:
+	if rune.has("d2") or it.has("d2"):
+		if rune.has("d2") and it.has("d2"): insert_sock(rune, it)
+		else: toast("이 장비에는 넣을 수 없습니다")
+		return
 	P.inv.erase(rune); it.so.append(rune.rn); _add_m(it, _rune_fx(rune.rn, it), 1); it.req = maxi(it.req, D.RUNES[rune.rn].lv)
 	if it.r == 0 and it.so.size() == it.sk:
 		var g: String = D.SG[D.BASES[it.b].slot]
@@ -1418,6 +1486,18 @@ const RWD := [
 ]
 
 func cube(sel: Array) -> void:
+	# 디아2 호라드릭 큐브 기본 조합: 같은 룬 3개 → 다음 룬 (엘~암), 같은 보석 3개 → 한 단계 위 보석
+	var d2s: Array = sel.filter(func(i): return i.has("d2"))
+	if d2s.size() == 3 and d2s.size() == sel.size() and d2s.all(func(i): return i.d2.code == d2s[0].d2.code):
+		var c: String = d2s[0].d2.code
+		var nxt := ""
+		if DB.is_type(c, "rune"):
+			var n := int(c.substr(1))
+			if n < 11: nxt = "r%02d" % (n + 1)      # 1.10 기준 3:1 은 앰(11)까지, 이후는 보석이 필요
+		else: nxt = str(DB.base(c).get("BetterGem", ""))
+		if nxt != "" and nxt != "non" and not DB.base(nxt).is_empty():
+			for x in d2s: P.inv.erase(x)
+			var it := D.from_d2(DB.make_item(nxt, 1)); place(P.inv, INV.x, INV.y, it); toast(it.n + " 완성"); Sfx.play("lvl"); return
 	var runes := sel.filter(func(i): return i.b == "rune"); var its := sel.filter(func(i): return i.b != "rune")
 	if its.is_empty() and runes.size() == 3 and runes.all(func(r): return r.rn == runes[0].rn):
 		if runes[0].rn >= D.RUNES.size() - 1: toast("가장 높은 룬입니다"); return
@@ -1441,10 +1521,14 @@ func cube(sel: Array) -> void:
 const STA := Vector2i(10, 6)
 var stock: Array = []
 func refresh_stock() -> void:
-	var L := maxi(1, P.lvl + 1); stock = []
-	for i in 9:
-		var it := D.roll_item(L, 0)
-		place(stock, STA.x, STA.y, D.mk_item(it.b, 1, L) if it.r > 1 else it)
+	# 디아2 상점: 노말·매직 장비(감정된 상태), 아이템 레벨 = 캐릭터 레벨 + 5 근처
+	var L := maxi(1, P.lvl + 5); stock = []
+	for i in 14:
+		var it := D.roll_item(L, 0, 1 if randf() < .4 else 0)
+		if it.has("d2"):
+			if not it.d2.q in ["normal", "superior", "magic"]: it = D.d2_item(it.d2.code, L)
+			it.d2.id = true; D.refresh_d2(it)
+		place(stock, STA.x, STA.y, it)
 func pot_price(k: String) -> int: return 20 + P.lvl*4 if k == "h" else 25 + P.lvl*4
 func buy_pot(k: String) -> void:
 	var p := pot_price(k)
@@ -1487,7 +1571,14 @@ func claim_quests(npc: String) -> void:
 	save_game()
 
 func imbue(o: Dictionary) -> void:
-	var n := D.mk_item(o.b, 2, maxi(P.lvl + 4, o.il)); n.gx = o.gx; n.gy = o.gy; n.erase("sk"); n.erase("so")
+	# 디아2 찰시 임뷰: 같은 베이스를 레어로 (아이템 레벨 = 캐릭터 레벨 + 4)
+	var n: Dictionary
+	if o.has("d2"):
+		var d := DB.make_item(o.d2.code, maxi(P.lvl + 4, o.il), 0, {"Rare": 1024}, P.lvl)
+		if d.q != "rare": d.q = "rare"; d.props = []; DB._make_rare(d)
+		d.id = true; n = D.from_d2(d); n.erase("sk"); n.erase("so")
+	else: n = D.mk_item(o.b, 2, maxi(P.lvl + 4, o.il)); n.erase("sk"); n.erase("so")
+	n.gx = o.gx; n.gy = o.gy
 	P.inv[P.inv.find(o)] = n; P.imbue = 0; toast(n.n + " 각인 완료"); Sfx.play("lvl")
 
 # ================= mercenary (D2 rogue-style archer) =================

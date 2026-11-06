@@ -577,7 +577,31 @@ func _page_cfg(L: VBoxContainer, R: VBoxContainer) -> void:
 func _close_tip() -> void:
 	if tip: tip.queue_free(); tip = null
 
+## 디아2 아이템 툴팁 (DB.item_lines + 소켓·룬워드)
+func tip_d2(it: Dictionary) -> String:
+	var P: Dictionary = G.P
+	var d: Dictionary = it.d2.duplicate()
+	if it.has("sockprops"): d.props = d.props + it.sockprops
+	if it.has("rw"): d.rw = it.rw
+	var lines: Array = DB.item_lines(d, P.lvl)
+	var col := ItemCell.rcol(it).to_html(false)
+	var s := "[font_size=17][color=#%s]%s[/color][/font_size]\n" % [col, it.n]
+	if it.has("rw"):
+		s += "[color=#a89878]%s · '%s'[/color]\n" % [DB.base_name(d.code), "".join(it.socks.map(func(c): return DB.base_name(c).replace(" 룬", "").replace(" Rune", "")))]
+	for i in range(2 if it.has("rw") else 1, lines.size()):
+		var ln: Array = lines[i]
+		var t: String = ln[0]; var c: String = ln[1]
+		if t.begins_with("착용 가능한 힘") and P.st.str < int(t.get_slice(":", 1)): c = "#e2554a"
+		if t.begins_with("착용 가능한 민첩") and P.st.dex < int(t.get_slice(":", 1)): c = "#e2554a"
+		if t.begins_with("착용 가능한 레벨") and P.lvl < it.req: c = "#e2554a"
+		s += "[color=%s]%s[/color]\n" % [c, t]
+	if it.has("sk"):
+		s += "[color=#a89878]소켓 %d/%d%s[/color]\n" % [it.get("socks", []).size(), it.sk, (" · " + ", ".join(it.socks.map(func(c): return DB.base_name(c)))) if it.has("socks") and not it.socks.is_empty() else ""]
+	if not G.can_equip(it) and D.BASES[it.b].has("slot"): s += "[color=#e2554a]착용할 수 없음[/color]\n"
+	return s.strip_edges()
+
 func tip_bbcode(it: Dictionary) -> String:
+	if it.has("d2"): return tip_d2(it)
 	var b: Dictionary = D.BASES[it.b]
 	var col := ItemCell.rcol(it).to_html(false)
 	var P: Dictionary = G.P
@@ -652,7 +676,9 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 		var bt := btn(t, func(): cb.call(); if tip != null and not tip.has_meta("keep"): _close_tip(); render(), pri, 34)
 		bt.disabled = not enabled; fl.add_child(bt)
 	if src == "inv":
-		if it.b == "rune" and page == "inv": act.call("소켓에 박기", func(): _socket_menu(it); tip.set_meta("keep", true), true)
+		if (it.b == "rune" or D.is_socketable(it)) and page == "inv": act.call("소켓에 박기", func(): _socket_menu(it); tip.set_meta("keep", true), true)
+		if it.has("d2") and not it.d2.id and it.d2.q in ["magic", "rare", "set", "unique"]:
+			act.call("감정 (주문서 %d)" % int(P.get("scr", {}).get("isc", 0)), func(): G.identify(it), true, int(P.get("scr", {}).get("isc", 0)) > 0)
 		if b.has("slot"): act.call("장착", func(): G.equip(it), true, G.can_equip(it))
 		if page == "shop" or page == "smith": act.call("판매 · %d 금화" % G.item_val(it), func(): P.gold += G.item_val(it); P.inv.erase(it); Sfx.play("gold"))
 		if page == "merc" and not G.merc.is_empty() and b.get("slot", "") in ["weapon","helm","armor"]:
@@ -696,7 +722,7 @@ func _socket_menu(rune: Dictionary) -> void:
 		if i.has("sk") and i.so.size() < i.sk: c2.append([i, "장착"])
 	var items := []
 	for e in c2: items.append(["%s · %s · 소켓 %d/%d" % [e[0].n, e[1], e[0].so.size(), e[0].sk], func(): G.insert_rune(rune, e[0]); _close_tip(); render()])
-	_menu(rune.n + " 박을 곳", "한 번 박은 룬은 재련함에서 재 룬으로만 뺄 수 있어요 (룬은 사라짐)", items, "빈 소켓이 있는 장비가 없습니다")
+	_menu(rune.n + " 박을 곳", "디아2처럼 한 번 박으면 빼면 사라집니다. 노말 장비에 룬 순서가 맞으면 룬워드가 됩니다", items, "빈 소켓이 있는 장비가 없습니다")
 
 func _confirm(q: String, yes: Callable) -> void:
 	var pc := _tip_frame(380); var v := vbox(); pc.add_child(v)

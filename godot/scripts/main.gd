@@ -271,6 +271,20 @@ func _d2test() -> void:
 		var i: int = G.sks.idx(k)
 		G.P.sk[i] = 1
 		print("SK %s(%s) L1: %s | L20: %s" % [D.SK[i].n, k, " / ".join(G.sks.desc(i, 1)), " / ".join(G.sks.desc(i, 20))])
+	var cc := {}
+	for i in 300:
+		var x := D.roll_d2(12, 0, 0); cc[x.d2.code] = cc.get(x.d2.code, 0) + 1
+	print("ROLL12 ", cc)
+	# 3단계: 디아2 아이템 — 룬워드 '강철'(티르+엘, 2소켓 검)
+	var sw: Dictionary = D.d2_item("ssd", 10); sw.sk = 2; sw.so = []
+	G.P.inv = []; G.place(G.P.inv, 10, 4, sw)
+	var tir := D.rune_d2(2); var el := D.rune_d2(0)
+	G.place(G.P.inv, 10, 4, tir); G.place(G.P.inv, 10, 4, el)
+	G.insert_sock(tir, sw); G.insert_sock(el, sw)
+	print("RW ", sw.get("rw", "-"), " name ", sw.n, " m ", sw.m)
+	print("TIP ", panel.tip_d2(sw).replace("\n", " | "))
+	var mi := D.roll_d2(20, 300, 2); print("RARE unid ", mi.n, " m ", mi.m); G.P.scr = {"isc": 1}; G.identify(mi); print("RARE id ", mi.n, " m ", mi.m)
+	G.P.eq.weapon = sw; G.recalc(); print("EQ dmg ", G.P.st.dmin, "-", G.P.st.dmax, " ias ", G.P.st.ias, " ar ", G.P.st.ar)
 	G.P.sk[G.sks.idx("Stun")] = 10
 	print("BASH L1 w/ Stun 10 synergy: ", " / ".join(G.sks.desc(G.sks.idx("Bash"), 1)))
 
