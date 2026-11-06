@@ -784,7 +784,7 @@ func vendor_stock(v: String, clvl: int) -> Array:
 				out.append(_finish(d))
 			for i in randi_range(mmin, maxi(mmin, mmax)):
 				var d := {"code": code, "ilvl": il, "q": "magic", "props": [], "id": true, "sock": 0, "eth": false}
-				_make_magic(d); out.append(_finish(d))
+				_make_magic(d); var f := _finish(d); f.id = true; out.append(f)      # 상점 물건은 감정된 상태
 	out.shuffle()
 	return out
 

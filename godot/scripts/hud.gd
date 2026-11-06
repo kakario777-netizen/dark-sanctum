@@ -66,7 +66,7 @@ func L() -> Dictionary:
 	d.tp = Vector2(d.orb.x + d.orbr + 12 + 33*u, d.orb.y)     # 귀환 포털: 이름·마나 옆
 	d.swap = a + Vector2(13*u, 15*u)             # 무기 바꾸기 Ⅰ/Ⅱ
 	d.potr = 4.4*u
-	d.ctx = Vector2(W / 2.0, H - 12*u)
+	d.ctx = a + Vector2(-39*u, -3*u)      # 상호작용: 오른쪽 스킬 버튼 옆, 엄지로 누르기 좋은 크기
 	var mb: Vector2 = d.menu_btn
 	d.menu_items = []
 	for i in MENU_ITEMS.size(): d.menu_items.append(mb + Vector2(-(i + 1) * 11*u, 0))
@@ -316,12 +316,26 @@ func _draw_ctx(l: Dictionary) -> void:
 	if c == null: return
 	var txt: String = c.label
 	var u := size.y / 100.0
-	var fs := int(3.8*u)
-	var w := minf(font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 16*u, size.x * .4)
-	var r := Rect2(l.ctx.x - w/2, l.ctx.y - 5*u, w, 10*u)
+	var fs := int(3.3*u)
+	var lines := [txt]
+	if font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 20*u:      # 길면 두 줄
+		var cut := txt.find(" · ")
+		if cut > 0: lines = [txt.substr(0, cut), txt.substr(cut + 3)]
+		else:
+			var mid := txt.length() / 2; var sp := txt.rfind(" ", mid)
+			if sp < 0: sp = txt.find(" ", mid)
+			lines = [txt.substr(0, sp), txt.substr(sp + 1)] if sp > 0 else [txt.substr(0, mid), txt.substr(mid)]
+	var tw := 0.0
+	for ln in lines: tw = maxf(tw, font.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	var w := clampf(tw + 6*u, 18*u, 26*u)
+	var h := 12*u if lines.size() > 1 else 9.5*u
+	var r := Rect2(l.ctx.x - w/2, l.ctx.y - h/2, w, h)
 	_btn(r, "", "ctx")
 	var col := G.loot_col(c.l) if c.type == "loot" else Color("#f0e0c0")
-	_str(r.get_center() + Vector2(0, fs*.36), txt, fs, col)
+	for i in lines.size():
+		var fs2 := fs
+		while fs2 > 8 and font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > w - 2*u: fs2 -= 1
+		_str(r.get_center() + Vector2(0, fs2*.36 + (i - (lines.size() - 1) / 2.0) * fs * 1.15), lines[i], fs2, col)
 	if G.has_meta("pad"): _str(r.get_center() + Vector2(w/2 + 14, 6), "R2", 11, Color("#9ab0ff"), HORIZONTAL_ALIGNMENT_LEFT, font_num)
 
 func _draw_toasts() -> void:

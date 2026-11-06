@@ -73,9 +73,11 @@ func _resize() -> void:
 	phys = Vector2(get_window().size) * rs
 	svp.size = Vector2i(ceili(phys.x / (1.0 - pk)), ceili(phys.y / (1.0 - pk)))
 
-## 화면 배율: 디아2(800×600)처럼 세로 약 560 월드 픽셀이 보이게 (1칸 64px = 디아2 2×2 서브타일)
+## 화면 배율: 폰 화면에 맞춰 디아블로 이모탈 정도로 가깝게. 설정의 '화면 거리'(0~20)로 미세 조절
+## 0 = 디아2 원본(세로 560 월드 픽셀) … 20 = 가장 가깝게(세로 240)
 func zoom() -> float:
-	return clampf(phys.y / 560.0, .6, 8.0)
+	var view := 560.0 - float(G.cfg.get("zoom", 11)) * 16.0
+	return clampf(phys.y / view, .6, 10.0)
 
 func _process(dt: float) -> void:
 	hud.poll_input()

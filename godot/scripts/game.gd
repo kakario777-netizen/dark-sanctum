@@ -37,7 +37,7 @@ var TOWN_FIRE := Vector2(19.0, 16.0)
 var TOWN_PORTAL := Vector2(18.5, 20.5)
 var last_zone := -1
 const CFG_PATH := "user://emberfall_cfg.json"
-var cfg := {"persp":1,"shadow":1,"hq":1,"bgm":7,"sfx":8,"skin":0}
+var cfg := {"persp":1,"shadow":1,"hq":1,"bgm":7,"sfx":8,"skin":0,"zoom":11}
 signal cfg_changed
 func save_cfg() -> void:
 	var f := FileAccess.open(CFG_PATH, FileAccess.WRITE)
@@ -993,6 +993,10 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 	var di := maxi(1, roundi(dmg))
 	if P.eq.has("weapon") and randf() < .04: wear(P.eq.weapon)
 	m.hp -= di; m.hitT = .15; m.aggro = true
+	hitstop = maxf(hitstop, .07 if crit else .04)
+	if crit: shake = maxf(shake, 2.5)
+	if di >= m.maxhp / 8.0 and m.rank < 2 and m.t.kind != "boss":      # 디아2 GetHit: 최대 생명력 1/8 이상 맞으면 경직, 공격이 끊김
+		m.stag = .3; m.hitT = .3; m.swing = 0.0; m.atkT = maxf(m.atkT, .3)
 	if m.get("lightning", 0) and randf() < .35 and _d(m, pl) < 4:     # 번개 강화: 맞으면 전하 화살
 		var ld: float = D.R(1, m.lvl * 2.5) * (1 - P.st.res.l / 100.0); hurt(ld, 0); burst(pl.x, pl.y, Color("#c8d8ff"), 8, 2)
 	if m.get("teleport", 0) and m.hp > 0 and randf() < .15:
@@ -1109,6 +1113,8 @@ func hurt(dmg: float, fire: float) -> void:
 	var fd: float = maxf(0, fire*(1 - P.st.res.f/100.0) - P.st.get("mdr", 0)) if fire > 0 else 0.0
 	var di := maxi(1, roundi(phys + fd))
 	P.life -= di; pl.hitT = .15
+	if di >= P.st.maxLife / 12.0 and pl.leap == null and pl.get("ww") == null:      # 디아2 피격 경직 (생명력 1/12 이상), 빠른 회복(FHR)이 줄임
+		pl.stag = .32 / (1.0 + float(P.st.get("fhr", 0)) / 100.0); pl.hitT = pl.stag; pl.swing = 0; pl.actT = 0
 	if randf() < .1:
 		var arm: Array = ["helm", "armor", "shield", "gloves", "boots", "belt"].filter(func(k): return P.eq.has(k))
 		if not arm.is_empty(): wear(P.eq[D.pick(arm)])
@@ -1168,7 +1174,7 @@ func nearest_mon(rng: float):
 func reach(m: Dictionary) -> float: return m.r + pl.r + .55
 func face(m: Dictionary) -> void:
 	var a := atan2(m.y-pl.y, m.x-pl.x); pl.fx = cos(a); pl.fy = sin(a)
-func busy() -> bool: return pl.actT > 0 or pl.leap != null or pl.get("ww") != null or pl.cast != null or pl.dead or paused
+func busy() -> bool: return pl.actT > 0 or pl.leap != null or pl.get("ww") != null or pl.cast != null or pl.dead or paused or pl.get("stag", 0.0) > 0
 
 const MELEE_SK := ["Bash", "Double Swing", "Stun", "Concentrate", "Frenzy", "Berserk"]
 const CRY_SK := ["Howl", "Taunt", "Shout", "Battle Cry", "Battle Orders", "War Cry", "Battle Command"]
@@ -1720,9 +1726,12 @@ func loot_col(l: Dictionary) -> Color:
 	return Color("#cfa765") if l.kind == "gold" else Color("#c8d4ff")
 
 # ================= update =================
+var hitstop := 0.0
 func update(dt: float) -> void:
 	if not running or area.is_empty(): return
 	if paused: return
+	if hitstop > 0:          # 타격 정지(히트 스톱): 맞는 순간 아주 짧게 멈춰 손맛을 준다
+		hitstop -= dt; return
 	time += dt
 	var A := area; var st: Dictionary = P.st
 	if pl.dead: up_parts(dt); return
@@ -1756,6 +1765,7 @@ func update(dt: float) -> void:
 		for w in A.wards: w.t -= dt
 		A.wards = A.wards.filter(func(w): return w.t > 0)
 	for k in ["actT","swing","castA","spin","hitT","blockT"]: pl[k] -= dt
+	if pl.get("stag", 0.0) > 0: pl.stag -= dt
 	# input: screen-space stick → world (iso) direction
 	var mx: float = inp.jx; var my: float = inp.jy
 	var ml := Vector2(mx, my).length()
@@ -1779,6 +1789,8 @@ func update(dt: float) -> void:
 		var L: Dictionary = pl.leap; L.t += dt; var k := minf(1, L.t/L.dur)
 		pl.x = L.sx + (L.tx-L.sx)*k; pl.y = L.sy + (L.ty-L.sy)*k
 		if k >= 1: pl.leap = null; land_leap(L)
+	elif pl.actT > 0 or pl.get("stag", 0.0) > 0:
+		pass      # 디아2: 공격·피격 동작 중에는 제자리 (이동 공격은 돌진류 스킬만)
 	elif mag > .15:
 		pl.chase = null; pl.goto = null
 		var n := minf(1, mag); var ux := mx/mag; var uy := my/mag
@@ -1892,6 +1904,8 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 			if m.taunt.t <= 0: m.erase("taunt")
 		if m.get("stun", 0.0) > 0:
 			m.stun -= dt; continue
+		if m.get("stag", 0.0) > 0:
+			m.stag -= dt; continue
 		if A.has("wards") and m.rank < 3:
 			for w in A.wards:
 				if Vector2(m.x - w.x, m.y - w.y).length() < w.r: m.flee = maxf(m.get("flee", 0.0), .5)
@@ -1963,6 +1977,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 					for i in 2:
 						var z := spawn_d2(A, "zombie1", 0, m.x + D.R(-2, 2), m.y + D.R(-2, 2), m.gid, 17)
 						z.aggro = true; spawn_fx("dark_mist", z.x, z.y, {"sc":.8})
+		if m.swing > 0 and not m.get("mvatk", false): mv = 0      # 공격 동작 중 정지 (디아2)
 		if mv != 0:
 			try_move(m, ux*mv*m.spd*dt, uy*mv*m.spd*dt); m.walk += dt*m.spd*3; m.mvT = time
 	# separation
@@ -2087,11 +2102,31 @@ func repair_all() -> void:
 		if it.has("d2") and it.d2.has("dur"): it.d2.dur[0] = it.d2.dur[1]
 	recalc(); Sfx.play("equip"); toast("모두 수리했습니다 · %d 금화" % c)
 
+## 디아2 상점 가격: 베이스 cost × 품질 + 접사 비용(magicprefix/suffix의 multiply/1024 · add), 내구도 반영.
+## 미감정 아이템은 베이스 값으로만 친다. 판매가 = 구매가의 1/4
+func buy_val(it: Dictionary) -> int:
+	if not it.has("d2"): return item_val(it) * 3
+	var d: Dictionary = it.d2
+	var c := float(DB.base(d.code).get("cost", 10))
+	var p: float = c * {"low": .5, "normal": 1.0, "superior": 1.5, "magic": 1.0, "rare": 1.5, "set": 3.0, "unique": 4.0}.get(d.q, 1.0)
+	if d.get("id", true):
+		var names := []
+		if d.has("pre"): names.append(["magicprefix", d.pre])
+		if d.has("suf"): names.append(["magicsuffix", d.suf])
+		for a in d.get("affixes", []):
+			var r := DB.row("magicprefix", "Name", a)
+			names.append(["magicprefix" if r.size() else "magicsuffix", a])
+		for nm in names:
+			var r := DB.row(nm[0], "Name", nm[1])
+			p += c * float(r.get("multiply", 0)) / 1024.0 + float(r.get("add", 0))
+		if d.q in ["set", "unique"]: p += c * 2.0
+		p += int(d.get("sock", 0)) * c * .1
+	if d.has("dur") and int(d.dur[1]) > 0: p *= .5 + .5 * float(d.dur[0]) / float(d.dur[1])
+	if d.has("qty") and DB.base(d.code).get("stackable", 0): p = maxf(p, c)
+	return maxi(1, int(p))
+
 func item_val(it: Dictionary) -> int:
-	if it.has("d2"):
-		var cost := int(DB.base(it.d2.code).get("cost", 10))
-		var mult: float = {"low": .5, "normal": 1.0, "superior": 1.5, "magic": 2.0, "rare": 3.0, "set": 4.0, "unique": 5.0}.get(it.d2.q, 1.0)
-		return maxi(1, int(cost * mult / 4.0))
+	if it.has("d2"): return maxi(1, int(buy_val(it) / 4.0))
 	if it.b == "rune": return roundi(15 * pow(it.rn + 1, 1.6))
 	var b: Dictionary = D.BASES[it.b]
 	return roundi((8 + it.il*3) * [1,3,6,12][it.r] + b.get("max", 0)*3 + it.get("def", 0)*2)
@@ -2336,6 +2371,7 @@ func vendor_tabs(k: String) -> Dictionary:
 ## 디아2: 상인에게 판 물건은 그 상인 진열대에 올라가 다시 살 수 있음 (마을을 나갔다 오면 사라짐)
 func sell_to(k: String, it: Dictionary) -> void:
 	P.gold += item_val(it); P.inv.erase(it); Sfx.play("gold")
+	if it.has("d2"): it.d2.id = true      # 디아2: 상인에게 판 물건은 감정되어 되사기 목록에 오른다
 	if not trade.has(k): return
 	var tk := vtab_of(it); it.vtab = tk; it.sold = true
 	place(trade[k][tk], VTAB.x, VTAB.y, it)

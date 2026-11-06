@@ -91,7 +91,7 @@ var sel_quest := 0
 func _layout() -> void:
 	size = get_viewport_rect().size
 	frame = Rect2(6, 6, size.x - 12, size.y - 12)
-	var top := frame.position.y + 58
+	var top := frame.position.y + 50
 	var gap := 12.0; var pad := 14.0
 	var inner := frame.size.x - pad*2 - gap
 	# item pages give the bag more room (bigger cells); text pages split evenly like D2
@@ -155,6 +155,23 @@ func kv(a: String, b: String, sz := 13) -> Control:
 	h.add_child(l1); var l2 := lab(b, sz); l2.autowrap_mode = TextServer.AUTOWRAP_OFF; h.add_child(l2)
 	return h
 func vbox() -> VBoxContainer: return VBoxContainer.new()
+## 디아2식 작은 탭 줄: 붙어 있는 좁은 탭, 칸이 모자라면 손가락으로 옆으로 밀어 넘김
+func tabstrip(items: Array, cur: String, cb: Callable, fs := 13) -> Control:
+	var sc := ScrollContainer.new(); sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	sc.custom_minimum_size.y = 30; sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 0); sc.add_child(h)
+	for it in items:
+		var k: String = str(it[0])
+		var t := UTile.new(str(it[1]), k == cur, "tab"); t.fsize = fs
+		if it.size() > 2: t.disabled = not it[2]
+		t.pressed.connect(func():
+			if _dragged or k == cur: return
+			Sfx.play("pick"); cb.call(k))
+		h.add_child(t)
+	var line := Control.new(); line.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(line)
+	line.draw.connect(func(): line.draw_line(Vector2(0, line.size.y - .5), Vector2(line.size.x, line.size.y - .5), Color("#b08a4c"), 1.0))
+	return sc
 func hbox() -> HBoxContainer: return HBoxContainer.new()
 ## 버튼 줄: 칸이 모자라면 다음 줄로 넘어감 (가로로 화면을 넘지 않게)
 func flow() -> HFlowContainer:
@@ -274,20 +291,21 @@ func _build_tabs() -> void:
 	var tabs := TABS.duplicate()
 	if G.P.get("sandbox", false): tabs.append(["test", "시험"])
 	if NPC_TAB.has(page): tabs.append([page, NPC_TAB[page]])
-	var tw := 100.0; var th := 38.0; var gap := 6.0
-	var ns: int = TABS.size() + 1 + (1 if G.P.get("sandbox", false) else 0)
-	var total := ns * tw + (ns - 1) * gap   # fixed slots: 6 base tabs + 1 reserved NPC slot, so nothing ever moves
-	var x0 := frame.position.x + (frame.size.x - total) / 2
+	var th := 30.0
+	var x0 := frame.position.x + 16
 	for i in tabs.size():
 		var t: Array = tabs[i]
-		var b := UBtn.new(t[1], t[0] == page, th); b.custom_minimum_size.x = tw; b.pad = 36; b.fsize = 16
-		b.position = Vector2(x0 + i * (tw + gap), frame.position.y + 12); b.size = Vector2(tw, th)
+		var b := UTile.new(t[1], t[0] == page, "tab"); b.fsize = 15
+		var w: float = UTile.font.get_string_size(t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 30
+		b.custom_minimum_size = Vector2(w, th); b.position = Vector2(x0, frame.position.y + 14); b.size = Vector2(w, th); x0 += w
 		var k: String = t[0]
 		b.pressed.connect(func():
 			if k != page: Sfx.play("pick"); _close_tip(); page = k; cube_sel.clear(); render())
 		body.add_child(b)
-	var x := UBtn.new("닫기", false, th); x.custom_minimum_size.x = 80; x.pad = 40
-	x.position = Vector2(frame.end.x - 100, frame.position.y + 12); x.size = Vector2(80, th)
+	var ln := Control.new(); ln.position = Vector2(x0, frame.position.y + 14); ln.size = Vector2(frame.end.x - 54 - x0, th); ln.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ln.draw.connect(func(): ln.draw_line(Vector2(0, th - .5), Vector2(ln.size.x, th - .5), Color("#b08a4c"), 1.0)); body.add_child(ln)
+	var x := UTile.new("✕", false, "tab"); x.fsize = 16; x.custom_minimum_size = Vector2(36, th)
+	x.position = Vector2(frame.end.x - 52, frame.position.y + 14); x.size = Vector2(36, th)
 	x.pressed.connect(close); body.add_child(x)
 
 func _focus_first(root: Control) -> void:
@@ -297,7 +315,7 @@ func _focus_first(root: Control) -> void:
 	if f: f.grab_focus()
 func _find_focusable(n: Node, skip_tabs: bool) -> Control:
 	for ch in n.get_children():
-		if skip_tabs and ch.get_parent() == body and ch is UBtn: continue
+		if skip_tabs and ch.get_parent() == body and (ch is UBtn or ch is UTile): continue
 		if ch is Control and ch.focus_mode == Control.FOCUS_ALL and ch.visible and not (ch is UBtn and ch.disabled): return ch
 		var r := _find_focusable(ch, skip_tabs)
 		if r: return r
@@ -383,11 +401,9 @@ func _vendor_grid(L: VBoxContainer, k: String, extra: float, gamble := false) ->
 	var ok := false
 	for n in names: ok = ok or n[0] == vtab
 	if not ok: vtab = names[0][0]
-	var tr := flow(); L.add_child(tr)
-	for n in names:
-		var key: String = n[0]
-		var cnt: int = 0 if key == "g" else tabs[key].size()
-		var b := btn(n[1] + ("" if key == "g" else " %d" % cnt), func(): vtab = key; _close_tip(); render(), vtab == key, 30, 0); b.fsize = 13; tr.add_child(b)
+	var vi := []
+	for n in names: vi.append([n[0], n[1] + ("" if n[0] == "g" else " %d" % tabs[n[0]].size())])
+	L.add_child(tabstrip(vi, vtab, func(key: String): vtab = key; _close_tip(); render()))
 	if vtab == "g": return
 	L.add_child(grid(tabs[vtab], G.VTAB.x, G.VTAB.y, "stock", cell_for(paneL, G.VTAB.x, G.VTAB.y, extra)))
 
@@ -401,14 +417,8 @@ func _page_stash(L: VBoxContainer) -> void:
 	var P: Dictionary = G.P
 	L.add_child(head("보관함"))
 	var tw := floorf((paneL.size.x - 80) / 6.0)
-	var r1 := flow(); L.add_child(r1)
-	for t in [["p", "개인"], ["s1", "공유1"], ["s2", "공유2"], ["s3", "공유3"], ["s4", "공유4"], ["s5", "공유5"]]:
-		var k: String = t[0]
-		var b := btn(t[1], func(): stash_tab = k; _close_tip(); render(), stash_tab == k, 28, 0); b.fsize = 12; r1.add_child(b)
-	var r2 := flow(); L.add_child(r2)
-	for t in [["gems", "보석"], ["runes", "룬"], ["cons", "소모품"], ["mats", "재료"]]:
-		var k: String = t[0]
-		var b := btn(t[1], func(): stash_tab = k; _close_tip(); render(), stash_tab == k, 28, 0); b.fsize = 12; r2.add_child(b)
+	var stcb := func(k: String): stash_tab = k; _close_tip(); render()
+	L.add_child(tabstrip([["p", "개인"], ["s1", "공유1"], ["s2", "공유2"], ["s3", "공유3"], ["s4", "공유4"], ["s5", "공유5"], ["gems", "보석"], ["runes", "룬"], ["cons", "소모품"], ["mats", "재료"]], stash_tab, stcb, 12))
 	match stash_tab:
 		"gems":
 			var cs := clampf(floorf((paneL.size.x - 140) / 5.0), 24, 46)
@@ -542,11 +552,7 @@ func _inv_side(R: VBoxContainer) -> void:
 	var P: Dictionary = G.P
 	var tabs := [["bag", "가방 10×8"], ["charm", "참 10×4"]]
 	if int(P.get("cube", 0)): tabs.append(["cube", "호라드릭 큐브"])
-	var tr := flow(); R.add_child(tr)
-	for t in tabs:
-		var k: String = t[0]
-		var b := btn(t[1], func(): if inv_tab != k: Sfx.play("pick"); _close_tip(); inv_tab = k; render(), inv_tab == k, 34, 0); b.fsize = 14
-		tr.add_child(b)
+	R.add_child(tabstrip(tabs, inv_tab, func(k: String): _close_tip(); inv_tab = k; render()))
 	match inv_tab:
 		"charm":
 			R.add_child(grid(P.charms, G.CHARM.x, G.CHARM.y, "charm"))
@@ -703,11 +709,9 @@ func _page_skills(L: VBoxContainer, R: VBoxContainer) -> void:
 	var P: Dictionary = G.P
 	if D.SK[sel_skill].tab != sel_tab: sel_skill = _first_in_tab(sel_tab)
 	# --- left: D2 skill tree (three tree tabs, 6 tiers by required level, prerequisite arrows) ---
-	var top := hbox(); top.alignment = BoxContainer.ALIGNMENT_CENTER; R.add_child(top)
-	for ti in D.SK_TABS.size():
-		var t := ti
-		var b := btn(D.SK_TABS[ti], func(): sel_tab = t; sel_skill = _first_in_tab(t); render(), ti == sel_tab, 34)
-		b.pad = 30; top.add_child(b)
+	var sti := []
+	for ti in D.SK_TABS.size(): sti.append([str(ti), D.SK_TABS[ti]])
+	R.add_child(tabstrip(sti, str(sel_tab), func(k: String): sel_tab = int(k); sel_skill = _first_in_tab(sel_tab); render(), 14))
 	R.add_child(ctext(("남은 기술 점수  %d" % P.kp) if P.kp else "남은 기술 점수 없음", 16, Color("#ffd28a") if P.kp else Color("#a89878")))
 	var tw := paneL.size.x - 34; var th := paneL.size.y - 24
 	var ux := tw / 3.0; var uy := th / 6.0
@@ -803,24 +807,31 @@ const EXTRA_Q := [["긴급 임무", "아직 없음 · 나중에 열립니다"], 
 var q_act := 0
 func _page_quest(L: VBoxContainer, R: VBoxContainer) -> void:
 	if q_act == 0: q_act = int(G.P.get("act", 1))
-	var tr := flow(); L.add_child(tr)
-	for a in [1, 2]:
-		var aa: int = a
-		var tb := btn("액트 %d" % a, func(): q_act = aa; sel_quest = 0; render(), q_act == a, 30, 0); tb.disabled = a == 2 and not G.P.wps.has(40); tr.add_child(tb)
+	L.add_child(tabstrip([["1", "액트 1"], ["2", "액트 2", G.P.wps.has(40)], ["3", "액트 3", false], ["4", "액트 4", false], ["5", "액트 5", false]], str(q_act), func(k: String): q_act = int(k); sel_quest = 0; render()))
 	var QL: Array = G.act_quests(q_act)
 	var tags := ["시작 전", "진행 중", "보고", "완료"]
-	var bw := minf(paneL.size.x - 60, 420)
+	# 디아2 임무 창: 사각 칸 3×2 + 특별 임무 3칸
+	var tsz := clampf(floorf((paneL.size.x - 60) / 3.0), 64, 132)
+	var gq := GridContainer.new(); gq.columns = 3; gq.add_theme_constant_override("h_separation", 8); gq.add_theme_constant_override("v_separation", 8)
+	var cq := CenterContainer.new(); cq.add_child(gq); L.add_child(cq)
 	for qi in QL.size():
 		var q: Dictionary = QL[qi]; var st: int = G.P.q.get(q.k, 0)
-		var b := btn("%d. %s · %s" % [qi + 1, q.n, tags[st]], func(): sel_quest = qi; render(), qi == sel_quest, 40, bw); b.fsize = 15
-		if st == 3: b.col = Color("#a89878")
-		elif st == 2: b.col = Color("#ffb867")
-		L.add_child(b)
+		var tq := UTile.new("%d. %s" % [qi + 1, q.n], qi == sel_quest, "sq"); tq.sub = tags[st]; tq.fsize = 13
+		tq.custom_minimum_size = Vector2(tsz, tsz * .8)
+		tq.edge = [Color("#4a3a26"), Color("#8a6a3a"), Color("#d08a3a"), Color("#6a7a4a")][st]
+		tq.col = [Color("#a89878"), Color("#f0e0c0"), Color("#ffb867"), Color("#b8c89a")][st]
+		var qq: int = qi
+		tq.pressed.connect(func(): if not _dragged: Sfx.play("pick"); sel_quest = qq; render())
+		gq.add_child(tq)
 	L.add_child(cdim("─ 특별 임무 ─"))
+	var ge := GridContainer.new(); ge.columns = 3; ge.add_theme_constant_override("h_separation", 8)
+	var ce := CenterContainer.new(); ce.add_child(ge); L.add_child(ce)
 	for ei in EXTRA_Q.size():
 		var e: Array = EXTRA_Q[ei]; var k: int = 100 + ei
-		var b2 := btn("%s · 비어 있음" % e[0], func(): sel_quest = k; render(), sel_quest == k, 36, bw); b2.fsize = 14; b2.col = Color("#7a6a58")
-		L.add_child(b2)
+		var te := UTile.new(e[0], sel_quest == k, "sq"); te.sub = "비어 있음"; te.fsize = 12; te.col = Color("#7a6a58")
+		te.custom_minimum_size = Vector2(tsz, tsz * .6)
+		te.pressed.connect(func(): if not _dragged: Sfx.play("pick"); sel_quest = k; render())
+		ge.add_child(te)
 	if sel_quest >= 100:
 		var e2: Array = EXTRA_Q[sel_quest - 100]
 		R.add_child(head(e2[0])); R.add_child(ctext(e2[1], 15, Color("#a89878")))
@@ -841,11 +852,7 @@ func _page_quest(L: VBoxContainer, R: VBoxContainer) -> void:
 var wp_act := 0
 func _page_wp(L: VBoxContainer, R: VBoxContainer) -> void:
 	if wp_act == 0: wp_act = int(G.P.get("act", 1))
-	var tr := flow(); L.add_child(tr)
-	for a in [1, 2]:
-		var aa: int = a
-		var open_: bool = a == 1 or G.P.wps.has(40)
-		var tb := btn("액트 %d" % a, func(): wp_act = aa; render(), wp_act == a, 30, 0); tb.disabled = not open_; tr.add_child(tb)
+	L.add_child(tabstrip([["1", "액트 1"], ["2", "액트 2", G.P.wps.has(40)], ["3", "액트 3", false], ["4", "액트 4", false], ["5", "액트 5", false]], str(wp_act), func(k: String): wp_act = int(k); render()))
 	var cur: int = G.zone_now()
 	for wid in G.WP_ACT[wp_act]:
 		var on: bool = (wid == 1 or G.P.wps.has(wid)) and G.WPS.has(wid)
@@ -866,6 +873,12 @@ func _page_cfg(L: VBoxContainer, R: VBoxContainer) -> void:
 		info.add_child(lab(r[1], 15)); var dd := dim(r[2]); dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; info.add_child(dd)
 		var on: bool = G.cfg.get(r[0], 1) == 1
 		row.add_child(btn("켜짐" if on else "꺼짐", func(): G.cfg[r[0]] = 0 if on else 1; G.save_cfg(); render(), on, 34, 90))
+	var zr := hbox(); L.add_child(zr)
+	var zi := vbox(); zi.size_flags_horizontal = Control.SIZE_EXPAND_FILL; zr.add_child(zi)
+	zi.add_child(lab("화면 거리  %d" % int(G.cfg.get("zoom", 11)), 15)); zi.add_child(dim("왼쪽 = 멀리(디아2 원본) · 오른쪽 = 가까이(이모탈 느낌)"))
+	var zs := HSlider.new(); zs.min_value = 0; zs.max_value = 20; zs.step = 1; zs.value = G.cfg.get("zoom", 11); zs.custom_minimum_size = Vector2(200, 34)
+	zs.value_changed.connect(func(x): G.cfg.zoom = int(x); G.save_cfg(); (zi.get_child(0) as Label).text = "화면 거리  %d" % int(x))
+	zr.add_child(zs)
 	var mm := btn("저장하고 메인 메뉴로", func(): G.to_menu.emit(), false, 40)
 	L.add_child(mm)
 	R.add_child(head("조작 안내"))
@@ -1025,7 +1038,7 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 			if G.place(P.inv, G.INV.x, G.INV.y, it): P.merc.eq.erase(slot); G.merc_sync()
 			else: G.toast("가방이 가득 찼습니다"), true)
 	elif src == "stock":
-		var pr: int = G.item_val(it) * 3
+		var pr: int = G.buy_val(it)
 		act.call("구매 · %d 금화" % pr, func():
 			var t: Array = P.inv.duplicate()
 			if P.gold < pr: G.toast("금화가 부족합니다")

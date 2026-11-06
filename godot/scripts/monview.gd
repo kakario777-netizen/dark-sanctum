@@ -4,6 +4,8 @@ extends Node2D
 var m: Dictionary
 var world
 var ddir := -1
+## 디아2 크기 균형: 몬스터 종류별 키 (주인공 = 1.0)
+const SIZE := {"fallen": .82, "fshaman": .8, "qrat": .78, "brute": 1.22, "goat": 1.08, "bat": .9, "imp": .95, "archer": 1.0, "skel": 1.0, "zombie": 1.02, "zdark": 1.05}
 
 func _process(_dt: float) -> void:
 	position = D.iso(m.x, m.y) + (Vector2(0, -8) if m.dead else Vector2.ZERO)
@@ -48,7 +50,7 @@ func _draw() -> void:
 	if m.has("rogue"): _draw_rogue(); return
 	var S: Dictionary = AS.A.spr[m.type]
 	var dir := D.dir_of(m.fx, m.fy)
-	var sc: float = 1.5 if m.type == "boss" else (1.25 if m.rank == 3 and m.type != "brute" else (1.08 if m.rank else 1.0))
+	var sc: float = (1.5 if m.type == "boss" else (1.25 if m.rank == 3 and m.type != "brute" else (1.08 if m.rank else 1.0))) * float(SIZE.get(m.type, 1.0))
 	var base := Vector2(0, 8) if m.dead else Vector2.ZERO
 	if m.dead:
 		var a = S.a.get("die")

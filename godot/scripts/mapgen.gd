@@ -350,6 +350,7 @@ static func gen_town() -> Dictionary:
 # ================================================================ 액트 1 야외 (디아2 실제 크기, 한 장으로 이어진 오픈맵)
 ## 1칸 = 디아2 2야드.  levels.txt 크기(타일 = 5야드): 야영지 56×40, 핏빛 황야·서리 평원 80×80, 잊힌 묘역 40×48
 ## 배치(서→동): 방랑자 야영지 | 핏빛 황야 | 서리 평원(북쪽에 잊힌 묘역).  지역 경계는 숲·바위 띠, 넓은 통로로 연결.
+const A1_TOWN := Rect2i(40, 202, 40, 32)     # 야영지 자리(담 안쪽만 안전 지대)
 const A1_ZONES := {
 	1: Rect2i(0, 170, 140, 100),     # 방랑자 야영지 (안전 지대)
 	2: Rect2i(140, 120, 200, 200),   # 핏빛 황야
@@ -376,7 +377,7 @@ static func gen_act1() -> Dictionary:
 				var v := n1[i] * .62 + n2[i] * .38
 				var open_k := .36 if z == 1 else (.33 if z == 17 else .40)
 				if edge > .55 and v > open_k: g.t[i] = 1
-				zone[i] = z
+				zone[i] = 2 if z == 1 and not A1_TOWN.grow(2).has_point(Vector2i(x, y)) else z      # 디아2: 야영지 담 밖은 바로 핏빛 황야
 	# 2) 지역 사이 통로 (디아2처럼 넓은 틈)
 	var gate := func(a: Vector2, b: Vector2, r: float) -> void:
 		var d := a.distance_to(b); var k := 0.0
@@ -407,20 +408,21 @@ static func gen_act1() -> Dictionary:
 	g.fill_small_islands(7)
 	# 4) 공터(몬스터 무리 자리) — 지역별
 	var rooms: Array = []
-	for z in [2, 3, 17]:
+	for z in [1, 2, 3, 17]:
 		var r: Rect2i = A1_ZONES[z]
 		var cnt := 0; var k := 0
-		var want := 46 if z != 17 else 14
+		var want := 46 if z in [2, 3] else (14 if z == 17 else 12)
 		while k < 6000 and cnt < want:
 			k += 1
 			var cx := randi_range(r.position.x + 10, r.end.x - 11); var cy := randi_range(r.position.y + 10, r.end.y - 11)
 			if g.g(cx, cy) == 0: continue
+			if z == 1 and A1_TOWN.grow(12).has_point(Vector2i(cx, cy)): continue
 			var ok := true
 			for o in rooms:
 				if absi(o.cx - cx) < 14 and absi(o.cy - cy) < 14: ok = false; break
 			if not ok: continue
 			g.disc(cx + .5, cy + .5, randf_range(4, 7))
-			rooms.append({"x": cx - 6, "y": cy - 6, "w": 12, "h": 12, "cx": cx, "cy": cy, "z": z})
+			rooms.append({"x": cx - 6, "y": cy - 6, "w": 12, "h": 12, "cx": cx, "cy": cy, "z": 2 if z == 1 else z})
 			cnt += 1
 	# 5) 지형 장식: 폐허·무덤·버려진 야영지 (묘역은 무덤으로 가득)
 	for i in rooms.size():
