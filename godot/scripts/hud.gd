@@ -61,9 +61,10 @@ func L() -> Dictionary:
 	var a: Vector2 = d.atk
 	d.sk = [a + Vector2(-20*u, 5*u), a + Vector2(-18.5*u, -10.5*u), a + Vector2(-8*u, -20*u), a + Vector2(7.5*u, -21*u)]
 	# 디아2R 컨트롤러식 벨트: 왼쪽 가운데 십자 (위·오른쪽·아래·왼쪽 = 벨트 1~4줄 = 패드 십자키), 가운데 귀환 주문서
-	var bc := Vector2(14.5*u, 47*u); var bo := 9.2*u
+	var bc := Vector2(14.5*u, 49.5*u); var bo := 9.2*u
 	d.pots = [bc + Vector2(0, -bo), bc + Vector2(bo, 0), bc + Vector2(0, bo), bc + Vector2(-bo, 0)]
-	d.tp = bc
+	d.tp = bc + Vector2(0, -bo * 1.95)          # 귀환 주문서는 십자 위에 따로
+	d.swap = a + Vector2(13*u, 15*u)             # 무기 바꾸기 Ⅰ/Ⅱ
 	d.potr = 4.4*u
 	d.ctx = Vector2(W / 2.0, H - 12*u)
 	var mb: Vector2 = d.menu_btn
@@ -269,6 +270,11 @@ func _draw_actions(l: Dictionary) -> void:
 	# 물약·귀환 주문서 (작은 동그라미)
 	var pr: float = l.potr
 	var LT: Dictionary = AS.A.loot
+	# 무기 바꾸기 버튼
+	var sw: Vector2 = l.swap
+	draw_circle(sw, pr * .82, Color(0, 0, 0, .8)); draw_arc(sw, pr * .82, 0, TAU, 24, Color("#a8864e"), 2.0)
+	_str(sw + Vector2(0, pr * .3), ["Ⅰ", "Ⅱ"][int(G.P.get("wset", 0))], int(pr * .8), Color("#e8d8b4"), HORIZONTAL_ALIGNMENT_CENTER, font, 2)
+	draw_circle(l.pots[0] + (l.pots[2] - l.pots[0]) / 2, pr * .28, Color("#6a5434"))
 	for j in 5:
 		var c: Vector2 = l.pots[j] if j < 4 else l.tp
 		draw_circle(c, pr, Color(0, 0, 0, .8)); _tex_c(ring, c, Vector2(pr*2 + 8, pr*2 + 8))
@@ -501,6 +507,7 @@ func _input(ev: InputEvent) -> void:
 			KEY_E: G.drink("m")
 			KEY_F: G.interact()
 			KEY_T: G.town_portal()
+			KEY_X: G.swap_weapons()
 			KEY_M, KEY_TAB: big_map = not big_map
 			KEY_I, KEY_B: panel.open("inv")
 			KEY_C: panel.open("char")
@@ -534,6 +541,7 @@ func _touch_down(id: int, p: Vector2) -> void:
 	for i in 4:
 		if p.distance_to(l.pots[i]) < l.potr + 4: G.use_belt(i); return
 	if p.distance_to(l.tp) < l.potr + 6: G.town_portal(); return
+	if p.distance_to(l.swap) < l.potr + 4: G.swap_weapons(); return
 	if G.ctx_act != null:
 		var b := _hit_button(p)
 		if b == "ctx": G.interact(); return
@@ -566,7 +574,7 @@ func poll_input() -> void:
 		var ax := Vector2(Input.get_joy_axis(d, JOY_AXIS_LEFT_X), Input.get_joy_axis(d, JOY_AXIS_LEFT_Y))
 		if ax.length() > .2: jx = ax.x; jy = ax.y; G.set_meta("pad", true)
 		var cur := {}
-		for b in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_START, JOY_BUTTON_BACK]:
+		for b in [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_START, JOY_BUTTON_BACK]:
 			cur[b] = Input.is_joy_button_pressed(d, b)
 		cur["l2"] = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_LEFT) > .5
 		cur["r2"] = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_RIGHT) > .5
@@ -600,6 +608,7 @@ func poll_input() -> void:
 			if pr.call(JOY_BUTTON_DPAD_LEFT): G.use_belt(3)
 			if pr.call(JOY_BUTTON_START): panel.open("inv")
 			if pr.call(JOY_BUTTON_BACK): panel.open("char")
+			if pr.call(JOY_BUTTON_RIGHT_STICK): G.swap_weapons()
 		pad_prev = cur
 	if panel and panel.visible: jx = 0; jy = 0; atk = false; joy_id = -1; atk_id = -1
 	G.inp.jx = jx; G.inp.jy = jy; G.inp.atk = atk and mode == "play" and dead_lost < 0

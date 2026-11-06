@@ -143,7 +143,7 @@ func head(t: String) -> Label:
 func btn(t: String, cb: Callable, pri := false, h := 34.0, w := 0.0) -> UBtn:
 	var b := UBtn.new(t, pri, h)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if w > 0: b.custom_minimum_size.x = w
+	if w > 0: b.custom_minimum_size.x = w; b.pad = 52
 	b.maxw = (w if w > 0 else minf(paneL.size.x, paneR.size.x) - 40)
 	b.pressed.connect(func():
 		if _dragged: return       # 끌어서 스크롤한 손가락이 버튼 위에서 떨어진 경우
@@ -298,12 +298,17 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 	var P: Dictionary = G.P
 	match page:
 		"inv":
-			var u := clampf(floorf(minf((paneL.size.x - 34) / 9.0, (paneL.size.y - 120 - 22 * G.belt_rows()) / 7.0)), 20, 64)
+			var u := clampf(floorf(minf((paneL.size.x - 34) / 9.0, (paneL.size.y - 175 - 22 * G.belt_rows()) / 7.0)), 20, 64)
 			L.add_child(head("장비")); L.add_child(doll(u))
 			var row := hbox(); row.alignment = BoxContainer.ALIGNMENT_CENTER
 			var sv := vbox(); row.add_child(sv)
 			sv.add_child(kv("방어력 ", str(P.st.def), 13)); sv.add_child(kv("피해 ", "%d-%d" % [P.st.dmin, P.st.dmax], 13))
 			L.add_child(row)
+			var sr := hbox(); sr.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(sr)
+			var e2: Dictionary = P.get("eq2", {})
+			var sb2 := btn("무기 %s ⇄ %s" % [["Ⅰ", "Ⅱ"][int(P.get("wset", 0))], ["Ⅱ", "Ⅰ"][int(P.get("wset", 0))]], func(): G.swap_weapons(); render(), false, 28, 0); sb2.fsize = 12; sr.add_child(sb2)
+			sr.add_child(dim("다른 벌: " + (" · ".join(e2.values().map(func(i): return i.n)) if not e2.is_empty() else "비어 있음")))
+			L.add_child(ctext("귀환 주문서 %d / 50   ·   감정 주문서 %d / 50   ·   열쇠 %d" % [int(P.scr.get("tsc", 0)), int(P.scr.get("isc", 0)), int(P.get("keys", 0))], 13, Color("#c8d4ff")))
 			var rows: int = G.belt_rows(); var bl := []
 			for ci in 4:
 				for ri in P.belt[ci].size():
@@ -321,7 +326,9 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 			var pr2 := hbox(); pr2.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(pr2)
 			var t1 := btn("귀환 주문서 100 (%d)" % int(P.scr.get("tsc", 0)), func(): G.buy_scroll("tsc"); render(), false, 32, bw); t1.fsize = 13; pr2.add_child(t1)
 			var t2 := btn("감정 주문서 80 (%d)" % int(P.scr.get("isc", 0)), func(): G.buy_scroll("isc"); render(), false, 32, bw); t2.fsize = 13; pr2.add_child(t2)
-			var sb := btn("일반 등급 일괄 판매", _sell_all, false, 30, bw); sb.fsize = 13; L.add_child(sb)
+			var pr3 := hbox(); pr3.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(pr3)
+			var kb := btn("열쇠 45 (%d)" % int(P.get("keys", 0)), func(): G.buy_key(); render(), false, 30, bw); kb.fsize = 13; pr3.add_child(kb)
+			var sb := btn("일반 등급 일괄 판매", _sell_all, false, 30, bw); sb.fsize = 13; pr3.add_child(sb)
 			_vendor_grid(L, "shop", 300)
 		"stash":
 			L.add_child(head("보관함 · 10×6")); L.add_child(grid(P.stash, 10, 6, "stash", cell_for(paneL, 10, 6, 110)))
@@ -417,7 +424,7 @@ func _inv_side(R: VBoxContainer) -> void:
 	info.add_child(lab("%d 금화" % P.gold, 14, Color("#cfa765")))
 	var bn := 0
 	for col in P.belt: bn += col.size()
-	info.add_child(lab("   벨트 %d/%d · 귀환 %d · 감정 %d" % [bn, 4 * G.belt_rows(), int(P.scr.get("tsc", 0)), int(P.scr.get("isc", 0))], 13, Color("#a89878")))
+	info.add_child(lab("   벨트 %d/%d" % [bn, 4 * G.belt_rows()], 13, Color("#a89878")))
 	R.add_child(info)
 
 func _sell_all() -> void:
@@ -712,6 +719,9 @@ func tip_d2(it: Dictionary) -> String:
 		s += "[color=%s]%s[/color]\n" % [c, t]
 	if it.has("sk"):
 		s += "[color=#a89878]소켓 %d/%d%s[/color]\n" % [it.get("socks", []).size(), it.sk, (" · " + ", ".join(it.socks.map(func(c): return DB.base_name(c)))) if it.has("socks") and not it.socks.is_empty() else ""]
+	if d.q == "set" and d.has("set_name"):
+		var si: Array = G.set_info.get(str(d.set_name), [0, DB.tab("setitems").filter(func(r): return str(r.get("set", "")) == str(d.set_name)).size()])
+		s += "[color=#3ce03c]%s · %d/%d 착용 (2개부터 세트 보너스)[/color]\n" % [DB.nm("set", d.set_name, d.set_name), si[0], si[1]]
 	if not G.can_equip(it) and D.BASES[it.b].has("slot"): s += "[color=#e2554a]착용할 수 없음[/color]\n"
 	return s.strip_edges()
 

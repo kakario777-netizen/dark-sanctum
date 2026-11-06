@@ -10,7 +10,8 @@ func _process(_dt: float) -> void:
 		_used = o.used
 		if light and _used: light.queue_free(); light = null
 		queue_redraw()
-	if o.k == "shrine" and not o.used: queue_redraw()
+	if (o.k == "shrine" or o.k == "rportal" or o.k == "bportal" or o.k == "cairn") and not o.used: queue_redraw()
+	elif o.k == "cairn": queue_redraw()
 
 func _draw() -> void:
 	var Dg: Dictionary = AS.A.tiles.dungeon; var Gs: Dictionary = AS.A.tiles.grass
@@ -51,6 +52,13 @@ func _draw() -> void:
 			for i in 7: draw_line(Vector2(-18 + i * 6, -40), Vector2(-18 + i * 6, 6), Color("#5a4a3a"), 2.5)
 			draw_line(Vector2(-20, -40), Vector2(20, -40), Color("#6a5a4a"), 3.0); draw_line(Vector2(-20, 6), Vector2(20, 6), Color("#6a5a4a"), 3.0)
 			draw_string(ThemeDB.fallback_font, Vector2(-60, -48), "갇힌 현자", HORIZONTAL_ALIGNMENT_CENTER, 120, 13, Color("#ffd28a"))
+		"bportal":
+			if o.used: return
+			var kb := .5 + .5 * sin(G.time * 3)
+			draw_set_transform(Vector2(0, -30), 0, Vector2(.55, 1.0))
+			draw_circle(Vector2.ZERO, 24, Color(.2, .45, 1, .25 + kb * .15))
+			for i in 4: draw_arc(Vector2.ZERO, 24 - i * 5, G.time * (1.5 + i), G.time * (1.5 + i) + 4.5, 24, Color(.5, .75, 1, .7), 3.0)
+			draw_set_transform(Vector2.ZERO)
 		"rportal":
 			var k := .5 + .5 * sin(G.time * 3)
 			for i in 4:

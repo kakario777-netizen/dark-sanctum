@@ -337,6 +337,7 @@ func make_item(code: String, ilvl: int, mf: int = 0, qmod: Dictionary = {}, clvl
 
 func _finish(it: Dictionary) -> Dictionary:
 	var b := base(it.code)
+	if b.get("stackable", 0) and not it.has("qty"): it.qty = int(b.get("maxstack", 1))      # 상점·상자: 가득 찬 묶음
 	if b.has("durability") and not b.get("nodurability", 0):
 		var dur := int(b.durability)
 		if it.q == "low": dur = maxi(1, dur * 2 / 3)
@@ -614,6 +615,7 @@ func item_lines(it: Dictionary, clvl: int = 1) -> Array:
 			if st.s == "armorclass": d += int(st.v)
 		out.append(["방어: %d" % d, "#ffffff"])
 	if it.has("dur"): out.append(["내구력: %d / %d" % [it.dur[0], it.dur[1]], "#ffffff"])
+	if it.has("qty"): out.append(["수량: %d / %d" % [int(it.qty), int(base(it.code).get("maxstack", it.qty))], "#ffffff"])
 	if b.get("reqstr", 0): out.append(["착용 가능한 힘: %d" % int(b.reqstr), "#ffffff"])
 	if b.get("reqdex", 0): out.append(["착용 가능한 민첩성: %d" % int(b.reqdex), "#ffffff"])
 	var rl := req_level(it)

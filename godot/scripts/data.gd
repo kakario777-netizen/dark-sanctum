@@ -154,7 +154,7 @@ func pick_shrine(lvl: int) -> int:
 		x -= 4.0 - s.rar
 		if x <= 0: return s.k
 	return 1
-const OBJ_LABEL := {"corpse":"시체에서 장비 되찾기","cairn":"돌무덤 건드리기","tree":"이니퍼스 나무 살피기","cage":"현자 케일의 우리 열기","rportal":"붉은 포털","lchest":"잠긴 상자 열기","chest":"상자 열기","gchest":"장식 상자 열기","barrel":"통 부수기","crate":"궤짝 부수기","bones":"유골 뒤지기","well":"우물 마시기"}
+const OBJ_LABEL := {"corpse":"시체에서 장비 되찾기","cairn":"돌무덤 건드리기","tree":"이니퍼스 나무 살피기","cage":"현자 케일의 우리 열기","rportal":"붉은 포털","bportal":"포털","lchest":"잠긴 상자 열기","chest":"상자 열기","gchest":"장식 상자 열기","barrel":"통 부수기","crate":"궤짝 부수기","bones":"유골 뒤지기","well":"우물 마시기"}
 
 const DEN := 101
 const RAVEN := 102
@@ -304,10 +304,18 @@ func d2key(code: String) -> String:
 		"q": int(r.get("level", 1)), "str": int(r.get("reqstr", 0)), "dex": int(r.get("reqdex", 0)), "code": code}
 	if kind == "w":
 		b.slot = "weapon"
-		var two := int(r.get("2handed", 0)) == 1 and not r.has("1or2handed")
+		var nz := func(ks: Array, dv: int) -> int:     # JSON 빈 칸(null) 건너뛰기
+			for kk in ks:
+				if r.get(kk) != null: return int(r[kk])
+			return dv
+		var two: bool = nz.call(["2handed"], 0) == 1 and nz.call(["1or2handed"], 0) == 0
 		if two: b.two = 1
-		b.min = int(r.get("2handmindam", r.get("mindam", 1)) if two else r.get("mindam", r.get("2handmindam", 1)))
-		b.max = int(r.get("2handmaxdam", r.get("maxdam", 2)) if two else r.get("maxdam", r.get("2handmaxdam", 2)))
+		var wty := DB.types_of(code)
+		if wty.has("thro"): b.throw = 1; b.tmin = nz.call(["minmisdam", "mindam"], 1); b.tmax = nz.call(["maxmisdam", "maxdam"], 2)
+		if wty.has("bow"): b.ranged = "aqv"
+		if wty.has("xbow"): b.ranged = "cqv"
+		b.min = nz.call(["2handmindam", "mindam"] if two else ["mindam", "2handmindam"], 1)
+		b.max = nz.call(["2handmaxdam", "maxdam"] if two else ["maxdam", "2handmaxdam"], 2)
 		# 공격 간격(근사): 디아2 바바리안 한손 휘두르기 약 0.64초, 무기 속도(WSM) 1당 약 1.5%
 		b.spd = snappedf(.64 * (100 + float(r.get("speed", 0)) * 1.5) / 100.0 * (1.12 if two else 1.0), .01)
 	elif kind == "a":
@@ -317,7 +325,8 @@ func d2key(code: String) -> String:
 		if r.has("block") and int(r.block) > 0: b.blk = int(r.block)
 	else:
 		var ty := DB.types_of(code)
-		if ty.has("ring"): b.slot = "ring"; b.jew = 1
+		if ty.has("bowq") or ty.has("xboq"): b.slot = "shield"; b.quiver = 1      # 화살통·볼트통 (방패 자리)
+		elif ty.has("ring"): b.slot = "ring"; b.jew = 1
 		elif ty.has("amul"): b.slot = "amulet"; b.jew = 1
 	BASES[k] = b
 	return k
@@ -391,6 +400,7 @@ func d2_item(code: String, ilvl: int, q := "normal") -> Dictionary:
 		var b := DB.base(code)
 		if b.has("minac"): d.def = int(b.get("minac", 0))
 		if b.has("durability"): d.dur = [int(b.durability), int(b.durability)]
+		if b.get("stackable", 0): d.qty = int(b.get("maxstack", 1))
 	return from_d2(d)
 
 ## 레벨 L 근처의 장비 하나 (상자·상점·시험용): 디아2 자동 TC(weapN/armoN) + 품질 판정

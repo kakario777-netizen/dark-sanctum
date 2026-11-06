@@ -558,7 +558,7 @@ static func _road(g: Grid, pts: Array) -> void:
 		var a: Vector2 = pts[i]; var b: Vector2 = pts[i + 1]
 		var d := a.distance_to(b); var k := 0.0; var wob := randf() * 10.0
 		while k <= d:
-			var p := a.lerp(b, k / d) + Vector2(-(b - a).y, (b - a).x).normalized() * sin(k * .045 + wob) * 8.0
+			var p := a.lerp(b, k / d) + Vector2(-(b - a).y, (b - a).x).normalized() * sin(k * .045 + wob) * 8.0 * sin(PI * k / d)   # 끝점은 정확히
 			g.disc(p.x, p.y, 2.6)
 			for yy in range(int(p.y) - 1, int(p.y) + 2):
 				for xx in range(int(p.x) - 1, int(p.x) + 2):
@@ -584,6 +584,7 @@ static func _out_rooms(o: Out, zones: Dictionary, want: Dictionary) -> void:
 ## 시작점에서 닿지 않는 곳은 막고, 남은 공터 중 조건에 맞는 것 하나 고르기
 static func _out_finish(o: Out, sx: int, sy: int) -> PackedInt32Array:
 	o.g.smooth(2); o.g.fill_small_islands(7)
+	o.g.disc(sx + .5, sy + .5, 3.5)
 	for q in o.rooms: o.g.disc(q.cx + .5, q.cy + .5, 3.0)
 	var dist := bfs(o.g.t, o.W, o.H, sx, sy)
 	for i in o.g.t.size():

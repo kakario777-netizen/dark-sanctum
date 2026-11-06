@@ -177,7 +177,7 @@ func _bot_step() -> void:
 	if _bot % 600 == 0:
 		var tour := [8, 4, 9, 13, 10, 5, 11, 12, 18, 21, 25, 27, 28, 29, 32, 33, 34, 37, 38, 0]
 		var nx: int = tour[(_bot / 600) % tour.size()]
-		G.travel(nx, "start"); print("TOUR ", nx, " ", G.area.name, " mons ", G.area.mons.size(), " links ", G.area.map.get("links", []).map(func(l): return l.to), " wps ", G.area.map.get("wps", {}).keys())
+		G.travel(nx, "start"); print("TOUR ", nx, " ", G.area.name, " rooms ", G.area.map.rooms.size(), " mons ", G.area.mons.size(), " links ", G.area.map.get("links", []).map(func(l): return l.to), " wps ", G.area.map.get("wps", {}).keys())
 	if _bot % 700 == 350:
 		for pg in ["inv","char","skills","quest","shop","stash","smith","merc","gamble","sage","wp","cfg"]:
 			for itab in ["bag","charm","cube"]:
@@ -360,6 +360,25 @@ func _d2test() -> void:
 	G.travel(37, "start"); var an = G.area.mons.filter(func(m): return m.get("su", "") == "Andariel"); print("ANDARIEL ", an.size(), " hp ", an[0].hp if an.size() else 0)
 	if an.size(): G.kill(an[0]); G.claim_quests("caravan"); print("BOSS q ", G.P.q.boss)
 	G.P.keys = 1; var lc := {"k":"lchest","x":G.pl.x,"y":G.pl.y,"used":false}; G.use_obj(lc); print("LCHEST used ", lc.used, " keys ", G.P.keys, " loot ", G.area.loot.size())
+	# 포털·원거리·세트·무기 바꾸기
+	G.travel(4, "start"); G.P.scr.tsc = 3; G.open_portal(); var bp = G.area.objs.filter(func(o): return o.k == "bportal" and not o.used)
+	print("PORTAL objs here ", bp.size(), " town ", G.get_area(0).objs.filter(func(o): return o.k == "bportal" and not o.used).size())
+	G.use_obj(bp[0]); print("IN TOWN ", G.in_town()); var tb = G.get_area(0).objs.filter(func(o): return o.k == "bportal" and not o.used)[0]; G.use_obj(tb); print("BACK zone ", G.zone_now())
+	G.P.eq = {}; G.P.eq.weapon = D.d2_item("sbw", 1); G.equip(D.d2_item("aqv", 1)); G.recalc()
+	print("BOW eq ", G.P.eq.keys(), " rng ", G.P.st.rng, " ammo ", G.ammo_item().d2.qty if G.ammo_item() else -1, " dmg ", G.P.st.dmin, "-", G.P.st.dmax)
+	var mm2 = G.spawn_d2(G.area, "fallen1", 0, G.pl.x + 5, G.pl.y, 994, 4); G.pl.actT = 0; G.act("atk"); print("SHOT proj ", G.area.proj.filter(func(p): return p.get("own") == "pl").size(), " ammo ", G.ammo_item().d2.qty)
+	G.swap_weapons(); print("SWAP set ", G.P.wset, " eq ", G.P.eq.keys(), " eq2 ", G.P.eq2.keys()); G.swap_weapons()
+	G.P.eq = {}; G.P.eq.weapon = D.d2_item("tax", 1); G.recalc(); print("THROW rng ", G.P.st.rng, " qty ", G.P.eq.weapon.d2.get("qty"), " dmg ", G.P.st.dmin, "-", G.P.st.dmax)
+	var si := []
+	for r in DB.tab("setitems"):
+		if str(r.get("set", "")) == "Civerb's Vestments": si.append(r)
+	G.P.eq = {}
+	for r in si:
+		var d := {"code": r.item, "ilvl": 30, "q": "set", "props": [], "id": true, "sock": 0, "eth": false, "set_item": r.index, "set_name": r.set}
+		var fd := DB._finish(d); fd.id = true; var it := D.from_d2(fd); var sl: String = D.BASES[it.b].slot
+		if sl == "ring": sl = "ring1"
+		G.P.eq[sl] = it
+	G.recalc(); print("SET sigon ", G.set_info, " mods ", G.set_mods_cache)
 
 func _smp_zoo() -> void:
 	_to_moor()
