@@ -10,7 +10,42 @@ func _process(_dt: float) -> void:
 	visible = Vector2(m.x - G.cam.x, m.y - G.cam.y).length() < 32
 	if visible: queue_redraw()
 
+const LAYERS := preload("res://scripts/heroview.gd").LAYERS
+## 인간형(타락한 로그 등): 여성 레이어 스프라이트를 겹쳐 그린다
+func _draw_rogue() -> void:
+	var parts: Dictionary = m.rogue
+	var A0: Dictionary = AS.A.heroF.leather_chest.a
+	var dir := D.dir_of(m.fx, m.fy)
+	var col: Color = m.get("tint", Color.WHITE)
+	var sc: float = 1.15 if m.rank >= 2 else 1.0
+	var an := "stance"; var idx := AS.aframe(A0.stance, G.time + m.hx)
+	if m.dead:
+		var a = A0.get("die")
+		var k := clampi(int(m.deadT * 10), 0, int(a.n) - 1)
+		col.a = clampf((118 - m.deadT)/3.0, 0, 1)
+		for L in LAYERS[dir]:
+			var key: String = parts.get(L, "")
+			if key != "" and AS.A.heroF.has(key): AS.draw_spr(self, AS.A.heroF[key], "die", dir, k, Vector2(0, 8), sc, col)
+		return
+	var sw := "shoot" if m.t.kind == "archer" else "swing"
+	if m.swing > 0 and A0.has(sw): an = sw; idx = mini(A0[sw].n - 1, int(floor((1 - m.swing/.45) * A0[sw].n)))
+	elif m.hitT > 0 and A0.has("hit"): an = "hit"; idx = 0
+	elif G.time - m.mvT < .15: an = "run"; idx = AS.aframe(A0.run, G.time + m.walk*.1)
+	draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 12 * sc, Color(0,0,0,.45))
+	if m.rank:
+		var rc: Color = [Color(0,0,0,0), Color(.35,.42,1,.28), Color(.81,.65,.4,.28), Color(1,.42,.16,.3)][m.rank]
+		draw_circle(Vector2.ZERO, 22*sc, rc)
+	draw_set_transform(Vector2.ZERO)
+	if m.hitT > 0: col = Color(1, .5, .5)
+	for L in LAYERS[dir]:
+		var key: String = parts.get(L, "")
+		if key != "" and AS.A.heroF.has(key): AS.draw_spr(self, AS.A.heroF[key], an, dir, idx, Vector2.ZERO, sc, col)
+	if m.hp < m.maxhp and not m.rank:
+		draw_rect(Rect2(-14, -62, 28, 3), Color(0,0,0,.7))
+		draw_rect(Rect2(-14, -62, 28 * maxf(0, m.hp/m.maxhp), 3), Color("#b8262c"))
+
 func _draw() -> void:
+	if m.has("rogue"): _draw_rogue(); return
 	var S: Dictionary = AS.A.spr[m.type]
 	var dir := D.dir_of(m.fx, m.fy)
 	var sc: float = 1.5 if m.type == "boss" else (1.25 if m.rank == 3 and m.type != "brute" else (1.08 if m.rank else 1.0))

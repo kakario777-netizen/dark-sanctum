@@ -398,11 +398,19 @@ func try_move(e: Dictionary, dx: float, dy: float) -> void:
 
 
 ## 디아2 몬스터 생성 (monstats × monlvl, 난이도별). rank: 0 일반 1 챔피언 2 유니크/슈퍼유니크 3 보스
-const VIS := [["fallenshaman", "imp"], ["fallen", "imp"], ["zombie", "zombie"], ["quillrat", "bat"], ["brute", "brute"], ["corruptrogue", "skel"],
-	["cr_lancer", "skel"], ["cr_archer", "archer"], ["sk_archer", "archer"], ["skmage", "imp"], ["skeleton", "skel"], ["goatman", "brute"], ["bighead", "bat"],
-	["foulcrow", "bat"], ["bloodraven", "archer"], ["smith", "brute"], ["andariel", "boss"], ["wraith", "imp"], ["fetish", "imp"], ["arach", "bat"]]
-const TINT := {"fallen": Color(1, .62, .55), "fallenshaman": Color(1, .5, .35), "corruptrogue": Color(.95, .75, .9), "cr_lancer": Color(.85, .8, 1),
-	"cr_archer": Color(.95, .8, .95), "goatman": Color(.8, .68, .55), "quillrat": Color(.82, .78, .66), "bloodraven": Color(1, .45, .45), "bighead": Color(.7, .85, .6)}
+const VIS := [["fallenshaman", "fshaman"], ["fallen", "fallen"], ["zombie1", "zombie"], ["zombie", "zdark"], ["quillrat", "qrat"], ["brute", "brute"],
+	["corruptrogue", "skel"], ["cr_lancer", "skel"], ["cr_archer", "archer"], ["sk_archer", "archer"], ["skmage", "imp"], ["skeleton", "skel"],
+	["goatman", "goat"], ["bighead", "bat"], ["foulcrow", "bat"], ["bloodraven", "archer"], ["smith", "brute"], ["andariel", "boss"], ["wraith", "imp"],
+	["fetish", "fallen"], ["arach", "qrat"]]
+const TINT := {"fallen": Color(1.5, .7, .55), "fallenshaman": Color(1.45, .62, .5), "corruptrogue": Color(.72, .55, .78), "cr_lancer": Color(.7, .62, .9),
+	"cr_archer": Color(.82, .6, .72), "goatman": Color(.95, .82, .7), "quillrat": Color(1.15, .72, .45), "bloodraven": Color(1.35, .45, .45), "bighead": Color(.7, .85, .6)}
+## 타락한 로그(여성 인간형) 레이어 구성
+const ROGUE := {
+	"corruptrogue": {"head":"leather_hood","chest":"leather_chest","legs":"leather_pants","feet":"leather_boots","hands":"leather_gloves","main":"shortsword","off":""},
+	"cr_lancer": {"head":"head_long","chest":"chain_cuirass","legs":"leather_pants","feet":"leather_boots","hands":"leather_gloves","main":"greatstaff","off":""},
+	"cr_archer": {"head":"leather_hood","chest":"leather_chest","legs":"leather_pants","feet":"leather_boots","hands":"default_hands","main":"shortbow","off":""},
+	"bloodraven": {"head":"mage_hood","chest":"mage_vest","legs":"mage_skirt","feet":"leather_boots","hands":"leather_gloves","main":"longbow","off":""},
+}
 func _vis(id: String) -> String:
 	for v in VIS:
 		if id.begins_with(v[0]): return v[1]
@@ -435,6 +443,8 @@ func spawn_d2(a: Dictionary, id: String, rank: int, x: float, y: float, gid: int
 		"spd":st.vel * .5 * (1.3 if rank == 1 else 1.0),"cd":(aidel + 15) / 25.0,"atkT":randf(),"aggro":false,"mods":[],"name":t.n,"fx":0.0,"fy":1.0,"hitT":0.0,"walk":randf()*9,
 		"dead":false,"deadT":0.0,"gid":gid,"fire":0,"bossT":4.0,"swing":0.0,"hx":x,"hy":y,"mvT":-9.0,"wt":0.0,"wx":0.0,"wy":0.0,"tint":_tint(id),"uid":GID * 10000 + a.mons.size()}
 	if kind == "caster": m.fire = 1
+	for rk in ROGUE:
+		if id.begins_with(rk): m.rogue = ROGUE[rk]
 	if rank == 2:
 		m.name = D.pick(D.UN1) + " " + D.pick(D.UN2)
 		var pool: Array = D.UMODS.duplicate()

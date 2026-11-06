@@ -8,16 +8,14 @@ var cls := "bar"
 var by_key := {}           # 스킬 키 → 인덱스
 
 ## 스킬 아이콘 (아이콘이 모자라는 동안은 기존 그림 + 색조로 구분)
+## 스킬 아이콘: game-icons.net (CC-BY 3.0) 실루엣을 트리별 색으로 칠한 그림 (tools/ui_hd/sk_b_*.jpg)
 const ICON := {
-	"Bash": ["bash", "ffffff"], "Leap": ["leap", "ffffff"], "Double Swing": ["whirl", "ffd8a0"], "Stun": ["bash", "a0c8ff"],
-	"Double Throw": ["whirl", "c0ffc0"], "Leap Attack": ["leap", "ffb070"], "Concentrate": ["guard", "ffffff"], "Frenzy": ["haste", "ff9090"],
-	"Whirlwind": ["whirl", "ffffff"], "Berserk": ["bash", "ff7070"],
-	"Blade Mastery": ["mastery", "ffffff"], "Axe Mastery": ["mastery", "ffd0a0"], "Mace Mastery": ["mastery", "c8c8ff"],
-	"Pole Arm Mastery": ["mastery", "c0ffc0"], "Throwing Mastery": ["mastery", "ffc0ff"], "Spear Mastery": ["mastery", "a0ffff"],
-	"Increased Stamina": ["haste", "fff0a0"], "Iron Skin": ["iron", "ffffff"], "Increased Speed": ["haste", "ffffff"], "Natural Resistance": ["resist", "ffffff"],
-	"Howl": ["shout", "c0c0ff"], "Find Potion": ["heal", "ffffff"], "Taunt": ["shout", "ff9090"], "Shout": ["shout", "ffffff"],
-	"Find Item": ["portal", "ffe080"], "Battle Cry": ["shout", "ffc070"], "Battle Orders": ["guard", "ffd080"], "Grim Ward": ["portal", "b0b0b0"],
-	"War Cry": ["shout", "ff7040"], "Battle Command": ["guard", "a0d0ff"],
+	"Bash": "bash", "Leap": "leap", "Double Swing": "dswing", "Stun": "stun", "Double Throw": "dthrow", "Leap Attack": "leapatk",
+	"Concentrate": "conc", "Frenzy": "frenzy", "Whirlwind": "whirl", "Berserk": "berserk",
+	"Blade Mastery": "mblade", "Axe Mastery": "maxe", "Mace Mastery": "mmace", "Pole Arm Mastery": "mpole", "Throwing Mastery": "mthrow",
+	"Spear Mastery": "mspear", "Increased Stamina": "incsta", "Iron Skin": "iron", "Increased Speed": "incspd", "Natural Resistance": "natres",
+	"Howl": "howl", "Find Potion": "fpot", "Taunt": "taunt", "Shout": "shout", "Find Item": "fitem", "Battle Cry": "bcry",
+	"Battle Orders": "bo", "Grim Ward": "grim", "War Cry": "wcry", "Battle Command": "bcmd",
 }
 const MASTERY_OF := {"sword": "Blade Mastery", "dagger": "Blade Mastery", "great": "Blade Mastery", "axe": "Axe Mastery", "hammer": "Mace Mastery"}
 const TABS := {"bar": ["전투 기술", "전투 숙련", "함성"]}
@@ -29,8 +27,7 @@ func build(c: String) -> void:
 	for i in list.size(): by_key[list[i].key] = i
 	var out := []
 	for s in list:
-		var ic: Array = ICON.get(s.key, ["bash", "ffffff"])
-		out.append({"key": s.key, "n": DB.skill_name(s.key), "img": ic[0], "tint": Color("#" + ic[1]), "req": s.req,
+		out.append({"key": s.key, "n": DB.skill_name(s.key), "img": "b_" + ICON.get(s.key, "bash"), "tint": Color.WHITE, "req": s.req,
 			"pre": s.pre_keys.map(func(k): return by_key.get(k, -1)).filter(func(x): return x >= 0),
 			"tab": s.tab, "row": s.r, "col": s.c, "passive": s.passive, "data": s.row, "mana": 0})
 	D.SK = out

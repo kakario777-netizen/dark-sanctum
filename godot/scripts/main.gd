@@ -274,6 +274,13 @@ func _d2test() -> void:
 	G.P.sk[G.sks.idx("Stun")] = 10
 	print("BASH L1 w/ Stun 10 synergy: ", " / ".join(G.sks.desc(G.sks.idx("Bash"), 1)))
 
+func _smp_zoo() -> void:
+	_to_moor()
+	var ids := ["fallen1", "fallenshaman1", "quillrat1", "corruptrogue1", "cr_archer1", "goatman1", "zombie2", "bloodraven"]
+	for i in ids.size():
+		var mm = G.spawn_d2(G.area, ids[i], 0 if i < 7 else 3, G.pl.x + 2.0 + (i % 4) * 1.3, G.pl.y - 1.5 + (i / 4) * 2.2, 998, 2)
+		mm.aggro = false; mm.fx = -1; mm.fy = .3
+
 ## 시험용: 핏빛 황야의 공터로 이동
 func _to_moor() -> void:
 	G.travel(0, "start")
@@ -302,7 +309,7 @@ func _smp_setup() -> void:
 			var m = G.spawn_d2(G.area, ["zombie1","fallen1","quillrat1"][i], i % 2, G.pl.x + 1.4 + i*.6, G.pl.y + 1.2 - i*.5, 999, 2); m.aggro = false
 	_smp = [
 		["town", func(): G.travel(0, "start")],
-		["field_fight", func(): _to_moor(); fight.call()],
+		["field_fight", func(): _smp_zoo()],
 		["field_map", func(): hud.big_map = true; G.area.exp.fill(1)],
 		["den_cave", func(): hud.big_map = false; G.travel(8, "entrance")],
 		["crypt_whirl", func(): hud.big_map = false; hud.menu_open = true; fight.call(); G.pl.actT = 0; G.act(1)],
