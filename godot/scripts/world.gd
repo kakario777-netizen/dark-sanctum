@@ -128,6 +128,15 @@ func _build_chunk(c: Vector2i) -> void:
 				var p := preload("res://scripts/prop.gd").new(); p.TSd = AS.A.tiles[dk[0]]; p.id = dk[1]; p.sc = dk[2]
 				p.position = iso(x+.5, y+.5); p.tx = x; p.ty = y; props.add_child(p); info.walls.append(p)
 				continue
+			if field and A.map.get("desert", false) and _zone(x, y) == 40:     # 루트 골렌 성벽: 사암 벽
+				if not adj: continue
+				var fs: bool = not is_wall.call(x, y+1); var fe: bool = not is_wall.call(x+1, y)
+				var sid := 73 if fs and fe else (65 if fs else (64 if fe else (77 if not is_wall.call(x+1, y+1) else 0)))
+				if sid == 0:
+					sid = 92 if (h % 3) else 94
+				var pw := preload("res://scripts/prop.gd").new(); pw.TSd = AS.A.tiles.dungeon; pw.id = sid; pw.position = iso(x+.5, y+.5); pw.tx = x; pw.ty = y
+				props.add_child(pw); info.walls.append(pw)
+				continue
 			if field:
 				var ob := _nature(x, y, h, adj)
 				if ob.is_empty(): continue

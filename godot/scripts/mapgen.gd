@@ -746,42 +746,60 @@ static func gen_cave2(W: int, H: int, nodes: int, zid: int) -> Dictionary:
 	return res
 
 # ================================================================ 액트 2 (사막)
-## 루트 골레인: 성벽 안 광장 + 건물(바위·천막 장식), 동문 밖은 바위 황무지
+## 루트 골레인: 성벽으로 둘러싼 사막 도시 — 북쪽 궁전, 서쪽·동쪽 집들, 남동쪽 부두, 동문 밖은 바위 황무지
+## 건물은 사암 블록(던전 타일셋 벽 덩어리), 궁전 정면엔 붉은 깃발
+const LG_HOUSES := [[6, 6, 16, 12], [6, 30, 14, 10], [6, 54, 16, 14], [78, 6, 16, 12], [78, 56, 16, 14], [30, 64, 14, 10], [54, 66, 10, 8]]
+const LG_NPC := {"magic": [16, 20], "atma": [23, 35], "smith": [16, 50], "potion": [84, 21], "gambler": [84, 53], "captain": [37, 60], "jerhyn": [50, 27],
+	"meshif": [80, 80], "caravan": [91, 40], "elder": [58, 41], "stash": [44, 44], "wp": [58, 34], "fire": [50, 45], "portal": [44, 50], "start": [50, 49], "sewer": [24, 76]}
 static func _desert_town(g: Grid, ox: int, oy: int, W: int, H: int) -> Dictionary:
 	for y in range(oy, oy + H):
 		for x in range(ox, ox + W):
 			var e := mini(mini(x - ox, ox + W - 1 - x), mini(y - oy, oy + H - 1 - y))
-			if e >= 3: g.s(x, y, 1); g.road[y * g.W + x] = 1 if (absi(y - (oy + H / 2)) < 4 or absi(x - (ox + W / 2)) < 4) else 0
-	# 건물 블록 (막힌 칸 + 천막·궤짝 장식)
-	var blocks := [[8, 8, 14, 10], [W - 24, 8, 14, 10], [8, H - 20, 12, 10], [W - 22, H - 20, 12, 10], [W / 2 - 8, 6, 16, 8]]
-	var props := [72, 73, 74, 75, 96, 98, 99, 100]
-	for b in blocks:
-		for y in range(oy + b[1], oy + b[1] + b[3]):
-			for x in range(ox + b[0], ox + b[0] + b[2]):
+			if e >= 3:
+				g.s(x, y, 1)
+				var rx := x - ox; var ry := y - oy
+				g.road[y * g.W + x] = 1 if (absi(ry - 45) < 3 or absi(rx - 50) < 3 or (absi(rx - 50) < 10 and absi(ry - 45) < 10)) else 0
+	var block := func(bx: int, by: int, bw: int, bh: int, banner: bool) -> void:
+		for y in range(oy + by, oy + by + bh):
+			for x in range(ox + bx, ox + bx + bw):
 				g.s(x, y, 0)
-				if (x + y) % 5 == 0: g.deco[Vector2i(x, y)] = ["grass", props[(x * 7 + y) % props.size()], 1.0]
+				var edge := y == oy + by + bh - 1 or x == ox + bx + bw - 1
+				var id: int = [92, 94, 92, 80][(x * 3 + y * 5) % 4] if not edge else ([106, 108, 107, 109][(x + y) % 4] if banner and (x + y) % 3 == 0 else [96, 100, 103, 104][(x * 7 + y) % 4])
+				g.deco[Vector2i(x, y)] = ["dungeon", id, 1.0]
+	block.call(34, 4, 32, 18, true)                     # 궁전
+	for b in LG_HOUSES: block.call(b[0], b[1], b[2], b[3], false)
+	# 궁전 정문 (아치)
+	g.deco[Vector2i(ox + 50, oy + 21)] = ["dungeon", 116, 1.0]; g.deco[Vector2i(ox + 49, oy + 21)] = ["dungeon", 117, 1.0]
+	# 기둥·조각상·탁자로 광장 꾸미기
+	for p in [[40, 30, 110], [60, 30, 111], [40, 58, 128], [60, 58, 129], [28, 44, 136], [72, 44, 137], [66, 36, 194], [34, 52, 199]]:
+		g.s(ox + p[0], oy + p[1], 0); g.deco[Vector2i(ox + p[0], oy + p[1])] = ["dungeon", p[2], 1.0]
+	# 남동쪽 부두: 성벽 자리에 배
+	for x in range(ox + 64, ox + W - 4):
+		var y := oy + H - 2
+		g.s(x, y, 0); g.deco[Vector2i(x, y)] = ["grass", [168, 170, 172, 196, 198, 200][(x * 5) % 6], .9]
 	# 동문
-	for y in range(oy + H / 2 - 3, oy + H / 2 + 4):
+	for y in range(oy + 42, oy + 49):
 		for x in range(ox + W - 4, ox + W + 2): g.s(x, y, 1); g.road[y * g.W + x] = 1
-	return {"fire": Vector2(ox + W / 2 + .5, oy + H / 2 + .5), "portal": Vector2(ox + W / 2 - 3.5, oy + H / 2 + 4.5),
-		"town_wp": Vector2(ox + W / 2 + 6.5, oy + H / 2 - 5.5), "start": Vector2(ox + W / 2 + .5, oy + H / 2 + 2.5),
-		"sewer": Vector2(ox + 22.5, oy + H / 2 + 6.5)}
+	var out := {}
+	for k in LG_NPC: out[k] = Vector2(ox + LG_NPC[k][0] + .5, oy + LG_NPC[k][1] + .5)
+	out.town_wp = out.wp
+	return out
 
 ## 루트 골레인(40) · 바위 황무지(41) · 메마른 언덕(42)
 static func gen_act2a() -> Dictionary:
 	var W := 540; var H := 230
 	var zones := {40: Rect2i(0, 60, 120, 110), 41: Rect2i(120, 10, 210, 210), 42: Rect2i(330, 10, 205, 210)}
 	var o := _out_base(W, H, zones, .44, {40: .99})
-	var t := _desert_town(o.g, 8, 70, 100, 90)
+	var t := _desert_town(o.g, 8, 68, 100, 90)
 	var yA := randf_range(60, 170); var yB := randf_range(60, 170); var ye := randf_range(70, 160)
-	_gate(o.g, Vector2(100, 115), Vector2(140, 115), 6.0)
+	_gate(o.g, Vector2(100, 113), Vector2(140, 113), 6.0)
 	_gate(o.g, Vector2(310, yA), Vector2(350, yA + randf_range(-8, 8)), 7.5)
-	_road(o.g, [Vector2(108, 115), Vector2(220, yB), Vector2(330, yA), Vector2(430, randf_range(60, 170)), Vector2(530, ye)])
+	_road(o.g, [Vector2(108, 113), Vector2(220, yB), Vector2(330, yA), Vector2(430, randf_range(60, 170)), Vector2(530, ye)])
 	_out_rooms(o, zones, {41: 48, 42: 48})
 	var sx := int(t.start.x); var sy := int(t.start.y)
 	var dist := _out_finish(o, sx, sy)
 	var m := _out_dict(o, dist, t.start)
-	m.fire = t.fire; m.portal = t.portal; m.desert = true
+	m.fire = t.fire; m.portal = t.portal; m.desert = true; m.npc_pos = t
 	var used := {}
 	_link(m, t.sewer.x, t.sewer.y, 47)
 	m.wps[40] = t.town_wp

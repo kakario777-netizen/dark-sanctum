@@ -594,13 +594,15 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 	return a
 
 ## 루트 골레인 NPC (디아2 액트 2 역할): 파라(대장장이·치유) 드로그난(마법 물품) 리산더(물약) 엘직(도박) 그레이즈(용병) 와리브(상단) 아트마(라다먼트 임무)
-const NPC2 := {"smith":"대장장이 파라나","magic":"마법사 도르간","potion":"약초상 리산","gambler":"여관 주인 엘지르","captain":"용병대장 그라이스","caravan":"상단장 바릭","atma":"과부 아트라"}
+const NPC2 := {"smith":"대장장이 파라나","magic":"마법사 도르간","potion":"약초상 리산","gambler":"여관 주인 엘지르","captain":"용병대장 그라이스","caravan":"상단장 바릭","atma":"과부 아트라",
+	"jerhyn":"젊은 태수 제린","meshif":"선장 메시프","elder":"현자 케일"}
 func _act2_npcs(a: Dictionary) -> void:
-	var F: Vector2 = a.map.fire
-	a.npcs.append({"k":"fountain","n":"","x":F.x,"y":F.y})
-	a.npcs.append({"k":"stash","n":"보관함","x":F.x + 3.0,"y":F.y - 4.0})
-	for e in [["smith", -14, -12], ["magic", 16, -10], ["potion", -10, 8], ["gambler", 14, 8], ["captain", 22, 0], ["caravan", 30, 2], ["atma", -20, 0]]:
-		a.npcs.append({"k":e[0] if e[0] != "potion" else "potion","n":NPC2[e[0]],"x":F.x + e[1],"y":F.y + e[2],"act":2})
+	var NP: Dictionary = a.map.npc_pos
+	a.npcs.append({"k":"fountain","n":"","x":NP.fire.x,"y":NP.fire.y})
+	a.npcs.append({"k":"stash","n":"보관함","x":NP.stash.x,"y":NP.stash.y})
+	for k in ["smith", "magic", "potion", "gambler", "captain", "caravan", "atma", "jerhyn", "meshif"]:
+		a.npcs.append({"k":k,"n":NPC2[k],"x":NP[k].x,"y":NP[k].y,"act":2})
+	if int(P.q.get("cain", 0)) >= 3: a.npcs.append({"k":"elder","n":NPC2.elder,"x":NP.elder.x,"y":NP.elder.y,"act":2})
 
 func _npc_wps(a: Dictionary) -> void:
 	for wid in a.map.get("wps", {}):
@@ -1618,6 +1620,15 @@ func interact() -> void:
 					"captain": open_panel.emit("merc")
 					"atma": claim_quests("atma"); open_panel.emit("quest")
 					"caravan": travel(0, "start"); P.act = 1; toast("상단을 타고 방랑자 야영지로")
+					"jerhyn": claim_quests("jerhyn"); toast(NPC2.jerhyn + " · \"궁전은 지금 아무도 들일 수 없소. 아래에서 무언가가 깨어나고 있다는 소문이...\"")
+					"meshif": toast(NPC2.meshif + " · \"동쪽 바다 건너 쿠라스로 가는 배요. 사막의 일을 마치면 태워 드리지.\" (액트 3는 다음 단계)")
+					"elder":
+						claim_quests("elder")
+						var n2 := 0
+						for it in P.inv + P.eq.values():
+							if identify(it, true): n2 += 1
+						if n2: toast(NPC2.elder + " · 아이템 %d개를 무료로 감정했습니다" % n2)
+						open_panel.emit("sage")
 				return
 			if k == "healer" or k == "merchant":
 				P.life = P.st.maxLife; P.mana = P.st.maxMana; pl.heal = null; claim_quests("healer"); open_panel.emit("shop")
