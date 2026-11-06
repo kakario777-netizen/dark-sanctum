@@ -17,6 +17,14 @@ static func icon_idx(item: Dictionary) -> int:
 	var b: String = item.b
 	if item.has("d2"):
 		var B: Dictionary = D.BASES[b]; var c: String = item.d2.code; var tq: int = int(B.get("q", 1))
+		if c.begins_with("hp") and c.length() == 3: return [64, 64, 84, 84, 85][clampi(int(c.substr(2)) - 1, 0, 4)]
+		if c.begins_with("mp") and c.length() == 3: return [65, 65, 86, 86, 87][clampi(int(c.substr(2)) - 1, 0, 4)]
+		match c:
+			"rvs", "rvl": return 81
+			"vps": return 82
+			"yps": return 80
+			"wms": return 83
+			"tsc", "isc", "tbk", "ibk": return 72
 		match B.cat:
 			"rune": return 72 + (int(c.substr(1)) - 1) % 8
 			"ring": return [198,199,206,207,204,205][item.id % 6]

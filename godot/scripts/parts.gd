@@ -10,7 +10,9 @@ func _draw() -> void:
 		var q := D.iso(p.x, p.y) + Vector2(0, -14)
 		draw_rect(Rect2(q.x - p.sz/2, q.y - p.sz/2, p.sz, p.sz), c)
 	for p in G.area.get("proj", []):
-		if p.kind != "arrow": continue
+		if p.kind != "arrow" and p.get("own") != "merc": continue
 		var q := D.iso(p.x, p.y) + Vector2(0, -16)
 		var v := Vector2((p.vx-p.vy)*32, (p.vx+p.vy)*16).normalized()
-		draw_line(q - v*14, q + v*6, Color("#d8ccb0"), 2.0)
+		var ac: Color = {"fire": Color("#ffa040"), "cold": Color("#9ad8ff")}.get(p.kind, Color("#d8ccb0"))
+		if p.kind != "arrow": draw_circle(q + v*4, 5, Color(ac, .45))
+		draw_line(q - v*14, q + v*6, ac, 2.0)

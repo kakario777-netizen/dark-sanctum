@@ -154,7 +154,7 @@ func pick_shrine(lvl: int) -> int:
 		x -= 4.0 - s.rar
 		if x <= 0: return s.k
 	return 1
-const OBJ_LABEL := {"chest":"상자 열기","gchest":"장식 상자 열기","barrel":"통 부수기","crate":"궤짝 부수기","bones":"유골 뒤지기","well":"우물 마시기"}
+const OBJ_LABEL := {"corpse":"시체에서 장비 되찾기","chest":"상자 열기","gchest":"장식 상자 열기","barrel":"통 부수기","crate":"궤짝 부수기","bones":"유골 뒤지기","well":"우물 마시기"}
 
 const DEN := 101
 const RAVEN := 102

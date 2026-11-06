@@ -14,7 +14,7 @@ func _draw() -> void:
 		var fade := minf(1, (f.dur - f.t)/.15)
 		AS.draw_spr(self, S, "power", int(f.dir), idx, D.iso(wx, wy) + Vector2(0, -f.up), f.sc, Color(1, 1, 1, f.al*fade))
 	for p in G.area.get("proj", []):
-		if p.kind != "fire": continue
+		if p.kind != "fire" or p.get("own") == "merc": continue
 		var q := D.iso(p.x, p.y) + Vector2(0, -16)
 		var S: Dictionary = AS.A.fx.fireball
 		AS.draw_spr(self, S, "power", D.dir_of(p.vx, p.vy), AS.aframe(S.a.power, G.time), q + Vector2(0, 6), .8)

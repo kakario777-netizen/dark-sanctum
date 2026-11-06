@@ -70,9 +70,10 @@ func build(area: Dictionary) -> void:
 			_build_chunk(Vector2i(cx, cy))
 	# area-level fixed things
 	for n in A.npcs: ysort.add_child(_npc_view(n))
+	_objn = 0
 	for o in A.objs:
 		var v := preload("res://scripts/objview.gd").new(); v.o = o; v.position = iso(o.x, o.y) + Vector2(0, -14 if (o.k == "shrine" or o.k == "well") else 0)
-		ysort.add_child(v)
+		ysort.add_child(v); _objn += 1
 		if not o.used and (o.k == "shrine" or o.k == "well"):
 			var l := _mk_light(iso(o.x, o.y), 2.2, .7*dark, Color(.75,.6,1) if o.k == "shrine" else Color(.6,.85,1))
 			add_child(l); v.light = l
@@ -222,8 +223,12 @@ func _npc_view(n: Dictionary) -> Node2D:
 
 # ================= per frame =================
 var _vis_rect := Rect2()
+var _objn := 0
 func _process(_dt: float) -> void:
 	if A.is_empty() or G.area != A: return
+	while _objn < A.objs.size():     # 나중에 생긴 오브젝트 (내 시체 등)
+		var o: Dictionary = A.objs[_objn]; _objn += 1
+		var v := preload("res://scripts/objview.gd").new(); v.o = o; v.position = iso(o.x, o.y); ysort.add_child(v)
 	sync_dynamic()
 	var pp := iso(G.pl.x, G.pl.y)
 	hero_light.position = pp + Vector2(0, -18)

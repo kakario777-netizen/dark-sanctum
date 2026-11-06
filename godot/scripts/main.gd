@@ -319,6 +319,24 @@ func _d2test() -> void:
 	var sc := {}
 	for i in 1000: var kk := D.pick_shrine(5); sc[kk] = sc.get(kk, 0) + 1
 	print("SHRINE pick lv5 ", sc)
+	# 기본 시스템: 시작 아이템·벨트·물약·귀환 주문서·시체·용병·몬스터 속성·금화 한도
+	G.slot = ""; G.pending = {"name": "검증2", "cls": "bar"}; G.start(false)
+	print("KIT eq ", G.P.eq.keys().map(func(k): return G.P.eq[k].n), " belt ", G.P.belt, " scr ", G.P.scr, " rows ", G.belt_rows())
+	G.P.life = 10; G.drink("h"); var hr: Dictionary = G.pl.heal; print("POT hp1 heal total ", hr.rate * hr.t, " over ", hr.t, "s  belt ", G.P.belt)
+	G.P.eq.belt = D.d2_item("lbl", 1); G.recalc(); print("SASH rows ", G.belt_rows())
+	for i in 9: G.get_pot("mp1", false)
+	print("BELT after 9 mp1 ", G.P.belt, " inv pots ", G.P.inv.filter(func(i): return i.has("d2") and G.is_pot(i.d2.code)).size())
+	G.P.eq.erase("belt"); G.recalc(); print("NO BELT ", G.P.belt, " inv ", G.P.inv.size())
+	for id in [0, 1]:
+		for lv in [3, 10, 30, 40]:
+			var B: Dictionary = G.merc_base(id, lv); print("MERC id%d lv%d hp %d def %d ar %d dmg %d-%d res %d %s L%d %d%% price %d" % [id, lv, B.hp, B.def, B.ar, B.dmin, B.dmax, B.res, B.skill, B.sk_lv, B.sk_ch, G.merc_price(id, lv)])
+	G.P.gold = 99999; G.refresh_merc_list(); G.hire(G.merc_list[0]); print("HIRED ", G.merc.name, " lvl ", G.merc.lvl, " skill ", G.merc.skill)
+	var mm = G.spawn_d2(G.area, "fallen1", 2, G.pl.x + 3, G.pl.y, 997, 2); print("UNIQUE ", mm.name, " mods ", mm.mods)
+	var mc = G.spawn_d2(G.area, "fallen1", 1, G.pl.x + 3, G.pl.y + 1, 996, 2); print("CHAMP ", mc.name)
+	G.P.gold = 0; G.pick_up({"kind":"gold","amt":999999,"x":G.pl.x,"y":G.pl.y}); print("GOLD cap ", G.P.gold, " = ", G.gold_cap())
+	G.P.scr.tsc = 0; G.area = G.areas.get(0, G.area); G.pl.x += 30; G.town_portal(); print("TP w/o scroll cast ", G.pl.cast)
+	G.P.eq.weapon = D.d2_item("hax", 1); G.recalc(); G.die(); print("DIED corpses ", G.P.corpses.size(), " eq ", G.P.eq.keys(), " objs corpse ", G.area.objs.filter(func(o): return o.k == "corpse").size())
+	var co = G.area.objs.filter(func(o): return o.k == "corpse")[0]; G.pl.dead = false; G.use_obj(co); print("RECOVER eq ", G.P.eq.keys(), " corpses ", G.P.corpses.size())
 
 func _smp_zoo() -> void:
 	_to_moor()
@@ -370,6 +388,8 @@ func _smp_setup() -> void:
 		["panel_smith", func(): panel.close(); panel.open("smith")],
 		["panel_gamble", func(): panel.close(); panel.open("gamble")],
 		["panel_sage", func(): panel.close(); panel.open("sage")],
+		["panel_merc", func(): panel.close(); G.merc = {}; G.P.merc = null; G.refresh_merc_list(); panel.open("merc")],
+		["fight_mods", func(): panel.close(); _smp_zoo(); var u = G.spawn_d2(G.area, "fallen1", 2, G.pl.x + 1.5, G.pl.y + 1.0, 995, 2); G.target = u; G.target_t = 9],
 		["town_npcs", func(): panel.close(); G.travel(0, "start"); G.pl.x = G.TOWN_FIRE.x; G.pl.y = G.TOWN_FIRE.y + 1.0],
 	]
 
@@ -385,7 +405,7 @@ func _smp_step() -> void:
 			G.place(G.P.charms if c != "cm2" else G.P.inv, G.CHARM.x if c != "cm2" else G.INV.x, G.CHARM.y if c != "cm2" else G.INV.y, ch)
 		G.P.cube = 1
 		for i in 3: G.place(G.P.cubebox, G.CUBE.x, G.CUBE.y, D.rune_d2(1))
-		G.P.gold = 25000; G.recalc()
+		G.P.gold = 25000; G.P.eq.belt = D.d2_item("mbl", 5); G.P.belt = [["hp1", "hp1", "hp2"], ["mp1", "mp1"], ["rvs"], ["hp3", "hp3", "hp3"]]; G.recalc()
 		G.P.merc = {"hired":1,"dead":0,"hp":null,"eq":{},"name":"궁수 세린"}; G.mk_merc()
 		_smp[0][1].call(); _smp_wait = 0
 		return

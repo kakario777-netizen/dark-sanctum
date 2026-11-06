@@ -30,3 +30,8 @@ func _draw() -> void:
 				draw_circle(Vector2.ZERO, 46, Color(.69, .5, 1, a*.6))
 				draw_set_transform(Vector2.ZERO)
 		"well": AS.draw_tile(self, Dg, 264 if o.used else 265, off, .45)
+		"corpse":
+			if o.used: return
+			draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 22, Color(.35, 0, 0, .55)); draw_set_transform(Vector2.ZERO)
+			AS.draw_tile(self, Dg, 182, Vector2.ZERO)
+			draw_string(ThemeDB.fallback_font, Vector2(-60, -34), "내 시체", HORIZONTAL_ALIGNMENT_CENTER, 120, 13, Color("#ff9a8a"))

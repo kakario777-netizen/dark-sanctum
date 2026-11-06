@@ -13,8 +13,7 @@ func _process(_dt: float) -> void:
 
 func _key() -> String:
 	if l.kind == "gold": return "coins100" if l.amt > 60 else ("coins25" if l.amt > 15 else "coins5")
-	if l.kind == "hp": return "hp_potion"
-	if l.kind == "mp": return "mp_potion"
+	if l.kind == "pot": return "mp_potion" if str(l.code).begins_with("mp") else "hp_potion"
 	if l.kind == "scroll": return "scroll"
 	var b: Dictionary = D.BASES[l.it.b]
 	if l.it.has("d2"):
@@ -37,4 +36,6 @@ func _draw() -> void:
 	if f == null:
 		draw_circle(o, 4, G.loot_col(l)); return
 	var s := 1.0 / AS.LOOT_S
-	draw_texture_rect_region(AS.tex(L.img), Rect2(o.x - f[4]*s, o.y - f[5]*s + 4, f[2]*s, f[3]*s), Rect2(f[0], f[1], f[2], f[3]))
+	var tint := Color.WHITE
+	if l.kind == "pot": tint = preload("res://scripts/hud.gd").pot_tint(str(l.code))
+	draw_texture_rect_region(AS.tex(L.img), Rect2(o.x - f[4]*s, o.y - f[5]*s + 4, f[2]*s, f[3]*s), Rect2(f[0], f[1], f[2], f[3]), tint)

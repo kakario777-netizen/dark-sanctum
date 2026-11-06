@@ -53,8 +53,8 @@ func L() -> Dictionary:
 	}
 	var a: Vector2 = d.atk
 	d.sk = [a + Vector2(-20*u, 5*u), a + Vector2(-18.5*u, -10.5*u), a + Vector2(-8*u, -20*u), a + Vector2(7.5*u, -21*u)]
-	d.pots = [Vector2(a.x - 41*u, H - 8*u), Vector2(a.x - 31*u, H - 8*u)]
-	d.tp = Vector2(a.x - 51*u, H - 8*u)
+	d.pots = [Vector2(a.x - 55*u, H - 8*u), Vector2(a.x - 46*u, H - 8*u), Vector2(a.x - 37*u, H - 8*u), Vector2(a.x - 28*u, H - 8*u)]   # 디아2 벨트 4줄
+	d.tp = Vector2(a.x - 65*u, H - 8*u)
 	d.potr = 4.4*u
 	d.ctx = Vector2(W / 2.0, H - 12*u)
 	var mb: Vector2 = d.menu_btn
@@ -167,7 +167,7 @@ func _draw_status(l: Dictionary) -> void:
 	var bx := 2.0*u; var by := c.y + r + 3.2*u
 	var chips := []
 	for k in G.pl.get("buffs", {}):
-		chips.append([{"shout": "고함", "bo": "전투 명령", "bc": "전투 지휘", "frenzy": "광란", "berserk": "폭주", "conc": "집중"}.get(k, k), ceili(G.pl.buffs[k].t), Color("#ffd28a")])
+		chips.append([{"shout": "고함", "bo": "전투 명령", "bc": "전투 지휘", "frenzy": "광란", "berserk": "폭주", "conc": "집중", "stapot": "지구력 물약", "amp": "저주(피해 증폭)", "chill": "냉기(느려짐)", "antidote": "해독", "thaw": "해동"}.get(k, k), ceili(G.pl.buffs[k].t), Color("#ffd28a")])
 	if P.has("shr") and P.shr != null and P.shr.t > 0: chips.append([P.shr.n, ceili(P.shr.t), Color("#d8b8ff")])
 	for ch in chips:
 		var t: String = "%s %d" % [ch[0], ch[1]]
@@ -258,14 +258,32 @@ func _draw_actions(l: Dictionary) -> void:
 	# 물약·귀환 주문서 (작은 동그라미)
 	var pr: float = l.potr
 	var LT: Dictionary = AS.A.loot
-	for j in 3:
-		var c: Vector2 = l.pots[j] if j < 2 else l.tp
+	for j in 5:
+		var c: Vector2 = l.pots[j] if j < 4 else l.tp
 		draw_circle(c, pr, Color(0, 0, 0, .8)); _tex_c(ring, c, Vector2(pr*2 + 8, pr*2 + 8))
-		var f = LT.l.get(["hp_potion", "mp_potion", "scroll"][j])
+		var col: Array = G.P.belt[j] if j < 4 else []
+		if j < 4 and col.is_empty(): _str(c + Vector2(0, pr*.3), str(j + 1), int(pr*.7), Color("#5a4a38"), HORIZONTAL_ALIGNMENT_CENTER, font_num, 2); continue
+		var code: String = col[0] if j < 4 else "tsc"
+		var f = LT.l.get(lootview_icon(code))
 		if f != null:
 			var s2 := pr * 1.3 / maxf(f[2], f[3])
-			draw_texture_rect_region(AS.tex(LT.img), Rect2(c - Vector2(f[2], f[3])*s2/2, Vector2(f[2], f[3])*s2), Rect2(f[0], f[1], f[2], f[3]), Color(.8, .85, 1) if j == 2 else Color.WHITE)
-		if j < 2: _str(c + Vector2(pr*.75, pr*.95), str(G.P.pot["h" if j == 0 else "m"]), int(pr*.55), Color("#f0e0c0"), HORIZONTAL_ALIGNMENT_RIGHT, font_num, 3)
+			draw_texture_rect_region(AS.tex(LT.img), Rect2(c - Vector2(f[2], f[3])*s2/2, Vector2(f[2], f[3])*s2), Rect2(f[0], f[1], f[2], f[3]), pot_tint(code))
+		var n: int = col.size() if j < 4 else int(G.P.scr.get("tsc", 0))
+		_str(c + Vector2(pr*.75, pr*.95), str(n), int(pr*.55), Color("#f0e0c0") if n > 0 else Color("#e2554a"), HORIZONTAL_ALIGNMENT_RIGHT, font_num, 3)
+
+static func lootview_icon(c: String) -> String:
+	if c.begins_with("mp"): return "mp_potion"
+	if c in ["tsc", "isc"]: return "scroll"
+	return "hp_potion"
+## 물약 색: 체력 빨강 · 마나 파랑 · 회춘 보라 · 지구력 노랑 · 해독 초록 · 해동 주황 (단계가 높을수록 밝게)
+static func pot_tint(c: String) -> Color:
+	if c == "tsc": return Color(.8, .85, 1)
+	if c.begins_with("rv"): return Color(1.0, .55, 1.2)
+	if c == "vps": return Color(1.4, 1.2, .3)
+	if c == "yps": return Color(.5, 1.3, .5)
+	if c == "wms": return Color(1.4, .8, .35)
+	var t := int(c.substr(2)) if c.length() > 2 else 1
+	return Color.WHITE.lerp(Color(1.35, 1.35, 1.35), (t - 1) / 4.0)
 
 func _draw_ctx(l: Dictionary) -> void:
 	var c = G.ctx_act
@@ -428,7 +446,7 @@ func _draw_wp() -> void:
 func _draw_death() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(.15, 0, 0, .55))
 	_str(size/2 + Vector2(0, -20), "당신은 쓰러졌습니다", 34, Color("#d8b090"), HORIZONTAL_ALIGNMENT_CENTER, font_b, 8)
-	_str(size/2 + Vector2(0, 16), ("금화 " + str(dead_lost) + "개를 잃었습니다.") if dead_lost > 0 else "야영지로 돌아갑니다.", 15, Color("#c8b8a0"))
+	_str(size/2 + Vector2(0, 16), (("금화 " + str(dead_lost) + "개를 잃었습니다. ") if dead_lost > 0 else "") + ("장비는 쓰러진 자리의 시체에 남았습니다." if not G.P.get("corpses", []).is_empty() else "야영지로 돌아갑니다."), 15, Color("#c8b8a0"))
 	buttons.clear()
 	_btn(Rect2(size.x/2 - 100, size.y/2 + 40, 200, 40), "야영지에서 부활", "respawn")
 
@@ -504,8 +522,8 @@ func _touch_down(id: int, p: Vector2) -> void:
 	if p.distance_to(l.atk) < l.atkr + 8: atk_id = id; return
 	for i in 4:
 		if p.distance_to(l.sk[i]) < l.skr + 6: G.act(i); return
-	for i in 2:
-		if p.distance_to(l.pots[i]) < l.potr + 6: G.drink("h" if i == 0 else "m"); return
+	for i in 4:
+		if p.distance_to(l.pots[i]) < l.potr + 4: G.use_belt(i); return
 	if p.distance_to(l.tp) < l.potr + 6: G.town_portal(); return
 	if G.ctx_act != null:
 		var b := _hit_button(p)

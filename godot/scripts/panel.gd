@@ -261,24 +261,38 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 	var P: Dictionary = G.P
 	match page:
 		"inv":
-			var u := clampf(floorf(minf((paneL.size.x - 34) / 9.0, (paneL.size.y - 110) / 7.0)), 20, 64)
+			var u := clampf(floorf(minf((paneL.size.x - 34) / 9.0, (paneL.size.y - 120 - 22 * G.belt_rows()) / 7.0)), 20, 64)
 			L.add_child(head("장비")); L.add_child(doll(u))
 			var row := hbox(); row.alignment = BoxContainer.ALIGNMENT_CENTER
-			row.add_child(kv("방어력 ", str(P.st.def), 13)); row.add_child(kv("   피해 ", "%d-%d" % [P.st.dmin, P.st.dmax], 13))
+			var sv := vbox(); row.add_child(sv)
+			sv.add_child(kv("방어력 ", str(P.st.def), 13)); sv.add_child(kv("피해 ", "%d-%d" % [P.st.dmin, P.st.dmax], 13))
 			L.add_child(row)
+			var rows: int = G.belt_rows(); var bl := []
+			for ci in 4:
+				for ri in P.belt[ci].size():
+					var pi := G.pot_item(P.belt[ci][ri]); pi.gx = ci; pi.gy = rows - 1 - ri; pi.bcol = ci; pi.brow = ri; bl.append(pi)
+			var bv := vbox(); row.add_child(bv)
+			bv.add_child(dim("   벨트 %d줄" % rows)); bv.add_child(grid(bl, 4, rows, "belt", 22))
 		"shop":
 			L.add_child(head(G.NPC_NAME.healer))
 			L.add_child(_say("\"자매들의 수도원이 무너진 뒤로 우린 여기서 버티고 있어요. 다치면 언제든 오세요. 공짜로 치료해 드릴게요.\""))
+			var bw := minf((paneL.size.x - 50) / 2.0, 230)
 			var pr := hbox(); pr.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(pr)
-			pr.add_child(btn("체력 물약 %d (%d/20)" % [G.pot_price("h"), P.pot.h], func(): G.buy_pot("h"); render(), false, 36))
-			pr.add_child(btn("마나 물약 %d (%d/20)" % [G.pot_price("m"), P.pot.m], func(): G.buy_pot("m"); render(), false, 36))
+			for pc in (["hp2", "mp2"] if P.lvl >= 10 else ["hp1", "mp1"]):
+				var cc: String = pc
+				var pb := btn("%s %d" % [DB.base_name(cc), G.pot_price(cc)], func(): G.buy_pot(cc); render(), false, 32, bw); pb.fsize = 13; pr.add_child(pb)
 			var pr2 := hbox(); pr2.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(pr2)
-			pr2.add_child(btn("감정 주문서 80 (%d)" % int(P.get("scr", {}).get("isc", 0)), func(): G.buy_scroll("isc"); render(), false, 36))
-			pr2.add_child(btn("일반 등급 일괄 판매", _sell_all, false, 36))
+			var t1 := btn("귀환 주문서 100 (%d)" % int(P.scr.get("tsc", 0)), func(): G.buy_scroll("tsc"); render(), false, 32, bw); t1.fsize = 13; pr2.add_child(t1)
+			var t2 := btn("감정 주문서 80 (%d)" % int(P.scr.get("isc", 0)), func(): G.buy_scroll("isc"); render(), false, 32, bw); t2.fsize = 13; pr2.add_child(t2)
+			var sb := btn("일반 등급 일괄 판매", _sell_all, false, 30, bw); sb.fsize = 13; L.add_child(sb)
 			if G.stocks.shop.is_empty(): G.refresh_stock()
-			L.add_child(grid(G.stocks.shop, 10, 6, "stock", cell_for(paneL, 10, 6, 210)))
+			L.add_child(grid(G.stocks.shop, 10, 6, "stock", cell_for(paneL, 10, 6, 300)))
 		"stash":
-			L.add_child(head("보관함 · 10×6")); L.add_child(grid(P.stash, 10, 6, "stash", cell_for(paneL, 10, 6, 60)))
+			L.add_child(head("보관함 · 10×6")); L.add_child(grid(P.stash, 10, 6, "stash", cell_for(paneL, 10, 6, 110)))
+			var gr := hbox(); gr.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(gr)
+			gr.add_child(lab("보관 금화 %d  " % int(P.get("sgold", 0)), 14, Color("#cfa765")))
+			gr.add_child(btn("모두 맡기기", func(): G.stash_gold(true); render(), false, 34))
+			gr.add_child(btn("모두 찾기", func(): G.stash_gold(false); render(), false, 34))
 		"smith":
 			if G.stocks.smith.is_empty(): G.refresh_stock()
 			L.add_child(head(G.NPC_NAME.smith))
@@ -347,7 +361,9 @@ func _inv_side(R: VBoxContainer) -> void:
 			R.add_child(grid(P.inv, G.INV.x, G.INV.y, "inv"))
 	var info := hbox(); info.alignment = BoxContainer.ALIGNMENT_CENTER
 	info.add_child(lab("%d 금화" % P.gold, 14, Color("#cfa765")))
-	info.add_child(lab("   체력 물약 %d · 마나 물약 %d · 감정 주문서 %d" % [P.pot.h, P.pot.m, int(P.get("scr", {}).get("isc", 0))], 13, Color("#a89878")))
+	var bn := 0
+	for col in P.belt: bn += col.size()
+	info.add_child(lab("   벨트 %d/%d · 귀환 %d · 감정 %d" % [bn, 4 * G.belt_rows(), int(P.scr.get("tsc", 0)), int(P.scr.get("isc", 0))], 13, Color("#a89878")))
 	R.add_child(info)
 
 func _sell_all() -> void:
@@ -367,29 +383,35 @@ func _imbue_menu() -> void:
 
 func _merc_info(L: VBoxContainer) -> void:
 	var M: Dictionary = G.merc
-	L.add_child(head("용병대장 카이라"))
-	if M.is_empty():
-		var tl: int = G.P.lvl
-		L.add_child(ctext("\"활 잘 쏘는 녀석이 하나 있지. 금화 %d이면 너와 함께 다닐 거야.\"" % G.merc_cost()))
-		L.add_child(kv("궁수 · 레벨", str(tl))); L.add_child(kv("생명력", str(45 + tl*12)))
-		L.add_child(kv("피해", "%d-%d" % [roundi(2*(1+.25*(tl-1))), roundi(6*(1+.25*(tl-1)))]))
-		L.add_child(btn("고용 · %d 금화" % G.merc_cost(), func(): G.hire_merc(); render(), true, 40))
+	L.add_child(head(G.NPC_NAME.captain))
+	if G.merc_list.is_empty(): G.refresh_merc_list()
+	if M.is_empty() or M.dead:
+		if not M.is_empty():
+			L.add_child(_say("\"%s이(가) 쓰러졌어. 금화 %d이면 다시 일으켜 세우지. 아니면 새로 데려가.\"" % [M.name, G.merc_revive_cost()]))
+			L.add_child(btn("되살리기 · %d 금화" % G.merc_revive_cost(), func(): G.revive_merc(); render(), true, 38))
+		else:
+			L.add_child(_say("\"우리 자매들 중 활 좀 쏘는 애들이야. 마음에 드는 애를 골라.\""))
+		for c in G.merc_list:
+			var B: Dictionary = G.merc_base(c.id, c.lvl); var cc: Dictionary = c
+			var t := "%s · 레벨 %d · %s · 생명력 %d · 피해 %d-%d · %d 금화" % [c.name, c.lvl, "불화살" if c.id == 0 else "얼음 화살", B.hp, B.dmin, B.dmax, c.price]
+			var b := btn(t, func(): G.hire(cc); render(), false, 34, minf(paneL.size.x - 30, 560)); b.disabled = G.P.gold < c.price; b.fsize = 13; L.add_child(b)
+		L.add_child(cdim("디아2 로그 정찰병 (hireling.txt) · 레벨은 내 레벨 이하 · 용병도 경험치로 성장"))
 		return
-	L.add_child(ctext(("\"%s이(가) 쓰러졌어. 금화 %d이면 다시 일으켜 세우지.\"" % [M.name, G.merc_revive_cost()]) if M.dead else ("\"%s은(는) 잘 따라다니고 있나?\"" % M.name)))
+	L.add_child(_say("\"%s은(는) 잘 따라다니고 있나?\"" % M.name))
 	var row := hbox(); row.alignment = BoxContainer.ALIGNMENT_CENTER; L.add_child(row)
 	var eq: Dictionary = G.P.merc.eq
-	var u := clampf(floorf(minf((paneL.size.x - 60) / 6.4, (paneL.size.y - 250) / 3.0)), 22, 56)
-	for sl in [["weapon",2,3,"무기"],["helm",2,2,"투구"],["armor",2,3,"갑옷"]]:
+	var u := clampf(floorf(minf((paneL.size.x - 60) / 6.4, (paneL.size.y - 270) / 3.0)), 22, 56)
+	for sl in [["weapon",2,3,"활"],["helm",2,2,"투구"],["armor",2,3,"갑옷"]]:
 		var cell := ItemCell.new(); cell.it = eq.get(sl[0]); cell.src = "meq"; cell.slot = sl[0]; cell.empty_label = sl[3]
 		cell.custom_minimum_size = Vector2(sl[1]*u, sl[2]*u); cell.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		cell.pressed.connect(_cell_pressed.bind(cell)); row.add_child(cell)
-	L.add_child(kv(M.name + " · 레벨", str(M.lvl)))
+	var nx: int = G.merc_exp_for(M.lvl + 1)
+	L.add_child(kv(M.name + " · 레벨", "%d  (경험치 %d / %d)" % [M.lvl, int(G.P.merc.get("exp", 0)), nx]))
 	L.add_child(kv("생명력", "%d / %d" % [ceili(M.hp), M.maxhp]))
-	L.add_child(kv("피해", "%d-%d" % [roundi(M.d[0]), roundi(M.d[1])]))
+	L.add_child(kv("피해 · 기술", "%d-%d · %s %d레벨 (%d%%)" % [roundi(M.d[0]), roundi(M.d[1]), "불화살" if M.skill == "Fire Arrow" else "얼음 화살", M.sk_lv, mini(100, M.sk_ch)]))
 	L.add_child(kv("명중률 / 방어력", "%d / %d" % [M.ar, M.def]))
 	L.add_child(kv("저항 · 흡수 · 처치", "%d%% · %d%% · %d" % [M.res, M.leech, M.get("kills", 0)]))
-	if M.dead: L.add_child(btn("되살리기 · %d 금화" % G.merc_revive_cost(), func(): G.revive_merc(); render(), true))
-	L.add_child(cdim("가방의 무기·투구·갑옷을 눌러 용병에게 줄 수 있어요"))
+	L.add_child(cdim("가방의 활·투구·갑옷을 눌러 용병에게 줄 수 있어요"))
 
 static func _q4(v) -> String:
 	var f := float(v) / 4.0
@@ -720,14 +742,20 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 		if it.has("d2") and not it.d2.id and it.d2.q in ["magic", "rare", "set", "unique"]:
 			act.call("감정 (주문서 %d)" % int(P.get("scr", {}).get("isc", 0)), func(): G.identify(it), true, int(P.get("scr", {}).get("isc", 0)) > 0)
 		if b.has("slot"): act.call("장착", func(): G.equip(it), true, G.can_equip(it))
+		if it.has("d2") and G.is_pot(it.d2.code):
+			act.call("마시기", func(): P.inv.erase(it); G.quaff(it.d2.code), true)
+			act.call("벨트에 넣기", func():
+				var bi: int = G.belt_room(it.d2.code)
+				if bi >= 0: P.belt[bi].append(it.d2.code); P.inv.erase(it)
+				else: G.toast("벨트에 자리가 없습니다"))
 		if G.is_charm(it): act.call("참 가방으로 이동", func(): _move(it, P.inv, P.charms, G.CHARM, "참 가방이 가득 찼습니다"), true)
 		if int(P.get("cube", 0)): act.call("큐브로 이동", func(): _move(it, P.inv, P.cubebox, G.CUBE, "큐브가 가득 찼습니다"))
 		if page in ["shop", "smith", "gamble"]: act.call("판매 · %d 금화" % G.item_val(it), func(): P.gold += G.item_val(it); P.inv.erase(it); Sfx.play("gold"))
-		if page == "merc" and not G.merc.is_empty() and b.get("slot", "") in ["weapon","helm","armor"]:
+		if page == "merc" and not G.merc.is_empty() and b.get("slot", "") in ["weapon","helm","armor"] and (b.slot != "weapon" or b.get("cat", "") == "bow"):
 			act.call("용병에게 장착", func():
 				var sl: String = b.slot; var old = P.merc.eq.get(sl); P.inv.erase(it)
 				if old != null and not G.place(P.inv, G.INV.x, G.INV.y, old): P.inv.append(it); G.toast("가방에 자리가 없습니다")
-				else: P.merc.eq[sl] = it; G.merc_sync(); Sfx.play("equip"), true, P.lvl >= it.req)
+				else: P.merc.eq[sl] = it; G.merc_sync(); Sfx.play("equip"), true, G.merc.lvl >= it.req)
 		if page == "stash":
 			act.call("보관함으로", func():
 				var t: Array = P.stash.duplicate()
@@ -735,6 +763,11 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 				else: G.toast("보관함이 가득 찼습니다"))
 		if page == "inv": act.call("바닥에 버리기", func(): P.inv.erase(it); G.drop(G.pl.x, G.pl.y, {"kind":"item","it":it}))
 	elif src == "eq": act.call("해제", func(): G.unequip(slot), true)
+	elif src == "belt":
+		act.call("마시기", func(): P.belt[it.bcol].remove_at(it.brow); G.quaff(it.d2.code), true)
+		act.call("가방으로", func():
+			if G.place(P.inv, G.INV.x, G.INV.y, G.pot_item(it.d2.code)): P.belt[it.bcol].remove_at(it.brow)
+			else: G.toast("가방이 가득 찼습니다"))
 	elif src == "charm": act.call("가방으로 이동", func(): _move(it, P.charms, P.inv, G.INV, "가방이 가득 찼습니다"), true)
 	elif src == "cubebox": act.call("가방으로 이동", func(): _move(it, P.cubebox, P.inv, G.INV, "가방이 가득 찼습니다"), true)
 	elif src == "gamble":
