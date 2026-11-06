@@ -35,4 +35,4 @@ func _bake(s: Array) -> AudioStreamWAV:
 func play(k: String) -> void:
 	if not streams.has(k): return
 	var p: AudioStreamPlayer = players[_i]; _i = (_i + 1) % players.size()
-	p.stream = streams[k]; p.play()
+	p.stream = streams[k]; p.volume_db = linear_to_db(maxf(.001, G.cfg.get("sfx", 8) / 10.0)); p.play()

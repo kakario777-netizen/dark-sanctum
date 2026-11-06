@@ -538,6 +538,8 @@ func _page_cfg(L: VBoxContainer, R: VBoxContainer) -> void:
 		info.add_child(lab(r[1], 15)); var dd := dim(r[2]); dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; info.add_child(dd)
 		var on: bool = G.cfg.get(r[0], 1) == 1
 		row.add_child(btn("켜짐" if on else "꺼짐", func(): G.cfg[r[0]] = 0 if on else 1; G.save_cfg(); render(), on, 34, 90))
+	var mm := btn("저장하고 메인 메뉴로", func(): G.to_menu.emit(), false, 40)
+	L.add_child(mm)
 	R.add_child(head("조작 안내"))
 	for p in [["이동","왼쪽 화면 드래그 · 패드 왼쪽 스틱"],["공격","공격 버튼 · 패드 A"],["기술","기술 버튼 · 패드 X / Y / B / R1"],["물약","하단 물약 · 패드 L1 / L2"],
 			["상호작용","하단 안내 버튼 · 패드 R2"],["창 열기","패드 Start 가방 · Select 능력치 · ↑ 기술 · ← 임무"],["지도","미니맵 탭 · 패드 →"],["귀환","두루마리 · 패드 ↓"]]:

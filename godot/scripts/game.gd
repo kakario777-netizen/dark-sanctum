@@ -28,11 +28,15 @@ var running := false
 var inp := {"jx":0.0,"jy":0.0,"atk":false}
 var cast_prog := -1.0
 
-const SAVE_PATH := "user://emberfall_save.json"
+const SAVE_PATH := "user://emberfall_save.json"   # 예전 단일 저장 (캐릭터 슬롯으로 옮김)
+const CHAR_DIR := "user://chars/"
+var slot := ""                 # 지금 플레이 중인 캐릭터 파일 id
+var pending := {}              # 새 캐릭터 생성 정보 {name, cls, diff, sandbox, lvl}
+signal to_menu
 const TOWN_FIRE := Vector2(19.0, 16.0)
 const TOWN_PORTAL := Vector2(18.5, 20.5)
 const CFG_PATH := "user://emberfall_cfg.json"
-var cfg := {"persp":1,"shadow":1,"hq":1}
+var cfg := {"persp":1,"shadow":1,"hq":1,"bgm":7,"sfx":8,"skin":0}
 signal cfg_changed
 func save_cfg() -> void:
 	var f := FileAccess.open(CFG_PATH, FileAccess.WRITE)
@@ -56,6 +60,57 @@ func _ready() -> void:
 	randomize()
 	load_cfg()
 	reset_pl()
+	_migrate_old_save()
+
+# ================= character slots =================
+func _migrate_old_save() -> void:
+	DirAccess.make_dir_recursive_absolute(CHAR_DIR)
+	if not FileAccess.file_exists(SAVE_PATH): return
+	var j = JSON.parse_string(FileAccess.open(SAVE_PATH, FileAccess.READ).get_as_text())
+	if j is Dictionary and j.has("P"):
+		j.P["name"] = j.P.get("name", "방랑자"); j.P["cls"] = j.P.get("cls", "bar")
+		var f := FileAccess.open(CHAR_DIR + "c%d.json" % Time.get_unix_time_from_system(), FileAccess.WRITE)
+		if f: f.store_string(JSON.stringify(j))
+	DirAccess.remove_absolute(SAVE_PATH)
+
+func list_chars(sandbox := false) -> Array:
+	var out := []
+	var d := DirAccess.open(CHAR_DIR)
+	if d == null: return out
+	for fn in d.get_files():
+		if not fn.ends_with(".json"): continue
+		var f := FileAccess.open(CHAR_DIR + fn, FileAccess.READ)
+		if f == null: continue
+		var j = JSON.parse_string(f.get_as_text())
+		if not (j is Dictionary and j.has("P")): continue
+		var p: Dictionary = j.P
+		if bool(p.get("sandbox", false)) != sandbox: continue
+		out.append({"id": fn.get_basename(), "name": p.get("name", "방랑자"), "cls": p.get("cls", "bar"), "lvl": int(p.get("lvl", 1)),
+			"diff": int(p.get("diff", 0)), "dmax": int(p.get("dmax", 0)), "act": int(p.get("act", 1)), "time": float(j.get("time", 0))})
+	out.sort_custom(func(a, b): return a.time > b.time)
+	return out
+
+func delete_char(id: String) -> void:
+	DirAccess.remove_absolute(CHAR_DIR + id + ".json")
+
+func name_taken(n: String) -> bool:
+	for c in list_chars(false) + list_chars(true):
+		if c.name == n: return true
+	return false
+
+## 새 캐릭터: pending 정보로 시작
+func start_new(name: String, cls: String, diff := 0, sandbox := false, lvl := 1) -> void:
+	slot = ("s" if sandbox else "c") + str(Time.get_unix_time_from_system()).replace(".", "")
+	pending = {"name": name, "cls": cls, "diff": diff, "sandbox": sandbox, "lvl": lvl}
+	start(false)
+	save_game()
+
+## 저장된 캐릭터: 난이도 선택 후 시작
+func start_slot(id: String, diff: int) -> void:
+	slot = id
+	start(true)
+	P.diff = clampi(diff, 0, int(P.get("dmax", 0)) if not P.get("sandbox", false) else 2)
+	save_game()
 
 # ================= lifecycle =================
 func start(cont: bool) -> void:
@@ -65,6 +120,12 @@ func start(cont: bool) -> void:
 		pass
 	else:
 		P = new_player(); D.UID = 1
+		P.name = pending.get("name", "방랑자"); P.cls = pending.get("cls", "bar")
+		P.diff = int(pending.get("diff", 0)); P.dmax = P.diff; P.act = 1
+		P.sandbox = bool(pending.get("sandbox", false))
+		if int(pending.get("lvl", 1)) > 1:
+			P.lvl = int(pending.lvl); P.sp = (P.lvl - 1) * 5; P.kp = P.lvl - 1
+			P.exp = DB.exp_for(P.lvl, P.cls)
 		recalc()
 		P.eq.weapon = D.mk_item("sword", 0, 1); P.eq.armor = D.mk_item("quilt", 0, 1)
 		recalc(); P.life = P.st.maxLife; P.mana = P.st.maxMana
@@ -77,24 +138,31 @@ func start(cont: bool) -> void:
 	travel(0, "start")
 	if not cont: toast("동쪽 길을 따라 잿빛 들판으로 나가세요")
 
-func has_save() -> bool: return FileAccess.file_exists(SAVE_PATH)
+func has_save() -> bool: return slot != "" and FileAccess.file_exists(CHAR_DIR + slot + ".json")
 
 func save_game() -> void:
 	if P.is_empty(): return
 	if P.merc != null and not merc.is_empty(): P.merc.hp = merc.hp; P.merc.dead = 1 if merc.dead else 0; P.merc.kills = merc.get("kills", 0)
+	if slot == "": return
 	var d := P.duplicate(true); d.erase("st")
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"v":1,"P":d,"uid":D.UID}))
+	var f := FileAccess.open(CHAR_DIR + slot + ".json", FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify({"v":2,"P":d,"uid":D.UID,"time":Time.get_unix_time_from_system()}))
 
 func load_game() -> bool:
 	if not has_save(): return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f := FileAccess.open(CHAR_DIR + slot + ".json", FileAccess.READ)
 	var j = JSON.parse_string(f.get_as_text())
 	if j == null or not j.has("P"): return false
 	P = new_player()
 	for k in j.P: P[k] = j.P[k]
 	# JSON numbers come back as float — normalise the integer fields we index with
-	for k in ["lvl","exp","gold","sp","kp","maxFloor"]: P[k] = int(P[k])
+	for k in ["lvl","exp","gold","sp","kp","maxFloor","diff","dmax","act"]:
+		if P.has(k): P[k] = int(P[k])
+	if not P.has("name"): P.name = "방랑자"
+	if not P.has("cls"): P.cls = "bar"
+	for k in ["diff","dmax"]:
+		if not P.has(k): P[k] = 0
+	if not P.has("act"): P.act = 1
 	for k in P.base: P.base[k] = int(P.base[k])
 	P.sk = P.sk.map(func(v): return int(v))
 	while P.sk.size() < D.SK.size(): P.sk.append(0)

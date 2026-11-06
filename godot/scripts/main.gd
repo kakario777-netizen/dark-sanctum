@@ -8,6 +8,7 @@ var world: Node2D
 var screen: TextureRect
 var hud: Control
 var panel: Control
+var menu: Control
 var phys := Vector2(1280, 720)
 
 const WARP := """
@@ -46,6 +47,15 @@ func _ready() -> void:
 	panel = preload("res://scripts/panel.gd").new()
 	layer.add_child(panel)
 	hud.panel = panel
+	var mlayer := CanvasLayer.new(); mlayer.layer = 3; add_child(mlayer)
+	menu = preload("res://scripts/menu.gd").new()
+	mlayer.add_child(menu)
+	menu.started.connect(func(): hud.mode = "play"; G.auto_skills())
+	G.to_menu.connect(func():
+		G.save_game(); panel.close(); hud.mode = "menu"; hud.dead_lost = -1; G.running = false; G.area = {}
+		menu.open_menu())
+	if _shot.has("shot") or _shot.has("bot") or _shot.has("samples") or _shot.has("loadtest") or _shot.has("d2test"):
+		menu.visible = false; menu.bgm.stop()
 	G.open_panel.connect(func(k): panel.open(k))
 	G.cfg_changed.connect(_resize)
 	get_viewport().size_changed.connect(_resize)
@@ -94,6 +104,7 @@ func _enter_tree() -> void:
 		_shot[kv[0]] = kv[1] if kv.size() > 1 else "1"
 
 func _physics_process(_dt: float) -> void:
+	_menu_shots()
 	_bot_step()
 	_smp_step()
 	if _shot.is_empty() or not _shot.has("shot"): return
@@ -129,12 +140,14 @@ func _bot_step() -> void:
 		_bot = 1; _d2test(); get_tree().quit(); return
 	if _shot.has("loadtest") and _bot == 0:
 		_bot = 1
+		G.slot = "zz_loadtest"
 		G.start(false); G.P.gold = 777; G.P.merc = {"hired":1,"dead":0,"hp":null,"eq":{},"name":"궁수 하나"}; G.mk_merc()
 		var it := D.mk_item("sword", 0, 5); it.sk = 2; it.so = []; G.place(G.P.inv, 10, 4, it); G.insert_rune(D.mk_rune(1), it); G.place(G.P.stash, 10, 6, D.mk_rune(2))
 		G.P.q.den = 2; G.save_game()
 		G.start(true)
 		print("LOAD gold=", G.P.gold, " merc=", G.merc.get("name"), " inv=", G.P.inv.size(), " so=", G.P.inv[0].so, " stash=", G.P.stash.size(), " q=", G.P.q, " eq=", G.P.eq.keys())
 		G.claim_quests("elder"); print("kp after den reward ", G.P.kp)
+		G.delete_char("zz_loadtest")
 		get_tree().quit(); return
 	if not _shot.has("bot"): return
 	_bot += 1
@@ -169,6 +182,37 @@ func _bot_step() -> void:
 		if G.merc.is_empty(): G.P.gold += 5000; G.hire_merc()
 	if _bot % 500 == 0: print("bot ", _bot, " floor ", G.area.floor, " lvl ", G.P.lvl, " mons ", G.area.mons.size(), " loot ", G.area.loot.size(), " inv ", G.P.inv.size())
 	if _bot >= int(_shot.bot): get_tree().quit()
+
+## 메뉴 화면 캡처: godot -- --menushots=/out/dir
+var _ms_i := -1
+var _ms_w := 0
+var _ms_busy := false
+func _menu_shots() -> void:
+	if not _shot.has("menushots") or _ms_busy: return
+	var steps := [
+		["m0_intro", func(): menu.t = 3.8],
+		["m1_main", func(): menu.show_page("main")],
+		["m2_chars", func(): menu.show_page("chars")],
+		["m3_create", func(): menu.sel_cls = "bar"; menu.show_page("create")],
+		["m4_create_sor", func(): menu.sel_cls = "sor"; menu.show_page("create")],
+		["m5_diff", func(): menu.sel_char = G.list_chars(false)[0].id if G.list_chars(false).size() else ""; menu.show_page("diff")],
+		["m6_options", func(): menu.show_page("options")],
+		["m7_sandbox", func(): menu.show_page("sandbox")],
+		["m8_sim", func(): menu.show_page("sim"); menu.sim.n = 2000; menu._run_sim()],
+		["m9_game", func(): menu._launch(func(): G.start_new("카일", "bar", 0, false, 1))],
+	]
+	if _ms_i == -1:
+		DirAccess.make_dir_recursive_absolute(_shot.menushots)
+		if G.list_chars(false).is_empty(): G.start_new("세린", "bar", 0, false, 7); G.save_game(); G.running = false
+		_ms_i = 0; steps[0][1].call(); _ms_w = 0; return
+	_ms_w += 1
+	if _ms_w < 12: return
+	_ms_busy = true
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shot.menushots + "/" + steps[_ms_i][0] + ".png")
+	_ms_i += 1; _ms_w = 0; _ms_busy = false
+	if _ms_i >= steps.size(): get_tree().quit(); return
+	steps[_ms_i][1].call()
 
 ## 디아2 데이터 검증: godot --headless -- --d2test
 func _d2test() -> void:

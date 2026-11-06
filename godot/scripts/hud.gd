@@ -9,7 +9,7 @@ var font: Font
 var font_b: Font
 var font_num: Font
 var toasts: Array = []
-var mode := "title"            # title | play
+var mode := "menu"             # menu | play
 var dead_lost := -1
 var wp_open := false
 var big_map := false
@@ -74,7 +74,7 @@ func _tex_c(t: Texture2D, c: Vector2, sz: Vector2, col := Color.WHITE) -> void:
 	draw_texture_rect(t, Rect2(c - sz/2, sz), false, col)
 
 func _draw() -> void:
-	if mode == "title": _draw_title(); return
+	if mode == "menu" or mode == "title": return
 	if G.area.is_empty(): return
 	_draw_world_text()
 	var l := L()
@@ -394,6 +394,7 @@ func _press_ui(id: String) -> void:
 		if f != G.area.floor: G.travel(f, "wp")
 
 func _input(ev: InputEvent) -> void:
+	if mode == "menu": return
 	if panel and panel.visible: return
 	if (ev is InputEventMouseButton or ev is InputEventMouseMotion) and ev.device == InputEvent.DEVICE_ID_EMULATION: return
 	var to_c := func(p: Vector2) -> Vector2: return get_global_transform_with_canvas().affine_inverse() * p
