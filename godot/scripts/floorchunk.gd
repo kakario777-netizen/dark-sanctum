@@ -26,6 +26,19 @@ func _floor(x: int, y: int, h: int) -> Array:
 	if A.th == "cave": return [TSd, CAVE_FL[h % CAVE_FL.size()]]
 	return [TSd, FL.dungeon[8 + (h >> 3) % 12] if h % 7 == 0 else FL.dungeon[h % 8]]
 
+## 생성 그림 바닥 (없으면 null → 예전 타일)
+const GEN_REP := 3.0     # 그림 한 장이 덮는 타일 수
+func _gen(x: int, y: int) -> Texture2D:
+	var road: bool = A.map.has("road") and A.map.road[y*A.map.W + x] != 0
+	var town: bool = A.map.has("zone") and A.map.zone[y*A.map.W + x] == 1
+	if A.map.get("desert", false): return AS.tex("img/gen/f_sandstone.webp") if road else null
+	if town: return AS.tex("img/gen/f_cobble.webp" if road else "img/gen/f_grass1.webp")
+	if A.th == "field": return null if road else AS.tex("img/gen/f_grass2.webp")
+	if A.th == "cave": return null
+	return AS.tex("img/gen/f_dungeon.webp")
+
+func _ready() -> void: texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+
 func _draw() -> void:
 	var mp: Dictionary = A.map; var W: int = mp.W; var H: int = mp.H; var t: PackedByteArray = mp.t
 	var x1 := mini(W, c0.x + size.x); var y1 := mini(H, c0.y + size.y)
@@ -36,8 +49,15 @@ func _draw() -> void:
 			if tv == 0 and not field: continue     # outdoors the ground continues under the forest
 			var h: int = (((x * 73856093) & 0xFFFFFFFF) ^ ((y * 19349663) & 0xFFFFFFFF))
 			var c := Vector2((x-y)*IW, (x+y+1)*IH)
-			var fl := _floor(x, y, h)
-			AS.draw_tile(self, fl[0], fl[1], c, 1.0, Color(.82, .82, .78) if tv == 0 else Color.WHITE)
+			var gt := _gen(x, y)
+			if gt:
+				var u := Vector2(x, y) / GEN_REP; var q := 1.0 / GEN_REP
+				var cc := Color(.82, .82, .78) if tv == 0 else Color.WHITE
+				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -IH), c + Vector2(IW, 0), c + Vector2(0, IH), c + Vector2(-IW, 0)]), cc,
+					PackedVector2Array([u, u + Vector2(q, 0), u + Vector2(q, q), u + Vector2(0, q)]), gt)
+			else:
+				var fl := _floor(x, y, h)
+				AS.draw_tile(self, fl[0], fl[1], c, 1.0, Color(.82, .82, .78) if tv == 0 else Color.WHITE)
 			if tv == 2 and not field: AS.draw_tile(self, AS.A.tiles.dungeon, 286, c, .5)
 	# tile-space overlay (ambient occlusion along walls, stair markings)
 	draw_set_transform_matrix(Transform2D(Vector2(IW/TS, IH/TS), Vector2(-IW/TS, IH/TS), Vector2.ZERO))

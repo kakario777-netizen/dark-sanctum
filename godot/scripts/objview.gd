@@ -13,7 +13,21 @@ func _process(_dt: float) -> void:
 	if (o.k == "shrine" or o.k == "rportal" or o.k == "bportal" or o.k == "cairn") and not o.used: queue_redraw()
 	elif o.k == "cairn": queue_redraw()
 
+const GEN := {"chest":["chest", 52], "lchest":["chest", 52], "gchest":["gchest", 56], "crate":["crate", 50], "tree":["tree", 150], "bportal":["bportal", 92], "rportal":["rportal", 92]}
+## 생성 그림: 바닥 가운데 기준, 높이 hgt(월드 px)
+func _gen(n: String, hgt: float, dim := false) -> void:
+	var t := AS.tex("img/gen/" + n + ".webp")
+	var sz := t.get_size() * (hgt / t.get_size().y)
+	draw_set_transform(Vector2(0, 6), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, sz.x * .42, Color(0, 0, 0, .35)); draw_set_transform(Vector2.ZERO)
+	draw_texture_rect(t, Rect2(-sz.x / 2, -sz.y + 8, sz.x, sz.y), false, Color(.55, .55, .55) if dim else Color.WHITE)
+
 func _draw() -> void:
+	if GEN.has(o.k):
+		var g: Array = GEN[o.k]
+		if (o.k == "bportal") and o.used: return
+		_gen(g[0], g[1], o.used and o.k != "rportal" and o.k != "tree")
+		if o.k == "tree": draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2(0, 18), 26, Color(.6, .9, .5, .12 + .06 * sin(G.time * 2))); draw_set_transform(Vector2.ZERO)
+		return
 	var Dg: Dictionary = AS.A.tiles.dungeon; var Gs: Dictionary = AS.A.tiles.grass
 	var off := Vector2(0, 14) if (o.k == "shrine" or o.k == "well") else Vector2.ZERO
 	match o.k:
