@@ -119,7 +119,17 @@ static func _finish(G_: Grid, rooms: Array, s: Dictionary) -> Dictionary:
 		var v: int = d[r.cy*W + r.cx]
 		if v > fd: fd = v; far = r
 	rooms.sort_custom(func(a, b): return d[a.cy*W+a.cx] < d[b.cy*W+b.cx])
-	t[far.cy*W + far.cx] = 2; t[s.cy*W + s.cx] = 3
+	# 입구·출구는 방 가운데가 아니라 뒤쪽 벽(북·서)에 붙인다 — 벽에 박힌 계단처럼
+	var wallspot := func(r: Dictionary) -> Vector2i:
+		var best := Vector2i(r.cx, r.cy); var bd := 999
+		for dir in [Vector2i(0, -1), Vector2i(-1, 0)]:
+			var p := Vector2i(r.cx, r.cy); var k := 0
+			while k < 12 and t[(p.y + dir.y)*W + p.x + dir.x] != 0: p += dir; k += 1
+			if t[(p.y + dir.y)*W + p.x + dir.x] == 0 and k < bd and t[p.y*W + p.x] == 1: bd = k; best = p
+		return best
+	var sp: Vector2i = wallspot.call(s); var fp: Vector2i = wallspot.call(far)
+	if fp == sp: fp = Vector2i(far.cx, far.cy)
+	t[fp.y*W + fp.x] = 2; t[sp.y*W + sp.x] = 3
 	var free := func(x: int, y: int) -> bool: return x > 0 and y > 0 and x < W-1 and y < H-1 and t[y*W+x] == 1
 	var near := func(x: int, y: int) -> Vector2:
 		for r in range(1, 6):
@@ -128,11 +138,11 @@ static func _finish(G_: Grid, rooms: Array, s: Dictionary) -> Dictionary:
 					if free.call(x+dx, y+dy) and free.call(x+dx+1, y+dy) and free.call(x+dx, y+dy+1):
 						return Vector2(x+dx+.5, y+dy+.5)
 		return Vector2(x+.5, y+.5)
-	var st: Vector2 = Vector2(s.cx+.5, s.cy+1.5) if free.call(s.cx, s.cy+1) else near.call(s.cx, s.cy+1)
+	var st: Vector2 = Vector2(sp.x+1.5, sp.y+1.5) if free.call(sp.x+1, sp.y+1) else near.call(sp.x+1, sp.y+1)
 	var wp: Vector2 = Vector2(s.cx+2.5, s.cy+.5) if free.call(s.cx+2, s.cy) else near.call(s.cx+2, s.cy-1)
 	# deco cells must stay blocked; drop any that ended up unreachable-floor-adjacent junk
-	return {"W":W,"H":H,"t":t,"road":G_.road,"deco":G_.deco,"rooms":rooms,"start":st,"entr":Vector2(s.cx+.5, s.cy+.5),
-		"stairs":Vector2(far.cx+.5, far.cy+.5),"far":far,"wpPos":wp,"dist":d}
+	return {"W":W,"H":H,"t":t,"road":G_.road,"deco":G_.deco,"rooms":rooms,"start":st,"entr":Vector2(sp.x+.5, sp.y+.5),
+		"stairs":Vector2(fp.x+.5, fp.y+.5),"far":far,"wpPos":wp,"dist":d}
 
 # ---------------------------------------------------------------- field (wilderness)
 static func gen_field(big: bool) -> Dictionary:
