@@ -53,12 +53,12 @@ jobs:
           cd godot && mkdir -p build
           godot --headless --path . --export-release "Android" build/emberfall-gd.apk 2>&1 | tail -40
           ls -la build
-          cp build/emberfall-gd.apk ../emberfall-godot-${{ github.run_number }}.apk
+          cp build/emberfall-gd.apk ../emberfall-${{ github.run_number }}.apk
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: godot-${{ github.run_number }}
-          name: 엠버폴 고도판 ${{ github.run_number }}
-          body: 고도(Godot) 엔진판 APK입니다. 기존 엠버폴과 따로 설치됩니다. 아래 Assets에서 emberfall-godot-${{ github.run_number }}.apk를 받아 설치하세요.
-          files: emberfall-godot-${{ github.run_number }}.apk
+          name: 엠버폴 ${{ github.run_number }}
+          body: 아래 Assets에서 emberfall-${{ github.run_number }}.apk를 받아 설치하세요.
+          files: emberfall-${{ github.run_number }}.apk
           make_latest: false
