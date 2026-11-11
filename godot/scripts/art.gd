@@ -67,6 +67,8 @@ func placeholder(ci: CanvasItem, id: String, r: Rect2, mod := Color.WHITE) -> vo
 			ci.draw_rect(r, Color(.07, .05, .035, .92) * mod)
 			ci.draw_rect(r.grow(-1), Color(.55, .42, .24, .9) * mod, false, 2.0)
 			ci.draw_rect(r.grow(-5), Color(.3, .22, .12, .7) * mod, false, 1.0)
+		"ring", "none":
+			pass
 		"fx":
 			ci.draw_circle(r.get_center(), minf(r.size.x, r.size.y) * .35, Color(1, .6, .2, .25) * mod)
 		_:

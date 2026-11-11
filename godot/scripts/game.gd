@@ -401,6 +401,14 @@ func set_mods() -> Dictionary:
 	return set_mods_cache
 
 ## 디아2 무기 바꾸기 (Ⅰ/Ⅱ): 무기·방패 두 벌
+## 스킬 4칸 묶음 1·2 바꾸기 (무기 세트와 별개)
+func swap_skill_page() -> void:
+	var other: Array = P.get("slots_b", [-1, -1, -1, -1])
+	P.slots_b = P.slots.duplicate()
+	P.slots = other.map(func(v): return int(v))
+	P.skpage = 1 - int(P.get("skpage", 0))
+	Sfx.play("pick"); toast("스킬 묶음 %d" % (P.skpage + 1))
+
 func swap_weapons() -> void:
 	if not P.has("eq2"): P.eq2 = {}
 	var a: Dictionary = {}; var b: Dictionary = {}
@@ -1758,7 +1766,7 @@ func update(dt: float) -> void:
 	if bchg: recalc()
 	# 지구력: 달리면 소모(RunDrain), 멈추거나 걸으면 회복. 마을에서는 소모 없음
 	var moving := Vector2(inp.jx, inp.jy).length() > .15 or pl.chase != null or pl.goto != null
-	var running_now: bool = moving and P.sta > 0 and not in_town()
+	var running_now: bool = moving and P.sta > 0 and not in_town() and not P.get("walkmode", false)
 	if running_now and not shr(14) and not has_buff("stapot"): P.sta = maxf(0.0, P.sta - float(DB.char_row(P.cls).get("RunDrain", 20)) * 25.0 / 256.0 * dt)
 	elif not moving or P.sta <= 0: P.sta = minf(float(st.maxSta), P.sta + (1.0 + st.maxSta * .02) * dt)
 	if A.has("wards"):
@@ -1781,7 +1789,7 @@ func update(dt: float) -> void:
 			if pl.cast.t <= 0:
 				pl.cast = null; open_portal(); return
 	# 디아2: 달리기 9 / 걷기 6 야드/초, 이동 속도% 는 걷기 기준으로 더함
-	var base_spd: float = D.SPD if (P.sta > 0 or in_town()) else D.SPD * 6.0 / 9.0
+	var base_spd: float = D.SPD if (P.sta > 0 or in_town()) and not P.get("walkmode", false) else D.SPD * 6.0 / 9.0
 	var speed: float = (base_spd + D.SPD * 6.0 / 9.0 * st.fr / 100.0) * (.5 if has_buff("chill") else 1.0) * (float(test.spd) if P.get("sandbox", false) else 1.0)
 	if pl.get("ww") != null:
 		_ww_step(dt)
