@@ -29,6 +29,10 @@ func _ready() -> void:
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	var hot := has_focus() or is_hovered()
+	if kind == "tab" and Art.has("win_tab"):
+		Art.draw(self, "win_tab", r, Color(1.15, 1.05, .9) if sel else (Color(.85, .82, .78) if hot else Color(.6, .58, .55)))
+		_text(label, r.get_center().y + fsize * .36, fsize, (Color("#f3dca8") if sel else Color("#9a8a6c")) if not disabled else Color("#4a4034"))
+		return
 	if kind == "tab":
 		var bg := Color("#2a1f14") if sel else Color("#120d09")
 		draw_rect(r, bg)

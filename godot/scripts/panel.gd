@@ -63,7 +63,7 @@ func _ready() -> void:
 		if not InputMap.action_has_event(a[0], e): InputMap.action_add_event(a[0], e)
 
 func open(k: String) -> void:
-	page = k; vtab = "g" if k == "gamble" else "w"; visible = true; G.paused = true; cube_sel.clear(); _close_tip()
+	page = k; left_tab = "npc"; vtab = "g" if k == "gamble" else "w"; visible = true; G.paused = true; cube_sel.clear(); _close_tip()
 	render()
 
 func close() -> void:
@@ -102,6 +102,11 @@ func _layout() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, .55))
+	if Art.has("win_frame"):
+		Art.draw(self, "win_frame", frame.grow(4))
+		for r in [paneL, paneR]: Art.draw(self, "win_pane", r) if Art.has("win_pane") else draw_rect(r, Color(0, 0, 0, .38))
+		if G.P.size() > 0: _str(Vector2(frame.position.x + 26, frame.position.y + 36), str(G.P.gold) + " 금화", 14, Color("#cfa765"), false)
+		return
 	var tx := AS.ui("panel.png")
 	var sb := StyleBoxTexture.new(); sb.texture = tx
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]: sb.set_texture_margin(side, 256)
@@ -111,6 +116,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	# the two panes — darker inset wells like D2's character / inventory pages
 	for r in [paneL, paneR]:
+		if Art.has("win_pane"): Art.draw(self, "win_pane", r); continue
 		draw_rect(r, Color(0, 0, 0, .38))
 		draw_rect(r, Color("#5a4630"), false, 2.0)
 		draw_rect(r.grow(-3), Color(0, 0, 0, .5), false, 1.0)
@@ -234,7 +240,7 @@ func grid(list: Array, gw: int, gh: int, src: String, cs := -1.0) -> Control:
 	var g := Control.new(); g.custom_minimum_size = Vector2(gw*cc, gh*cc)
 	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	g.draw.connect(func():
-		var st := AS.ui("slot.png")
+		var st: Texture2D = Art.tex("win_cell") if Art.has("win_cell") else AS.ui("slot.png")
 		for y in gh:
 			for x in gw: g.draw_texture_rect(st, Rect2(x*cc, y*cc, cc, cc), false, Color(1, 1, 1, .5))
 		g.draw_rect(Rect2(Vector2.ZERO, g.custom_minimum_size), Color("#5a4630"), false, 2.0))
@@ -250,6 +256,7 @@ func grid(list: Array, gw: int, gh: int, src: String, cs := -1.0) -> Control:
 func doll(u: float) -> Control:
 	var d := Control.new()
 	d.custom_minimum_size = Vector2(9*u, 7*u); d.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if Art.has("win_doll"): d.draw.connect(func(): Art.draw(d, "win_doll", Rect2(Vector2.ZERO, d.custom_minimum_size)))
 	for s in DOLL:
 		var L: Array = DOLL[s]
 		var cell := ItemCell.new(); cell.it = G.P.eq.get(s); cell.src = "eq"; cell.slot = s; cell.empty_label = L[4]
@@ -259,9 +266,48 @@ func doll(u: float) -> Control:
 		d.add_child(cell)
 	return d
 
+var _last_tap := {"it": null, "t": 0.0}
 func _cell_pressed(cell: ItemCell) -> void:
 	if cell.it == null or _dragged: return
+	var now := Time.get_ticks_msec() / 1000.0
+	if _last_tap.it == cell.it and now - float(_last_tap.t) < .4:
+		_last_tap.it = null; _close_tip(); _quick(cell.it, cell.src, cell.slot); render(); return
+	_last_tap = {"it": cell.it, "t": now}
 	show_tip(cell.it, cell.src, cell.slot)
+
+## 두 번 눌러 바로 옮기기: 상점이면 팔기, 보관함이면 넣기/빼기, 참은 참 가방, 장비는 장착/해제
+func _quick(it: Dictionary, src: String, slot: String) -> void:
+	var P: Dictionary = G.P
+	match src:
+		"inv":
+			if page in ["shop", "smith", "gamble"]:
+				if it.get("lock", false): G.toast("잠긴 아이템은 팔지 않습니다"); return
+				G.sell_to(page, it)
+			elif page == "stash":
+				if stash_tab in ["gems", "runes", "cons", "mats"]: stash_tab = "p"
+				if G.place(stash_list(), G.STASH.x, G.STASH.y, it): P.inv.erase(it)
+				else: G.toast("이 보관함 칸이 가득 찼습니다")
+			elif G.is_charm(it): _move(it, P.inv, P.charms, G.CHARM, "참 가방이 가득 찼습니다")
+			elif D.BASES[it.b].has("slot") and G.can_equip(it): G.equip(it)
+		"stash":
+			var t: Array = P.inv.duplicate()
+			if G.place(t, G.INV.x, G.INV.y, it): P.inv = t; stash_list().erase(it)
+			else: G.toast("가방이 가득 찼습니다")
+		"charm": _move(it, P.charms, P.inv, G.INV, "가방이 가득 찼습니다")
+		"eq": G.unequip(slot)
+
+## 자동 정리: 큰 것부터 빈틈없이 다시 놓기 (다 들어갈 때만 적용)
+func _sort_bag() -> void:
+	var P: Dictionary = G.P
+	var items: Array = P.inv.duplicate()
+	items.sort_custom(func(a, b):
+		var A: Dictionary = D.BASES[a.b]; var B: Dictionary = D.BASES[b.b]
+		return A.w * A.h > B.w * B.h if A.w * A.h != B.w * B.h else str(a.b) < str(b.b))
+	var out := []
+	for it in items:
+		it.erase("gx"); it.erase("gy")
+		if not G.place(out, G.INV.x, G.INV.y, it): G.toast("정리할 수 없습니다"); return
+	P.inv = out; Sfx.play("pick"); render()
 
 # ===================== pages =====================
 func render() -> void:
@@ -321,8 +367,17 @@ func _find_focusable(n: Node, skip_tabs: bool) -> Control:
 		if r: return r
 	return null
 
+var left_tab := "npc"
 func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 	var P: Dictionary = G.P
+	if page != "inv":
+		L.add_child(tabstrip([["npc", NPC_TAB.get(page, "상인")], ["doll", "장비"]], left_tab, func(k: String): _close_tip(); left_tab = k; render()))
+		if left_tab == "doll":
+			var u2 := clampf(floorf(minf((paneL.size.x - 34) / 9.0, (paneL.size.y - 230) / 7.0)), 20, 56)
+			L.add_child(doll(u2))
+			L.add_child(head("참 가방"))
+			L.add_child(grid(P.charms, G.CHARM.x, G.CHARM.y, "charm", clampf(floorf((paneL.size.x - 56) / G.CHARM.x), 16, 34)))
+			_inv_side(R); return
 	match page:
 		"inv":
 			var u := clampf(floorf(minf((paneL.size.x - 34) / 9.0, (paneL.size.y - 175 - 22 * G.belt_rows()) / 7.0)), 20, 64)
@@ -342,6 +397,9 @@ func _page_items(L: VBoxContainer, R: VBoxContainer) -> void:
 					var pi := G.pot_item(P.belt[ci][ri]); pi.gx = ci; pi.gy = rows - 1 - ri; pi.bcol = ci; pi.brow = ri; bl.append(pi)
 			var bv := vbox(); row.add_child(bv)
 			bv.add_child(dim("   벨트 %d줄" % rows)); bv.add_child(grid(bl, 4, rows, "belt", 22))
+			L.add_child(head("참 가방"))
+			L.add_child(grid(P.charms, G.CHARM.x, G.CHARM.y, "charm", clampf(floorf((paneL.size.x - 56) / G.CHARM.x), 16, 34)))
+			L.add_child(cdim("여기 넣은 참만 효과가 적용됩니다"))
 		"shop":
 			L.add_child(head(npc_n("healer")))
 			if act2(): L.add_child(_say("\"사막에선 물약 한 병이 목숨값이지. 넉넉히 챙겨 가게.\""))
@@ -550,7 +608,8 @@ func _say(t: String) -> Label:
 ## 오른쪽: 가방 위 탭 (가방 10×8 · 참 10×4 · 호라드릭 큐브 3×4 — 큐브는 주운 뒤에만 보임)
 func _inv_side(R: VBoxContainer) -> void:
 	var P: Dictionary = G.P
-	var tabs := [["bag", "가방 10×8"], ["charm", "참 10×4"]]
+	if inv_tab == "charm": inv_tab = "bag"
+	var tabs := [["bag", "가방 10×8"]]
 	if int(P.get("cube", 0)): tabs.append(["cube", "호라드릭 큐브"])
 	R.add_child(tabstrip(tabs, inv_tab, func(k: String): _close_tip(); inv_tab = k; render()))
 	match inv_tab:
@@ -570,13 +629,14 @@ func _inv_side(R: VBoxContainer) -> void:
 	info.add_child(lab("%d 금화" % P.gold, 14, Color("#cfa765")))
 	var bn := 0
 	for col in P.belt: bn += col.size()
-	info.add_child(lab("   벨트 %d/%d" % [bn, 4 * G.belt_rows()], 13, Color("#a89878")))
+	info.add_child(lab("   벨트 %d/%d   " % [bn, 4 * G.belt_rows()], 13, Color("#a89878")))
+	var sb := btn("자동 정리", _sort_bag, false, 28, 0); sb.fsize = 12; info.add_child(sb)
 	R.add_child(info)
 
 func _sell_all() -> void:
 	var g := 0
 	for it in G.P.inv.duplicate():
-		if it.r == 0 and it.b != "rune" and not it.has("rw") and not it.has("sk") and not (it.has("d2") and DB.base_kind(it.d2.code) == "m"):
+		if not it.get("lock", false) and it.r == 0 and it.b != "rune" and not it.has("rw") and not it.has("sk") and not (it.has("d2") and DB.base_kind(it.d2.code) == "m"):
 			g += G.item_val(it); G.P.inv.erase(it)
 	G.P.gold += g
 	if g: Sfx.play("gold")
@@ -1017,6 +1077,7 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 				var lst: Array = stash_list()
 				if G.place(lst, G.STASH.x, G.STASH.y, it): P.inv.erase(it)
 				else: G.toast("이 보관함 칸이 가득 찼습니다"))
+		act.call("잠금 해제" if it.get("lock", false) else "잠그기", func(): it.lock = not it.get("lock", false))
 		if page == "inv": act.call("바닥에 버리기", func(): P.inv.erase(it); G.drop(G.pl.x, G.pl.y, {"kind":"item","it":it}))
 	elif src == "eq": act.call("해제", func(): G.unequip(slot), true)
 	elif src == "belt":

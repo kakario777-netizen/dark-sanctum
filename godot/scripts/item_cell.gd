@@ -105,5 +105,9 @@ func _draw() -> void:
 				draw_circle(p, 3.5, Color(0, 0, 0, .8)); draw_arc(p, 3.5, 0, TAU, 12, Color(.7, .7, .7), 1.0)
 				if k < it.so.size(): draw_circle(p, 2.5, Color("#ffa64a"))
 		draw_rect(r.grow(-1), Color(rc.r, rc.g, rc.b, .45 if it.r > 0 or D.is_rune(it) else .18), false, 1.0)
+		if it.has("d2") and not it.d2.id: draw_circle(Vector2(6, 6), 3.0, Color("#d83a2a"))       # 감정 안 됨
+		if it.get("lock", false):                                                                   # 잠금
+			var lp := Vector2(size.x - 8, size.y - 8)
+			draw_arc(lp + Vector2(0, -3), 3, PI, TAU, 8, Color("#e8c890"), 1.5); draw_rect(Rect2(lp - Vector2(4, 3), Vector2(8, 6)), Color("#e8c890"))
 	if selected: draw_rect(r.grow(-2), Color(1, .7, .3), false, 3.0)
 	if has_focus(): draw_rect(r.grow(-1), Color(1, .85, .45), false, 2.0)
