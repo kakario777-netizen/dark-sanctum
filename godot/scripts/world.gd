@@ -111,9 +111,12 @@ func _build_chunk(c: Vector2i) -> void:
 				elif field and tv == 3: pid = 139
 				elif not field and tv == 3: pid = 284; sc = .42
 				if pid >= 0:
-					var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd if field else AS.A.tiles.dungeon; p.id = pid; p.sc = sc; p.position = iso(x+.5, y+.5); props.add_child(p)
+					var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd if field else AS.A.tiles.dungeon; p.id = pid; p.sc = sc; p.position = iso(x+.5, y+.5)
+					p.art = "obj_entr_crypt" if field else "obj_stairs_up"; p.art_h = 150.0 if field else 130.0
+					props.add_child(p)
 				elif tv == 4:
-					var p := preload("res://scripts/prop.gd").new(); p.cave = true; p.position = iso(x+.5, y+.5); props.add_child(p)
+					var p := preload("res://scripts/prop.gd").new(); p.cave = true; p.art = "obj_entr_cave"; p.art_h = 170.0; p.position = iso(x+.5, y+.5); props.add_child(p)
+				elif tv == 1 and not field and _deco_art(x, y, h, is_wall, props): pass
 				elif tv == 1 and not _zone(x, y) in [1, 40]:
 					var did := _deco(x, y, h)
 					if did >= 0:
@@ -154,6 +157,12 @@ func _build_chunk(c: Vector2i) -> void:
 				p.position = iso(x+.5, y+.5) + ob[2]; p.tx = x; p.ty = y; props.add_child(p); info.walls.append(p)
 				continue
 			if not adj: continue
+			var wset := _wall_set()
+			if wset != "" and Art.has(wset):
+				var wb := preload("res://scripts/wallblock.gd").new(); wb.id = wset; wb.tx = x; wb.ty = y
+				wb.face_s = not is_wall.call(x, y + 1); wb.face_e = not is_wall.call(x + 1, y)
+				wb.position = iso(x + .5, y + .5); props.add_child(wb); info.walls.append(wb)
+				continue
 			var wid := _wall_id(not is_wall.call(x, y+1), not is_wall.call(x+1, y), not is_wall.call(x+1, y+1), h)
 			if wid == 0: continue
 			var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd; p.id = wid; p.position = iso(x+.5, y+.5); p.tx = x; p.ty = y
@@ -165,6 +174,29 @@ func _build_chunk(c: Vector2i) -> void:
 				var tr := [tw.x, tw.y, h, 62, l]
 				info.torches.append(tr); torches.append(tr)
 	chunks[c] = info
+
+## 던전 묶음(타일셋): 묘지·탑 = crypt, 막사·감옥 = jail, 안뜰·성당·지하 묘지 = cathedral
+func _tset() -> String:
+	if A.th == "cave": return "cave"
+	var lid := int(A.get("lid", 0))
+	if lid >= 28 and lid <= 31: return "jail"
+	if lid >= 32 and lid <= 37: return "cathedral"
+	return "crypt"
+func _wall_set() -> String: return "" if A.th == "cave" else "wall_" + _tset()
+## 던전 바닥 장식(그림 자리 deco_<묶음>_1~5): 벽 가까운 바닥에 드문드문
+func _deco_art(x: int, y: int, h: int, is_wall: Callable, props: Node2D) -> bool:
+	var set_ := _tset()
+	if not Art.has("deco_%s_1" % set_) or h % 19 != 0: return false
+	var near := false
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if is_wall.call(x + d.x, y + d.y): near = true
+	if not near: return false
+	var ids := []
+	for k in range(1, 6):
+		if Art.has("deco_%s_%d" % [set_, k]): ids.append("deco_%s_%d" % [set_, k])
+	var ap := preload("res://scripts/artprop.gd").new(); ap.id = ids[(h >> 4) % ids.size()]; ap.h = 70.0 + float((h >> 8) % 40)
+	ap.flip = (h >> 3) % 2 == 0; ap.position = iso(x + .5, y + .5); ap.tx = x; ap.ty = y; props.add_child(ap)
+	return true
 
 ## outdoor blockers: mixed forest (4 tree families picked by region so groves feel coherent), boulders, rock spires,
 ## a few cliff stacks — at least 3–4 variants of everything, randomly scaled and nudged so nothing looks tiled.

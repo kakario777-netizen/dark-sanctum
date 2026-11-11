@@ -34,6 +34,14 @@ func _draw() -> void:
 	if l.kind == "item" and (l.it.r >= 2 or D.is_rune(l.it)):
 		var c: Color = G.loot_col(l); c.a = .2
 		draw_set_transform(o, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 16 + sin(G.time*4)*3, c); draw_set_transform(Vector2.ZERO)
+	if l.kind == "item":
+		var af: String = Art.item_fam(l.it)
+		if af != "" and Art.has("item_" + af):
+			var t: Texture2D = Art.tex("item_" + af)
+			var k := 30.0 / maxf(t.get_width(), t.get_height())
+			draw_set_transform(o + Vector2(0, -6), .5, Vector2(k, k * .8))
+			draw_texture(t, -t.get_size() / 2)
+			draw_set_transform(Vector2.ZERO); return
 	if f == null:
 		draw_circle(o, 4, G.loot_col(l)); return
 	var s := 1.0 / AS.LOOT_S

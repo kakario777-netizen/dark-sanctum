@@ -401,6 +401,17 @@ func set_mods() -> Dictionary:
 	return set_mods_cache
 
 ## 디아2 무기 바꾸기 (Ⅰ/Ⅱ): 무기·방패 두 벌
+## 공격 버튼 기술(디아2 왼쪽 클릭 기술) — 무기 세트 Ⅰ·Ⅱ마다 따로 기억. -1 = 기본 공격
+func atk_skill() -> int:
+	var a: Array = P.get("atk_sk", [-1, -1])
+	var i := int(a[clampi(int(P.get("wset", 0)), 0, 1)])
+	return i if i >= 0 and i < D.SK.size() and sk_lv(i) > 0 and not D.SK[i].passive else -1
+func set_atk_skill(i: int) -> void:
+	var a: Array = P.get("atk_sk", [-1, -1]).duplicate()
+	a[clampi(int(P.get("wset", 0)), 0, 1)] = i
+	P.atk_sk = a
+	Sfx.play("pick"); toast("공격 버튼: " + (D.SK[i].n if i >= 0 else "기본 공격"))
+
 ## 스킬 4칸 묶음 1·2 바꾸기 (무기 세트와 별개)
 func swap_skill_page() -> void:
 	var other: Array = P.get("slots_b", [-1, -1, -1, -1])
@@ -621,6 +632,7 @@ func _npc_wps(a: Dictionary) -> void:
 ## 액트 1 나머지 지역 만들기 (야외 묶음 · 동굴 · 지하 묘지 · 감옥 · 카타콤 …)
 func _mk_level(a: Dictionary, f: int) -> void:
 	var L: Dictionary = LV.get(f, {"gen": "crypt", "up": 0})
+	a.lid = f
 	a.name = DB.area_name(f); a.sub = "액트 1"
 	match str(L.gen):
 		"stony": a.th = "field"; a.map = MapGen.gen_stony()
@@ -1196,6 +1208,8 @@ func act(kind) -> void:
 		if i < 0: toast("스킬 창에서 이 버튼에 스킬을 넣으세요"); return
 		return use_skill(i)
 	if in_town(): return
+	var ask := atk_skill()
+	if ask >= 0: return use_skill(ask)
 	if str(P.st.get("rng", "")) != "":
 		var rm = nearest_mon(11)
 		if rm != null and ammo_item() != null and int(ammo_item().d2.get("qty", 0)) > 0: ranged_attack(rm); return

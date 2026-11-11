@@ -7,8 +7,11 @@ var sc := 1.0
 var cave := false
 var tx := 0
 var ty := 0
+var art := ""          # 그림 자리(있으면 그 그림으로)
+var art_h := 140.0
 
 func _draw() -> void:
+	if art != "" and Art.draw_feet(self, art, Vector2(0, 10), art_h): return
 	if cave:
 		_draw_cave(); return
 	AS.draw_tile(self, TSd, id, Vector2.ZERO, sc)

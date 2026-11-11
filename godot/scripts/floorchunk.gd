@@ -67,7 +67,8 @@ func _draw() -> void:
 			else:
 				var fl := _floor(x, y, h)
 				AS.draw_tile(self, fl[0], fl[1], c, 1.0, Color(.82, .82, .78) if tv == 0 else Color.WHITE)
-			if tv == 2 and not field: AS.draw_tile(self, AS.A.tiles.dungeon, 286, c, .5)
+			if tv == 2 and not field:
+				if not Art.draw_feet(self, "obj_stairs_down", c + Vector2(0, IH * 1.1), IH * 3.2): AS.draw_tile(self, AS.A.tiles.dungeon, 286, c, .5)
 	# tile-space overlay (ambient occlusion along walls, stair markings)
 	draw_set_transform_matrix(Transform2D(Vector2(IW/TS, IH/TS), Vector2(-IW/TS, IH/TS), Vector2.ZERO))
 	var aok := .35 if field else 1.0

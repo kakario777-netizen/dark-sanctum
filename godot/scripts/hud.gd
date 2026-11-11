@@ -21,6 +21,15 @@ var joy_o := Vector2.ZERO
 var joy_p := Vector2.ZERO
 var atk_id := -1
 var pad_prev := {}
+var atk_pick := false
+func _atk_opts() -> Array:
+	var o := [-1]
+	for i in D.SK.size():
+		if G.sk_lv(i) > 0 and not D.SK[i].passive: o.append(i)
+	return o.slice(0, 11)
+func _atk_opt_pos(l: Dictionary, k: int, n: int) -> Vector2:
+	var a := deg_to_rad(lerpf(170.0, 285.0, float(k) / maxf(1, n - 1)))
+	return l.atk + Vector2(cos(a), sin(a)) * l.atkr * 2.6
 var buttons: Array = []         # [{id, c:Vector2, r:float, kind}]
 
 func _ready() -> void:
@@ -66,6 +75,7 @@ func L() -> Dictionary:
 	d.tp = Vector2(d.orb.x + d.orbr + 12 + 33*u, d.orb.y)     # 귀환 포털: 이름·마나 옆
 	d.swap = a + Vector2(13*u, 15*u)             # 무기 바꾸기 Ⅰ/Ⅱ
 	d.page = a + Vector2(18*u, -12*u)            # 스킬 묶음 1·2 바꾸기
+	d.atksel = a + Vector2(-d.atkr * .78, -d.atkr * .78)   # 공격 버튼 기술 고르기
 	d.potr = 4.4*u
 	d.ctx = a + Vector2(-39*u, -3*u)      # 상호작용: 오른쪽 스킬 버튼 옆, 엄지로 누르기 좋은 크기
 	var mb: Vector2 = d.menu_btn
@@ -275,6 +285,17 @@ func _draw_actions(l: Dictionary) -> void:
 	var sw: Vector2 = l.swap
 	draw_circle(sw, pr * .82, Color(0, 0, 0, .8)); draw_arc(sw, pr * .82, 0, TAU, 24, Color("#a8864e"), 2.0)
 	_str(sw + Vector2(0, pr * .3), ["Ⅰ", "Ⅱ"][int(G.P.get("wset", 0))], int(pr * .8), Color("#e8d8b4"), HORIZONTAL_ALIGNMENT_CENTER, font, 2)
+	var as_: Vector2 = l.atksel; var ai: int = G.atk_skill()
+	draw_circle(as_, pr * .8, Color(0, 0, 0, .85)); draw_arc(as_, pr * .8, 0, TAU, 24, Color("#cfa765"), 2.0)
+	if ai >= 0: draw_texture_rect(AS.ui("sk_" + D.SK[ai].img + ".jpg"), Rect2(as_ - Vector2(pr, pr) * .62, Vector2(pr, pr) * 1.24), false)
+	else: _str(as_ + Vector2(0, pr * .25), "기본", int(pr * .45), Color("#e8d8b4"))
+	if atk_pick:
+		var op := _atk_opts()
+		for k in op.size():
+			var q := _atk_opt_pos(l, k, op.size()); var i: int = op[k]
+			draw_circle(q, pr * 1.05, Color(0, 0, 0, .9)); draw_arc(q, pr * 1.05, 0, TAU, 24, Color("#ffd28a") if i == ai else Color("#8a6a3c"), 2.0)
+			if i >= 0: draw_texture_rect(AS.ui("sk_" + D.SK[i].img + ".jpg"), Rect2(q - Vector2(pr, pr) * .85, Vector2(pr, pr) * 1.7), false)
+			else: _str(q + Vector2(0, pr * .3), "기본", int(pr * .55), Color("#e8d8b4"))
 	var pg: Vector2 = l.page
 	draw_circle(pg, pr * .82, Color(0, 0, 0, .8)); draw_arc(pg, pr * .82, 0, TAU, 24, Color("#a8864e"), 2.0)
 	_str(pg + Vector2(0, pr * .3), str(int(G.P.get("skpage", 0)) + 1), int(pr * .8), Color("#e8d8b4"), HORIZONTAL_ALIGNMENT_CENTER, font_num, 2)
@@ -562,6 +583,12 @@ func _touch_down(id: int, p: Vector2) -> void:
 	if p.distance_to(l.menu_btn) < l.menu_r + 8: menu_open = true; menu_since = 0.0; return
 	if big_map: big_map = false; return
 	if l.mini.grow(6).has_point(p): big_map = true; return
+	if atk_pick:
+		var op := _atk_opts()
+		for k in op.size():
+			if p.distance_to(_atk_opt_pos(l, k, op.size())) < l.potr * 1.2: G.set_atk_skill(op[k]); break
+		atk_pick = false; return
+	if p.distance_to(l.atksel) < l.potr * .9 + 4: atk_pick = true; return
 	if p.distance_to(l.atk) < l.atkr + 8: atk_id = id; return
 	for i in 4:
 		if p.distance_to(l.sk[i]) < l.skr + 6: G.act(i); return
