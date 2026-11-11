@@ -37,7 +37,7 @@ func _gen(x: int, y: int) -> Texture2D:
 	elif town: fk = "floor_road" if road else "floor_town"
 	elif A.th == "field": fk = "floor_dirt" if road else "floor_field"
 	elif A.th == "cave": fk = "floor_cave"
-	else: fk = "floor_crypt"
+	else: fk = "floor_" + Art.tset_of(A) if Art.has("floor_" + Art.tset_of(A)) else "floor_crypt"
 	var at := Art.tex(fk)
 	if at: return at
 	if A.map.get("desert", false): return AS.tex("img/gen/f_sandstone.webp") if road else null

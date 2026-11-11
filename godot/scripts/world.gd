@@ -188,12 +188,7 @@ func _entr_art(x: int, y: int) -> String:
 	return "obj_entr_crypt"
 
 ## 던전 묶음(타일셋): 묘지·탑 = crypt, 막사·감옥 = jail, 안뜰·성당·지하 묘지 = cathedral
-func _tset() -> String:
-	if A.th == "cave": return "cave"
-	var lid := int(A.get("lid", 0))
-	if lid >= 28 and lid <= 31: return "jail"
-	if lid >= 32 and lid <= 37: return "cathedral"
-	return "crypt"
+func _tset() -> String: return Art.tset_of(A)
 func _wall_set() -> String: return "" if A.th == "cave" else "wall_" + _tset()
 ## 던전 바닥 장식(그림 자리 deco_<묶음>_1~5): 벽 가까운 바닥에 드문드문
 func _deco_art(x: int, y: int, h: int, is_wall: Callable, props: Node2D) -> bool:

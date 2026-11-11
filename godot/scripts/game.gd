@@ -2091,7 +2091,7 @@ func better_than_eq(it: Dictionary) -> bool:
 	return item_score(it) > item_score(cur) * 1.05 + .5
 
 ## 마을 NPC: 자기 자리 근처를 천천히 오가다가, 플레이어가 다가오면 멈춰서 바라봄 (디아2)
-const WALKERS := ["healer", "smith", "gambler", "captain", "caravan", "elder", "sage", "apothecary", "innkeeper", "merc"]
+const WALKERS := ["healer", "smith", "gambler", "captain", "caravan", "elder", "magic", "potion", "atma", "jerhyn"]
 func _update_npcs(dt: float) -> void:
 	for n in area.npcs:
 		if not str(n.k) in WALKERS: continue

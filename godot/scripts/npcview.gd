@@ -12,13 +12,14 @@ func _process(_dt: float) -> void:
 	if light: light.energy = .5 + .06*sin(G.time*7)
 
 func _draw() -> void:
-	if Art.has("npc_" + str(n.k)):
+	var nid := ("npc2_" if int(n.get("act", 1)) == 2 else "npc_") + str(n.k)
+	if Art.has(nid):
 		draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 15, Color(0, 0, 0, .45)); draw_set_transform(Vector2.ZERO)
 		var dir := 0
 		if n.has("fx"): dir = Art.dir4(n.fx, n.fy)
 		var st := {"ph": float(hash(n.k) % 7)}
 		if n.has("mvT") and G.time - n.mvT < .2: st.walk = G.time * 8
-		Art.draw_unit(self, "npc_" + str(n.k), dir, 96.0, st); return
+		Art.draw_unit(self, nid, dir, 96.0, st); return
 	var Gs: Dictionary = AS.A.tiles.grass
 	if n.k == "stash":
 		AS.draw_tile(self, Gs, 76, Vector2.ZERO); return

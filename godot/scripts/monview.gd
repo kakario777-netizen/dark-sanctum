@@ -50,8 +50,12 @@ func _draw_rogue() -> void:
 ## 디아2 몬스터 id(숫자 뗀 것) → 계열. 단계(1·2·3…)는 같은 그림을 색만 바꿔 씀
 const FAM := {"zombie": "zombie", "fallen": "fallen", "fallenshaman": "shaman", "quillrat": "quillrat", "skeleton": "skeleton",
 	"foulcrow": "bird", "brute": "beast", "goatman": "goatman", "wraith": "ghost", "corruptrogue": "rogue_melee", "cr_lancer": "rogue_spear",
-	"cr_archer": "rogue_archer", "sk_archer": "skeleton", "bighead": "bird", "hellbovine": "cow"}
-const BOSS := ["bloodraven", "smith", "andariel", "griswold"]
+	"cr_archer": "rogue_archer", "sk_archer": "skeleton", "bighead": "bird", "hellbovine": "cow",
+	"skmage_pois": "skeleton_mage", "skmage_fire": "skeleton_mage", "skmage_ltng": "skeleton_mage", "skmage_cold": "skeleton_mage",
+	"sandraider": "sandraider", "pantherwoman": "huntress", "scarab": "scarab", "vulture": "vulture", "mummy": "mummy", "unraveler": "guardian",
+	"clawviper": "viper", "sandmaggot": "maggot", "maggotqueen": "maggot", "sandleaper": "sandleaper", "darkelder": "mummy", "blunderbore": "beast",
+	"swarm": "swarm", "wasp": "swarm", "batdemon": "bat", "fetish": "fetish"}
+const BOSS := ["bloodraven", "smith", "andariel", "griswold", "radament", "summoner", "duriel"]
 const SU_ART := {"The Countess": "boss_countess", "Griswold": "boss_griswold"}
 func art_id() -> String:
 	var su := str(m.get("su", ""))

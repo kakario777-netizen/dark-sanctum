@@ -118,3 +118,15 @@ func item_fam(it: Dictionary) -> String:
 	var b := DB.base(code)
 	var nc: String = b.get("normcode", code) if not b.is_empty() else code
 	return ITEM_FAM.get(nc, "")
+
+
+## 던전 묶음(타일셋) — 지역 번호(lid)로: 1막 묘지·감옥·성당, 2막 하수도·왕궁 지하·무덤, 동굴
+func tset_of(A: Dictionary) -> String:
+	if str(A.get("th", "")) == "cave": return "cave"
+	var lid := int(A.get("lid", 0))
+	if lid >= 28 and lid <= 31: return "jail"
+	if lid >= 32 and lid <= 37: return "cathedral"
+	if lid >= 47 and lid <= 49: return "sewer"
+	if lid >= 50 and lid <= 54: return "palace"
+	if lid >= 55 and lid <= 73: return "tomb"
+	return "crypt"
