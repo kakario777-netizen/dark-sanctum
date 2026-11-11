@@ -74,6 +74,13 @@ static func icon_tint(item: Dictionary) -> Color:
 	return Color.WHITE
 
 static func draw_icon(ci: CanvasItem, item: Dictionary, r: Rect2) -> void:
+	var af: String = Art.item_fam(item)
+	if af != "" and Art.has("item_" + af):
+		var t: Texture2D = Art.tex("item_" + af)
+		var k := minf(r.size.x / t.get_width(), r.size.y / t.get_height())
+		var sz := t.get_size() * k
+		ci.draw_texture_rect(t, Rect2(r.get_center() - sz / 2, sz), false)
+		return
 	var tex := AS.tex("img/icons.png")
 	var cw := tex.get_width() / 8.0; var ch := tex.get_height() / 32.0
 	var i := icon_idx(item)

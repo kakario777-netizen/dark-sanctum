@@ -21,7 +21,23 @@ func _gen(n: String, hgt: float, dim := false) -> void:
 	draw_set_transform(Vector2(0, 6), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, sz.x * .42, Color(0, 0, 0, .35)); draw_set_transform(Vector2.ZERO)
 	draw_texture_rect(t, Rect2(-sz.x / 2, -sz.y + 8, sz.x, sz.y), false, Color(.55, .55, .55) if dim else Color.WHITE)
 
+## 2D 그림 자리: obj_<종류> (바닥 기준, 높이 OBJ_H). 열린·쓴 상태는 obj_<종류>_used 가 있으면 그것, 없으면 어둡게
+const OBJ_H := {"chest": 54, "lchest": 54, "gchest": 58, "hchest": 58, "crate": 52, "barrel": 50, "urn": 56, "tree": 160, "bportal": 96, "rportal": 96,
+	"shrine": 90, "well": 70, "wp": 40, "cairn": 70, "bones": 26, "cage": 110, "corpse": 24, "sarco": 50}
+func _draw_obj_art() -> bool:
+	var k: String = str(o.k)
+	var id := "obj_" + k
+	if o.used and Art.has(id + "_used"): id += "_used"
+	elif not Art.has(id): return false
+	if k == "bportal" and o.used: return true
+	var h: float = OBJ_H.get(k, 70)
+	draw_set_transform(Vector2(0, 4), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, h * .35, Color(0, 0, 0, .35)); draw_set_transform(Vector2.ZERO)
+	var dim: bool = o.used and not id.ends_with("_used") and k not in ["rportal", "tree", "wp"]
+	Art.draw_feet(self, id, Vector2(0, 6), h, Color(.55, .55, .55) if dim else Color.WHITE)
+	return true
+
 func _draw() -> void:
+	if _draw_obj_art(): return
 	if GEN.has(o.k):
 		var g: Array = GEN[o.k]
 		if (o.k == "bportal") and o.used: return
