@@ -232,6 +232,51 @@ static func _room(g: Grid, shape: int, x: int, y: int, w: int, h: int) -> void:
 			g.rect(x, y, w, h/2 + 1); g.rect(x, y, w/2 + 1, h)
 		5: # long gallery
 			g.rect(x, y + h/3, w, maxi(3, h/3))
+		6: # ㄷ자
+			g.rect(x, y, w, h/3 + 1); g.rect(x, y, w/3 + 1, h); g.rect(x, y + h - h/3 - 1, w, h/3 + 1)
+		7: # T자
+			g.rect(x, y, w, h/3 + 1); g.rect(x + w/3, y, w - 2*(w/3), h)
+		8: # 모서리가 계단처럼 깎인 방
+			g.rect(x + 2, y, w - 4, h); g.rect(x, y + 2, w, h - 4); g.rect(x + 1, y + 1, w - 2, h - 2)
+
+## 지은 던전의 불규칙함(디아2식): 벽감·튀어나온 기둥·방 안 기둥 줄·반쯤 막힌 칸막이·무너진 돌무더기
+static func _breakup(g: Grid, rooms: Array) -> void:
+	var D4 := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	for r in rooms:
+		# 가장자리: 바깥으로 파인 벽감 / 안으로 튀어나온 벽 기둥
+		for yy in range(r.y - 1, r.y + r.h + 1):
+			for xx in range(r.x - 1, r.x + r.w + 1):
+				if g.g(xx, yy) == 0: continue
+				for d in D4:
+					var o: Vector2i = Vector2i(xx, yy) + d
+					if g.g(o.x, o.y) != 0: continue
+					var o2: Vector2i = o + d
+					var side := Vector2i(d.y, d.x)
+					if randf() < .07 and g.g(o2.x, o2.y) == 0 and g.g(o.x + side.x, o.y + side.y) == 0 and g.g(o.x - side.x, o.y - side.y) == 0:
+						g.s(o.x, o.y, 1)                                          # 벽감 1칸
+						if randf() < .5 and g.g(o2.x + d.x, o2.y + d.y) == 0: g.s(o2.x, o2.y, 1)
+					elif randf() < .05:
+						var inn: Vector2i = Vector2i(xx, yy) - d
+						if g.g(inn.x, inn.y) != 0 and g.g(xx + side.x, yy + side.y) != 0 and g.g(xx - side.x, yy - side.y) != 0:
+							g.s(xx, yy, 0)                                    # 튀어나온 벽 기둥
+		var big: bool = r.w >= 10 and r.h >= 9
+		if big and r.shape in [0, 8] and randf() < .45:                   # 방 안 기둥 줄
+			for py in range(r.y + 2, r.y + r.h - 2, 3):
+				for px in range(r.x + 2, r.x + r.w - 2, 3):
+					if px != r.cx and py != r.cy: g.s(px, py, 0)
+		elif big and r.shape == 0 and randf() < .35:                      # 반쯤 막힌 칸막이(가운데 틈)
+			var gap := randi_range(2, 3)
+			if r.w > r.h:
+				var lx: int = r.x + r.w / 2
+				for py in range(r.y + 1, r.y + r.h - 1):
+					if absi(py - r.cy) > gap / 2: g.s(lx, py, 0)
+			else:
+				var ly: int = r.y + r.h / 2
+				for px in range(r.x + 1, r.x + r.w - 1):
+					if absi(px - r.cx) > gap / 2: g.s(px, ly, 0)
+		for _i in randi_range(0, 2):                                         # 무너진 돌무더기
+			var px := randi_range(r.x + 1, r.x + r.w - 2); var py := randi_range(r.y + 1, r.y + r.h - 2)
+			if absi(px - r.cx) + absi(py - r.cy) > 2: g.s(px, py, 0)
 
 static func gen_dungeon(big: bool) -> Dictionary:
 	var W := 104 if big else 72; var H := W
@@ -240,7 +285,7 @@ static func gen_dungeon(big: bool) -> Dictionary:
 	var k := 0
 	while rooms.size() < N and k < 4000:
 		k += 1
-		var shape := randi() % 6
+		var shape := randi() % 9
 		var w := randi_range(7, 16 if big else 12); var h := randi_range(7, 14 if big else 11)
 		if shape == 5: w = randi_range(12, 20); h = randi_range(6, 9)
 		if randf() < .5 and shape == 5: var tmp := w; w = h; h = tmp
@@ -291,6 +336,7 @@ static func gen_dungeon(big: bool) -> Dictionary:
 		while g.g(p.x, p.y) != 0 and steps < 30: p += dir; steps += 1
 		for j in randi_range(3, 7):
 			g.s(p.x, p.y, 1); g.s(p.x + dir.y, p.y + dir.x, 1); p += dir
+	_breakup(g, rooms)
 	var s: Dictionary = rooms[0]
 	for r in rooms:
 		if r.cx + r.cy < s.cx + s.cy: s = r
