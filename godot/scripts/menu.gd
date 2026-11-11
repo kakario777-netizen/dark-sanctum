@@ -76,50 +76,115 @@ func _process(dt: float) -> void:
 	for e in embers:
 		e.y -= e.v * dt; e.w += dt
 		if e.y < -.05: e.merge(_ember(), true)
-	if page == "intro" and t > 6.5: show_page("main")
+	if page == "intro" and t > 4.0: show_page("main")
 	queue_redraw()
 
-# ===================================================== 배경
+# ===================================================== 배경 (화면마다 그림 자리)
 func _draw() -> void:
-	var tx := AS.ui("title.jpg")
-	var sc := maxf(size.x / tx.get_width(), size.y / tx.get_height()) * (1.04 + .02 * sin(t * .15))
-	var ts := Vector2(tx.get_width(), tx.get_height()) * sc
-	var fl := .85 + .08 * sin(t * 7.3) * sin(t * 3.1)
-	var dim := .62 if page != "intro" else .35
-	draw_texture_rect(tx, Rect2((size - ts) / 2, ts), false, Color(fl, fl * .92, fl * .85))
-	draw_rect(Rect2(Vector2.ZERO, size), Color(.02, .01, .01, dim))
-	# 아래쪽 불빛
-	for i in 6:
-		draw_rect(Rect2(0, size.y * (.7 + i * .05), size.x, size.y * .05), Color(.6, .18, .03, .025 * i * fl))
+	var R := Rect2(Vector2.ZERO, size)
+	match page:
+		"intro", "main":
+			Art.draw(self, "title_bg", R)
+			_draw_embers(.6)
+			var a := 1.0 if page == "main" else clampf((t - .3) / 1.4, 0, 1)
+			_draw_logo(size.y * (.34 if page == "main" else .42), a)
+			if page == "intro":
+				var a3 := clampf((t - 2.2) / .8, 0, 1) * (.6 + .4 * sin(t * 3))
+				_txt(Vector2(size.x / 2, size.y * .84), "화면을 누르세요", 15, Color(.8, .7, .55, a3), font, 4)
+				draw_rect(R, Color(0, 0, 0, 1.0 - clampf(t / .8, 0, 1)))
+		"chars", "diff":
+			var act := 1
+			for c in G.list_chars(false):
+				if c.id == sel_char: act = clampi(int(c.get("act", 1)), 1, 5); _draw_sel_bg(act); _draw_hero(c.cls, Vector2(size.x * .27, size.y * .9), size.y * .62, Color.WHITE, true); return
+			_draw_sel_bg(act)
+		"create":
+			_draw_camp()
+		_:
+			Art.draw(self, "title_bg", R)
+			_draw_embers(.4)
+			draw_rect(R, Color(0, 0, 0, .35))
+
+func _draw_sel_bg(act: int) -> void:
+	Art.draw(self, "select_bg_a%d" % act, Rect2(Vector2.ZERO, size))
+	if not Art.has("select_bg_a%d" % act): _draw_embers(.3)
+	draw_rect(Rect2(size.x * .52, 0, size.x * .48, size.y), Color(0, 0, 0, .35))
+
+func _draw_embers(k: float) -> void:
 	for e in embers:
 		var p := Vector2((e.x + .02 * sin(e.w * 1.3)) * size.x, e.y * size.y)
-		var a: float = e.a * clampf(e.y * 1.5, 0, 1)
+		var a: float = e.a * clampf(e.y * 1.5, 0, 1) * k
 		draw_circle(p, e.s * 1.8, Color(1, .45, .1, a * .18))
 		draw_circle(p, e.s * .7, Color(1, .8, .4, a))
-	# 비네트
-	for i in 8:
-		var k := float(i) / 8.0
-		draw_rect(Rect2(0, 0, size.x, size.y), Color(0, 0, 0, .05), false, size.y * (.04 + k * .06))
-	if page == "intro": _draw_intro()
-	elif page == "main": _draw_logo(size.y * .3, 1.0)
+
+## 낮은 프레임(초당 8장) 불길 — 그림이 없으면 계단식으로 끊기는 임시 불꽃
+func _draw_flame(id: String, base: Vector2, w: float, h: float, a := 1.0) -> void:
+	var fi := int(t * 8.0) % 8
+	if Art.has(id):
+		Art.draw(self, id, Rect2(base.x - w / 2, base.y - h, w, h), Color(1, 1, 1, a), fi); return
+	var n := 9
+	for i in n:
+		var k := float(i) / (n - 1)
+		var hh := h * (.35 + .65 * (1.0 - absf(k - .5) * 1.6)) * (.7 + .3 * fposmod(sin(fi * 12.9898 + i * 78.233) * 43758.5453, 1.0))
+		var x := base.x - w / 2 + w * k
+		var pts := PackedVector2Array([Vector2(x - w / n * .7, base.y), Vector2(x, base.y - hh), Vector2(x + w / n * .7, base.y)])
+		draw_colored_polygon(pts, Color(1, .35 + .25 * (1 - k * k), .05, .55 * a))
+		draw_colored_polygon(PackedVector2Array([pts[0].lerp(pts[1], .1), pts[1].lerp(base, .35), pts[2].lerp(pts[1], .1)]), Color(1, .8, .35, .6 * a))
 
 func _draw_logo(y: float, a: float) -> void:
-	var col := Color("#f0c27a"); col.a = a
-	var c2 := Color("#9a7a52"); c2.a = a
-	_txt(Vector2(size.x / 2, y), "엠 버 폴", 66, col, font_b, 10)
-	_txt(Vector2(size.x / 2, y + 36), "E M B E R F A L L", 18, c2, font_l, 6)
-	var w := 260.0
-	draw_line(Vector2(size.x / 2 - w / 2, y + 50), Vector2(size.x / 2 + w / 2, y + 50), Color(.6, .45, .25, .6 * a), 1.0)
+	var w := minf(size.x * .62, size.y * 1.5)
+	var h := w * 460.0 / 1400.0
+	_draw_flame("title_fire", Vector2(size.x / 2, y + h * .2), w * .9, h * 1.15, a * .9)
+	if Art.has("title_logo"):
+		Art.draw(self, "title_logo", Rect2(size.x / 2 - w / 2, y - h / 2, w, h), Color(1, 1, 1, a)); return
+	var col := Color("#f3c98a"); col.a = a
+	_txt(Vector2(size.x / 2, y + h * .2), "엠 버 폴", int(h * .52), col, font_b, 12)
 
-func _draw_intro() -> void:
-	# 0~2초: 검은 화면에서 문구, 2~6초: 로고가 불씨와 함께 떠오름
-	var a1 := clampf(t / 1.2, 0, 1) * clampf((2.6 - t) / .6, 0, 1)
-	_txt(size / 2, "어둠이 내려앉은 땅, 마지막 불씨가 남았다", 18, Color(.85, .75, .6, a1), font, 4)
-	var a2 := clampf((t - 2.6) / 1.6, 0, 1)
-	if a2 > 0: _draw_logo(size.y * .44, a2)
-	var a3 := clampf((t - 4.6) / .8, 0, 1) * (.6 + .4 * sin(t * 3))
-	_txt(Vector2(size.x / 2, size.y * .82), "화면을 누르세요", 15, Color(.8, .7, .55, a3), font, 4)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 1.0 - clampf(t / .8, 0, 1)))
+## 직업 그림 — 그림 자리 cls_<직업>_t0 (4방향 한 장, 0번 칸 = 남쪽 정면). 없으면 실루엣
+func _draw_hero(cls: String, feet: Vector2, h: float, mod := Color.WHITE, lit := true) -> void:
+	draw_set_transform(feet, 0, Vector2(1, .28)); draw_circle(Vector2.ZERO, h * .2, Color(0, 0, 0, .45 * mod.a)); draw_set_transform(Vector2.ZERO)
+	if Art.draw_feet(self, "cls_%s_t0" % cls, feet, h, mod, 0): return
+	var col := Color(CLS_COL.get(cls, "#888")).darkened(.25) * mod
+	col.a = mod.a
+	var hw := h * .17
+	draw_rect(Rect2(feet.x - hw * .55, feet.y - h * .42, hw * .5, h * .42), col.darkened(.2))
+	draw_rect(Rect2(feet.x + hw * .05, feet.y - h * .42, hw * .5, h * .42), col.darkened(.2))
+	draw_rect(Rect2(feet.x - hw, feet.y - h * .72, hw * 2, h * .34), col)
+	draw_circle(Vector2(feet.x, feet.y - h * .83), h * .15, col.lightened(.1))
+	if lit: draw_circle(Vector2(feet.x, feet.y - h * .5), h * .55, Color(1, .6, .25, .06 * mod.a))
+
+# ---------- 모닥불 장면 (새 캐릭터)
+func _camp_fire() -> Vector2: return Vector2(size.x * .5, size.y * .58)
+func _bench_pos(i: int) -> Vector2:
+	var a := deg_to_rad(198.0 + 144.0 * i / 7.0)
+	return _camp_fire() + Vector2(cos(a) * size.x * .33, sin(a) * size.y * .22 - size.y * .02)
+func _hero_pos(c: String) -> Vector2:
+	var i := CLS_ORDER.find(c)
+	var p := _bench_pos(i)
+	if c == sel_cls: p = p.lerp(_camp_fire(), .42) + Vector2(0, size.y * .03)   # 모닥불 쪽으로 딱 옮겨짐(걷기 없음)
+	return p
+
+func _draw_camp() -> void:
+	Art.draw(self, "create_bg", Rect2(Vector2.ZERO, size))
+	var f := _camp_fire()
+	var fl := .85 + .15 * float((int(t * 8) * 7) % 5) / 4.0
+	for i in 5: draw_circle(f, size.y * (.12 + i * .08), Color(1, .5, .15, .05 * fl))
+	if not Art.has("create_bg"):
+		for i in 8:
+			var b := _bench_pos(i)
+			draw_rect(Rect2(b.x - size.y * .07, b.y - size.y * .015, size.y * .14, size.y * .03), Color(.18, .11, .06))
+	var order := CLS_ORDER.duplicate()
+	order.sort_custom(func(x, y): return _hero_pos(x).y < _hero_pos(y).y)
+	for c in order:
+		var on: bool = c == sel_cls
+		var p := _hero_pos(c)
+		var hh := size.y * (.3 if on else .24)
+		var m := Color(1, .95, .85) if on else Color(.22, .2, .22)
+		if p.y < f.y: _draw_hero(c, p, hh, m, on)
+	draw_rect(Rect2(f.x - size.y * .06, f.y - size.y * .01, size.y * .12, size.y * .025), Color(.2, .1, .05))
+	_draw_flame("create_fire", f, size.y * .16, size.y * .2)
+	for c in order:
+		var p := _hero_pos(c)
+		if p.y >= f.y: _draw_hero(c, p, size.y * .3, Color(1, .95, .85), c == sel_cls)
 
 func _txt(c: Vector2, s: String, sz: int, col: Color, f: Font, ol := 4) -> void:
 	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
@@ -194,69 +259,87 @@ func show_page(p: String) -> void:
 		return
 	call("_p_" + p)
 
+## 그림 자리 버튼 (메뉴 돌 버튼)
+func _mbtn(label: String, cb: Callable, w := 260.0, h := 52.0, fs := 19, slot := "btn_menu") -> Button:
+	var b := Button.new(); b.flat = true; b.custom_minimum_size = Vector2(w, h); b.focus_mode = Control.FOCUS_ALL
+	b.pressed.connect(func(): Sfx.play("pick"); cb.call())
+	for sg in ["focus_entered", "focus_exited", "mouse_entered", "mouse_exited", "button_down", "button_up"]: b.connect(sg, b.queue_redraw)
+	b.draw.connect(func():
+		var hot := b.has_focus() or b.is_hovered()
+		var m := Color(.45, .42, .4) if b.disabled else (Color(1.15, 1.05, .9) if hot else Color.WHITE)
+		Art.draw(b, slot, Rect2(Vector2.ZERO, b.size), m)
+		var c := Color("#5a5040") if b.disabled else (Color("#ffe2a8") if hot else Color("#e8d0a0"))
+		var tw := font_b.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var pos := Vector2((b.size.x - tw) / 2, b.size.y / 2 + fs * .36 + (2 if b.button_pressed else 0))
+		b.draw_string_outline(font_b, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, .85))
+		b.draw_string(font_b, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c))
+	return b
+
+func _art_box(r: Rect2, slot := "panel_box") -> Control:
+	var c := Control.new(); c.position = r.position; c.size = r.size; c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func(): Art.draw(c, slot, Rect2(Vector2.ZERO, c.size)))
+	root.add_child(c)
+	return c
+
+# ---------- 타이틀: 로고 + 시작·설정·나가기
 func _p_main() -> void:
-	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.position = Vector2(size.x / 2 - 130, size.y * .47); v.size = Vector2(260, 200)
+	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_BEGIN
+	v.add_theme_constant_override("separation", 10)
+	v.position = Vector2(size.x / 2 - 140, size.y * .58); v.size = Vector2(280, size.y * .4)
 	root.add_child(v)
-	v.add_child(_btn("시작하기", func(): show_page("chars"), true, 50, 260, 20))
-	v.add_child(_btn("옵션", func(): show_page("options"), false, 46, 260))
-	v.add_child(_btn("테스트용 샌드박스", func(): show_page("sandbox"), false, 46, 260))
-	var ver := _lab("개발 빌드 · D2R 데이터 기반", 12, Color("#7a6a52"))
-	ver.position = Vector2(12, size.y - 24); root.add_child(ver)
+	v.add_child(_mbtn("시작", func(): show_page("chars"), 280, 54, 21))
+	v.add_child(_mbtn("설정", func(): show_page("options"), 280, 50))
+	v.add_child(_mbtn("나가기", func(): get_tree().quit(), 280, 50))
+	var sb := Button.new(); sb.flat = true; sb.text = "시험장"; sb.add_theme_font_size_override("font_size", 12)
+	sb.add_theme_color_override("font_color", Color("#5e5242")); sb.position = Vector2(size.x - 70, size.y - 34)
+	sb.pressed.connect(func(): show_page("sandbox")); root.add_child(sb)
 	_focus_first(v)
 
-# ---------- 캐릭터 선택 (디아2: 왼쪽 목록, 오른쪽 버튼)
+# ---------- 캐릭터 선택 (레저렉션식: 왼쪽 큰 캐릭터, 오른쪽 목록)
 func _p_chars() -> void:
 	var list := G.list_chars(false)
 	if sel_char == "" or not list.any(func(c): return c.id == sel_char):
 		sel_char = list[0].id if list.size() else ""
 	var W := size.x; var H := size.y
-	var title := _lab("캐릭터 선택", 24, Color("#f0c27a")); title.position = Vector2(W / 2 - 70, 14); root.add_child(title)
-	var box := _panel_box(Rect2(24, 56, W * .62 - 24, H - 76))
-	var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; box.add_child(sc)
-	var g := GridContainer.new(); g.columns = 2; g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10)
-	sc.add_child(g)
-	var cw := (W * .62 - 24 - 28 - 10) / 2.0
-	if list.is_empty():
-		g.add_child(_lab("저장된 캐릭터가 없습니다.\n'새 캐릭터'를 눌러 만드세요.", 16, Color("#a89878")))
-	for c in list:
-		g.add_child(_char_card(c, cw))
-	var r := VBoxContainer.new(); r.position = Vector2(W * .62 + 20, 70); r.size = Vector2(W * .38 - 44, H - 90)
-	root.add_child(r)
 	var cur: Dictionary = {}
 	for c in list:
 		if c.id == sel_char: cur = c
 	if cur.size():
-		r.add_child(_lab(cur.name, 22, Color("#f0c27a")))
-		r.add_child(_lab("%s · 레벨 %d" % [DB.class_name_ko(cur.cls), cur.lvl], 16))
-		r.add_child(_lab("최고 난이도: %s" % DB.DIFF_NAME[cur.dmax], 14, Color("#a89878")))
-	else:
-		r.add_child(_lab("캐릭터를 고르세요", 16, Color("#a89878")))
-	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; r.add_child(sp)
-	var bw := W * .38 - 44
-	var ok := _btn("선택", func(): show_page("diff"), true, 50, bw, 19); ok.disabled = cur.is_empty(); r.add_child(ok)
-	r.add_child(_btn("새 캐릭터", func(): sel_cls = "bar"; new_name = ""; show_page("create"), false, 44, bw))
-	var del := _btn("캐릭터 삭제", func(): _confirm_delete(cur), false, 40, bw, 15); del.disabled = cur.is_empty(); r.add_child(del)
-	r.add_child(_btn("뒤로", func(): show_page("main"), false, 40, bw, 15))
-	_focus_first(r if cur.size() else g)
+		var nm := _lab(cur.name, 30, Color("#f3c98a")); nm.position = Vector2(W * .04, H * .05); root.add_child(nm)
+		var sub := _lab("%s · 레벨 %d · %s" % [DB.class_name_ko(cur.cls), cur.lvl, DB.DIFF_NAME[cur.dmax]], 16, Color("#d8ccb0")); sub.position = Vector2(W * .04, H * .05 + 42); root.add_child(sub)
+	var lx := W * .55; var lw := W * .42
+	var tl := _lab("캐릭터 선택", 20, Color("#c8a870")); tl.position = Vector2(lx, H * .04); root.add_child(tl)
+	var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.position = Vector2(lx, H * .04 + 34); sc.size = Vector2(lw, H * .7 - 34); root.add_child(sc)
+	var g := VBoxContainer.new(); g.size_flags_horizontal = Control.SIZE_EXPAND_FILL; g.add_theme_constant_override("separation", 6); sc.add_child(g)
+	if list.is_empty():
+		g.add_child(_lab("저장된 캐릭터가 없습니다.\n'새 캐릭터'를 눌러 만드세요.", 16, Color("#a89878")))
+	for c in list: g.add_child(_char_card(c, lw - 12))
+	var hb := HBoxContainer.new(); hb.add_theme_constant_override("separation", 8)
+	hb.position = Vector2(lx, H * .8); hb.size = Vector2(lw, 52); root.add_child(hb)
+	var bw := (lw - 24) / 4.0
+	var ok := _mbtn("시작", func(): show_page("diff"), bw, 50, 18); ok.disabled = cur.is_empty(); hb.add_child(ok)
+	hb.add_child(_mbtn("새 캐릭터", func(): sel_cls = "bar"; new_name = ""; show_page("create"), bw, 50, 16))
+	var del := _mbtn("삭제", func(): _confirm_delete(cur), bw, 50, 16); del.disabled = cur.is_empty(); hb.add_child(del)
+	hb.add_child(_mbtn("뒤로", func(): show_page("main"), bw, 50, 16))
+	_focus_first(hb if cur.size() else g)
 
 func _char_card(c: Dictionary, w: float) -> Control:
-	var b := Button.new(); b.flat = true; b.custom_minimum_size = Vector2(w, 74); b.focus_mode = Control.FOCUS_ALL
+	var b := Button.new(); b.flat = true; b.custom_minimum_size = Vector2(w, 70); b.focus_mode = Control.FOCUS_ALL
 	var id: String = c.id
 	b.pressed.connect(func():
 		if sel_char == id: show_page("diff")
 		else: sel_char = id; Sfx.play("pick"); show_page("chars"))
 	b.focus_entered.connect(func(): b.queue_redraw()); b.focus_exited.connect(func(): b.queue_redraw())
 	b.draw.connect(func():
-		var r := Rect2(Vector2.ZERO, b.size)
 		var on := sel_char == id
-		b.draw_rect(r, Color(.12, .08, .05, .9) if on else Color(.06, .05, .04, .8))
-		b.draw_rect(r, Color("#d8a860") if on or b.has_focus() else Color("#4a3a28"), false, 2.0)
-		_emblem(b, Vector2(38, b.size.y / 2), 26, c.cls)
-		b.draw_string(font_b, Vector2(76, 30), c.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f0c27a"))
-		b.draw_string(font, Vector2(76, 54), "%s  레벨 %d" % [DB.class_name_ko(c.cls), c.lvl], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d8ccb0"))
-		b.draw_string(font, Vector2(b.size.x - 10 - font.get_string_size(DB.DIFF_NAME[c.dmax], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, 54), DB.DIFF_NAME[c.dmax], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a89878")))
+		Art.draw(b, "select_slot", Rect2(Vector2.ZERO, b.size), Color(1.2, 1.08, .9) if on else (Color.WHITE if b.has_focus() else Color(.75, .72, .7)))
+		if on: b.draw_rect(Rect2(Vector2.ZERO, b.size).grow(-2), Color("#e0b060"), false, 2.0)
+		_emblem(b, Vector2(36, b.size.y / 2), 22, c.cls)
+		b.draw_string(font_b, Vector2(70, 30), c.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f0c27a"))
+		b.draw_string(font, Vector2(70, 53), "%s  레벨 %d" % [DB.class_name_ko(c.cls), c.lvl], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d8ccb0"))
+		var dn: String = DB.DIFF_NAME[c.dmax]
+		b.draw_string(font, Vector2(b.size.x - 14 - font.get_string_size(dn, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, 53), dn, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a89878")))
 	return b
 
 const CLS_COL := {"bar": "#b0603a", "ama": "#8aa04a", "sor": "#4a7ad0", "nec": "#7a8a6a", "pal": "#d0b050", "dru": "#5a9a5a", "ass": "#8a5ab0", "war": "#a03a6a"}
@@ -272,40 +355,45 @@ func _emblem(ci: CanvasItem, c: Vector2, r: float, cls: String) -> void:
 func _confirm_delete(c: Dictionary) -> void:
 	if c.is_empty(): return
 	_clear()
+	var bx := Rect2(size.x / 2 - 230, size.y * .3, 460, 210)
+	_art_box(bx)
 	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.position = Vector2(size.x / 2 - 200, size.y * .35); v.size = Vector2(400, 200); root.add_child(v)
+	v.position = bx.position + Vector2(20, 20); v.size = bx.size - Vector2(40, 40); root.add_child(v)
 	var l := _lab("'%s'을(를) 삭제할까요?\n삭제하면 되돌릴 수 없습니다." % c.name, 18, Color("#e8c890")); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(h)
-	h.add_child(_btn("삭제", func(): G.delete_char(c.id); sel_char = ""; show_page("chars"), false, 44, 150))
-	h.add_child(_btn("취소", func(): show_page("chars"), true, 44, 150))
+	h.add_child(_mbtn("삭제", func(): G.delete_char(c.id); sel_char = ""; show_page("chars"), 170, 48))
+	h.add_child(_mbtn("취소", func(): show_page("chars"), 170, 48))
 	_focus_first(h)
 
-# ---------- 캐릭터 생성 (모닥불 앞 8직업)
+# ---------- 새 캐릭터: 모닥불 둘레 벤치, 누르면 앞으로 딱 옮겨지고 밝아짐
 func _p_create() -> void:
 	var W := size.x; var H := size.y
-	var title := _lab("직업 선택", 24, Color("#f0c27a")); title.position = Vector2(W / 2 - 50, 12); root.add_child(title)
-	var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.position = Vector2(16, 52); row.size = Vector2(W - 32, 130); root.add_child(row)
-	var cw := minf(112.0, (W - 32 - 7 * 10) / 8.0)
 	for c in CLS_ORDER:
-		row.add_child(_cls_card(c, cw))
-	# 모닥불
-	var fire := Control.new(); fire.position = Vector2(W / 2 - 40, 186); fire.size = Vector2(80, 30); root.add_child(fire)
-	fire.draw.connect(func():
-		for i in 5:
-			var k := float(i) / 5.0
-			fire.draw_circle(Vector2(40 + sin(t * 9 + i) * 4, 22 - k * 16), 14 - k * 9, Color(1, .4 + k * .4, .08, .55 - k * .08)))
-	var box := _panel_box(Rect2(24, 224, W - 48, H - 240))
-	var h := HBoxContainer.new(); box.add_child(h)
-	var info := VBoxContainer.new(); info.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(info)
+		var p := _hero_pos(c)
+		var hh := H * (.3 if c == sel_cls else .24)
+		var b := Button.new(); b.flat = true; b.focus_mode = Control.FOCUS_ALL
+		b.position = Vector2(p.x - hh * .25, p.y - hh); b.size = Vector2(hh * .5, hh)
+		var cc: String = c
+		b.pressed.connect(func():
+			if sel_cls != cc: sel_cls = cc; Sfx.play("pick"); show_page("create"))
+		b.draw.connect(func(): if b.has_focus(): b.draw_rect(Rect2(Vector2.ZERO, b.size), Color(1, .8, .4, .5), false, 1.0))
+		b.focus_entered.connect(b.queue_redraw); b.focus_exited.connect(b.queue_redraw)
+		root.add_child(b)
+	var tl := _lab("직업 선택", 22, Color("#f0c27a")); tl.position = Vector2(W / 2 - 50, 12); root.add_child(tl)
+	# 왼쪽 아래: 직업 설명
+	var ib := Rect2(W * .015, H * .6, W * .29, H * .38)
+	_art_box(ib)
+	var info := VBoxContainer.new(); info.position = ib.position + Vector2(16, 14); info.size = ib.size - Vector2(32, 28); root.add_child(info)
 	var cr := DB.char_row(sel_cls)
 	info.add_child(_lab(DB.class_name_ko(sel_cls) + ("" if sel_cls in PLAYABLE else "  (준비 중)"), 20, Color("#f0c27a")))
-	info.add_child(_lab(CLS_DESC.get(sel_cls, ""), 14, Color("#d8ccb0"), true))
-	info.add_child(_lab("힘 %d · 민첩 %d · 활력 %d · 에너지 %d · 생명력 %d · 마나 %d" % [int(cr.get("str", 0)), int(cr.get("dex", 0)), int(cr.get("vit", 0)), int(cr.get("int", 0)),
-		int(cr.get("vit", 0)) + int(cr.get("hpadd", 0)), int(cr.get("int", 0))], 13, Color("#a89878"), true))
-	var right := VBoxContainer.new(); right.custom_minimum_size.x = 260; h.add_child(right)
+	info.add_child(_lab(CLS_DESC.get(sel_cls, ""), 13, Color("#d8ccb0"), true))
+	info.add_child(_lab("힘 %d · 민첩 %d · 활력 %d · 에너지 %d" % [int(cr.get("str", 0)), int(cr.get("dex", 0)), int(cr.get("vit", 0)), int(cr.get("int", 0))], 12, Color("#a89878"), true))
+	# 오른쪽 아래: 이름 + 만들기
+	var nb := Rect2(W * .695, H * .6, W * .29, H * .38)
+	_art_box(nb)
+	var right := VBoxContainer.new(); right.position = nb.position + Vector2(16, 14); right.size = nb.size - Vector2(32, 28); root.add_child(right)
 	right.add_child(_lab("이름", 14, Color("#a89878")))
-	var le := LineEdit.new(); le.custom_minimum_size = Vector2(250, 40); le.max_length = 12
+	var le := LineEdit.new(); le.custom_minimum_size = Vector2(nb.size.x - 32, 40); le.max_length = 12
 	le.placeholder_text = "이름을 입력하세요"
 	if new_name == "": new_name = NAMES[randi() % NAMES.size()]
 	le.text = new_name
@@ -313,27 +401,10 @@ func _p_create() -> void:
 	le.text_changed.connect(func(s): new_name = s.strip_edges())
 	right.add_child(le)
 	var hb := HBoxContainer.new(); right.add_child(hb)
-	var ok := _btn("만들기", func(): _create(), true, 44, 124, 17); ok.disabled = not sel_cls in PLAYABLE; hb.add_child(ok)
-	hb.add_child(_btn("취소", func(): show_page("chars"), false, 44, 120, 16))
-	_focus_first(row)
-
-func _cls_card(c: String, w: float) -> Control:
-	var b := Button.new(); b.flat = true; b.custom_minimum_size = Vector2(w, 124); b.focus_mode = Control.FOCUS_ALL
-	b.pressed.connect(func(): sel_cls = c; Sfx.play("pick"); show_page("create"))
-	b.focus_entered.connect(func(): b.queue_redraw()); b.focus_exited.connect(func(): b.queue_redraw())
-	b.draw.connect(func():
-		var on := sel_cls == c
-		var r := Rect2(Vector2.ZERO, b.size)
-		b.draw_rect(r, Color(.14, .09, .05, .9) if on else Color(.05, .04, .03, .75))
-		b.draw_rect(r, Color("#e0b060") if on or b.has_focus() else Color("#3e3020"), false, 2.0 if on else 1.0)
-		_emblem(b, Vector2(b.size.x / 2, 46 - (6 if on else 0)), 30 if on else 26, c)
-		var n := DB.class_name_ko(c)
-		var tw := font_b.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		b.draw_string(font_b, Vector2((b.size.x - tw) / 2, 100), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#f0c27a") if on else Color("#c8b898"))
-		if not c in PLAYABLE:
-			var s2 := "준비 중"; var w2 := font.get_string_size(s2, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			b.draw_string(font, Vector2((b.size.x - w2) / 2, 117), s2, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#8a7a62")))
-	return b
+	var bw := (nb.size.x - 42) / 2.0
+	var ok := _mbtn("만들기", func(): _create(), bw, 46, 17); ok.disabled = not sel_cls in PLAYABLE; hb.add_child(ok)
+	hb.add_child(_mbtn("취소", func(): show_page("chars"), bw, 46, 16))
+	_focus_first(hb)
 
 func _create() -> void:
 	var n := new_name.strip_edges()
@@ -342,25 +413,28 @@ func _create() -> void:
 	sel_diff = 0
 	_launch(func(): G.start_new(n, sel_cls, 0, false, 1))
 
-# ---------- 난이도
+# ---------- 난이도 (캐릭터 선택 화면 위에 뜨는 창)
 func _p_diff() -> void:
 	var sandbox := sel_char.begins_with("s")
 	var dmax := 2
 	var nm := ""
 	for c in G.list_chars(sandbox):
 		if c.id == sel_char: dmax = 2 if sandbox else c.dmax; nm = c.name
+	var bx := Rect2(size.x * .55, size.y * .12, size.x * .42, size.y * .78)
+	_art_box(bx)
 	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.position = Vector2(size.x / 2 - 150, size.y * .2); v.size = Vector2(300, size.y * .7); root.add_child(v)
+	v.position = bx.position + Vector2(24, 20); v.size = bx.size - Vector2(48, 40); root.add_child(v)
 	var tl := _lab(nm, 22, Color("#f0c27a")); tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(tl)
 	var sub := _lab("난이도를 고르세요", 15, Color("#a89878")); sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(sub)
+	var bw := bx.size.x - 48
 	for d in 3:
 		var dd := d
-		var b := _btn(DB.DIFF_NAME[d], func(): _launch(func(): G.start_slot(sel_char, dd)), d == dmax, 50, 300, 19)
+		var b := _mbtn(DB.DIFF_NAME[d], func(): _launch(func(): G.start_slot(sel_char, dd)), bw, 52, 19)
 		b.disabled = d > dmax
 		v.add_child(b)
 		if d > dmax:
 			var lk := _lab("잠김 · %s 최종 보스를 쓰러뜨리면 열립니다" % DB.DIFF_NAME[d - 1], 12, Color("#7a6a52")); lk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(lk)
-	v.add_child(_btn("뒤로", func(): show_page("sandbox" if sandbox else "chars"), false, 40, 300, 15))
+	v.add_child(_mbtn("뒤로", func(): show_page("sandbox" if sandbox else "chars"), bw, 44, 15))
 	_focus_first(v)
 
 func _launch(start_fn: Callable) -> void:
