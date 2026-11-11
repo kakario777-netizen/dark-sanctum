@@ -31,6 +31,15 @@ const GEN_REP := 3.0     # 그림 한 장이 덮는 타일 수
 func _gen(x: int, y: int) -> Texture2D:
 	var road: bool = A.map.has("road") and A.map.road[y*A.map.W + x] != 0
 	var town: bool = A.map.has("zone") and A.map.zone[y*A.map.W + x] == 1
+	# 2D 그림 자리 바닥(있으면 먼저): floor_town·floor_road·floor_field·floor_dirt·floor_cave·floor_crypt·floor_sand·floor_sandstone
+	var fk := ""
+	if A.map.get("desert", false): fk = "floor_sandstone" if road else "floor_sand"
+	elif town: fk = "floor_road" if road else "floor_town"
+	elif A.th == "field": fk = "floor_dirt" if road else "floor_field"
+	elif A.th == "cave": fk = "floor_cave"
+	else: fk = "floor_crypt"
+	var at := Art.tex(fk)
+	if at: return at
 	if A.map.get("desert", false): return AS.tex("img/gen/f_sandstone.webp") if road else null
 	if town: return AS.tex("img/gen/f_cobble.webp" if road else "img/gen/f_grass1.webp")
 	if A.th == "field": return null if road else AS.tex("img/gen/f_grass2.webp")

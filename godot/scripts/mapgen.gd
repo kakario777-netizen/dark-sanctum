@@ -384,8 +384,9 @@ static func gen_act1() -> Dictionary:
 				var ex := minf(x - r.position.x, r.end.x - 1 - x) / 14.0
 				var ey := minf(y - r.position.y, r.end.y - 1 - y) / 14.0
 				var edge := minf(ex, ey) + (n3[i] - .5) * .9
-				var v := n1[i] * .62 + n2[i] * .38
-				var open_k := .36 if z == 1 else (.33 if z == 17 else .40)
+				# 디아2: 지역 안쪽은 넓게 트인 땅, 숲·바위는 군데군데 덩어리로만
+				var v := n1[i] * .7 + n2[i] * .3
+				var open_k := .22 if z == 1 else (.2 if z == 17 else .24)
 				if edge > .55 and v > open_k: g.t[i] = 1
 				zone[i] = 2 if z == 1 and not A1_TOWN.grow(2).has_point(Vector2i(x, y)) else z      # 디아2: 야영지 담 밖은 바로 핏빛 황야
 	# 2) 지역 사이 통로 (디아2처럼 넓은 틈)
@@ -431,8 +432,7 @@ static func gen_act1() -> Dictionary:
 			for o in rooms:
 				if absi(o.cx - cx) < 14 and absi(o.cy - cy) < 14: ok = false; break
 			if not ok: continue
-			g.disc(cx + .5, cy + .5, randf_range(4, 7))
-			rooms.append({"x": cx - 6, "y": cy - 6, "w": 12, "h": 12, "cx": cx, "cy": cy, "z": 2 if z == 1 else z})
+			rooms.append({"x": cx - 6, "y": cy - 6, "w": 12, "h": 12, "cx": cx, "cy": cy, "z": 2 if z == 1 else z})      # 몬스터 무리 자리(구역 전체에 고르게, 공터를 파지 않음)
 			cnt += 1
 	# 5) 지형 장식: 폐허·무덤·버려진 야영지 (묘역은 무덤으로 가득)
 	for i in rooms.size():

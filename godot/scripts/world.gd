@@ -137,6 +137,16 @@ func _build_chunk(c: Vector2i) -> void:
 				var pw := preload("res://scripts/prop.gd").new(); pw.TSd = AS.A.tiles.dungeon; pw.id = sid; pw.position = iso(x+.5, y+.5); pw.tx = x; pw.ty = y
 				props.add_child(pw); info.walls.append(pw)
 				continue
+			# 2D 그림 자리: 동굴 벽은 바위 덩어리를 윤곽 따라 겹쳐 박기, 야외 가장자리도 같은 방식 (그림이 있을 때만)
+			var rk := "cave_rock" if A.th == "cave" else ("out_edge" if field and not A.map.get("desert", false) else "")
+			if rk != "" and adj and Art.has(rk):
+				var n := Art.frames(rk)
+				for q in 2 if (h % 3) == 0 else 1:
+					var ap := preload("res://scripts/artprop.gd").new(); ap.id = rk; ap.fi = (h >> (q * 3)) % n
+					ap.h = (90.0 if A.th == "cave" else 120.0) * (.75 + float((h >> 5) % 50) / 100.0); ap.flip = (h >> (q + 9)) % 2 == 0
+					ap.position = iso(x + .5, y + .5) + Vector2(float((h >> 11) % 21) - 10.0, float((h >> 15) % 9) - 4.0) * (1 + q)
+					ap.tx = x; ap.ty = y; props.add_child(ap); info.walls.append(ap)
+				continue
 			if field:
 				var ob := _nature(x, y, h, adj)
 				if ob.is_empty(): continue
