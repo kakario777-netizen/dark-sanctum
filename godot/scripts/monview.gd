@@ -46,7 +46,51 @@ func _draw_rogue() -> void:
 		draw_rect(Rect2(-14, -62, 28, 3), Color(0,0,0,.7))
 		draw_rect(Rect2(-14, -62, 28 * maxf(0, m.hp/m.maxhp), 3), Color("#b8262c"))
 
+## 2D 그림 자리: mon_<계열> (4방향 한 장), 인간형은 mon_<계열>_atk1·atk2 (휘두르기/쏘기/시전), 보스는 boss_<이름>
+## 디아2 몬스터 id(숫자 뗀 것) → 계열. 단계(1·2·3…)는 같은 그림을 색만 바꿔 씀
+const FAM := {"zombie": "zombie", "fallen": "fallen", "fallenshaman": "shaman", "quillrat": "quillrat", "skeleton": "skeleton",
+	"foulcrow": "bird", "brute": "beast", "goatman": "goatman", "wraith": "ghost", "corruptrogue": "rogue_melee", "cr_lancer": "rogue_spear",
+	"cr_archer": "rogue_archer", "sk_archer": "skeleton", "bighead": "bird", "hellbovine": "cow"}
+const BOSS := ["bloodraven", "smith", "andariel", "griswold"]
+const SU_ART := {"The Countess": "boss_countess", "Griswold": "boss_griswold"}
+func art_id() -> String:
+	var su := str(m.get("su", ""))
+	if SU_ART.has(su): return SU_ART[su]
+	var base := str(m.get("id", "")).rstrip("0123456789")
+	if base in BOSS: return "boss_" + base
+	return "mon_" + FAM.get(base, base)
+
+func _draw_art() -> bool:
+	var id := art_id()
+	if not Art.has(id): return false
+	var sc: float = (1.5 if m.type == "boss" else (1.25 if m.rank == 3 else (1.08 if m.rank else 1.0))) * float(SIZE.get(m.type, 1.0))
+	var H := 92.0 * sc
+	var dir := Art.dir4(m.fx, m.fy)
+	var tint: Color = m.get("tint", Color.WHITE)
+	if m.rank == 1: tint = tint * Color(.8, .9, 1.3)        # 정예(투사): 푸르스름
+	if m.hitT > 0: tint = tint.lightened(.5)
+	var st := {"ph": float(m.hx) * 7.0, "mod": tint}
+	var fly: bool = m.type in ["bat", "ghost"]
+	if fly: st.lift = 18 + sin(G.time * 3 + m.hx * 5) * 6
+	if m.type == "ghost": st.mod.a = .6
+	if m.dead:
+		st.dead = clampf(m.deadT / .4, 0, 1); st.mod = st.mod.darkened(.45); st.mod.a = clampf((118 - m.deadT) / 3.0, 0, 1) * (.6 if m.type == "ghost" else 1.0)
+		if fly: st.lift = 0
+		Art.draw_unit(self, id, dir, H, st); return true
+	draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, H * .16, Color(0, 0, 0, .45)); draw_set_transform(Vector2.ZERO)
+	var fid := id
+	if m.swing > 0:
+		var k: float = 1.0 - m.swing / .45
+		var a1 := id + "_atk1"; var a2 := id + "_atk2"
+		if Art.has(a1): fid = a2 if k > .5 and Art.has(a2) else a1
+		else:
+			var sd := Art.scr_dir(m.fx, m.fy); st.lunge = sin(clampf(k, 0, 1) * PI); st.ldx = sd.x; st.ldy = sd.y
+	elif G.time - m.mvT < .15: st.walk = G.time * 9 + m.walk
+	Art.draw_unit(self, fid, dir, H, st)
+	return true
+
 func _draw() -> void:
+	if _draw_art(): return
 	if m.has("rogue"): _draw_rogue(); return
 	var S: Dictionary = AS.A.spr[m.type]
 	var dir := D.dir_of(m.fx, m.fy)

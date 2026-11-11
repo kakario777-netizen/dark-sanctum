@@ -55,6 +55,7 @@ func _draw() -> void:
 			c.a = .35 + .15*sin(G.time*6 + bi)
 			draw_arc(Vector2.ZERO, 22 + bi * 3, 0, TAU, 40, c, 2.0); bi += 1
 		draw_set_transform(Vector2.ZERO)
+	if _draw_art(pl, lift): return
 	var dir := D.dir_of(pl.fx, pl.fy)
 	if pl.spin > 0: dir = (dir + int(floor((1 - pl.spin/.38) * 16))) % 8
 	var a := anim(); var an: String = a[0]; var idx: int = a[1]
@@ -75,3 +76,71 @@ func _draw() -> void:
 		var k := (G.time - G.lvl_fx) / 1.4
 		var w := 28 + k*12
 		draw_rect(Rect2(-w/2, -160, w, 160), Color(1, .78, .47, .3*(1-k)))
+
+
+# ===================== 2D 그림 자리: cls_<직업>_t<갑옷 단계>_<자세> (4방향 한 장) =====================
+## 갑옷 겉모습 4단계: 0 속옷 · 1 가죽 · 2 경갑 · 3 중갑 (디아2 갑옷 코드 → 단계, 익셉·엘리트 포함)
+const T1 := ["qui","lea","hla","stu","xui","xea","xla","xtu","uui","uea","ula","utu"]
+const T3 := ["plt","fld","gth","ful","aar","xlt","xld","xth","xul","xar","ult","uld","uth","uul","uar"]
+static func armor_tier(eq: Dictionary) -> int:
+	var a = eq.get("armor")
+	if a == null: return 0
+	var code: String = a.d2.code if a.has("d2") else str(a.get("b", ""))
+	if code in T1: return 1
+	if code in T3: return 3
+	return 2
+## 무기 겹치기 계열: wpn_<계열>
+static func weapon_fam(eq: Dictionary) -> String:
+	var w = eq.get("weapon")
+	if w == null: return ""
+	var cat: String = str(D.BASES.get(w.b, {}).get("cat", ""))
+	match cat:
+		"axe", "axe2": return "axe"
+		"mace", "club", "hammer", "scepter": return "mace"
+		"pole": return "pole"
+		"spear", "jav": return "spear"
+		"throw", "knife": return "throw"
+		"bow", "xbow": return "bow"
+		"staff", "wand": return "staff"
+	return "sword"
+
+func _draw_art(pl: Dictionary, lift: float) -> bool:
+	var cls: String = G.P.get("cls", "bar")
+	var tier := armor_tier(G.P.eq)
+	var pose := "idle"; var sw := 0.0
+	if pl.dead: pose = "idle"
+	elif pl.castA > 0: pose = "cast"
+	elif pl.spin > 0: sw = fmod((1 - pl.spin / .38) * 2, 1.0); pose = "swing1" if sw < .5 else "swing2"
+	elif pl.swing > 0: sw = 1 - pl.swing / pl.swingMax; pose = "swing1" if sw < .5 else "swing2"
+	var id := "cls_%s_t%d_%s" % [cls, tier, pose]
+	if not Art.has(id): id = "cls_%s_t%d_idle" % [cls, tier]
+	if not Art.has(id): return false
+	var dir := Art.dir4(pl.fx, pl.fy)
+	if pl.spin > 0: dir = int(floor((1 - pl.spin / .38) * 8)) % 4
+	var H := 96.0
+	var st := {"lift": lift, "ph": 0.0}
+	if pl.dead: st.dead = clampf((G.time - pl.deadAt) / .4, 0, 1)
+	elif G.time - pl.mvT < .12: st.walk = pl.walk * .9
+	var wf := weapon_fam(G.P.eq)
+	var behind := dir == 2
+	if behind: _weapon(wf, dir, H, pose, sw, lift)
+	Art.draw_unit(self, id, dir, H, st)
+	if not behind: _weapon(wf, dir, H, pose, sw, lift)
+	return true
+
+## 무기는 손 위치에 겹쳐 그림 (휘두를 때 각도 회전)
+func _weapon(fam: String, dir: int, H: float, pose: String, sw: float, lift: float) -> void:
+	if fam == "" or pl_dead(): return
+	var t := Art.tex("wpn_" + fam)
+	if t == null: return
+	var hand: Vector2 = [Vector2(H * .17, -H * .42), Vector2(-H * .16, -H * .44), Vector2(-H * .17, -H * .5), Vector2(H * .16, -H * .44)][dir] + Vector2(0, -lift)
+	var ang := -.5
+	if pose.begins_with("swing"): ang = lerpf(-1.9, 1.3, sw)
+	elif pose == "cast": ang = -1.2
+	if dir == 1: ang = PI - ang
+	var L := H * .62
+	var s := t.get_size() * (L / t.get_size().y)
+	draw_set_transform(hand, ang + PI * .5, Vector2.ONE)
+	draw_texture_rect(t, Rect2(-s.x / 2, -s.y * .85, s.x, s.y), false)
+	draw_set_transform(Vector2.ZERO)
+func pl_dead() -> bool: return G.pl.dead

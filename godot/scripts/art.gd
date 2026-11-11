@@ -75,3 +75,35 @@ func placeholder(ci: CanvasItem, id: String, r: Rect2, mod := Color.WHITE) -> vo
 			ci.draw_rect(r, Color(.12, .1, .08, .5) * mod)
 			ci.draw_rect(r, Color(.5, .4, .3, .6) * mod, false, 1.0)
 			ci.draw_string(font, r.position + Vector2(4, 14), id, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8, 11, Color(.8, .7, .5, .8) * mod)
+
+# ===================== 유닛 (4방향 한 장: 0 남 · 1 서 · 2 북 · 3 동) =====================
+func dir4(fx: float, fy: float) -> int:
+	var sx := fx - fy; var sy := (fx + fy) * .5
+	if absf(sx) > absf(sy) * 1.2: return 3 if sx > 0 else 1
+	return 0 if sy >= 0 else 2
+
+## st: walk(걷기 위상, 없으면 숨쉬기), lunge(0~1 덤비기), ldx/ldy(덤비는 화면 방향), mod, dead(0~1 쓰러짐), lift, ph
+func draw_unit(ci: CanvasItem, id: String, dir: int, h: float, st := {}) -> bool:
+	var t := frame(id, dir)
+	if t == null: return false
+	var s := t.get_size() * (h / t.get_size().y)
+	var off := Vector2(0, -float(st.get("lift", 0.0)))
+	var rot := 0.0; var sc := Vector2.ONE
+	var dead: float = st.get("dead", 0.0)
+	if dead > 0:
+		rot = (PI * .5 if dir != 1 else -PI * .5) * dead; off.y += s.x * .15 * dead
+	elif st.has("walk"):
+		var w: float = st.walk
+		off.y -= absf(sin(w)) * h * .05; rot = sin(w) * .05
+	else:
+		sc.y = 1.0 + sin(G.time * 2.2 + float(st.get("ph", 0.0))) * .015
+	var lg: float = st.get("lunge", 0.0)
+	if lg > 0: off += Vector2(st.get("ldx", 0.0), st.get("ldy", 0.0)) * lg * h * .2; rot += (.12 if dir != 1 else -.12) * lg
+	ci.draw_set_transform(off, rot, sc)
+	ci.draw_texture_rect(t, Rect2(-s.x / 2, -s.y, s.x, s.y), false, st.get("mod", Color.WHITE))
+	ci.draw_set_transform(Vector2.ZERO)
+	return true
+
+## 화면 방향(바라보는 쪽) 단위 벡터
+func scr_dir(fx: float, fy: float) -> Vector2:
+	return Vector2(fx - fy, (fx + fy) * .5).normalized()

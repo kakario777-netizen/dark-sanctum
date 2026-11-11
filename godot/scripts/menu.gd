@@ -142,7 +142,7 @@ func _draw_logo(y: float, a: float) -> void:
 ## 직업 그림 — 그림 자리 cls_<직업>_t0 (4방향 한 장, 0번 칸 = 남쪽 정면). 없으면 실루엣
 func _draw_hero(cls: String, feet: Vector2, h: float, mod := Color.WHITE, lit := true) -> void:
 	draw_set_transform(feet, 0, Vector2(1, .28)); draw_circle(Vector2.ZERO, h * .2, Color(0, 0, 0, .45 * mod.a)); draw_set_transform(Vector2.ZERO)
-	if Art.draw_feet(self, "cls_%s_t0" % cls, feet, h, mod, 0): return
+	if Art.draw_feet(self, "cls_%s_t0_idle" % cls, feet, h, mod, 0): return
 	var col := Color(CLS_COL.get(cls, "#888")).darkened(.25) * mod
 	col.a = mod.a
 	var hw := h * .17

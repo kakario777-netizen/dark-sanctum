@@ -8,6 +8,7 @@ func _draw() -> void:
 	var pl: Dictionary = G.pl
 	for f in G.fx:
 		if f.k == "arc": _arc(f); continue
+		if _draw_art_fx(f): continue
 		var S: Dictionary = AS.A.fx[f.k]; var a: Dictionary = S.a.power
 		var wx: float = pl.x if f.follow else f.x; var wy: float = pl.y if f.follow else f.y
 		var idx: int = mini(a.n - 1, int(floor(f.t / (a.d/1000.0) * a.n))) if a.t == "play_once" else AS.aframe(a, f.t)
@@ -42,3 +43,20 @@ func _arc(f: Dictionary) -> void:
 		var a := lerpf(head - .5, head, s/7.0)
 		hp.append(c + Vector2(cos(a)*rx, sin(a)*ry))
 	draw_polyline(hp, Color(1, .98, .92, .9*(1-k)), f.w*.35)
+
+
+## 2D 효과 그림 자리 (가로 한 줄 프레임 묶음). 지금 효과 종류 → 기획의 효과 묶음
+const FXMAP := {"blast": "fx_impact", "quake": "fx_impact", "cleave": "fx_slash", "dark_mist": "fx_shout", "runes_orange": "fx_shout",
+	"heal": "fx_aura", "spark_orange": "fx_hit", "spark_red": "fx_hit", "sparkle": "fx_sparkle", "thunderstrike": "fx_lightning",
+	"fireball": "fx_fire", "plasmaball": "fx_lightning"}
+func _draw_art_fx(f: Dictionary) -> bool:
+	var id: String = FXMAP.get(f.k, "fx_" + f.k)
+	if not Art.has(id): return false
+	var pl: Dictionary = G.pl
+	var wx: float = pl.x if f.follow else f.x; var wy: float = pl.y if f.follow else f.y
+	var n := Art.frames(id)
+	var i := mini(n - 1, int(f.t / maxf(.01, f.dur) * n))
+	var sz := 150.0 * float(f.sc)
+	var c := D.iso(wx, wy) + Vector2(0, -f.up - sz * .3)
+	Art.draw(self, id, Rect2(c - Vector2(sz, sz) / 2, Vector2(sz, sz)), Color(1, 1, 1, f.al * minf(1, (f.dur - f.t) / .15)), i)
+	return true
