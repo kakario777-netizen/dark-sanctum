@@ -1716,6 +1716,10 @@ func pick_up(l: Dictionary) -> void:
 		Sfx.play("pick")
 	elif is_cube(l.it):
 		P.cube = 1; Sfx.play("lvl"); toast("호라드릭 큐브 획득 · 가방 위에 큐브 탭이 생겼습니다")
+	elif stack_kind(l.it) != "" and int(shared[stack_kind(l.it)].get(l.it.d2.code, 0)) < 99:
+		var sk := stack_kind(l.it)                                   # 보석·룬은 재료 주머니(보관함 보석·룬 탭)로 바로
+		shared[sk][l.it.d2.code] = int(shared[sk].get(l.it.d2.code, 0)) + 1
+		Sfx.play("pick"); toast(l.it.n + " → 재료 주머니")
 	else:
 		if not place(P.inv, INV.x, INV.y, l.it): toast("가방이 가득 찼습니다"); return
 		Sfx.play("pick")
@@ -1755,6 +1759,7 @@ func update(dt: float) -> void:
 	if hitstop > 0:          # 타격 정지(히트 스톱): 맞는 순간 아주 짧게 멈춰 손맛을 준다
 		hitstop -= dt; return
 	time += dt
+	if in_town(): _update_npcs(dt)
 	var A := area; var st: Dictionary = P.st
 	if pl.dead: up_parts(dt); return
 	P.mana = minf(st.maxMana, P.mana + st.maxMana/45.0*dt*(5.0 if shr(13) else 1.0))
@@ -2063,6 +2068,51 @@ func up_parts(dt: float) -> void:
 
 
 # ================= equipment rules (D2) =================
+## 착용 비교: 대략적인 점수(무기 = 평균 피해, 방어구 = 방어 + 생명·저항 약간)
+func item_score(it: Dictionary) -> float:
+	if not it.has("d2"): return 0.0
+	var d: Dictionary = it.d2
+	var b := DB.base(d.code)
+	if b.is_empty(): return 0.0
+	var m: Dictionary = it.get("m", {})
+	var extra := float(m.get("life", 0)) * .5 + float(m.get("fres", 0) + m.get("cres", 0) + m.get("lres", 0) + m.get("pres", 0)) * .3 + float(m.get("str", 0) + m.get("dex", 0) + m.get("vit", 0)) * .5
+	if d.has("def"): return (float(d.def) + float(m.get("adef", 0))) * (1 + float(m.get("edef", 0)) / 100.0) + extra
+	if b.has("mindam") or b.has("2handmindam"):
+		var lo := float(b.get("mindam", b.get("2handmindam", 0))); var hi := float(b.get("maxdam", b.get("2handmaxdam", 0)))
+		return ((lo + hi) * .5 * (1 + float(m.get("ed", 0)) / 100.0) + float(m.get("maxd", 0)) * .5) * (1 + float(m.get("ias", 0)) / 200.0) + extra
+	return extra
+func better_than_eq(it: Dictionary) -> bool:
+	var B: Dictionary = D.BASES.get(it.get("b", ""), {})
+	if not B.has("slot") or not it.has("d2"): return false
+	var sl: String = B.slot
+	if sl in ["ring", "amulet"] or not can_equip(it): return false
+	var cur = P.eq.get(sl)
+	if cur == null: return true
+	return item_score(it) > item_score(cur) * 1.05 + .5
+
+## 마을 NPC: 자기 자리 근처를 천천히 오가다가, 플레이어가 다가오면 멈춰서 바라봄 (디아2)
+const WALKERS := ["healer", "smith", "gambler", "captain", "caravan", "elder", "sage", "apothecary", "innkeeper", "merc"]
+func _update_npcs(dt: float) -> void:
+	for n in area.npcs:
+		if not str(n.k) in WALKERS: continue
+		if not n.has("hx"): n.hx = n.x; n.hy = n.y; n.tx = n.x; n.ty = n.y; n.wait = randf_range(1, 5); n.fx = 0.0; n.fy = 1.0
+		var dp := Vector2(pl.x - n.x, pl.y - n.y)
+		if dp.length() < 3.2:
+			n.fx = dp.x; n.fy = dp.y; continue
+		var to := Vector2(n.tx - n.x, n.ty - n.y)
+		if to.length() < .08:
+			n.wait -= dt
+			if n.wait <= 0:
+				var a := randf() * TAU; var r := randf_range(.6, 2.6)
+				var tx: float = n.hx + cos(a) * r; var ty: float = n.hy + sin(a) * r
+				if free_at(tx, ty, .3): n.tx = tx; n.ty = ty
+				n.wait = randf_range(3, 8)
+			continue
+		var st := minf(to.length(), .9 * dt)
+		var nx: float = n.x + to.x / to.length() * st; var ny: float = n.y + to.y / to.length() * st
+		if not free_at(nx, ny, .3): n.tx = n.x; n.ty = n.y; continue
+		n.x = nx; n.y = ny; n.fx = to.x; n.fy = to.y; n.mvT = time
+
 func can_equip(it: Dictionary) -> bool:
 	var b: Dictionary = D.BASES[it.b]
 	if it.has("d2") and not it.d2.id and it.d2.q in ["magic", "rare", "set", "unique"]: return P.lvl >= it.req and P.st.str >= b.str and P.st.dex >= b.get("dex", 0)

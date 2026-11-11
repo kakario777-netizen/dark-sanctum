@@ -7,6 +7,7 @@ const NPC_DIR := {"merchant":6,"healer":6,"gambler":7,"elder":6,"captain":7,"smi
 const SPR := {"gambler":"merchant","magic":"elder","potion":"healer","atma":"healer","jerhyn":"captain","meshif":"caravan"}
 
 func _process(_dt: float) -> void:
+	position = Vector2((n.x - n.y) * D.IW, (n.x + n.y) * D.IH) if n.has("hx") else position
 	queue_redraw()
 	if light: light.energy = .5 + .06*sin(G.time*7)
 

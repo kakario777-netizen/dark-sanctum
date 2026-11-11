@@ -518,9 +518,9 @@ static func gen_act1() -> Dictionary:
 			var d := Vector2(r.cx, r.cy).distance_to(far_from) + randf() * 60
 			if d > bd: bd = d; best = r
 		return best
-	var den: Dictionary = pick_room.call(2, Vector2(140, 220))
+	var den: Dictionary = _edge_spot(g, zone, 2, A1_ZONES[2], Vector2(250, 120))          # 디아2: 악의 굴은 황야 안쪽 언덕에 뚫린 굴
 	var wp3: Dictionary = pick_room.call(3, Vector2(540, 120))
-	var cave1: Dictionary = pick_room.call(3, Vector2(wp3.cx, wp3.cy))
+	var cave1: Dictionary = _edge_spot(g, zone, 3, A1_ZONES[3], Vector2(wp3.cx, wp3.cy - 80))  # 동굴은 서리 평원 가장자리 절벽
 	var bg: Dictionary = {}
 	for r in rooms:
 		if r.z == 17 and (bg.is_empty() or Vector2(r.cx, r.cy).distance_to(Vector2(440, 50)) < Vector2(bg.cx, bg.cy).distance_to(Vector2(440, 50))): bg = r
@@ -536,6 +536,23 @@ static func gen_act1() -> Dictionary:
 		"wpPos": Vector2(wp3.cx + .5, wp3.cy + .5), "far": bg, "dist": dist,
 		"caves": [{"x": den.cx + .5, "y": den.cy + .5, "to": 8}, {"x": cave1.cx + .5, "y": cave1.cy + .5, "to": 9}],
 		"raven": Vector2(bg.cx + .5, bg.cy + .5) if not bg.is_empty() else Vector2(440, 60)}
+
+## 구역 가장자리 절벽(벽)에 붙은 걸을 수 있는 자리 — 동굴 입구용
+static func _edge_spot(g: Grid, zone: PackedByteArray, z: int, r: Rect2i, near: Vector2) -> Dictionary:
+	var best := Vector2i(-1, -1); var bd := 1e9
+	for _i in 5000:
+		var x := randi_range(r.position.x + 4, r.end.x - 5); var y := randi_range(r.position.y + 4, r.end.y - 5)
+		var i := y * g.W + x
+		if g.t[i] != 1 or zone[i] != z or g.road[i] != 0: continue
+		var walls := 0
+		for dy in range(-2, 3):
+			for dx in range(-2, 3):
+				if g.g(x + dx, y + dy) == 0: walls += 1
+		if walls < 5 or walls > 13: continue
+		var d := Vector2(x, y).distance_to(near) + randf() * 40
+		if d < bd: bd = d; best = Vector2i(x, y)
+	if best.x < 0: best = Vector2i(r.get_center())
+	return {"cx": best.x, "cy": best.y, "z": z}
 
 ## 악의 굴: 넓은 동굴 통로(7~9칸 = 14~18야드)와 큰 방들
 static func gen_den() -> Dictionary:
@@ -600,8 +617,8 @@ static func _out_base(W: int, H: int, zones: Dictionary, open_k := .40, dense :=
 				var ex := minf(x - r.position.x, r.end.x - 1 - x) / 14.0
 				var ey := minf(y - r.position.y, r.end.y - 1 - y) / 14.0
 				var edge := minf(ex, ey) + (n3[i] - .5) * .9
-				var v := n1[i] * .62 + n2[i] * .38
-				if edge > .55 and v > ok: o.g.t[i] = 1
+				var v := n1[i] * .7 + n2[i] * .3
+				if edge > .55 and v > ok * .58: o.g.t[i] = 1      # 디아2: 넓게 트인 땅, 숲·바위는 덩어리로만
 				o.zone[i] = z
 	return o
 

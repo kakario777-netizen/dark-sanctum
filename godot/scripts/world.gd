@@ -112,10 +112,12 @@ func _build_chunk(c: Vector2i) -> void:
 				elif not field and tv == 3: pid = 284; sc = .42
 				if pid >= 0:
 					var p := preload("res://scripts/prop.gd").new(); p.TSd = TSd if field else AS.A.tiles.dungeon; p.id = pid; p.sc = sc; p.position = iso(x+.5, y+.5)
-					p.art = "obj_entr_crypt" if field else "obj_stairs_up"; p.art_h = 150.0 if field else 130.0
+					p.art = _entr_art(x, y) if field else "obj_stairs_up"; p.art_h = 150.0 if field else 130.0
+					if p.art == "obj_gate_monastery": p.art_h = 260.0
+					elif p.art == "obj_entr_tower": p.art_h = 240.0
 					props.add_child(p)
 				elif tv == 4:
-					var p := preload("res://scripts/prop.gd").new(); p.cave = true; p.art = "obj_entr_cave"; p.art_h = 170.0; p.position = iso(x+.5, y+.5); props.add_child(p)
+					var p := preload("res://scripts/prop.gd").new(); p.cave = true; p.art = _entr_art(x, y); p.art_h = {"obj_entr_tower": 240.0, "obj_gate_monastery": 260.0}.get(p.art, 170.0); p.position = iso(x+.5, y+.5); props.add_child(p)
 				elif tv == 1 and not field and _deco_art(x, y, h, is_wall, props): pass
 				elif tv == 1 and not _zone(x, y) in [1, 40]:
 					var did := _deco(x, y, h)
@@ -174,6 +176,16 @@ func _build_chunk(c: Vector2i) -> void:
 				var tr := [tw.x, tw.y, h, 62, l]
 				info.torches.append(tr); torches.append(tr)
 	chunks[c] = info
+
+## 야외 입구 그림: 어디로 이어지는지 보고 고름 (탑·수도원 정문·묘지)
+func _entr_art(x: int, y: int) -> String:
+	for l in A.map.get("links", []):
+		if int(l.x) == x and int(l.y) == y:
+			match int(l.to):
+				21: return "obj_entr_tower"
+				27, 28: return "obj_gate_monastery"
+				8, 9, 10, 11, 12, 62: return "obj_entr_cave"
+	return "obj_entr_crypt"
 
 ## 던전 묶음(타일셋): 묘지·탑 = crypt, 막사·감옥 = jail, 안뜰·성당·지하 묘지 = cathedral
 func _tset() -> String:

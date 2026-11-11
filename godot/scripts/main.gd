@@ -59,7 +59,11 @@ func _ready() -> void:
 	G.open_panel.connect(func(k): panel.open(k))
 	G.cfg_changed.connect(_resize)
 	get_viewport().size_changed.connect(_resize)
-	G.area_entered.connect(func(): if not _shot.has("d2test"): world.build(G.area))
+	var lc := preload("res://scripts/loadcard.gd").new(); lc.visible = false
+	var llayer := CanvasLayer.new(); llayer.layer = 2; add_child(llayer); llayer.add_child(lc)
+	G.area_entered.connect(func():
+		if not _shot.has("d2test"): world.build(G.area)
+		if _shot.is_empty() and G.area.has("name"): lc.show_for(str(G.area.name), 2 if int(G.area.get("floor", 0)) >= 40 else 1))
 	_resize()
 
 var _upd_us := 0
