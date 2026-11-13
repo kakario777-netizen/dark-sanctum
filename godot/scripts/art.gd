@@ -42,6 +42,17 @@ func frame(id: String, i: int) -> Texture2D:
 ## 그림이 있으면 r에 그리고 true. 없으면 종류별 임시 그림을 그리고 false
 func draw(ci: CanvasItem, id: String, r: Rect2, mod := Color.WHITE, i := 0) -> bool:
 	var t := frame(id, i)
+	var sl := int(slots.get(id, {}).get("slice", 0))
+	if t and sl > 0:                                  # 9조각: 테두리는 그대로, 변·가운데만 늘림 → 일그러짐 없음
+		var sb := StyleBoxTexture.new(); sb.texture = t; sb.modulate_color = mod
+		sb.set_texture_margin_all(sl)
+		var f := minf(1.0, minf(r.size.x, r.size.y) / (2.0 * sl))   # 칸이 작으면 테두리째 고르게 줄임(찌그러뜨리지 않음)
+		if f < 1.0:
+			ci.draw_set_transform(r.position, 0, Vector2(f, f))
+			ci.draw_style_box(sb, Rect2(Vector2.ZERO, r.size / f))
+			ci.draw_set_transform(Vector2.ZERO)
+		else: ci.draw_style_box(sb, r)
+		return true
 	if t:
 		ci.draw_texture_rect(t, r, false, mod)
 		return true
