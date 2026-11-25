@@ -43,18 +43,29 @@ func frame(id: String, i: int) -> Texture2D:
 func draw(ci: CanvasItem, id: String, r: Rect2, mod := Color.WHITE, i := 0) -> bool:
 	var t := frame(id, i)
 	var sl := int(slots.get(id, {}).get("slice", 0))
-	if t and sl > 0:                                  # 9조각: 테두리는 그대로, 변·가운데만 늘림 → 일그러짐 없음
+	if t and sl > 0:                                  # 9조각: 테두리 두께는 edge(화면 px)로 고정, 변·가운데만 늘림 → 일그러짐 없음
 		var sb := StyleBoxTexture.new(); sb.texture = t; sb.modulate_color = mod
 		sb.set_texture_margin_all(sl)
-		var f := minf(1.0, minf(r.size.x, r.size.y) / (2.0 * sl))   # 칸이 작으면 테두리째 고르게 줄임(찌그러뜨리지 않음)
-		if f < 1.0:
-			ci.draw_set_transform(r.position, 0, Vector2(f, f))
-			ci.draw_style_box(sb, Rect2(Vector2.ZERO, r.size / f))
-			ci.draw_set_transform(Vector2.ZERO)
-		else: ci.draw_style_box(sb, r)
+		var f := float(slots[id].get("edge", sl)) / sl
+		f = minf(f, minf(r.size.x, r.size.y) / (2.0 * sl))   # 칸이 작으면 테두리째 고르게 줄임(찌그러뜨리지 않음)
+		ci.draw_set_transform(r.position, 0, Vector2(f, f))
+		ci.draw_style_box(sb, Rect2(Vector2.ZERO, r.size / f))
+		ci.draw_set_transform(Vector2.ZERO)
 		return true
-	if t:
-		ci.draw_texture_rect(t, r, false, mod)
+	if t:                                             # 비율 유지: 배경은 꽉 채우고 넘치는 쪽을 잘라냄, 나머지는 안에 맞춤
+		var ts := t.get_size(); var k := ts.x / ts.y; var rk := r.size.x / maxf(1.0, r.size.y)
+		if str(slots.get(id, {}).get("kind", "")) == "bg":
+			var src := Rect2(Vector2.ZERO, ts)
+			if rk > k: src.size.y = ts.x / rk; src.position.y = (ts.y - src.size.y) * .5
+			else: src.size.x = ts.y * rk; src.position.x = (ts.x - src.size.x) * .5
+			ci.draw_texture_rect_region(t, r, src, mod)
+		else:
+			var d := r
+			if absf(rk - k) > .01:
+				if rk > k: d.size.x = r.size.y * k
+				else: d.size.y = r.size.x / k
+				d.position += (r.size - d.size) * .5
+			ci.draw_texture_rect(t, d, false, mod)
 		return true
 	placeholder(ci, id, r, mod)
 	return false

@@ -3,7 +3,7 @@ art_spec 의 캔버스·칸·바닥선 수치대로 잘라서, 발끝·바닥 �
 import json, os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
-from art_spec import kind, fx_grid, UI
+from art_spec import kind, fx_grid, UI, UI_EDGE, WALL_BAND
 root = os.path.join(os.path.dirname(__file__), "..", "godot", "art")
 S = json.load(open(os.path.join(root, "slots.json")))
 
@@ -28,13 +28,16 @@ def run(k, path):
         for i, c in enumerate(cs): out.paste(c, (i * 384, 0))
         out = out.resize((160 * 4, 400), Image.LANCZOS)
     elif t == "weapon":
-        im = fit(im, 1024, 1536).crop((0, 0, 1024, 1480)); out = trim_x(im).resize((max(8, trim_x(im).width // 3), 493), Image.LANCZOS)
+        im = fit(im, 1024, 1536); b = im.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox()   # 위끝~아래끝 = 무기 길이(손잡이 비율 기준)
+        im = im.crop(b) if b else im; out = im.resize((max(8, im.width // 3), max(8, im.height // 3)), Image.LANCZOS)
     elif t == "icon":
         im = fit(im, 1024, 1024); w, h = v["size"][0] // 128, v["size"][1] // 128; cell = 960 // max(w, h)
         bw, bh = w * cell, h * cell
         out = im.crop(((1024 - bw) // 2, (1024 - bh) // 2, (1024 + bw) // 2, (1024 + bh) // 2)).resize((w * 128, h * 128), Image.LANCZOS)
-    elif t in ("floor", "wall"):
+    elif t == "floor":
         out = fit(im, 1024, 1024).convert("RGB")
+    elif t == "wall":
+        out = fit(im, 1024, 1024).crop((0, WALL_BAND[0], 1024, WALL_BAND[1])).convert("RGB")
     elif t == "object":
         im = fit(im, 1024, 1024).crop((0, 0, 1024, 980)); im = trim_x(im)
         b = im.getchannel("A").getbbox(); out = im.crop((0, b[1] if b else 0, im.width, im.height))
@@ -63,7 +66,7 @@ def run(k, path):
         im = fit(im, *cv); x0 = (cv[0] - box[0]) // 2; y0 = (cv[1] - box[1]) // 2
         out = im.crop((x0, y0, x0 + box[0], y0 + box[1])); sc = .5
         out = out.resize((int(box[0] * sc), int(box[1] * sc)), Image.LANCZOS)
-        if sl: v["slice"] = int(sl * sc); json.dump(S, open(os.path.join(root, "slots.json"), "w"), ensure_ascii=False, indent=1)
+        if sl: v["slice"] = int(sl * sc); v["edge"] = UI_EDGE[k]; json.dump(S, open(os.path.join(root, "slots.json"), "w"), ensure_ascii=False, indent=1)
     out.save(os.path.join(root, k + ".png"))
     print(k, t, out.size)
 

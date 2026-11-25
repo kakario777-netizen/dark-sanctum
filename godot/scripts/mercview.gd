@@ -24,7 +24,7 @@ func _draw() -> void:
 		elif G.time - float(M.get("mvT", -9.0)) < .15: st.walk = G.time * 9
 		var id := "merc_rogue_atk1" if float(M.get("swing", 0.0)) > 0 and Art.has("merc_rogue_atk1") else "merc_rogue"
 		draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 14, Color(0, 0, 0, .45)); draw_set_transform(Vector2.ZERO)
-		Art.draw_unit(self, id, Art.dir4(M.fx, M.fy), 92.0, st); return
+		Art.draw_unit(self, id, Art.dir4(M.fx, M.fy), 96.0, st); return
 	var parts := merc_parts(G.P.merc.eq if G.P.merc != null else {})
 	var A0: Dictionary = AS.A.heroF.leather_chest.a
 	var dir := D.dir_of(M.fx, M.fy)

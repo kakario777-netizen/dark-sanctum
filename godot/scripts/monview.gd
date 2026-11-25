@@ -67,8 +67,8 @@ func art_id() -> String:
 func _draw_art() -> bool:
 	var id := art_id()
 	if not Art.has(id): return false
-	var sc: float = (1.5 if m.type == "boss" else (1.25 if m.rank == 3 else (1.08 if m.rank else 1.0))) * float(SIZE.get(m.type, 1.0))
-	var H := 92.0 * sc
+	var sc: float = 1.25 if m.type == "boss" or m.rank == 3 else (1.08 if m.rank else 1.0)   # 몸 크기 차이는 그림 키(art_spec MON_H)에 이미 들어 있음
+	var H := 96.0 * sc
 	var dir := Art.dir4(m.fx, m.fy)
 	var tint: Color = m.get("tint", Color.WHITE)
 	if m.rank == 1: tint = tint * Color(.8, .9, 1.3)        # 정예(투사): 푸르스름

@@ -128,19 +128,30 @@ func _draw_art(pl: Dictionary, lift: float) -> bool:
 	if not behind: _weapon(wf, dir, H, pose, sw, lift)
 	return true
 
+## 손 위치(그림 칸 384×960 기준: 칸 가운데에서 x만큼, 위에서 y) — 순서 남·서·북·동. tools/art_spec.py HAND 와 같은 값
+const HAND := {"idle": [[120, 700], [-110, 690], [-120, 700], [110, 690]],
+	"swing1": [[90, 470], [60, 450], [-90, 470], [-60, 450]],
+	"swing2": [[40, 740], [-170, 700], [-40, 640], [170, 700]],
+	"cast": [[130, 560], [-160, 560], [-130, 560], [160, 560]]}
+## 무기 계열별 [길이(그림 px, 주인공 키 720 기준), 손잡이 위치(무기 위끝에서 비율)] — art_spec.py WPN 과 같은 값
+const WPN := {"sword": [520, .85], "axe": [480, .82], "mace": [460, .82], "pole": [900, .62], "spear": [900, .62],
+	"throw": [260, .78], "bow": [640, .5], "staff": [760, .6]}
+
 ## 무기는 손 위치에 겹쳐 그림 (휘두를 때 각도 회전)
 func _weapon(fam: String, dir: int, H: float, pose: String, sw: float, lift: float) -> void:
 	if fam == "" or pl_dead(): return
 	var t := Art.tex("wpn_" + fam)
 	if t == null: return
-	var hand: Vector2 = [Vector2(H * .17, -H * .42), Vector2(-H * .16, -H * .44), Vector2(-H * .17, -H * .5), Vector2(H * .16, -H * .44)][dir] + Vector2(0, -lift)
+	var hp: Array = HAND.get(pose, HAND.idle)[dir]        # 그림 칸(384×960, 발끝 y=960) 기준 손 위치 → 게임 좌표
+	var hand := Vector2(float(hp[0]) * H / 960.0, -(960.0 - float(hp[1])) * H / 960.0) + Vector2(0, -lift)
 	var ang := -.5
 	if pose.begins_with("swing"): ang = lerpf(-1.9, 1.3, sw)
 	elif pose == "cast": ang = -1.2
 	if dir == 1: ang = PI - ang
-	var L := H * .62
+	var wl: Array = WPN.get(fam, WPN.sword)               # [무기 길이(그림 px), 손잡이 위치(위에서 비율)]
+	var L := float(wl[0]) * H / 960.0
 	var s := t.get_size() * (L / t.get_size().y)
 	draw_set_transform(hand, ang + PI * .5, Vector2.ONE)
-	draw_texture_rect(t, Rect2(-s.x / 2, -s.y * .85, s.x, s.y), false)
+	draw_texture_rect(t, Rect2(-s.x / 2, -s.y * float(wl[1]), s.x, s.y), false)
 	draw_set_transform(Vector2.ZERO)
 func pl_dead() -> bool: return G.pl.dead
