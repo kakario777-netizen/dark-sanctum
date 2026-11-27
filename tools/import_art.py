@@ -48,13 +48,35 @@ def figures(im, fly=False):
         print(f"  키 {f.height}px · 폭 {f.width}px")
     return res
 
+def find_hand(cell, d, pose):
+    """정렬된 384×960 칸에서 무기 쥘 손(주먹) 위치를 찾음 → [칸 가운데 기준 x, y].
+    치켜듦은 가장 높은 점, 나머지는 바라보는 쪽 끝(남·서=왼쪽 끝, 북·동=오른쪽 끝, 캐릭터 오른손)."""
+    a = cell.getchannel("A").load(); W, H = cell.size
+    pts = [(x, y) for y in range(0, H, 2) for x in range(0, W, 2) if a[x, y] > 40]
+    if not pts: return None
+    if pose == "swing1":
+        top = min(p[1] for p in pts); near = [p for p in pts if p[1] <= top + 50]
+        x = sum(p[0] for p in near) / len(near); y = top + 35
+    else:
+        lo, hi = (620, 780) if pose == "idle" and d in (1, 3) else (420, 900)   # 옆모습 서 있기는 주먹이 허벅지 앞에 있음
+        band = [p for p in pts if lo <= p[1] <= hi] or pts
+        if d in (0, 1): ex = min(p[0] for p in band); near = [p for p in band if p[0] <= ex + 30]; x = ex + 28
+        else: ex = max(p[0] for p in band); near = [p for p in band if p[0] >= ex - 30]; x = ex - 28
+        y = (sum(p[1] for p in near) / len(near) + max(p[1] for p in near)) / 2 - 10   # 손목이 아니라 주먹 가운데
+    return [int(round(x - 192)), int(round(y))]
+
 def run(k, path):
     v = S[k]; t = kind(k); im = Image.open(path).convert("RGBA")
     out = None
     if t in ("char4", "boss4"):
         im = fit(im, 1536, 1024)
         out = Image.new("RGBA", (384 * 4, 960))
-        for i, c in enumerate(figures(im, fam_of(k) in FLY)): out.paste(c, (i * 384, 0), c)
+        figs = figures(im, fam_of(k) in FLY)
+        for i, c in enumerate(figs): out.paste(c, (i * 384, 0), c)
+        if k.startswith(("base_", "cls_")) and "_t" in k or k.startswith("base_"):
+            pose = k.rsplit("_", 1)[1]
+            hs = [find_hand(c, i, pose) for i, c in enumerate(figs)]
+            if all(hs): v["hand"] = hs; json.dump(S, open(os.path.join(root, "slots.json"), "w"), ensure_ascii=False, indent=1); print("  손 위치", hs)
         out = out.resize((160 * 4, 400), Image.LANCZOS)
     elif t == "weapon":
         im = fit(im, 1024, 1536); b = im.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox()   # 위끝~아래끝 = 무기 길이(손잡이 비율 기준)
