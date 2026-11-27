@@ -123,9 +123,9 @@ func _draw_art(pl: Dictionary, lift: float) -> bool:
 	elif G.time - pl.mvT < .12: st.walk = pl.walk * .9
 	var wf := weapon_fam(G.P.eq)
 	var behind := dir == 2
-	if behind: _weapon(wf, dir, H, pose, sw, lift)
+	if behind: _weapon(wf, dir, H, pose, sw, lift, id)
 	Art.draw_unit(self, id, dir, H, st)
-	if not behind: _weapon(wf, dir, H, pose, sw, lift)
+	if not behind: _weapon(wf, dir, H, pose, sw, lift, id)
 	return true
 
 ## 손 위치(그림 칸 384×960 기준: 칸 가운데에서 x만큼, 위에서 y) — 순서 남·서·북·동. tools/art_spec.py HAND 와 같은 값
@@ -138,7 +138,7 @@ const WPN := {"sword": [520, .85], "axe": [480, .82], "mace": [460, .82], "pole"
 	"throw": [260, .78], "bow": [640, .5], "staff": [760, .6]}
 
 ## 무기는 손 위치에 겹쳐 그림 (휘두를 때 각도 회전)
-func _weapon(fam: String, dir: int, H: float, pose: String, sw: float, lift: float) -> void:
+func _weapon(fam: String, dir: int, H: float, pose: String, sw: float, lift: float, id := "") -> void:
 	if fam == "" or pl_dead(): return
 	var t := Art.tex("wpn_" + fam)
 	if t == null: return
