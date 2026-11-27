@@ -62,7 +62,7 @@ def find_hand(cell, d, pose):
         band = [p for p in pts if lo <= p[1] <= hi] or pts
         if d in (0, 1): ex = min(p[0] for p in band); near = [p for p in band if p[0] <= ex + 30]; x = ex + 28
         else: ex = max(p[0] for p in band); near = [p for p in band if p[0] >= ex - 30]; x = ex - 28
-        y = (sum(p[1] for p in near) / len(near) + max(p[1] for p in near)) / 2 - 10   # 손목이 아니라 주먹 가운데
+        y = sum(p[1] for p in near) / len(near) + (25 if pose == "idle" and d in (0, 2) else 0)   # 정면·뒷모습 서 있기는 손목이 잡혀 주먹 쪽으로 내림
     return [int(round(x - 192)), int(round(y))]
 
 def run(k, path):
