@@ -79,7 +79,7 @@ def numbers(k: str, v: dict) -> str:
         h = char_h(k)
         fly = any(f in k for f in FLY)
         s = (f"[캔버스 1536×1024 · 가로 4칸(각 384×1024, 칸 가운데 x=192·576·960·1344) · 순서 남·서·북·동 · "
-             f"{'몸 아래끝' if fly else '발끝'} 바닥선 y=960 · 키 {h}px(머리 꼭대기 y={960 - h}{', 머리 약 %dpx' % (h // 3) if k.startswith(('base', 'cls', 'npc', 'merc')) else ''}) · 칸 하나 안의 가로 폭 {360 if t == 'boss4' else 340}px 이하")
+             f"{'몸 아래끝' if fly else '발끝'} 바닥선 y=960 · 키 {h}px(머리 꼭대기 y={960 - h}{', 머리 약 %dpx' % (h * 2 // 5) if k.startswith(('base', 'cls', 'npc', 'merc')) else ''}) · 칸 하나 안의 가로 폭 {360 if t == 'boss4' else 340}px 이하")
         if k.startswith(("base", "cls")) and not k.startswith(("cls_dru_wolf", "cls_dru_bear")):
             pose = k.rsplit("_", 1)[1]
             hp = HAND.get(pose, HAND["idle"])
