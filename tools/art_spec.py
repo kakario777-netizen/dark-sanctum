@@ -83,7 +83,7 @@ def numbers(k: str, v: dict) -> str:
         if k.startswith(("base", "cls")) and not k.startswith(("cls_dru_wolf", "cls_dru_bear")):
             pose = k.rsplit("_", 1)[1]
             hp = HAND.get(pose, HAND["idle"])
-            s += " · 무기 쥘 손(주먹 가운데) 위치 " + " / ".join(f"{d} x={x},y={y}" for d, (x, y) in zip("남서북동", hp))
+            s += " · 무기 쥘 손은 대략 이 근처(자연스러우면 어긋나도 됨) " + " / ".join(f"{d} x={x},y={y}" for d, (x, y) in zip("남서북동", hp))
         return s + "]"
     if t == "weapon":
         L, g = WPN[k.split("_", 1)[1]]

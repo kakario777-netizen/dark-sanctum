@@ -142,7 +142,9 @@ func _weapon(fam: String, dir: int, H: float, pose: String, sw: float, lift: flo
 	if fam == "" or pl_dead(): return
 	var t := Art.tex("wpn_" + fam)
 	if t == null: return
-	var hp: Array = HAND.get(pose, HAND.idle)[dir]        # 그림 칸(384×960, 발끝 y=960) 기준 손 위치 → 게임 좌표
+	var hp: Array = HAND.get(pose, HAND.idle)[dir]
+	var ov = Art.slots.get(id, {}).get("hand")            # 그림마다 손 위치가 다르면 slots.json "hand"([남,서,북,동] 칸 기준 [x,y])로 덮어씀
+	if ov is Array and ov.size() == 4: hp = ov[dir]        # 그림 칸(384×960, 발끝 y=960) 기준 손 위치 → 게임 좌표
 	var hand := Vector2(float(hp[0]) * H / 960.0, -(960.0 - float(hp[1])) * H / 960.0) + Vector2(0, -lift)
 	var ang := -.5
 	if pose.begins_with("swing"): ang = lerpf(-1.9, 1.3, sw)
