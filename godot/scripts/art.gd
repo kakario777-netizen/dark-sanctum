@@ -99,6 +99,32 @@ func placeholder(ci: CanvasItem, id: String, r: Rect2, mod := Color.WHITE) -> vo
 			ci.draw_string(font, r.position + Vector2(4, 14), id, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8, 11, Color(.8, .7, .5, .8) * mod)
 
 # ===================== 유닛 (4방향 한 장: 0 남 · 1 서 · 2 북 · 3 동) =====================
+## 픽셀 그림(픽셀랩): 시트 한 장 = 가로 프레임 × 세로 8방향(남·남동·동·북동·북·북서·서·남서), 칸 64px
+func dir8(fx: float, fy: float) -> int:
+	var sx := fx - fy; var sy := (fx + fy) * .5
+	if absf(sx) < .001 and absf(sy) < .001: return 0
+	var a := atan2(sy, sx)                       # 화면 각도: 0=동, +90°=남
+	return [2, 1, 0, 7, 6, 5, 4, 3][int(round(a / (PI / 4))) & 7]
+
+func px_frame(id: String, dir: int, i: int) -> Texture2D:
+	var t := tex(id)
+	if t == null: return null
+	var n := frames(id); var c := int(slots.get(id, {}).get("cell", 64))
+	var key := "%s@%d:%d" % [id, dir, i % n]
+	if _cache.has(key): return _cache[key]
+	var at := AtlasTexture.new(); at.atlas = t; at.region = Rect2((i % n) * c, dir * c, c, c)
+	_cache[key] = at
+	return at
+
+## 칸 64px → 게임 h px(정수배 아님이어도 도트는 NEAREST 필터로 선명), 발바닥 줄(foot)을 바닥점에 맞춤
+func draw_px(ci: CanvasItem, id: String, dir: int, i: int, h: float, mod := Color.WHITE, lift := 0.0) -> bool:
+	var t := px_frame(id, dir, i)
+	if t == null: return false
+	var c := float(slots.get(id, {}).get("cell", 64)); var k := h / c
+	var foot := float(slots.get(id, {}).get("foot", c - 4))
+	ci.draw_texture_rect(t, Rect2(-c * k / 2, -foot * k - lift, c * k, c * k), false, mod)
+	return true
+
 func dir4(fx: float, fy: float) -> int:
 	var sx := fx - fy; var sy := (fx + fy) * .5
 	if absf(sx) > absf(sy) * 1.2: return 3 if sx > 0 else 1

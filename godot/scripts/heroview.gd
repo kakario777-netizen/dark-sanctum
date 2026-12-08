@@ -107,6 +107,7 @@ static func weapon_fam(eq: Dictionary) -> String:
 func _draw_art(pl: Dictionary, lift: float) -> bool:
 	var cls: String = G.P.get("cls", "bar")
 	var tier := armor_tier(G.P.eq)
+	if Art.has("px_%s_t%d_idle" % [cls, tier]): return _draw_px(pl, lift, cls, tier)
 	var pose := "idle"; var sw := 0.0
 	if pl.dead: pose = "idle"
 	elif pl.castA > 0: pose = "cast"
@@ -126,6 +127,31 @@ func _draw_art(pl: Dictionary, lift: float) -> bool:
 	if behind: _weapon(wf, dir, H, pose, sw, lift, id)
 	Art.draw_unit(self, id, dir, H, st)
 	if not behind: _weapon(wf, dir, H, pose, sw, lift, id)
+	return true
+
+## 픽셀랩 8방향 도트: 서 있기(숨쉬기)·걷기·공격·시전 애니메이션, 무기는 손 근처에 겹침
+const D8TO4 := [0, 0, 3, 2, 2, 2, 1, 0]          # 남·남동·동·북동·북·북서·서·남서 → 남서북동 손 표
+func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var base := "px_%s_t%d_" % [cls, tier]
+	var dir := Art.dir8(pl.fx, pl.fy)
+	var anim := "idle"; var fi := 0; var sw := 0.0; var pose := "idle"
+	if pl.dead: anim = "idle"
+	elif pl.castA > 0 and Art.has(base + "cast"):
+		anim = "cast"; pose = "cast"; fi = int((1.0 - clampf(pl.castA / .5, 0, 1)) * Art.frames(base + "cast"))
+	elif (pl.swing > 0 or pl.spin > 0) and Art.has(base + "attack"):
+		sw = (1 - pl.swing / pl.swingMax) if pl.swing > 0 else fmod((1 - pl.spin / .38) * 2, 1.0)
+		if pl.spin > 0: dir = int(floor((1 - pl.spin / .38) * 8)) % 8
+		anim = "attack"; pose = "swing1" if sw < .5 else "swing2"; fi = int(sw * Art.frames(base + "attack"))
+	elif G.time - pl.mvT < .12 and Art.has(base + "walk"):
+		anim = "walk"; fi = int(G.time * 10.0)
+	var id := base + anim
+	var H := 96.0
+	var mod := Color(1, 1, 1, 1.0 - (clampf((G.time - pl.deadAt) / .4, 0, 1) * .6 if pl.dead else 0.0))
+	var wf := weapon_fam(G.P.eq); var d4: int = D8TO4[dir]
+	if d4 == 2: _weapon(wf, d4, H, pose, sw, lift, id)
+	Art.draw_px(self, id, dir, fi, H, mod, lift)
+	if d4 != 2: _weapon(wf, d4, H, pose, sw, lift, id)
 	return true
 
 ## 손 위치(그림 칸 384×960 기준: 칸 가운데에서 x만큼, 위에서 y) — 순서 남·서·북·동. tools/art_spec.py HAND 와 같은 값
