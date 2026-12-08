@@ -17,7 +17,10 @@ def run(gid, src):
     foot = max(((im.getchannel("A").getbbox() or (0, 0, 0, C))[3] for im in rot.values()))
     sheets = {"idle": [[rot[d]] for d in D]}
     for ai, a in enumerate(info.get("animations", [])):
-        name = a["display_name"]; got = {}
+        name = a.get("display_name"); got = {}
+        if not name:   # 방향을 나중에 더한 애니는 이름이 비어 옴 → 동작 설명으로 판단
+            ty = str(a.get("animation_type", "")).lower()
+            name = "walk" if "walk" in ty else "cast" if "spell" in ty or "cast" in ty else "attack" if any(w in ty for w in ("axe", "chop", "attack", "swing")) else "anim%d" % ai
         for di, dd in enumerate(a["directions"]):
             fr = [Image.open(f"{src}/c_animations_{ai}_directions_{di}_frames_{k}.png").convert("RGBA") for k in range(dd["frame_count"]) if os.path.exists(f"{src}/c_animations_{ai}_directions_{di}_frames_{k}.png")]
             if fr: got[dd["direction"]] = fr
