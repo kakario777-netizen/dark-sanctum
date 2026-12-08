@@ -91,7 +91,8 @@ func t_intro() -> void:
 	mn.show_page("chars"); await wait(12); await shot("캐릭터선택")
 	mn.sel_cls = "bar"; mn.show_page("create"); await wait(12); await shot("바바리안_생성")
 	check(Art.has("px_bar_t0_idle"), "바바리안 1단계 그림 있음")
-	for a in ["walk", "attack", "cast"]: check(Art.has("px_bar_t0_" + a), "1단계 %s 동작 있음" % a)
+	for t in 4:
+		for a in ["walk", "attack", "cast", "breathe"]: check(Art.has("px_bar_t%d_%s" % [t, a]), "%d단계 %s 동작 있음" % [t + 1, a])
 
 # ---------- 02 새 게임 시작
 func t_newgame() -> void:
