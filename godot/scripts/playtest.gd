@@ -19,6 +19,7 @@ func run(m, dir: String, only: String) -> void:
 		["01_인트로메뉴", t_intro], ["02_새게임시작", t_newgame], ["03_마을걷기", t_walk],
 		["04_필드전투", t_fight], ["05_스킬", t_skills], ["06_갑옷단계", t_tiers],
 		["07_피격죽음", t_death], ["08_던전이동", t_dungeons], ["09_창화면", t_panels],
+		["10_이어하기_난이도", t_continue],
 	]
 	for t in tests:
 		if only != "" and not str(t[0]).begins_with(only): continue
@@ -88,6 +89,11 @@ func t_intro() -> void:
 	mn.t = 0.5; await wait(10); await shot("인트로_시작")
 	mn.t = 3.8; await wait(10); await shot("인트로_끝")
 	if G.list_chars(false).is_empty(): G.start_new("세린", "bar", 0, false, 7); G.save_game(); G.running = false
+	mn.last_err = "[지난 실행이 여기서 멈춤] 게임 시작 중 (c1)\nSCRIPT ERROR: 예시 오류"
+	mn.show_page("main"); await wait(12); await shot("메인_오류버튼")
+	check(_find_btn(mn, "지난번 오류 보기") != null, "오류 보기 버튼")
+	mn.show_page("errlog"); await wait(12); await shot("오류기록창")
+	mn.last_err = ""
 	mn.show_page("chars"); await wait(12); await shot("캐릭터선택")
 	mn.sel_cls = "bar"; mn.show_page("create"); await wait(12); await shot("바바리안_생성")
 	check(Art.has("px_bar_t0_idle"), "바바리안 1단계 그림 있음")
@@ -209,3 +215,32 @@ func t_panels() -> void:
 		check(main.panel.visible, "%s 창 열림" % p)
 		await shot("창_" + p)
 		main.panel.close()
+
+# ---------- 10 메뉴로 나가서 캐릭터 고르고 난이도 눌러 이어하기 (실제 버튼 누르기)
+func _find_btn(n: Node, text: String) -> BaseButton:
+	for c in n.get_children():
+		if c is BaseButton and c.visible and not c.disabled and (str(c.get("text")) == text or str(c.get_meta("label", "")) == text): return c
+		var r := _find_btn(c, text)
+		if r: return r
+	return null
+func t_continue() -> void:
+	var nm: String = G.P.name; var lvl: int = G.P.lvl
+	G.to_menu.emit(); await secs(1.0)
+	check(main.menu.visible, "메뉴로 나감")
+	var mn = main.menu
+	mn.show_page("chars"); await secs(.5)
+	await shot("캐릭터선택")
+	var id := ""
+	for c in G.list_chars(false):
+		if c.name == nm: id = c.id
+	check(id != "", "저장된 캐릭터 목록에 있음")
+	mn.sel_char = id; mn.show_page("diff"); await secs(.5)
+	await shot("난이도창")
+	var b := _find_btn(mn, DB.DIFF_NAME[0])
+	check(b != null, "난이도 버튼 있음")
+	if b == null: return
+	b.pressed.emit(); await secs(2.0)
+	check(G.running and not G.area.is_empty(), "이어하기로 게임 시작")
+	check(G.P.name == nm and G.P.lvl == lvl, "같은 캐릭터 (%s Lv%d)" % [G.P.name, G.P.lvl])
+	await hold(1, 0, .5); release()
+	await shot("이어하기_마을")

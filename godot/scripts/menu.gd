@@ -38,6 +38,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	font = load("res://fonts/NanumMyeongjo-Bold.ttf")
+	load_last_err()
 	font_b = load("res://fonts/NanumMyeongjo-ExtraBold.ttf")
 	font_l = load("res://fonts/Cinzel.ttf")
 	var th := Theme.new()
@@ -272,6 +273,7 @@ func show_page(p: String) -> void:
 ## 그림 자리 버튼 (메뉴 돌 버튼)
 func _mbtn(label: String, cb: Callable, w := 260.0, h := 52.0, fs := 19, slot := "btn_menu") -> Button:
 	var b := Button.new(); b.flat = true; b.custom_minimum_size = Vector2(w, h); b.focus_mode = Control.FOCUS_ALL
+	b.set_meta("label", label)
 	b.pressed.connect(func(): Sfx.play("pick"); cb.call())
 	for sg in ["focus_entered", "focus_exited", "mouse_entered", "mouse_exited", "button_down", "button_up"]: b.connect(sg, b.queue_redraw)
 	b.draw.connect(func():
@@ -300,6 +302,8 @@ func _p_main() -> void:
 	v.add_child(_mbtn("시작", func(): show_page("chars"), 280, 54, 21))
 	v.add_child(_mbtn("설정", func(): show_page("options"), 280, 50))
 	v.add_child(_mbtn("나가기", func(): get_tree().quit(), 280, 50))
+	if last_err != "":
+		var eb := _mbtn("지난번 오류 보기", func(): show_page("errlog"), 280, 40, 14); v.add_child(eb)
 	var sb := Button.new(); sb.flat = true; sb.text = "시험장"; sb.add_theme_font_size_override("font_size", 12)
 	sb.add_theme_color_override("font_color", Color("#5e5242")); sb.position = Vector2(size.x - 70, size.y - 34)
 	sb.pressed.connect(func(): show_page("sandbox")); root.add_child(sb)
@@ -448,6 +452,7 @@ func _p_diff() -> void:
 	_focus_first(v)
 
 func _launch(start_fn: Callable) -> void:
+	_crumb("게임 시작 중 (%s)" % sel_char)
 	_clear()
 	var tw := create_tween()
 	tw.tween_property(bgm, "volume_db", -40.0, .8)
@@ -455,6 +460,39 @@ func _launch(start_fn: Callable) -> void:
 	visible = false
 	start_fn.call()
 	started.emit()
+	_crumb("시작 완료")
+	get_tree().create_timer(5.0).timeout.connect(func(): _crumb("ok"))
+
+# ---------- 오류 기록: 폰에서 튕기면 다음 실행 때 원인을 볼 수 있게
+var last_err := ""
+func _crumb(t: String) -> void:
+	var f := FileAccess.open("user://crumb.txt", FileAccess.WRITE)
+	if f: f.store_string(t); f.close()
+func load_last_err() -> void:
+	var lines := PackedStringArray()
+	var c := FileAccess.get_file_as_string("user://crumb.txt")
+	if c != "" and c != "ok": lines.append("[지난 실행이 여기서 멈춤] " + c)
+	var d := DirAccess.open("user://logs")
+	if d:
+		var fs := Array(d.get_files()).filter(func(n): return n.begins_with("godot") and n != "godot.log")
+		fs.sort()
+		if fs.size():
+			var txt := FileAccess.get_file_as_string("user://logs/" + fs[-1])
+			var keep := 0
+			for l in txt.split("\n"):
+				if "SCRIPT ERROR" in l or "ERROR:" in l or "crash" in l.to_lower() or "signal" in l.to_lower(): keep = 3
+				if keep > 0: lines.append(l); keep -= 1
+	last_err = "\n".join(lines.slice(maxi(0, lines.size() - 60)))
+func _p_errlog() -> void:
+	var box := _panel_box(Rect2(40, 30, size.x - 80, size.y - 60))
+	var v := VBoxContainer.new(); box.add_child(v)
+	v.add_child(_lab("지난번 오류 기록 — 복사해서 Claude에게 보내 주세요", 18, Color("#f0c27a")))
+	var te := TextEdit.new(); te.text = last_err; te.editable = false
+	te.custom_minimum_size = Vector2(size.x - 120, size.y - 220); te.add_theme_font_size_override("font_size", 12); v.add_child(te)
+	var h := HBoxContainer.new(); v.add_child(h)
+	h.add_child(_mbtn("복사", func(): DisplayServer.clipboard_set(last_err), 200, 46, 16))
+	h.add_child(_mbtn("지우기", func(): last_err = ""; _crumb("ok"); show_page("main"), 200, 46, 16))
+	h.add_child(_mbtn("뒤로", func(): show_page("main"), 200, 46, 16))
 
 # ---------- 옵션
 func _p_options() -> void:
