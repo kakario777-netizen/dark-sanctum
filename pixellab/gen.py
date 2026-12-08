@@ -14,7 +14,9 @@ def req(method, path, body=None, auth=True):
             d = f.read()
             return json.loads(d) if f.headers.get_content_type() == "application/json" else d
     except urllib.error.HTTPError as e:
-        print("HTTP", e.code, method, path, e.read()[:800].decode(errors="replace")); return None
+        print("HTTP", e.code, method, path, e.read()[:800].decode(errors="replace"))
+        global LAST_CODE; LAST_CODE = e.code; return None
+LAST_CODE = 0
 
 def wait(job):
     for _ in range(400):
@@ -55,7 +57,7 @@ for t in job["tasks"]:
     r = None
     for _ in range(1 if t.get("fetch") else 40):   # 동시 작업 칸이 꽉 차면(429) 기다렸다 다시
         r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"])
-        if r is not None or t.get("fetch"): break
+        if r is not None or t.get("fetch") or LAST_CODE != 429: break     # 동시작업 초과(429)만 다시 시도
         time.sleep(30)
     if not r: continue
     if not t.get("fetch"): print("응답:", {k: v for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
