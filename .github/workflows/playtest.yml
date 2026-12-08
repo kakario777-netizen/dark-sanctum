@@ -51,7 +51,8 @@ jobs:
       - name: 결과 올리기 (playtest 브랜치)
         run: |
           R=https://raw.githubusercontent.com/${{ github.repository }}/playtest
-          mkdir -p site && cp pt/*.jpg site/ 2>/dev/null; cp pt.log site/
+          mkdir -p site && cp pt.log site/
+          for f in pt/*.jpg; do n=$(basename "$f"); cp "$f" "site/t${n:0:2}.jpg"; done
           {
             echo "# 자동 플레이 테스트 결과"; echo
             echo "커밋 ${GITHUB_SHA::7} · $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"; echo
@@ -59,7 +60,7 @@ jobs:
             echo; echo "### 오류"; echo '```'
             grep -A2 "SCRIPT ERROR" pt.log | sort | uniq -c | sort -rn | head -15
             echo '```'
-            for f in pt/*.jpg; do n=$(basename "$f"); echo; echo "## ${n%.jpg}"; echo "![](${n// /%20})"; done
+            for f in pt/*.jpg; do n=$(basename "$f"); echo; echo "## ${n%.jpg}"; echo "![](t${n:0:2}.jpg)"; done
           } > site/README.md
           sed "s#!\[\](#![](${R}/#" site/README.md >> $GITHUB_STEP_SUMMARY
           cd site && git init -q && git checkout -q -b playtest

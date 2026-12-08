@@ -39,6 +39,10 @@ func wait(n: int) -> void:
 func secs(s: float) -> void:
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < s * 1000.0: await get_tree().process_frame
+## 게임 시계 기준 기다리기 (느린 컴퓨터에서도 동작이 끝까지 진행되게)
+func gsecs(s: float) -> void:
+	var t0: float = G.time; var w := Time.get_ticks_msec()
+	while G.time - t0 < s and Time.get_ticks_msec() - w < s * 8000.0: await get_tree().process_frame
 func shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	shot_n += 1
@@ -173,7 +177,7 @@ func t_death() -> void:
 	G.hurt(G.P.st.maxLife * .3, 0); await secs(.1)
 	check(G.P.life < G.P.st.maxLife, "피격 시 생명력 감소")
 	await shot("피격")
-	G.hurt(999999, 0); await secs(.6)
+	G.hurt(999999, 0); await gsecs(.6)
 	check(G.pl.dead, "쓰러짐")
 	check(main.hud.buttons.all(func(b): return str(b.get("id", "")) != "respawn"), "쓰러지는 동안 안내창 아직 안 뜸")
 	await shot("쓰러짐")
