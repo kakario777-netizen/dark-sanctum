@@ -1,10 +1,23 @@
 {
  "tasks": [
   {
-   "name": "bar_t0_bare",
+   "name": "ama_t0",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors with small red accents, NOT detailed, NOT realistic, no muscles lines. barbarian warrior hero stripped down as much as possible: wearing ONLY a small plain cloth loincloth / underwear, completely bare chest, bare arms, bare legs, barefoot, no shirt, no cape, no vest, no bracers, no boots, long brown hair tied back, determined small eyes, empty hands (no weapon)",
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors with small red accents, NOT detailed, NOT realistic, no muscles lines. amazon huntress heroine, tall high blond ponytail, sharp determined eyes, simple starting outfit: plain wrapped cloth chest band top and short plain cloth shorts with a rope belt, bare arms and legs, barefoot, no cape, no headband, no bracers, no jewelry, empty hands (no weapon)",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "sor_t0",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors with small red accents, NOT detailed, NOT realistic, no muscles lines. young sorceress heroine, short black bob hair, calm serious eyes, simple starting outfit: plain sleeveless knee-length cloth tunic dress with a rope belt, simple cloth shoes, no cape, no headband, no bracers, no jewelry, empty hands (no weapon)",
     "n_directions": 8,
     "image_size": {
      "width": 64,
@@ -46,6 +59,19 @@
    "path": "/create-character-v3",
    "body": {
     "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors with small red accents, NOT detailed, NOT realistic, no muscles lines. shambling zombie monster, grey-green skin, torn ragged clothes, hollow black eyes, arms reaching forward",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "bar_t0_bare",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors with small red accents, NOT detailed, NOT realistic, no muscles lines. barbarian warrior hero stripped down as much as possible: wearing ONLY a small plain cloth loincloth / underwear, completely bare chest, bare arms, bare legs, barefoot, no shirt, no cape, no vest, no bracers, no boots, long brown hair tied back, determined small eyes, empty hands (no weapon)",
     "n_directions": 8,
     "image_size": {
      "width": 64,
