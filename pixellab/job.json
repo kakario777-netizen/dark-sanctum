@@ -1,25 +1,5 @@
 {
- "tasks": [
-  {
-   "name": "bar_t2_cast2",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "8284f06e-1020-4c33-96d4-7ea2b4996e56",
-    "animation_group_id": "a5778d96-51d0-468b-b615-f508a7d2c773",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "action_description": "casts a spell: thrusts the right open hand forward at chest height, holds it briefly, then lowers it. Empty hands, no visual effects. Keep the character's look and colors unchanged."
-   }
-  }
- ],
+ "tasks": [],
  "made": [
   {
    "name": "bar_t0",
@@ -419,6 +399,25 @@
     "directions": [
      "south",
      "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "casts a spell: thrusts the right open hand forward at chest height, holds it briefly, then lowers it. Empty hands, no visual effects. Keep the character's look and colors unchanged."
+   }
+  },
+  {
+   "name": "bar_t2_cast2",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8284f06e-1020-4c33-96d4-7ea2b4996e56",
+    "animation_group_id": "a5778d96-51d0-468b-b615-f508a7d2c773",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
      "east",
      "north-east",
      "north",
