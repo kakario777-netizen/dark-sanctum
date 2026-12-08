@@ -1,48 +1,5 @@
 {
- "tasks": [
-  {
-   "name": "bar_t1",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. the exact same man as the reference image (same face, square jaw, short dark stubble beard, thick eyebrows, long brown hair tied back, same body size and proportions), now wearing a quilted brown leather vest, leather bracers, dark brown cloth trousers and simple leather boots. Empty hands.",
-    "reference_image": "pixellab/out/bar_t0_a/c_rotation_urls_south.png",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "bar_t2",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. the exact same man as the reference image (same face, square jaw, short dark stubble beard, thick eyebrows, long brown hair tied back, same body size and proportions), now wearing a short chainmail shirt under a brown leather chest piece, one iron shoulder plate, leather bracers, dark trousers and leather boots. Empty hands.",
-    "reference_image": "pixellab/out/bar_t0_a/c_rotation_urls_south.png",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "bar_t3",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. the exact same man as the reference image (same face, square jaw, short dark stubble beard, thick eyebrows, long brown hair tied back, same body size and proportions), now wearing heavy dark iron plate armor covering chest, shoulders, arms and legs, iron boots, and an iron helmet with two short horns that still shows his face. Empty hands.",
-    "reference_image": "pixellab/out/bar_t0_a/c_rotation_urls_south.png",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  }
- ],
+ "tasks": [],
  "made": [
   {
    "name": "bar_t0",
@@ -134,6 +91,49 @@
     },
     "view": "low top-down"
    }
+  },
+  {
+   "name": "bar_t1",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. the exact same man as the reference image (same face, square jaw, short dark stubble beard, thick eyebrows, long brown hair tied back, same body size and proportions), now wearing a quilted brown leather vest, leather bracers, dark brown cloth trousers and simple leather boots. Empty hands.",
+    "reference_image": "pixellab/out/bar_t0_a/c_rotation_urls_south.png",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "bar_t2",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. the exact same man as the reference image (same face, square jaw, short dark stubble beard, thick eyebrows, long brown hair tied back, same body size and proportions), now wearing a short chainmail shirt under a brown leather chest piece, one iron shoulder plate, leather bracers, dark trousers and leather boots. Empty hands.",
+    "reference_image": "pixellab/out/bar_t0_a/c_rotation_urls_south.png",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "bar_t3",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. the exact same man as the reference image (same face, square jaw, short dark stubble beard, thick eyebrows, long brown hair tied back, same body size and proportions), now wearing heavy dark iron plate armor covering chest, shoulders, arms and legs, iron boots, and an iron helmet with two short horns that still shows his face. Empty hands.",
+    "reference_image": "pixellab/out/bar_t0_a/c_rotation_urls_south.png",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
   }
- ]
+ ],
+ "openapi": true
 }

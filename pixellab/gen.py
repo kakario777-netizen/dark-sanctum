@@ -40,6 +40,9 @@ def save(obj, out, pre=""):
     return n
 
 job = json.load(open(sys.argv[1])); root = sys.argv[2]; ids = {}
+if job.get("openapi"):   # API 명세 저장(엔드포인트 확인용)
+    os.makedirs(root, exist_ok=True); d = req("GET", "https://api.pixellab.ai/v2/openapi.json", auth=False)
+    open(f"{root}/openapi.json", "wb").write(d if isinstance(d, bytes) else json.dumps(d).encode())
 print("잔액:", json.dumps(req("GET", "/balance")))
 for t in job["tasks"]:
     out = f"{root}/{t['name']}"; os.makedirs(out, exist_ok=True)
