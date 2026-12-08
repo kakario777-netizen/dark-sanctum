@@ -45,6 +45,9 @@ for t in job["tasks"]:
     out = f"{root}/{t['name']}"; os.makedirs(out, exist_ok=True)
     print("==", t["name"], t.get("path", "fetch"))
     b = t.get("body", {})
+    for k, v in list(b.items()):   # 저장소 안 그림 경로 → base64 그림으로
+        if isinstance(v, str) and v.endswith(".png") and os.path.exists(v):
+            b[k] = {"type": "base64", "base64": base64.b64encode(open(v, "rb").read()).decode(), "format": "png"}
     if str(b.get("character_id", "")).startswith("@"): b["character_id"] = ids.get(b["character_id"][1:], "")
     r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"])
     if not r: continue
