@@ -40,7 +40,7 @@ func _ready() -> void:
 	font_b = load("res://fonts/NanumMyeongjo-ExtraBold.ttf")
 	font_num = load("res://fonts/Cinzel.ttf")
 	G.toast_msg.connect(func(t): toasts.append({"t":t,"time":0.0}); if toasts.size() > 4: toasts.pop_front())
-	G.died.connect(func(lost): dead_lost = lost; dead_ms = Time.get_ticks_msec())
+	G.died.connect(func(lost): dead_lost = lost; dead_ms = Time.get_ticks_msec(); G.pl.deadMs = dead_ms)
 	G.wp_menu.connect(func(): wp_open = true)
 
 var menu_k := 0.0          # 0 = 숨김, 1 = 다 나옴 (오른쪽에서 슬라이드)

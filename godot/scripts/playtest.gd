@@ -177,7 +177,7 @@ func t_death() -> void:
 	G.hurt(G.P.st.maxLife * .3, 0); await secs(.1)
 	check(G.P.life < G.P.st.maxLife, "피격 시 생명력 감소")
 	await shot("피격")
-	G.hurt(999999, 0); await gsecs(.6)
+	G.hurt(999999, 0); await secs(.6)
 	check(G.pl.dead, "쓰러짐")
 	check(main.hud.buttons.all(func(b): return str(b.get("id", "")) != "respawn"), "쓰러지는 동안 안내창 아직 안 뜸")
 	await shot("쓰러짐")

@@ -150,8 +150,8 @@ func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 		anim = "breathe"; fi = int(G.time * 6.0)
 	var id := base + anim
 	var H := 80.0                                   # 칸 64px → 80px(몸 약 60px): 문·상자·몬스터와 비율 맞춤
-	if pl.dead:                                     # 쓰러짐: 옆으로 눕고 어두워짐
-		var k := clampf((G.time - pl.deadAt) / .4, 0, 1)
+	if pl.dead:                                     # 쓰러짐: 옆으로 눕고 어두워짐 (실제 시간 0.4초, 1초 뒤 안내창)
+		var k := clampf((Time.get_ticks_msec() - int(pl.get("deadMs", 0))) / 400.0, 0, 1)
 		draw_set_transform(Vector2(0, -lift), -PI / 2 * k, Vector2.ONE)
 		Art.draw_px(self, id, dir, 0, H, Color(1 - .45 * k, 1 - .5 * k, 1 - .5 * k), 0)
 		draw_set_transform(Vector2.ZERO)
