@@ -1,24 +1,6 @@
 {
  "tasks": [
   {
-   "name": "bar_t1",
-   "path": "/create-character-state",
-   "body": {
-    "character_id": "4ef9620a-8ab1-45ee-bbfd-7028853cfdc9",
-    "edit_description": "put on a quilted brown leather vest, leather bracers, dark brown cloth trousers and simple leather boots. Same face, hair and body.",
-    "state_name": "bar_t1"
-   }
-  },
-  {
-   "name": "bar_t2",
-   "path": "/create-character-state",
-   "body": {
-    "character_id": "4ef9620a-8ab1-45ee-bbfd-7028853cfdc9",
-    "edit_description": "put on a short chainmail shirt with a brown leather chest piece over it, one iron shoulder plate, leather bracers, dark trousers and leather boots. Same face, hair and body.",
-    "state_name": "bar_t2"
-   }
-  },
-  {
    "name": "bar_t3",
    "path": "/create-character-state",
    "body": {
@@ -160,6 +142,24 @@
      "height": 64
     },
     "view": "low top-down"
+   }
+  },
+  {
+   "name": "bar_t1",
+   "path": "/create-character-state",
+   "body": {
+    "character_id": "4ef9620a-8ab1-45ee-bbfd-7028853cfdc9",
+    "edit_description": "put on a quilted brown leather vest, leather bracers, dark brown cloth trousers and simple leather boots. Same face, hair and body.",
+    "state_name": "bar_t1"
+   }
+  },
+  {
+   "name": "bar_t2",
+   "path": "/create-character-state",
+   "body": {
+    "character_id": "4ef9620a-8ab1-45ee-bbfd-7028853cfdc9",
+    "edit_description": "put on a short chainmail shirt with a brown leather chest piece over it, one iron shoulder plate, leather bracers, dark trousers and leather boots. Same face, hair and body.",
+    "state_name": "bar_t2"
    }
   }
  ]

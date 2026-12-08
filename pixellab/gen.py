@@ -52,7 +52,11 @@ for t in job["tasks"]:
         if isinstance(v, str) and v.endswith(".png") and os.path.exists(v):
             b[k] = {"type": "base64", "base64": base64.b64encode(open(v, "rb").read()).decode(), "format": "png"}
     if str(b.get("character_id", "")).startswith("@"): b["character_id"] = ids.get(b["character_id"][1:], "")
-    r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"])
+    r = None
+    for _ in range(1 if t.get("fetch") else 40):   # 동시 작업 칸이 꽉 차면(429) 기다렸다 다시
+        r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"])
+        if r is not None or t.get("fetch"): break
+        time.sleep(30)
     if not r: continue
     if not t.get("fetch"): print("응답:", {k: v for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
     jobs = r.get("background_job_ids") or ([r["background_job_id"]] if r.get("background_job_id") else [])
