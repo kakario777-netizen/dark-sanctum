@@ -54,6 +54,9 @@ func _ready() -> void:
 	G.to_menu.connect(func():
 		G.save_game(); panel.close(); hud.mode = "menu"; hud.dead_lost = -1; G.running = false; G.area = {}
 		menu.open_menu())
+	if _shot.has("playtest"):
+		var pt := preload("res://scripts/playtest.gd").new(); add_child(pt)
+		pt.run.call_deferred(self, str(_shot.playtest), str(_shot.get("only", "")))
 	if _shot.has("shot") or _shot.has("bot") or _shot.has("samples") or _shot.has("loadtest") or _shot.has("d2test"):
 		menu.visible = false; menu.bgm.stop()
 	G.open_panel.connect(func(k): panel.open(k))

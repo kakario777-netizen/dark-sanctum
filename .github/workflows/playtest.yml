@@ -1,0 +1,68 @@
+name: 자동 플레이 테스트
+
+# 인트로부터 실제 조작처럼 진행하며 테스트마다 몇 장씩 찍는다.
+# 결과(통과/실패 + 테스트별 사진 묶음)는 playtest 브랜치 README에 올라간다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['godot/**', 'game/img/**', 'tools/pt_sheet.py', '.github/workflows/playtest.yml']
+permissions:
+  contents: write
+concurrency:
+  group: playtest
+  cancel-in-progress: true
+env:
+  GODOT: 4.4.1
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 고도 엔진 캐시
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-dl
+          key: godot-${{ env.GODOT }}-editor
+      - name: 고도 엔진 받기
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-dl && cd ~/godot-dl
+          curl -sSLo editor.zip https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_linux.x86_64.zip
+      - name: 준비
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb fonts-nanum libgl1-mesa-dri > /dev/null
+          cd ~/godot-dl && unzip -oq editor.zip && sudo mv Godot_v${GODOT}-stable_linux.x86_64 /usr/local/bin/godot
+          cd $GITHUB_WORKSPACE
+          mkdir -p godot/img && cp -r game/img/* godot/img/
+          if [ -d tools/ui_hd ]; then for f in tools/ui_hd/*; do b=$(basename $f); if [ "$b" = icons.png ]; then cp $f godot/img/icons.png; else cp $f godot/img/ui/$b; fi; done; fi
+          python3 tools/extract_assets.py
+          cd godot && godot --headless --import --path . > /dev/null 2>&1 || true
+      - name: 플레이 테스트
+        run: |
+          set +e
+          timeout 20m xvfb-run -a -s "-screen 0 2400x1080x24" godot --path godot --resolution 2400x1080 -- --playtest=$PWD/pt > pt.log 2>&1
+          grep -E "^PT (FAIL|DONE|TOAST)|SCRIPT ERROR" pt.log | head -60
+          pip install -q pillow
+          python3 tools/pt_sheet.py pt
+          exit 0
+      - name: 결과 올리기 (playtest 브랜치)
+        run: |
+          R=https://raw.githubusercontent.com/${{ github.repository }}/playtest
+          mkdir -p site && cp pt/*.jpg site/ 2>/dev/null; cp pt.log site/
+          {
+            echo "# 자동 플레이 테스트 결과"; echo
+            echo "커밋 ${GITHUB_SHA::7} · $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"; echo
+            if [ -f pt/result.md ]; then cat pt/result.md; else echo "**결과 파일 없음 — 테스트가 중간에 멈춤**"; fi
+            echo; echo "### 오류"; echo '```'
+            grep -A2 "SCRIPT ERROR" pt.log | sort | uniq -c | sort -rn | head -15
+            echo '```'
+            for f in pt/*.jpg; do n=$(basename "$f"); echo; echo "## ${n%.jpg}"; echo "![](${n// /%20})"; done
+          } > site/README.md
+          sed "s#!\[\](#![](${R}/#" site/README.md >> $GITHUB_STEP_SUMMARY
+          cd site && git init -q && git checkout -q -b playtest
+          git config user.name "playtest-bot" && git config user.email "bot@users.noreply.github.com"
+          git add -A && git commit -qm "playtest ${GITHUB_SHA::7}"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} playtest

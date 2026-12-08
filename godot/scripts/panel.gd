@@ -687,6 +687,8 @@ static func _q4(v) -> String:
 
 func _page_char(L: VBoxContainer, R: VBoxContainer) -> void:
 	var P: Dictionary = G.P; var st: Dictionary = P.st
+	var hb := preload("res://scripts/herobox.gd").new()
+	hb.custom_minimum_size = Vector2(0, clampf(paneL.size.y * .3, 90, 190)); L.add_child(hb)
 	L.add_child(head("%s · %s · 레벨 %d" % [P.get("name", ""), DB.class_name_ko(P.get("cls", "bar")), P.lvl]))
 	var cr := DB.char_row(P.get("cls", "bar"))
 	L.add_child(ctext(("남은 능력치 점수 %d" % P.sp) if P.sp else "남은 능력치 점수 없음", 15, Color("#ffd28a") if P.sp else Color("#a89878")))

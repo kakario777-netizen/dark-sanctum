@@ -107,6 +107,7 @@ static func weapon_fam(eq: Dictionary) -> String:
 func _draw_art(pl: Dictionary, lift: float) -> bool:
 	var cls: String = G.P.get("cls", "bar")
 	var tier := armor_tier(G.P.eq)
+	if G.pl.dead and not G.P.get("corpses", []).is_empty(): tier = armor_tier(G.P.corpses[-1].eq)   # 쓰러질 때 입고 있던 갑옷 그대로
 	if Art.has("px_%s_t%d_idle" % [cls, tier]): return _draw_px(pl, lift, cls, tier)
 	var pose := "idle"; var sw := 0.0
 	if pl.dead: pose = "idle"

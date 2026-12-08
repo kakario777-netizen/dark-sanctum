@@ -11,6 +11,7 @@ var font_num: Font
 var toasts: Array = []
 var mode := "menu"             # menu | play
 var dead_lost := -1
+var dead_ms := 0          # 쓰러진 실제 시각 (게임 시계는 죽으면 멈춤)
 var wp_open := false
 var big_map := false
 var label_rects: Array = []
@@ -39,7 +40,7 @@ func _ready() -> void:
 	font_b = load("res://fonts/NanumMyeongjo-ExtraBold.ttf")
 	font_num = load("res://fonts/Cinzel.ttf")
 	G.toast_msg.connect(func(t): toasts.append({"t":t,"time":0.0}); if toasts.size() > 4: toasts.pop_front())
-	G.died.connect(func(lost): dead_lost = lost)
+	G.died.connect(func(lost): dead_lost = lost; dead_ms = Time.get_ticks_msec())
 	G.wp_menu.connect(func(): wp_open = true)
 
 var menu_k := 0.0          # 0 = 숨김, 1 = 다 나옴 (오른쪽에서 슬라이드)
@@ -119,7 +120,8 @@ func _draw() -> void:
 		draw_rect(r, Color(0,0,0,.7)); draw_rect(Rect2(r.position, Vector2(r.size.x * G.cast_prog, r.size.y)), Color(.45, .55, 1))
 		_str(r.position + Vector2(90, -6), "귀환 주문서", 13, Color("#c8d4ff"))
 	if wp_open: _draw_wp()
-	if dead_lost >= 0: _draw_death()
+	if dead_lost >= 0 and Time.get_ticks_msec() - dead_ms > 1000: _draw_death()     # 쓰러지는 모습을 먼저 보여주고 1초 뒤 안내
+	elif dead_lost >= 0: buttons.clear()
 
 func _draw_title() -> void:
 	var t := AS.ui("title.jpg")
@@ -506,7 +508,7 @@ func _draw_wp() -> void:
 		_btn(Rect2(r.position.x + 20, r.position.y + 40 + i*40, 280, 34), DB.area_name(lst[i]), "wp:" + str(lst[i]))
 
 func _draw_death() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(.15, 0, 0, .55))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(.15, 0, 0, .55 * clampf((Time.get_ticks_msec() - dead_ms - 1000) / 500.0, 0, 1)))
 	_str(size/2 + Vector2(0, -20), "당신은 쓰러졌습니다", 34, Color("#d8b090"), HORIZONTAL_ALIGNMENT_CENTER, font_b, 8)
 	_str(size/2 + Vector2(0, 16), (("금화 " + str(dead_lost) + "개를 잃었습니다. ") if dead_lost > 0 else "") + ("장비는 쓰러진 자리의 시체에 남았습니다." if not G.P.get("corpses", []).is_empty() else "야영지로 돌아갑니다."), 15, Color("#c8b8a0"))
 	buttons.clear()
