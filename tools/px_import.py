@@ -1,0 +1,39 @@
+"""픽셀랩 결과 → 게임 시트. 사용: python3 tools/px_import.py <게임id 앞부분> <픽셀랩 결과 폴더(info.json 있는 곳)>
+예: python3 tools/px_import.py px_bar_t0 pixellab/out/bar_t0_cast
+만드는 것: godot/art/<id>_idle.png(회전 1프레임), <id>_<애니>.png(가로 프레임 × 세로 8방향), slots.json 등록.
+빠진 방향은 반대쪽을 좌우 뒤집어 채움(동↔서, 남동↔남서, 북동↔북서)."""
+import json, os, sys
+from PIL import Image
+D = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
+MIR = {"east": "west", "west": "east", "south-east": "south-west", "south-west": "south-east", "north-east": "north-west", "north-west": "north-east"}
+ROOT = os.path.join(os.path.dirname(__file__), "..", "godot", "art")
+
+def run(gid, src):
+    info = json.load(open(f"{src}/info.json")); slots = json.load(open(f"{ROOT}/slots.json")); C = 64
+    rot = {d: Image.open(f"{src}/c_rotation_urls_{d}.png").convert("RGBA") for d in D if os.path.exists(f"{src}/c_rotation_urls_{d}.png")}
+    for d in D:
+        if d not in rot and MIR.get(d) in rot: rot[d] = rot[MIR[d]].transpose(Image.FLIP_LEFT_RIGHT)
+    C = rot["south"].width
+    foot = max(((im.getchannel("A").getbbox() or (0, 0, 0, C))[3] for im in rot.values()))
+    sheets = {"idle": [[rot[d]] for d in D]}
+    for ai, a in enumerate(info.get("animations", [])):
+        name = a["display_name"]; got = {}
+        for di, dd in enumerate(a["directions"]):
+            fr = [Image.open(f"{src}/c_animations_{ai}_directions_{di}_frames_{k}.png").convert("RGBA") for k in range(dd["frame_count"]) if os.path.exists(f"{src}/c_animations_{ai}_directions_{di}_frames_{k}.png")]
+            if fr: got[dd["direction"]] = fr
+        for d in D:
+            if d not in got and MIR.get(d) in got: got[d] = [f.transpose(Image.FLIP_LEFT_RIGHT) for f in got[MIR[d]]]
+        miss = [d for d in D if d not in got]
+        if miss: print(f"  ! {name}: 방향 없음 {miss} → 서 있기 그림으로 채움")
+        for d in miss: got[d] = [rot[d]]
+        sheets[name] = [got[d] for d in D]
+    for name, rows in sheets.items():
+        n = max(len(r) for r in rows); sh = Image.new("RGBA", (C * n, C * 8))
+        for y, r in enumerate(rows):
+            for x in range(n): sh.paste(r[min(x, len(r) - 1)], (x * C, y * C))
+        k = f"{gid}_{name}"; sh.save(f"{ROOT}/{k}.png")
+        slots[k] = {"kind": "px", "size": [C * n, C * 8], "frames": n, "cell": C, "foot": foot, "name": f"{gid} {name}"}
+        print(k, n, "프레임")
+    json.dump(slots, open(f"{ROOT}/slots.json", "w"), ensure_ascii=False, indent=1)
+
+if __name__ == "__main__": run(sys.argv[1], sys.argv[2])

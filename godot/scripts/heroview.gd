@@ -149,6 +149,7 @@ func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 	var H := 96.0
 	var mod := Color(1, 1, 1, 1.0 - (clampf((G.time - pl.deadAt) / .4, 0, 1) * .6 if pl.dead else 0.0))
 	var wf := weapon_fam(G.P.eq); var d4: int = D8TO4[dir]
+	if anim == "attack": wf = ""                    # 공격 그림에는 도끼가 그려져 있음 → 코드 무기는 숨김
 	if d4 == 2: _weapon(wf, d4, H, pose, sw, lift, id)
 	Art.draw_px(self, id, dir, fi, H, mod, lift)
 	if d4 != 2: _weapon(wf, d4, H, pose, sw, lift, id)
