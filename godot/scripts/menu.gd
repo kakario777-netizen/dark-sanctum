@@ -140,8 +140,13 @@ func _draw_logo(y: float, a: float) -> void:
 	_txt(Vector2(size.x / 2, y + h * .2), "엠 버 폴", int(h * .52), col, font_b, 12)
 
 ## 직업 그림 — 그림 자리 cls_<직업>_t0 (4방향 한 장, 0번 칸 = 남쪽 정면). 없으면 실루엣
-func _draw_hero(cls: String, feet: Vector2, h: float, mod := Color.WHITE, lit := true) -> void:
+func _draw_hero(cls: String, feet: Vector2, h: float, mod := Color.WHITE, lit := true, dir := 0) -> void:
 	draw_set_transform(feet, 0, Vector2(1, .28)); draw_circle(Vector2.ZERO, h * .2, Color(0, 0, 0, .45 * mod.a)); draw_set_transform(Vector2.ZERO)
+	if Art.has("px_%s_t0_idle" % cls):                 # 픽셀랩 도트 주인공(키 h ≈ 칸 64px 중 몸 약 48px)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		draw_set_transform(feet); Art.draw_px(self, "px_%s_t0_idle" % cls, dir, 0, h * 64.0 / 48.0, mod); draw_set_transform(Vector2.ZERO)
+		if lit: draw_circle(Vector2(feet.x, feet.y - h * .5), h * .55, Color(1, .6, .25, .06 * mod.a))
+		return
 	if Art.draw_feet(self, "cls_%s_t0_idle" % cls, feet, h, mod, 0): return
 	var col := Color(CLS_COL.get(cls, "#888")).darkened(.25) * mod
 	col.a = mod.a
@@ -179,12 +184,17 @@ func _draw_camp() -> void:
 		var p := _hero_pos(c)
 		var hh := size.y * (.3 if on else .24)
 		var m := Color(1, .95, .85) if on else Color(.22, .2, .22)
-		if p.y < f.y: _draw_hero(c, p, hh, m, on)
+		if p.y < f.y: _draw_hero(c, p, hh, m, on, _face(p, f))
 	draw_rect(Rect2(f.x - size.y * .06, f.y - size.y * .01, size.y * .12, size.y * .025), Color(.2, .1, .05))
 	_draw_flame("create_fire", f, size.y * .16, size.y * .2)
 	for c in order:
 		var p := _hero_pos(c)
-		if p.y >= f.y: _draw_hero(c, p, size.y * .3, Color(1, .95, .85), c == sel_cls)
+		if p.y >= f.y: _draw_hero(c, p, size.y * .3, Color(1, .95, .85), c == sel_cls, _face(p, f))
+
+## 화면 위 방향 → 8방향 칸(남·남동·동·북동·북·북서·서·남서): 모닥불을 바라보게
+func _face(from: Vector2, to: Vector2) -> int:
+	var a := atan2(to.y - from.y, to.x - from.x)
+	return [2, 1, 0, 7, 6, 5, 4, 3][int(round(a / (PI / 4))) & 7]
 
 func _txt(c: Vector2, s: String, sz: int, col: Color, f: Font, ol := 4) -> void:
 	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x

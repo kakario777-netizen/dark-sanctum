@@ -1,5 +1,86 @@
 {
- "tasks": [],
+ "tasks": [
+  {
+   "name": "bar_t0_breathe",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "4ef9620a-8ab1-45ee-bbfd-7028853cfdc9",
+    "template_action": "breathing-idle",
+    "mode": "pixminimax",
+    "animation_name": "breathe",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "bar_t1_breathe",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+    "template_action": "breathing-idle",
+    "mode": "pixminimax",
+    "animation_name": "breathe",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "bar_t2_breathe",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8284f06e-1020-4c33-96d4-7ea2b4996e56",
+    "template_action": "breathing-idle",
+    "mode": "pixminimax",
+    "animation_name": "breathe",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "bar_t3_breathe",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "0ab3a9ae-c495-491a-bcdb-fd1ac681e9c9",
+    "template_action": "breathing-idle",
+    "mode": "pixminimax",
+    "animation_name": "breathe",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  }
+ ],
  "made": [
   {
    "name": "bar_t0",

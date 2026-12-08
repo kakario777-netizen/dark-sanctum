@@ -145,9 +145,17 @@ func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 		anim = "attack"; pose = "swing1" if sw < .5 else "swing2"; fi = int(sw * Art.frames(base + "attack"))
 	elif G.time - pl.mvT < .12 and Art.has(base + "walk"):
 		anim = "walk"; fi = int(G.time * 10.0)
+	elif not pl.dead and Art.has(base + "breathe"):
+		anim = "breathe"; fi = int(G.time * 6.0)
 	var id := base + anim
-	var H := 96.0
-	var mod := Color(1, 1, 1, 1.0 - (clampf((G.time - pl.deadAt) / .4, 0, 1) * .6 if pl.dead else 0.0))
+	var H := 80.0                                   # 칸 64px → 80px(몸 약 60px): 문·상자·몬스터와 비율 맞춤
+	if pl.dead:                                     # 쓰러짐: 옆으로 눕고 어두워짐
+		var k := clampf((G.time - pl.deadAt) / .4, 0, 1)
+		draw_set_transform(Vector2(0, -lift), -PI / 2 * k, Vector2.ONE)
+		Art.draw_px(self, id, dir, 0, H, Color(1 - .45 * k, 1 - .5 * k, 1 - .5 * k), 0)
+		draw_set_transform(Vector2.ZERO)
+		return true
+	var mod := Color.WHITE
 	var wf := weapon_fam(G.P.eq); var d4: int = D8TO4[dir]
 	if anim == "attack": wf = ""                    # 공격 그림에는 도끼가 그려져 있음 → 코드 무기는 숨김
 	if d4 == 2: _weapon(wf, d4, H, pose, sw, lift, id)
