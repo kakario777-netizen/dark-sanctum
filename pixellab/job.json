@@ -1,92 +1,13 @@
 {
  "tasks": [
   {
-   "name": "v2_title_bg_a",
+   "name": "v3_gate",
    "path": "/create-image-pixen",
    "body": {
-    "description": "ruined black fortress silhouette on a distant hill at the very bottom center, seen from far away and small, burning windows, enormous dark smoky night sky filling the upper three quarters, faint blood red glow on the horizon, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "description": "tall wooden torii-like camp gateway, two thick rough log posts and one crossbeam, ram skulls and torn dark red cloth hanging from the beam, nothing between the posts, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
     "image_size": {
-     "width": 600,
-     "height": 432
-    },
-    "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
-    "view": "side",
-    "seed": 11
-   }
-  },
-  {
-   "name": "v2_create_bg_a",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "one single campfire stone ring exactly in the middle of a night forest clearing, long log benches curved around it, muddy earth, thick dark trees surrounding all edges, seen from above at an angle, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
-    "image_size": {
-     "width": 600,
-     "height": 432
-    },
-    "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
-    "view": "high top-down",
-    "seed": 11
-   }
-  },
-  {
-   "name": "v2_title_bg_b",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "ruined black fortress silhouette on a distant hill at the very bottom center, seen from far away and small, burning windows, enormous dark smoky night sky filling the upper three quarters, faint blood red glow on the horizon, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
-    "image_size": {
-     "width": 600,
-     "height": 432
-    },
-    "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
-    "view": "side",
-    "seed": 22
-   }
-  },
-  {
-   "name": "v2_create_bg_b",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "one single campfire stone ring exactly in the middle of a night forest clearing, long log benches curved around it, muddy earth, thick dark trees surrounding all edges, seen from above at an angle, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
-    "image_size": {
-     "width": 600,
-     "height": 432
-    },
-    "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
-    "view": "high top-down",
-    "seed": 22
-   }
-  },
-  {
-   "name": "v2_win_pane",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "almost black worn leather surface, plain flat material swatch, extremely low contrast, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
-    "image_size": {
-     "width": 256,
-     "height": 256
-    },
-    "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
-    "view": "high top-down"
-   }
-  },
-  {
-   "name": "v2_win_cell",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "square empty inventory slot, thin dark grey iron rim, flat black recessed inside, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
-    "image_size": {
-     "width": 64,
-     "height": 64
+     "width": 208,
+     "height": 168
     },
     "outline": "single color black outline",
     "detail": "highly detailed",
@@ -95,12 +16,42 @@
    }
   },
   {
-   "name": "v2_minimap",
+   "name": "v3_cliff_a",
    "path": "/create-image-pixen",
    "body": {
-    "description": "thin rectangular dark forged iron frame with small square bolts at the corners, smooth metal bars, black empty inside, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "description": "rugged natural mountain rock formation, irregular jagged silhouette, dark grey stone with cracks and patches of moss, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
     "image_size": {
-     "width": 160,
+     "width": 176,
+     "height": 132
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v3_cliff_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "rugged natural rock outcrop, irregular rounded silhouette, dark brown grey stone, hanging roots, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 152,
+     "height": 124
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v3_rock_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "tall natural standing rock, irregular jagged silhouette, dark slate, moss, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 80,
      "height": 112
     },
     "outline": "single color black outline",
@@ -110,130 +61,10 @@
    }
   },
   {
-   "name": "v2_tent_heal",
+   "name": "v3_pine_b",
    "path": "/create-image-pixen",
    "body": {
-    "description": "herbalist tent of faded dark red cloth over wooden poles, bundles of dried herbs hanging at the open entrance, clay pots beside it, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 192,
-     "height": 176
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_gate",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "open wooden gateway made of two thick upright log posts and one heavy crossbeam on top, animal skulls and torn dark red cloth hanging from the beam, empty walkway between the posts, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 208,
-     "height": 176
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_palisade",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "row of seven tall sharpened vertical log stakes tied tightly together with rope, defensive palisade wall, diagonal isometric, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 144,
-     "height": 132
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_palisade_post",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "single thick tall sharpened wooden stake with rope binding, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 36,
-     "height": 100
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_stump_seat",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "short round cut log section standing upright, flat top with tree rings, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 44,
-     "height": 40
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_dummy",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "scarecrow training dummy, body of tied yellow straw and burlap with a sack head, on a wooden cross post, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 72,
-     "height": 96
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_tree_rune",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "ancient huge leafless oak tree, small carved runes glowing faintly on the trunk, a few cloth strips on branches, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 216,
-     "height": 216
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_pine_a",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "tall dark green spruce tree, dense drooping needles, brown trunk, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 120,
-     "height": 184
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_pine_b",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "tall thin very dark green fir tree with some bare broken branches, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "description": "tall thin very dark green fir tree, some bare broken branches, visible roots, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
     "image_size": {
      "width": 100,
      "height": 184
@@ -241,14 +72,14 @@
     "outline": "single color black outline",
     "detail": "highly detailed",
     "no_background": true,
-    "view": "low top-down"
+    "view": "side"
    }
   },
   {
-   "name": "v2_oak_a",
+   "name": "v3_oak_a",
    "path": "/create-image-pixen",
    "body": {
-    "description": "old oak tree with thick crooked trunk and dense dark brownish green leaf canopy, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "description": "old oak tree with thick crooked trunk, visible roots, dense dark brownish green leaf canopy, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
     "image_size": {
      "width": 168,
      "height": 176
@@ -256,193 +87,81 @@
     "outline": "single color black outline",
     "detail": "highly detailed",
     "no_background": true,
-    "view": "low top-down"
+    "view": "side"
    }
   },
   {
-   "name": "v2_rock_b",
+   "name": "v3_willow",
    "path": "/create-image-pixen",
    "body": {
-    "description": "one tall jagged natural slate rock, sharp irregular edges, moss at the bottom, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 88,
-     "height": 116
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_rock_d",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "one broad flat weathered grey boulder with cracks, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 104,
-     "height": 68
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_cliff_a",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "wide natural rock outcrop of rough dark grey stone, irregular top edge, cracks and moss, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 176,
-     "height": 132
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_cliff_b",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "natural steep rock wall chunk of rough dark brown grey stone with roots hanging, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "description": "dead dark willow tree with long hanging bare branches, visible roots, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
     "image_size": {
      "width": 152,
-     "height": 140
+     "height": 168
     },
     "outline": "single color black outline",
     "detail": "highly detailed",
     "no_background": true,
-    "view": "low top-down"
+    "view": "side"
    }
   },
   {
-   "name": "v2_log",
-   "path": "/create-image-pixen",
+   "name": "v3_floor_town",
+   "path": "/create-image-pixflux",
    "body": {
-    "description": "long fallen tree trunk lying horizontally on its side, broken end, moss and mushrooms on bark, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "description": "top down game ground texture, dark brown packed mud ground with tiny pebbles, even, low contrast, muted dark colors",
     "image_size": {
-     "width": 136,
-     "height": 64
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_grass_b",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "sparse clump of dark green wild grass blades, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
-    "image_size": {
-     "width": 44,
-     "height": 36
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "v2_floor_town_a",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "uniform flat texture swatch, packed dark brown mud, tiny pebbles and straw bits scattered evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
-    "image_size": {
-     "width": 128,
-     "height": 128
+     "width": 192,
+     "height": 192
     },
     "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
+    "shading": "basic shading",
+    "detail": "medium detail",
     "view": "high top-down",
-    "seed": 5
+    "no_background": false
    }
   },
   {
-   "name": "v2_floor_town_b",
-   "path": "/create-image-pixen",
+   "name": "v3_floor_field",
+   "path": "/create-image-pixflux",
    "body": {
-    "description": "uniform flat texture swatch, packed dark brown mud, tiny pebbles and straw bits scattered evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "description": "top down game ground texture, dark olive short dead grass ground, even, low contrast, muted dark colors",
     "image_size": {
-     "width": 128,
-     "height": 128
+     "width": 192,
+     "height": 192
     },
     "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
+    "shading": "basic shading",
+    "detail": "medium detail",
     "view": "high top-down",
-    "seed": 6
+    "no_background": false
    }
   },
   {
-   "name": "v2_floor_field_a",
-   "path": "/create-image-pixen",
+   "name": "v3_floor_dirt",
+   "path": "/create-image-pixflux",
    "body": {
-    "description": "uniform flat texture swatch, short dark olive dead grass covering earth, fine blades evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "description": "top down game ground texture, dark brown dry soil ground, even, low contrast, muted dark colors",
     "image_size": {
-     "width": 128,
-     "height": 128
+     "width": 192,
+     "height": 192
     },
     "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
+    "shading": "basic shading",
+    "detail": "medium detail",
     "view": "high top-down",
-    "seed": 5
+    "no_background": false
    }
   },
   {
-   "name": "v2_floor_field_b",
-   "path": "/create-image-pixen",
+   "name": "v3_tiles",
+   "path": "/create-tiles-pro",
    "body": {
-    "description": "uniform flat texture swatch, short dark olive dead grass covering earth, fine blades evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
-    "image_size": {
-     "width": 128,
-     "height": 128
-    },
-    "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
-    "view": "high top-down",
-    "seed": 6
-   }
-  },
-  {
-   "name": "v2_floor_dirt_a",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "uniform flat texture swatch, dry dark brown soil, fine grains and tiny stones scattered evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
-    "image_size": {
-     "width": 128,
-     "height": 128
-    },
-    "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
-    "view": "high top-down",
-    "seed": 5
-   }
-  },
-  {
-   "name": "v2_floor_dirt_b",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "uniform flat texture swatch, dry dark brown soil, fine grains and tiny stones scattered evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
-    "image_size": {
-     "width": 128,
-     "height": 128
-    },
-    "outline": "lineless",
-    "detail": "highly detailed",
-    "no_background": false,
-    "view": "high top-down",
-    "seed": 6
+    "description": "1). dark brown packed mud with tiny pebbles 2). dark brown mud with sparse straw 3). dark olive dead grass 4). dark olive dead grass with small stones 5). dry dark brown soil 6). worn dark cobblestone, muted grim dark fantasy, low contrast",
+    "tile_type": "isometric",
+    "tile_size": 64,
+    "tile_view": "top-down",
+    "outline_mode": "segmentation"
    }
   }
  ],
@@ -2493,6 +2212,451 @@
     "description": "magic portal light swirling slowly inside the oval, seamless loop",
     "frame_count": 8,
     "no_background": true
+   }
+  },
+  {
+   "name": "v2_title_bg_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "ruined black fortress silhouette on a distant hill at the very bottom center, seen from far away and small, burning windows, enormous dark smoky night sky filling the upper three quarters, faint blood red glow on the horizon, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 600,
+     "height": 432
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "side",
+    "seed": 11
+   }
+  },
+  {
+   "name": "v2_create_bg_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "one single campfire stone ring exactly in the middle of a night forest clearing, long log benches curved around it, muddy earth, thick dark trees surrounding all edges, seen from above at an angle, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 600,
+     "height": 432
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "high top-down",
+    "seed": 11
+   }
+  },
+  {
+   "name": "v2_title_bg_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "ruined black fortress silhouette on a distant hill at the very bottom center, seen from far away and small, burning windows, enormous dark smoky night sky filling the upper three quarters, faint blood red glow on the horizon, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 600,
+     "height": 432
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "side",
+    "seed": 22
+   }
+  },
+  {
+   "name": "v2_create_bg_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "one single campfire stone ring exactly in the middle of a night forest clearing, long log benches curved around it, muddy earth, thick dark trees surrounding all edges, seen from above at an angle, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 600,
+     "height": 432
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "high top-down",
+    "seed": 22
+   }
+  },
+  {
+   "name": "v2_win_pane",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "almost black worn leather surface, plain flat material swatch, extremely low contrast, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "high top-down"
+   }
+  },
+  {
+   "name": "v2_win_cell",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "square empty inventory slot, thin dark grey iron rim, flat black recessed inside, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v2_minimap",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "thin rectangular dark forged iron frame with small square bolts at the corners, smooth metal bars, black empty inside, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 160,
+     "height": 112
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v2_tent_heal",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "herbalist tent of faded dark red cloth over wooden poles, bundles of dried herbs hanging at the open entrance, clay pots beside it, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 192,
+     "height": 176
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_gate",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "open wooden gateway made of two thick upright log posts and one heavy crossbeam on top, animal skulls and torn dark red cloth hanging from the beam, empty walkway between the posts, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 208,
+     "height": 176
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_palisade",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "row of seven tall sharpened vertical log stakes tied tightly together with rope, defensive palisade wall, diagonal isometric, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 144,
+     "height": 132
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_palisade_post",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "single thick tall sharpened wooden stake with rope binding, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 36,
+     "height": 100
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_stump_seat",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "short round cut log section standing upright, flat top with tree rings, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 44,
+     "height": 40
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_dummy",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "scarecrow training dummy, body of tied yellow straw and burlap with a sack head, on a wooden cross post, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 72,
+     "height": 96
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_tree_rune",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "ancient huge leafless oak tree, small carved runes glowing faintly on the trunk, a few cloth strips on branches, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 216,
+     "height": 216
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_pine_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "tall dark green spruce tree, dense drooping needles, brown trunk, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 120,
+     "height": 184
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_pine_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "tall thin very dark green fir tree with some bare broken branches, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 100,
+     "height": 184
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_oak_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "old oak tree with thick crooked trunk and dense dark brownish green leaf canopy, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 168,
+     "height": 176
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_rock_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "one tall jagged natural slate rock, sharp irregular edges, moss at the bottom, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 88,
+     "height": 116
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_rock_d",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "one broad flat weathered grey boulder with cracks, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 104,
+     "height": 68
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_cliff_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "wide natural rock outcrop of rough dark grey stone, irregular top edge, cracks and moss, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 176,
+     "height": 132
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_cliff_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "natural steep rock wall chunk of rough dark brown grey stone with roots hanging, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 152,
+     "height": 140
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_log",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "long fallen tree trunk lying horizontally on its side, broken end, moss and mushrooms on bark, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 136,
+     "height": 64
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_grass_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "sparse clump of dark green wild grass blades, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+    "image_size": {
+     "width": 44,
+     "height": 36
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "v2_floor_town_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "uniform flat texture swatch, packed dark brown mud, tiny pebbles and straw bits scattered evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "high top-down",
+    "seed": 5
+   }
+  },
+  {
+   "name": "v2_floor_town_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "uniform flat texture swatch, packed dark brown mud, tiny pebbles and straw bits scattered evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "high top-down",
+    "seed": 6
+   }
+  },
+  {
+   "name": "v2_floor_field_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "uniform flat texture swatch, short dark olive dead grass covering earth, fine blades evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "high top-down",
+    "seed": 5
+   }
+  },
+  {
+   "name": "v2_floor_field_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "uniform flat texture swatch, short dark olive dead grass covering earth, fine blades evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "high top-down",
+    "seed": 6
+   }
+  },
+  {
+   "name": "v2_floor_dirt_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "uniform flat texture swatch, dry dark brown soil, fine grains and tiny stones scattered evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "high top-down",
+    "seed": 5
+   }
+  },
+  {
+   "name": "v2_floor_dirt_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "uniform flat texture swatch, dry dark brown soil, fine grains and tiny stones scattered evenly everywhere, one single even tone, no patches, no paths, no objects, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "outline": "lineless",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "high top-down",
+    "seed": 6
    }
   }
  ],
