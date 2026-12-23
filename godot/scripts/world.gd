@@ -45,6 +45,7 @@ func _mk_light(p: Vector2, radius_tiles: float, energy: float, col: Color) -> Po
 	l.energy = energy; l.color = col
 	l.position = p; l.scale = Vector2(1, .66)
 	l.blend_mode = Light2D.BLEND_MODE_ADD
+	l.enabled = not G.safe_gfx
 	return l
 
 # ================= build =================
@@ -57,6 +58,7 @@ func build(area: Dictionary) -> void:
 	modulate_node = CanvasModulate.new()
 	var k := 1.0 - dark
 	modulate_node.color = Color(k*1.02, k, k*1.05) if not A.map.get("desert", false) else Color(minf(1, k*1.25), k*1.05, k*.78)
+	if G.safe_gfx: modulate_node.color = Color.WHITE
 	add_child(modulate_node)
 	floor_layer = Node2D.new(); floor_layer.z_index = -20; add_child(floor_layer)
 	decal_node = preload("res://scripts/decals.gd").new(); decal_node.z_index = -15; add_child(decal_node)

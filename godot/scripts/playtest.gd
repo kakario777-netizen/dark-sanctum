@@ -45,6 +45,8 @@ func gsecs(s: float) -> void:
 	var t0: float = G.time; var w := Time.get_ticks_msec()
 	while G.time - t0 < s and Time.get_ticks_msec() - w < s * 8000.0: await get_tree().process_frame
 func shot(name: String) -> void:
+	var w := Time.get_ticks_msec()                 # 로딩 카드가 가리면 사라질 때까지
+	while get_tree().get_nodes_in_group("loadcard").any(func(c): return c.visible) and Time.get_ticks_msec() - w < 8000: await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	shot_n += 1
 	get_viewport().get_texture().get_image().save_png("%s/%s/%d_%s.png" % [out, cur, shot_n, name])

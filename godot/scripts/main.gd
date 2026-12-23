@@ -62,7 +62,7 @@ func _ready() -> void:
 	G.open_panel.connect(func(k): panel.open(k))
 	G.cfg_changed.connect(_resize)
 	get_viewport().size_changed.connect(_resize)
-	var lc := preload("res://scripts/loadcard.gd").new(); lc.visible = false
+	var lc := preload("res://scripts/loadcard.gd").new(); lc.visible = false; lc.add_to_group("loadcard")
 	var llayer := CanvasLayer.new(); llayer.layer = 2; add_child(llayer); llayer.add_child(lc)
 	G.area_entered.connect(func():
 		if not _shot.has("d2test"): world.build(G.area)
@@ -74,8 +74,8 @@ var _upd_n := 0
 var pk := PK
 var rs := 1.0   # render scale (고화질 off → 0.6)
 func _resize() -> void:
-	pk = PK if G.cfg.get("persp", 1) else 0.0
-	rs = 1.0 if G.cfg.get("hq", 1) else 0.6
+	pk = PK if G.cfg.get("persp", 1) and not G.safe_gfx else 0.0
+	rs = 1.0 if G.cfg.get("hq", 1) and not G.safe_gfx else 0.6
 	(screen.material as ShaderMaterial).set_shader_parameter("pk", pk)
 	phys = Vector2(get_window().size) * rs
 	svp.size = Vector2i(ceili(phys.x / (1.0 - pk)), ceili(phys.y / (1.0 - pk)))

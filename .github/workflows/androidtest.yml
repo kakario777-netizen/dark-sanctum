@@ -1,6 +1,7 @@
 name: 안드로이드 가상폰 테스트
 
-# 앱을 안드로이드 에뮬레이터에 설치해서 자동 플레이 테스트를 돌리고, 튕기면 안드로이드 충돌 기록(logcat)을 남긴다.
+# 에뮬레이터에서 앱을 일부러 충돌시킨 뒤 다시 켜서, 오류 기록·안전 모드가 제대로 동작하는지 확인한다.
+# (에뮬레이터는 그래픽 셰이더가 안 돌아 화면은 검게 나온다 — 화면 확인용으로는 쓰지 말 것)
 on:
   workflow_dispatch:
   push:
@@ -54,7 +55,7 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: emberfall
         run: |
           cd godot && mkdir -p build
-          sed -i 's/^architectures\/x86_64=.*/architectures\/x86_64=true/; s/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s#^command_line/extra_args=.*#command_line/extra_args="-- --playtest=user://pt"#' export_presets.cfg
+          sed -i 's/^architectures\/x86_64=.*/architectures\/x86_64=true/; s/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s#^command_line/extra_args=.*#command_line/extra_args="-- --playtest=user://pt --only=02"#' export_presets.cfg
           godot --headless --path . --export-release "Android" build/t.apk 2>&1 | tail -5
           ls -la build
       - name: KVM

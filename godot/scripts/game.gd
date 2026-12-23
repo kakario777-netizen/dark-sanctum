@@ -37,8 +37,10 @@ var TOWN_FIRE := Vector2(19.0, 16.0)
 var TOWN_PORTAL := Vector2(18.5, 20.5)
 var last_zone := -1
 const CFG_PATH := "user://emberfall_cfg.json"
-var cfg := {"persp":1,"shadow":1,"hq":1,"bgm":7,"sfx":8,"skin":0,"zoom":11}
+var cfg := {"persp":1,"shadow":1,"hq":1,"bgm":7,"sfx":8,"skin":0,"zoom":11,"safe":0}
 signal cfg_changed
+var safe_gfx: bool:      # 안전 모드: 게임을 열다 튕기면 자동으로 켜짐 (조명·고화질·원근 끔). 설정에서 끌 수 있음
+	get: return int(cfg.get("safe", 0)) == 1
 func save_cfg() -> void:
 	var f := FileAccess.open(CFG_PATH, FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(cfg))

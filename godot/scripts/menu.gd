@@ -459,8 +459,14 @@ func _launch(start_fn: Callable) -> void:
 	visible = false
 	start_fn.call()
 	started.emit()
-	_crumb("시작 완료")
+	_crumb("시작 완료, 첫 화면 그리는 중")
+	_crumb_frames()
 	get_tree().create_timer(5.0).timeout.connect(func(): _crumb("ok"))
+
+func _crumb_frames() -> void:
+	for i in 3:
+		await RenderingServer.frame_post_draw
+		_crumb("화면 %d장째까지 그림" % (i + 1))
 
 # ---------- 오류 기록: 폰에서 튕기면 다음 실행 때 원인을 볼 수 있게
 var last_err := ""
@@ -470,7 +476,8 @@ func _crumb(t: String) -> void:
 func load_last_err() -> void:
 	var lines := PackedStringArray()
 	var c := FileAccess.get_file_as_string("user://crumb.txt")
-	if c != "" and c != "ok": lines.append("[지난 실행이 여기서 멈춤] " + c)
+	var crumb_bad := c != "" and c != "ok"
+	if crumb_bad: lines.append("[지난 실행이 여기서 멈춤] " + c)
 	var d := DirAccess.open("user://logs")
 	if d:
 		var fs := Array(d.get_files()).filter(func(n): return n.begins_with("godot") and n != "godot.log")
@@ -482,6 +489,47 @@ func load_last_err() -> void:
 				if "SCRIPT ERROR" in l or "ERROR:" in l or "crash" in l.to_lower() or "signal" in l.to_lower(): keep = 3
 				if keep > 0: lines.append(l); keep -= 1
 	last_err = "\n".join(lines.slice(maxi(0, lines.size() - 60)))
+	if crumb_bad:                                    # 게임을 여는 중에 멈췄으면: 안전 모드 + 안드로이드가 남긴 종료 이유
+		G.cfg.safe = 1; G.save_cfg()
+		last_err += "\n[안전 모드로 전환: 조명·고화질·원근 끔]"
+	var ex := _android_exit()
+	if ex != "" and (crumb_bad or last_err != ""): last_err += "\n" + ex
+	last_err += "\n[기기] %s · %s · 화면 %s · 버전 %s" % [OS.get_model_name(), RenderingServer.get_video_adapter_name(), str(DisplayServer.window_get_size()), OS.get_version()] if last_err != "" else ""
+	if last_err != "": print("LASTERR ", last_err.replace("\n", " | "))
+
+## 안드로이드가 기억하는 최근 종료 이유 (메모리 부족 · 네이티브 충돌 · 멈춤 등)
+const EXIT_WHY := {1: "앱이 스스로 종료", 2: "신호로 종료", 3: "메모리 부족", 4: "자바 충돌", 5: "네이티브 충돌", 6: "응답 없음(ANR)", 9: "자원 과다 사용", 10: "사용자가 종료", 13: "기타"}
+func _android_exit() -> String:
+	if OS.get_name() != "Android" or not Engine.has_singleton("AndroidRuntime"): return ""
+	var ctx = Engine.get_singleton("AndroidRuntime").getApplicationContext()
+	if ctx == null: return ""
+	var am = ctx.getSystemService("activity")
+	if am == null: return ""
+	var list = am.getHistoricalProcessExitReasons(ctx.getPackageName(), 0, 3)
+	if list == null: return ""
+	var r := PackedStringArray()
+	for i in int(list.size()):
+		var e = list.get(i)
+		var why := int(e.getReason())
+		r.append("[종료 %d] %s (%d) 상태 %s · 메모리 %dMB · %s" % [i + 1, EXIT_WHY.get(why, "알 수 없음"), why, str(e.getStatus()), int(e.getRss()) / 1024, str(e.getDescription())])
+		if why == 5 or why == 6:
+			var st = e.getTraceInputStream()
+			if st != null:
+				var b = st.readAllBytes()
+				if b is PackedByteArray: r.append(_readable(b))
+	return "\n".join(r)
+## 충돌 기록(이진)에서 읽을 수 있는 글자만 뽑기
+func _readable(b: PackedByteArray) -> String:
+	var out := PackedStringArray(); var w := PackedByteArray()
+	for c in b.slice(0, 200000):
+		if c >= 32 and c < 127: w.append(c)
+		else:
+			if w.size() >= 6:
+				var t := w.get_string_from_ascii()
+				if ("lib" in t or "SIG" in t or "bort" in t or "GL" in t or "_Z" in t or "fault" in t) and not t in out: out.append(t.left(160))
+			w.clear()
+			if out.size() >= 40: break
+	return "\n".join(out)
 func _p_errlog() -> void:
 	var box := _panel_box(Rect2(40, 30, size.x - 80, size.y - 60))
 	var v := VBoxContainer.new(); box.add_child(v)
@@ -506,10 +554,10 @@ func _p_options() -> void:
 		var key: String = r[0]
 		s.value_changed.connect(func(x): G.cfg[key] = int(x); G.save_cfg())
 		h.add_child(s)
-	for r in [["persp", "원근 효과"], ["shadow", "그림자와 조명"], ["hq", "고화질"]]:
+	for r in [["persp", "원근 효과"], ["shadow", "그림자와 조명"], ["hq", "고화질"], ["safe", "안전 모드 (튕길 때)"]]:
 		var h := HBoxContainer.new(); v.add_child(h)
 		var l := _lab(r[1], 16); l.custom_minimum_size.x = 160; h.add_child(l)
-		var on: bool = G.cfg.get(r[0], 1) == 1
+		var on: bool = int(G.cfg.get(r[0], 0 if r[0] == "safe" else 1)) == 1
 		var key: String = r[0]
 		h.add_child(_btn("켜짐" if on else "꺼짐", func(): G.cfg[key] = 0 if on else 1; G.save_cfg(); show_page("options"), on, 38, 110, 15))
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sp)
