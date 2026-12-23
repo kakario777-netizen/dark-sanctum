@@ -1,0 +1,80 @@
+12-23 17:08:35.482  6784  6828 E godot   : ERROR: Method/function failed.
+12-23 17:08:35.482  6784  6828 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-23 17:08:35.494  6784  6828 I godot   : 1: 
+12-23 17:08:35.494  6784  6828 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-23 17:08:35.494  6784  6828 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-23 17:08:35.494  6784  6828 E godot   : 
+12-23 17:08:35.494  6784  6828 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-23 17:08:35.494  6784  6828 E godot   : ERROR: Method/function failed.
+12-23 17:08:35.494  6784  6828 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-23 17:08:35.499  6784  6828 I godot   : 1: 
+12-23 17:08:35.499  6784  6828 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-23 17:08:35.499  6784  6828 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-23 17:08:35.499  6784  6828 E godot   : 
+12-23 17:08:35.499  6784  6828 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-23 17:08:35.499  6784  6828 E godot   : ERROR: Method/function failed.
+12-23 17:08:35.499  6784  6828 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-23 17:08:35.503  6784  6828 I godot   : 1: 
+12-23 17:08:35.504  6784  6828 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-23 17:08:35.504  6784  6828 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-23 17:08:35.504  6784  6828 E godot   : 
+12-23 17:08:35.504  6784  6828 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-23 17:08:35.504  6784  6828 E godot   : ERROR: Method/function failed.
+12-23 17:08:35.504  6784  6828 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-23 17:08:35.504  6784  6828 E godot   : WARNING: shader failed to compile, unable to bind shader.
+12-23 17:08:35.504  6784  6828 E godot   :    at: _version_bind_shader (./drivers/gles3/shader_gles3.h:218)
+12-23 17:08:35.506  6784  6828 I godot   : OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Google SwiftShader)
+12-23 17:08:35.514  6784  6828 I godot   : 
+12-23 17:08:37.252  6784  6828 I godot   : LASTERR0 ERROR: Condition "!_start_success" is true. |    at: cleanup (main/main.cpp:4665) | 
+12-23 17:08:37.288  6784  6828 I godot   : LASTERR ERROR: Condition "!_start_success" is true. |    at: cleanup (main/main.cpp:4665) |  | [종료 1] 네이티브 충돌 (5) 상태 0 · 메모리 0MB · crash | -- 앞부분 | Qgoogle/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys | 0""2026-12-23 17:03:50.852374993+0000( | OB)u:r:untrusted_app:s0:c192,c256,c512,c768 | com.kakario.emberfall.gdR" | ILL_ILLOPN@ | binder:3736_1 | __ioctl( | 2./apex/com.android.runtime/lib64/bionic/libc.soB fa337969c798946280caa45e2d71a2e7"p | 2./apex/com.android.runtime/lib64/bionic/libc.soB fa337969c798946280caa45e2d71a2e7" | "-android::IPCThreadState::joinThreadPool(bool)( | /system/lib64/libbinder.soB 404ed6308cc41e47e1246a91ff68e31e"w | "!android::PoolThread::threadLoop()( | /system/lib64/libbinder.soB 404ed6308cc41e47e1246a91ff68e31e"y | "#android::Thread::_threadLoop(void*)( | /system/lib64/libutils.soB c777bd164e6d4a5c070cb5e2d9bb92e0" | "/android::AndroidRuntime::javaThreadShell(void*)( | 2#/system/lib64/libandroid_runtime.soB 58f47cb266
+12-23 17:08:37.357  6784  6828 E godot   : ERROR: Condition "p_size <= 0" is true. Returning: false
+12-23 17:08:37.357  6784  6828 E godot   :    at: _shaped_text_add_string (modules/text_server_adv/text_server_adv.cpp:4510)
+12-23 17:08:37.369  6784  6828 I godot   : PT START 02_새게임시작
+12-23 17:08:38.340  6784  6828 I godot   : PT TOAST 02_새게임시작 야영지 동문을 나서면 핏빛 황야입니다
+12-23 17:08:38.521  6784  6828 I godot   : 1: 
+12-23 17:08:38.521  6784  6828 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-23 17:08:38.521  6784  6828 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-23 17:08:38.521  6784  6828 E godot   : 
+12-23 17:08:38.521  6784  6828 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-23 17:08:38.521  6784  6828 E godot   : ERROR: Method/function failed.
+12-23 17:08:38.521  6784  6828 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-23 17:08:38.526  6784  6828 I godot   : 1: 
+12-23 17:08:38.526  6784  6828 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-23 17:08:38.526  6784  6828 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-23 17:08:38.526  6784  6828 E godot   : 
+12-23 17:08:38.526  6784  6828 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-23 17:08:38.526  6784  6828 E godot   : ERROR: Method/function failed.
+12-23 17:08:38.526  6784  6828 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-23 17:08:38.531  6784  6828 I godot   : 1: 
+12-23 17:08:38.532  6784  6828 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-23 17:08:38.532  6784  6828 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-23 17:08:38.532  6784  6828 E godot   : 
+12-23 17:08:38.532  6784  6828 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-23 17:08:38.532  6784  6828 E godot   : ERROR: Method/function failed.
+12-23 17:08:38.532  6784  6828 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-23 17:08:38.537  6784  6828 I godot   : 1: 
+12-23 17:08:38.537  6784  6828 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-23 17:08:38.537  6784  6828 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-23 17:08:38.537  6784  6828 E godot   : 
+12-23 17:08:38.537  6784  6828 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-23 17:08:38.537  6784  6828 E godot   : ERROR: Method/function failed.
+12-23 17:08:38.537  6784  6828 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-23 17:08:39.534  6784  6828 I godot   : 1: 
+12-23 17:08:39.534  6784  6828 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-23 17:08:39.534  6784  6828 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-23 17:08:39.534  6784  6828 E godot   : 
+12-23 17:08:39.534  6784  6828 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-23 17:08:39.534  6784  6828 E godot   : ERROR: Method/function failed.
+12-23 17:08:39.534  6784  6828 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-23 17:08:39.547  6784  6828 I godot   : 1: 
+12-23 17:08:39.547  6784  6828 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-23 17:08:39.547  6784  6828 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-23 17:08:39.547  6784  6828 E godot   : 
+12-23 17:08:39.547  6784  6828 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-23 17:08:39.547  6784  6828 E godot   : ERROR: Method/function failed.
+12-23 17:08:39.547  6784  6828 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-23 17:08:39.856  6784  6828 I godot   : PT OK   02_새게임시작 게임 시작됨
+12-23 17:08:39.856  6784  6828 I godot   : PT OK   02_새게임시작 마을에서 시작
+12-23 17:08:39.856  6784  6828 I godot   : PT OK   02_새게임시작 조작 화면
+12-23 17:08:39.856  6784  6828 I godot   : PT OK   02_새게임시작 직업이 바바리안
+12-23 17:08:40.444  6784  6828 I godot   : PT DONE fails=0

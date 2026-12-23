@@ -1,0 +1,12 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.kakario.emberfall.gd
+    Historical Process Exit for uid=10192
+        ApplicationExitInfo #0:
+          timestamp=2026-12-23 17:08:40.731 pid=6784 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.kakario.emberfall.gd reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0.00 rss=0.00 description=null state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-23 17:03:52.206 pid=3736 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.kakario.emberfall.gd reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
