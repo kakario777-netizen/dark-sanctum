@@ -1,39 +1,23 @@
 {
  "tasks": [
   {
-   "name": "v3_tiles",
-   "get": "/tiles-pro/77039b94-2515-4860-ba7e-5e29e3ea217d"
-  },
-  {
-   "name": "v4_gate_a",
-   "path": "/create-image-pixen",
+   "name": "v5_tiles",
+   "path": "/create-tiles-pro",
    "body": {
-    "description": "crude barbarian camp entrance, two thick crooked sharpened tree trunks standing upright, a rough log tied across the top with rope, hanging animal skulls and ragged dark fur, open gap in between, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
-    "image_size": {
-     "width": 208,
-     "height": 168
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "side",
-    "seed": 3
+    "description": "1). dark brown packed mud with tiny pebbles 2). dark brown mud with sparse straw 3). dark olive dead grass 4). dark olive dead grass with small stones 5). dry dark brown soil 6). worn dark cobblestone, muted grim dark fantasy, low contrast",
+    "tile_type": "isometric",
+    "tile_size": 52,
+    "tile_view_angle": 30,
+    "tile_depth_ratio": 0.0,
+    "outline_mode": "segmentation"
    }
   },
   {
-   "name": "v4_gate_b",
-   "path": "/create-image-pixen",
+   "name": "v5_gate",
+   "path": "/edit-image-pixen",
    "body": {
-    "description": "crude barbarian camp entrance, two thick crooked sharpened tree trunks standing upright, a rough log tied across the top with rope, hanging animal skulls and ragged dark fur, open gap in between, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
-    "image_size": {
-     "width": 208,
-     "height": 168
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "side",
-    "seed": 8
+    "image": "pixellab/out/v2_gate/image.png",
+    "description": "remove the wooden plank floor completely, leave empty transparent space between the two posts, keep posts, beam, skulls and red cloth"
    }
   }
  ],
@@ -2693,6 +2677,42 @@
     "tile_size": 64,
     "tile_view": "top-down",
     "outline_mode": "segmentation"
+   }
+  },
+  {
+   "name": "v3_tiles",
+   "get": "/tiles-pro/77039b94-2515-4860-ba7e-5e29e3ea217d"
+  },
+  {
+   "name": "v4_gate_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "crude barbarian camp entrance, two thick crooked sharpened tree trunks standing upright, a rough log tied across the top with rope, hanging animal skulls and ragged dark fur, open gap in between, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 208,
+     "height": 168
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side",
+    "seed": 3
+   }
+  },
+  {
+   "name": "v4_gate_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "crude barbarian camp entrance, two thick crooked sharpened tree trunks standing upright, a rough log tied across the top with rope, hanging animal skulls and ragged dark fur, open gap in between, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 208,
+     "height": 168
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side",
+    "seed": 8
    }
   }
  ],

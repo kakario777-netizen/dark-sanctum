@@ -68,6 +68,7 @@ def one(t):
     for jb in jobs:
         j = wait(jb); print("작업", jb, (j or {}).get("status"))
         if j: save(j.get("last_response"), out, "job")
+    if r.get("tile_id"): print("타일", t["name"], save(req("GET", "/tiles-pro/" + r["tile_id"]), out))
     if not jobs and not r.get("character_id"): print("저장", t["name"], save(r, out))
     cid = r.get("character_id") or t.get("body", {}).get("character_id")
     if cid: ids[t["name"]] = cid
