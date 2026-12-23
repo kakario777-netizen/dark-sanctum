@@ -61,7 +61,7 @@ def one(t):
         if r is not None or t.get("fetch") or LAST_CODE != 429: break     # 동시작업 초과(429)만 다시 시도
         time.sleep(30)
     if not r: print("실패", t["name"]); return
-    if not t.get("fetch"): print("응답:", {k: v for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
+    if not t.get("fetch"): print("응답:", {k: (v if len(str(v)) < 200 else "…") for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
     jobs = r.get("background_job_ids") or ([r["background_job_id"]] if r.get("background_job_id") else [])
     for jb in jobs:
         j = wait(jb); print("작업", jb, (j or {}).get("status"))
