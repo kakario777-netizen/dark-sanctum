@@ -226,6 +226,7 @@ func _clear() -> void:
 func _btn(label: String, cb: Callable, pri := false, h := 46.0, w := 220.0, fs := 18) -> UBtn:
 	var b := UBtn.new(label, pri, h)
 	b.custom_minimum_size.x = w; b.fsize = fs
+	b.set_meta("label", label)
 	b.pressed.connect(func(): Sfx.play("pick"); cb.call())
 	return b
 
@@ -302,8 +303,6 @@ func _p_main() -> void:
 	v.add_child(_mbtn("시작", func(): show_page("chars"), 280, 54, 21))
 	v.add_child(_mbtn("설정", func(): show_page("options"), 280, 50))
 	v.add_child(_mbtn("나가기", func(): get_tree().quit(), 280, 50))
-	if last_err != "":
-		var eb := _mbtn("지난번 오류 보기", func(): show_page("errlog"), 280, 40, 14); v.add_child(eb)
 	var sb := Button.new(); sb.flat = true; sb.text = "시험장"; sb.add_theme_font_size_override("font_size", 12)
 	sb.add_theme_color_override("font_color", Color("#5e5242")); sb.position = Vector2(size.x - 70, size.y - 34)
 	sb.pressed.connect(func(): show_page("sandbox")); root.add_child(sb)
@@ -487,12 +486,12 @@ func _p_errlog() -> void:
 	var box := _panel_box(Rect2(40, 30, size.x - 80, size.y - 60))
 	var v := VBoxContainer.new(); box.add_child(v)
 	v.add_child(_lab("지난번 오류 기록 — 복사해서 Claude에게 보내 주세요", 18, Color("#f0c27a")))
-	var te := TextEdit.new(); te.text = last_err; te.editable = false
+	var te := TextEdit.new(); te.text = last_err if last_err != "" else "기록된 오류가 없어요."; te.editable = false
 	te.custom_minimum_size = Vector2(size.x - 120, size.y - 220); te.add_theme_font_size_override("font_size", 12); v.add_child(te)
 	var h := HBoxContainer.new(); v.add_child(h)
 	h.add_child(_mbtn("복사", func(): DisplayServer.clipboard_set(last_err), 200, 46, 16))
-	h.add_child(_mbtn("지우기", func(): last_err = ""; _crumb("ok"); show_page("main"), 200, 46, 16))
-	h.add_child(_mbtn("뒤로", func(): show_page("main"), 200, 46, 16))
+	h.add_child(_mbtn("지우기", func(): last_err = ""; _crumb("ok"); show_page("options"), 200, 46, 16))
+	h.add_child(_mbtn("뒤로", func(): show_page("options"), 200, 46, 16))
 
 # ---------- 옵션
 func _p_options() -> void:
@@ -514,7 +513,9 @@ func _p_options() -> void:
 		var key: String = r[0]
 		h.add_child(_btn("켜짐" if on else "꺼짐", func(): G.cfg[key] = 0 if on else 1; G.save_cfg(); show_page("options"), on, 38, 110, 15))
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sp)
-	v.add_child(_btn("뒤로", func(): show_page("main"), true, 42, 200, 16))
+	var hb := HBoxContainer.new(); v.add_child(hb)
+	hb.add_child(_btn("뒤로", func(): show_page("main"), true, 42, 200, 16))
+	hb.add_child(_btn("오류 기록 보기" + (" (있음)" if last_err != "" else ""), func(): show_page("errlog"), true, 42, 220, 16))
 	_focus_first(v)
 
 # ---------- 샌드박스 (개발·테스트용)

@@ -90,8 +90,8 @@ func t_intro() -> void:
 	mn.t = 3.8; await wait(10); await shot("인트로_끝")
 	if G.list_chars(false).is_empty(): G.start_new("세린", "bar", 0, false, 7); G.save_game(); G.running = false
 	mn.last_err = "[지난 실행이 여기서 멈춤] 게임 시작 중 (c1)\nSCRIPT ERROR: 예시 오류"
-	mn.show_page("main"); await wait(12); await shot("메인_오류버튼")
-	check(_find_btn(mn, "지난번 오류 보기") != null, "오류 보기 버튼")
+	mn.show_page("options"); await wait(12); await shot("설정_오류버튼")
+	check(_find_btn(mn, "오류 기록 보기 (있음)") != null, "설정에 오류 기록 버튼")
 	mn.show_page("errlog"); await wait(12); await shot("오류기록창")
 	mn.last_err = ""
 	mn.show_page("chars"); await wait(12); await shot("캐릭터선택")
