@@ -1,23 +1,975 @@
 {
  "tasks": [
   {
-   "name": "v5_tiles",
-   "path": "/create-tiles-pro",
+   "name": "s1_anvil",
+   "path": "/resize",
    "body": {
-    "description": "1). dark brown packed mud with tiny pebbles 2). dark brown mud with sparse straw 3). dark olive dead grass 4). dark olive dead grass with small stones 5). dry dark brown soil 6). worn dark cobblestone, muted grim dark fantasy, low contrast",
-    "tile_type": "isometric",
-    "tile_size": 52,
-    "tile_view_angle": 30,
-    "tile_depth_ratio": 0.0,
-    "outline_mode": "segmentation"
+    "description": "iron anvil on a tree stump, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_anvil.png",
+    "reference_image_size": {
+     "width": 44,
+     "height": 48
+    },
+    "target_size": {
+     "width": 27,
+     "height": 30
+    },
+    "no_background": true,
+    "view": "low top-down"
    }
   },
   {
-   "name": "v5_gate",
-   "path": "/edit-image-pixen",
+   "name": "s1_banner",
+   "path": "/resize",
    "body": {
-    "image": "pixellab/out/v2_gate/image.png",
-    "description": "remove the wooden plank floor completely, leave empty transparent space between the two posts, keep posts, beam, skulls and red cloth"
+    "description": "banner, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_banner.png",
+    "reference_image_size": {
+     "width": 52,
+     "height": 140
+    },
+    "target_size": {
+     "width": 42,
+     "height": 112
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_barrel",
+   "path": "/resize",
+   "body": {
+    "description": "barrel, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_barrel.png",
+    "reference_image_size": {
+     "width": 44,
+     "height": 60
+    },
+    "target_size": {
+     "width": 27,
+     "height": 37
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_barrel_open",
+   "path": "/resize",
+   "body": {
+    "description": "barrel open, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_barrel_open.png",
+    "reference_image_size": {
+     "width": 44,
+     "height": 34
+    },
+    "target_size": {
+     "width": 27,
+     "height": 21
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_bench",
+   "path": "/resize",
+   "body": {
+    "description": "bench, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_bench.png",
+    "reference_image_size": {
+     "width": 64,
+     "height": 46
+    },
+    "target_size": {
+     "width": 45,
+     "height": 32
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_bones",
+   "path": "/resize",
+   "body": {
+    "description": "bones, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_bones.png",
+    "reference_image_size": {
+     "width": 72,
+     "height": 48
+    },
+    "target_size": {
+     "width": 36,
+     "height": 24
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_bportal",
+   "path": "/resize",
+   "body": {
+    "description": "bportal, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_bportal.png",
+    "reference_image_size": {
+     "width": 68,
+     "height": 110
+    },
+    "target_size": {
+     "width": 54,
+     "height": 88
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_rportal",
+   "path": "/resize",
+   "body": {
+    "description": "rportal, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_rportal.png",
+    "reference_image_size": {
+     "width": 68,
+     "height": 98
+    },
+    "target_size": {
+     "width": 58,
+     "height": 84
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_bush_a",
+   "path": "/resize",
+   "body": {
+    "description": "bush a, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_bush_a.png",
+    "reference_image_size": {
+     "width": 62,
+     "height": 50
+    },
+    "target_size": {
+     "width": 45,
+     "height": 36
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_bush_b",
+   "path": "/resize",
+   "body": {
+    "description": "bush b, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_bush_b.png",
+    "reference_image_size": {
+     "width": 64,
+     "height": 52
+    },
+    "target_size": {
+     "width": 38,
+     "height": 31
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_cage",
+   "path": "/resize",
+   "body": {
+    "description": "cage, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_cage.png",
+    "reference_image_size": {
+     "width": 78,
+     "height": 98
+    },
+    "target_size": {
+     "width": 62,
+     "height": 78
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_cairn",
+   "path": "/resize",
+   "body": {
+    "description": "cairn, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_cairn.png",
+    "reference_image_size": {
+     "width": 46,
+     "height": 74
+    },
+    "target_size": {
+     "width": 34,
+     "height": 56
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_camp_pot",
+   "path": "/resize",
+   "body": {
+    "description": "camp pot, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_camp_pot.png",
+    "reference_image_size": {
+     "width": 70,
+     "height": 90
+    },
+    "target_size": {
+     "width": 42,
+     "height": 54
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_campfire",
+   "path": "/resize",
+   "body": {
+    "description": "campfire with stone ring, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_campfire.png",
+    "reference_image_size": {
+     "width": 82,
+     "height": 82
+    },
+    "target_size": {
+     "width": 56,
+     "height": 56
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_chest",
+   "path": "/resize",
+   "body": {
+    "description": "old iron bound wooden chest, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_chest.png",
+    "reference_image_size": {
+     "width": 60,
+     "height": 58
+    },
+    "target_size": {
+     "width": 33,
+     "height": 32
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_chest_open",
+   "path": "/resize",
+   "body": {
+    "description": "chest open, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_chest_open.png",
+    "reference_image_size": {
+     "width": 60,
+     "height": 58
+    },
+    "target_size": {
+     "width": 33,
+     "height": 32
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_gchest",
+   "path": "/resize",
+   "body": {
+    "description": "gchest, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_gchest.png",
+    "reference_image_size": {
+     "width": 66,
+     "height": 62
+    },
+    "target_size": {
+     "width": 38,
+     "height": 36
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_gchest_open",
+   "path": "/resize",
+   "body": {
+    "description": "gchest open, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_gchest_open.png",
+    "reference_image_size": {
+     "width": 66,
+     "height": 62
+    },
+    "target_size": {
+     "width": 38,
+     "height": 36
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_corpse",
+   "path": "/resize",
+   "body": {
+    "description": "corpse, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_corpse.png",
+    "reference_image_size": {
+     "width": 78,
+     "height": 48
+    },
+    "target_size": {
+     "width": 62,
+     "height": 38
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_crate",
+   "path": "/resize",
+   "body": {
+    "description": "crate, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_crate.png",
+    "reference_image_size": {
+     "width": 62,
+     "height": 68
+    },
+    "target_size": {
+     "width": 38,
+     "height": 42
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_dead_b",
+   "path": "/resize",
+   "body": {
+    "description": "dead b, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_dead_b.png",
+    "reference_image_size": {
+     "width": 64,
+     "height": 96
+    },
+    "target_size": {
+     "width": 51,
+     "height": 77
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_dummy",
+   "path": "/resize",
+   "body": {
+    "description": "dummy, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_dummy.png",
+    "reference_image_size": {
+     "width": 60,
+     "height": 88
+    },
+    "target_size": {
+     "width": 45,
+     "height": 66
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_fern",
+   "path": "/resize",
+   "body": {
+    "description": "fern, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_fern.png",
+    "reference_image_size": {
+     "width": 40,
+     "height": 34
+    },
+    "target_size": {
+     "width": 26,
+     "height": 22
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_firewood",
+   "path": "/resize",
+   "body": {
+    "description": "firewood, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_firewood.png",
+    "reference_image_size": {
+     "width": 60,
+     "height": 54
+    },
+    "target_size": {
+     "width": 37,
+     "height": 33
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_forge",
+   "path": "/resize",
+   "body": {
+    "description": "forge, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_forge.png",
+    "reference_image_size": {
+     "width": 102,
+     "height": 116
+    },
+    "target_size": {
+     "width": 82,
+     "height": 93
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_gate",
+   "path": "/resize",
+   "body": {
+    "description": "gate, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_gate.png",
+    "reference_image_size": {
+     "width": 166,
+     "height": 174
+    },
+    "target_size": {
+     "width": 141,
+     "height": 148
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_grass_a",
+   "path": "/resize",
+   "body": {
+    "description": "grass a, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_grass_a.png",
+    "reference_image_size": {
+     "width": 38,
+     "height": 36
+    },
+    "target_size": {
+     "width": 23,
+     "height": 22
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_grass_b",
+   "path": "/resize",
+   "body": {
+    "description": "grass b, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_grass_b.png",
+    "reference_image_size": {
+     "width": 38,
+     "height": 30
+    },
+    "target_size": {
+     "width": 26,
+     "height": 20
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_lantern",
+   "path": "/resize",
+   "body": {
+    "description": "lantern, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_lantern.png",
+    "reference_image_size": {
+     "width": 52,
+     "height": 108
+    },
+    "target_size": {
+     "width": 42,
+     "height": 86
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_log",
+   "path": "/resize",
+   "body": {
+    "description": "log, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_log.png",
+    "reference_image_size": {
+     "width": 132,
+     "height": 62
+    },
+    "target_size": {
+     "width": 92,
+     "height": 43
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_palisade",
+   "path": "/resize",
+   "body": {
+    "description": "palisade, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_palisade.png",
+    "reference_image_size": {
+     "width": 132,
+     "height": 120
+    },
+    "target_size": {
+     "width": 106,
+     "height": 96
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_pine_c",
+   "path": "/resize",
+   "body": {
+    "description": "pine c, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_pine_c.png",
+    "reference_image_size": {
+     "width": 74,
+     "height": 108
+    },
+    "target_size": {
+     "width": 63,
+     "height": 92
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_rack",
+   "path": "/resize",
+   "body": {
+    "description": "rack, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_rack.png",
+    "reference_image_size": {
+     "width": 72,
+     "height": 88
+    },
+    "target_size": {
+     "width": 48,
+     "height": 58
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_rock_a",
+   "path": "/resize",
+   "body": {
+    "description": "rock a, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_rock_a.png",
+    "reference_image_size": {
+     "width": 72,
+     "height": 64
+    },
+    "target_size": {
+     "width": 54,
+     "height": 48
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_rock_b",
+   "path": "/resize",
+   "body": {
+    "description": "rock b, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_rock_b.png",
+    "reference_image_size": {
+     "width": 70,
+     "height": 104
+    },
+    "target_size": {
+     "width": 60,
+     "height": 88
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_rock_c",
+   "path": "/resize",
+   "body": {
+    "description": "rock c, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_rock_c.png",
+    "reference_image_size": {
+     "width": 52,
+     "height": 36
+    },
+    "target_size": {
+     "width": 31,
+     "height": 22
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_rock_d",
+   "path": "/resize",
+   "body": {
+    "description": "rock d, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_rock_d.png",
+    "reference_image_size": {
+     "width": 66,
+     "height": 48
+    },
+    "target_size": {
+     "width": 50,
+     "height": 36
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_sacks",
+   "path": "/resize",
+   "body": {
+    "description": "sacks, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_sacks.png",
+    "reference_image_size": {
+     "width": 62,
+     "height": 54
+    },
+    "target_size": {
+     "width": 41,
+     "height": 36
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_shrine",
+   "path": "/resize",
+   "body": {
+    "description": "shrine, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_shrine.png",
+    "reference_image_size": {
+     "width": 80,
+     "height": 100
+    },
+    "target_size": {
+     "width": 58,
+     "height": 72
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_shroom",
+   "path": "/resize",
+   "body": {
+    "description": "shroom, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_shroom.png",
+    "reference_image_size": {
+     "width": 38,
+     "height": 36
+    },
+    "target_size": {
+     "width": 19,
+     "height": 18
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_sign",
+   "path": "/resize",
+   "body": {
+    "description": "sign, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_sign.png",
+    "reference_image_size": {
+     "width": 56,
+     "height": 80
+    },
+    "target_size": {
+     "width": 40,
+     "height": 58
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_stall",
+   "path": "/resize",
+   "body": {
+    "description": "stall, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_stall.png",
+    "reference_image_size": {
+     "width": 124,
+     "height": 136
+    },
+    "target_size": {
+     "width": 99,
+     "height": 109
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_stash",
+   "path": "/resize",
+   "body": {
+    "description": "iron bound chest with chains, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_stash.png",
+    "reference_image_size": {
+     "width": 90,
+     "height": 82
+    },
+    "target_size": {
+     "width": 50,
+     "height": 45
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_stump",
+   "path": "/resize",
+   "body": {
+    "description": "stump, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_stump.png",
+    "reference_image_size": {
+     "width": 58,
+     "height": 58
+    },
+    "target_size": {
+     "width": 36,
+     "height": 36
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_stump_seat",
+   "path": "/resize",
+   "body": {
+    "description": "stump seat, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_stump_seat.png",
+    "reference_image_size": {
+     "width": 32,
+     "height": 34
+    },
+    "target_size": {
+     "width": 22,
+     "height": 23
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_tent_a",
+   "path": "/resize",
+   "body": {
+    "description": "tent a, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_tent_a.png",
+    "reference_image_size": {
+     "width": 198,
+     "height": 170
+    },
+    "target_size": {
+     "width": 158,
+     "height": 136
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_tent_b",
+   "path": "/resize",
+   "body": {
+    "description": "tent b, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_tent_b.png",
+    "reference_image_size": {
+     "width": 134,
+     "height": 108
+    },
+    "target_size": {
+     "width": 99,
+     "height": 80
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_tent_heal",
+   "path": "/resize",
+   "body": {
+    "description": "tent heal, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_tent_heal.png",
+    "reference_image_size": {
+     "width": 176,
+     "height": 164
+    },
+    "target_size": {
+     "width": 134,
+     "height": 125
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_torch",
+   "path": "/resize",
+   "body": {
+    "description": "torch, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_torch.png",
+    "reference_image_size": {
+     "width": 34,
+     "height": 98
+    },
+    "target_size": {
+     "width": 24,
+     "height": 71
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_totem",
+   "path": "/resize",
+   "body": {
+    "description": "totem, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_totem.png",
+    "reference_image_size": {
+     "width": 56,
+     "height": 126
+    },
+    "target_size": {
+     "width": 42,
+     "height": 94
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_urn",
+   "path": "/resize",
+   "body": {
+    "description": "urn, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_urn.png",
+    "reference_image_size": {
+     "width": 48,
+     "height": 64
+    },
+    "target_size": {
+     "width": 25,
+     "height": 33
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_wagon",
+   "path": "/resize",
+   "body": {
+    "description": "wagon, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_wagon.png",
+    "reference_image_size": {
+     "width": 150,
+     "height": 138
+    },
+    "target_size": {
+     "width": 112,
+     "height": 104
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_well",
+   "path": "/resize",
+   "body": {
+    "description": "well, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_well.png",
+    "reference_image_size": {
+     "width": 92,
+     "height": 110
+    },
+    "target_size": {
+     "width": 66,
+     "height": 79
+    },
+    "no_background": true,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "s1_wp",
+   "path": "/resize",
+   "body": {
+    "description": "wp, dark fantasy game prop, black outline",
+    "reference_image": "pixellab/src_wp.png",
+    "reference_image_size": {
+     "width": 120,
+     "height": 74
+    },
+    "target_size": {
+     "width": 94,
+     "height": 58
+    },
+    "no_background": true,
+    "view": "low top-down"
    }
   }
  ],
@@ -2713,6 +3665,26 @@
     "no_background": true,
     "view": "side",
     "seed": 8
+   }
+  },
+  {
+   "name": "v5_tiles",
+   "path": "/create-tiles-pro",
+   "body": {
+    "description": "1). dark brown packed mud with tiny pebbles 2). dark brown mud with sparse straw 3). dark olive dead grass 4). dark olive dead grass with small stones 5). dry dark brown soil 6). worn dark cobblestone, muted grim dark fantasy, low contrast",
+    "tile_type": "isometric",
+    "tile_size": 52,
+    "tile_view_angle": 30,
+    "tile_depth_ratio": 0.0,
+    "outline_mode": "segmentation"
+   }
+  },
+  {
+   "name": "v5_gate",
+   "path": "/edit-image-pixen",
+   "body": {
+    "image": "pixellab/out/v2_gate/image.png",
+    "description": "remove the wooden plank floor completely, leave empty transparent space between the two posts, keep posts, beam, skulls and red cloth"
    }
   }
  ],
