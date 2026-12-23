@@ -30,6 +30,7 @@ func _ready() -> void:
 	svp.disable_3d = true
 	add_child(svp)
 	world = preload("res://scripts/world.gd").new()
+	world.add_to_group("world")
 	svp.add_child(world)
 	screen = TextureRect.new()
 	screen.texture = svp.get_texture()

@@ -19,7 +19,7 @@ func run(m, dir: String, only: String) -> void:
 		["01_인트로메뉴", t_intro], ["02_새게임시작", t_newgame], ["03_마을걷기", t_walk],
 		["04_필드전투", t_fight], ["05_스킬", t_skills], ["06_갑옷단계", t_tiers],
 		["07_피격죽음", t_death], ["08_던전이동", t_dungeons], ["09_창화면", t_panels],
-		["10_이어하기_난이도", t_continue],
+		["10_이어하기_난이도", t_continue], ["11_먼거리이동", t_far],
 	]
 	for t in tests:
 		if only != "" and not str(t[0]).begins_with(only): continue
@@ -246,3 +246,18 @@ func t_continue() -> void:
 	check(G.P.name == nm and G.P.lvl == lvl, "같은 캐릭터 (%s Lv%d)" % [G.P.name, G.P.lvl])
 	await hold(1, 0, .5); release()
 	await shot("이어하기_마을")
+
+# ---------- 11 멀리 이동: 주변 구역이 제때 생기고 지나간 구역은 지워지는지
+func t_far() -> void:
+	G.travel(0, "start"); await secs(2.0)
+	var w = main.world; var n := 0
+	for r in G.area.map.rooms:
+		n += 1
+		if n % 3 != 0 or n > 12: continue
+		G.pl.x = r.cx + .5; G.pl.y = r.cy + .5; G.cam = Vector2(G.pl.x, G.pl.y); await secs(1.5)
+		var cc := Vector2i(int(G.pl.x) / 16, int(G.pl.y) / 16)
+		check(w.chunks.has(cc) and w.chunks[cc].floor.visible, "구역 %s 그려짐" % str(cc))
+		await shot("이동%d" % n)
+	await secs(3.0)
+	check(w.chunks.size() <= 81, "지나온 구역 정리됨 (%d개)" % w.chunks.size())
+	check(get_tree().get_node_count() < 20000, "개체 수 %d" % get_tree().get_node_count())

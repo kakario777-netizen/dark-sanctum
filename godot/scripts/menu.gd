@@ -464,9 +464,13 @@ func _launch(start_fn: Callable) -> void:
 	get_tree().create_timer(5.0).timeout.connect(func(): _crumb("ok"))
 
 func _crumb_frames() -> void:
-	for i in 3:
-		await RenderingServer.frame_post_draw
-		_crumb("화면 %d장째까지 그림" % (i + 1))
+	var w = get_tree().get_first_node_in_group("world")
+	if w == null or w.floor_layer == null: return
+	for i in w.STAGES.size():
+		w.set_stage(i)
+		_crumb("첫 화면 그리는 중: %d단계 %s" % [i + 1, w.STAGES[i]])
+		for k in 2: await RenderingServer.frame_post_draw
+	_crumb("첫 화면 완료, 게임 진행 중")
 
 # ---------- 오류 기록: 폰에서 튕기면 다음 실행 때 원인을 볼 수 있게
 var last_err := ""
@@ -519,17 +523,27 @@ func _android_exit() -> String:
 				var b = st.readAllBytes()
 				if b is PackedByteArray: r.append(_readable(b))
 	return "\n".join(r)
-## 충돌 기록(이진)에서 읽을 수 있는 글자만 뽑기
+## 충돌 기록(이진)에서 읽을 수 있는 글자만: 앞부분(중단 메시지) + 그래픽 스레드가 지나온 자리
 func _readable(b: PackedByteArray) -> String:
-	var out := PackedStringArray(); var w := PackedByteArray()
-	for c in b.slice(0, 200000):
+	var strs := PackedStringArray(); var pos := PackedInt32Array(); var w := PackedByteArray()
+	for i in mini(b.size(), 400000):
+		var c := b[i]
 		if c >= 32 and c < 127: w.append(c)
-		else:
-			if w.size() >= 6:
-				var t := w.get_string_from_ascii()
-				if ("lib" in t or "SIG" in t or "bort" in t or "GL" in t or "_Z" in t or "fault" in t) and not t in out: out.append(t.left(160))
+		elif w.size() > 0:
+			if w.size() >= 5: strs.append(w.get_string_from_ascii().left(220)); pos.append(i)
 			w.clear()
-			if out.size() >= 40: break
+	var out := PackedStringArray(["-- 앞부분"])
+	for i in strs.size():
+		if pos[i] > 6000 or out.size() > 30: break
+		if strs[i].length() >= 8: out.append(strs[i])
+	for i in strs.size():
+		if not strs[i].contains("GLThread") or pos[i] < 1500: continue
+		out.append("-- 그래픽 스레드")
+		for j in range(i, mini(strs.size(), i + 70)):
+			var t := strs[j]
+			if "/" in t: t = t.get_file()
+			if out[-1] != t: out.append(t)
+		break
 	return "\n".join(out)
 func _p_errlog() -> void:
 	var box := _panel_box(Rect2(40, 30, size.x - 80, size.y - 60))

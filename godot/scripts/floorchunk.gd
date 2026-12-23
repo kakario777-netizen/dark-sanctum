@@ -48,7 +48,18 @@ func _gen(x: int, y: int) -> Texture2D:
 
 func _ready() -> void: texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 
+var _meshes: Array = []      # 그리는 동안 살아 있어야 함
+## 바닥 칸들을 그림별로 한 덩어리(메시)로 — 칸마다 그래픽 버퍼를 잡으면 폰 드라이버가 못 버팀
+func _draw_floor_mesh(batch: Dictionary) -> void:
+	_meshes.clear()
+	for tx in batch:
+		var b: Array = batch[tx]; var arr := []; arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = b[0]; arr[Mesh.ARRAY_TEX_UV] = b[1]; arr[Mesh.ARRAY_COLOR] = b[2]; arr[Mesh.ARRAY_INDEX] = b[3]
+		var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		_meshes.append(m); draw_mesh(m, tx)
+
 func _draw() -> void:
+	var batch := {}; var tiles := []; var stairs := []
 	var mp: Dictionary = A.map; var W: int = mp.W; var H: int = mp.H; var t: PackedByteArray = mp.t
 	var x1 := mini(W, c0.x + size.x); var y1 := mini(H, c0.y + size.y)
 	var field: bool = A.th == "field" or A.th == "town"
@@ -62,12 +73,19 @@ func _draw() -> void:
 			if gt:
 				var u := Vector2(x, y) / GEN_REP; var q := 1.0 / GEN_REP
 				var cc := Color(.82, .82, .78) if tv == 0 else Color.WHITE
-				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -IH), c + Vector2(IW, 0), c + Vector2(0, IH), c + Vector2(-IW, 0)]), cc,
-					PackedVector2Array([u, u + Vector2(q, 0), u + Vector2(q, q), u + Vector2(0, q)]), gt)
+				if not batch.has(gt): batch[gt] = [PackedVector2Array(), PackedVector2Array(), PackedColorArray(), PackedInt32Array()]
+				var bt: Array = batch[gt]; var n0: int = bt[0].size()
+				bt[0].append_array(PackedVector2Array([c + Vector2(0, -IH), c + Vector2(IW, 0), c + Vector2(0, IH), c + Vector2(-IW, 0)]))
+				bt[1].append_array(PackedVector2Array([u, u + Vector2(q, 0), u + Vector2(q, q), u + Vector2(0, q)]))
+				for i in 4: bt[2].append(cc)
+				bt[3].append_array(PackedInt32Array([n0, n0 + 1, n0 + 2, n0, n0 + 2, n0 + 3]))
 			else:
 				var fl := _floor(x, y, h)
-				AS.draw_tile(self, fl[0], fl[1], c, 1.0, Color(.82, .82, .78) if tv == 0 else Color.WHITE)
-			if tv == 2 and not field:
+				tiles.append([fl[0], fl[1], c, Color(.82, .82, .78) if tv == 0 else Color.WHITE])
+			if tv == 2 and not field: stairs.append(c)
+	_draw_floor_mesh(batch)
+	for q in tiles: AS.draw_tile(self, q[0], q[1], q[2], 1.0, q[3])
+	for c in stairs:
 				if not Art.draw_feet(self, "obj_stairs_down", c + Vector2(0, IH * 1.1), IH * 3.2): AS.draw_tile(self, AS.A.tiles.dungeon, 286, c, .5)
 	# tile-space overlay (ambient occlusion along walls, stair markings)
 	draw_set_transform_matrix(Transform2D(Vector2(IW/TS, IH/TS), Vector2(-IW/TS, IH/TS), Vector2.ZERO))

@@ -68,9 +68,7 @@ func build(area: Dictionary) -> void:
 	var mat := CanvasItemMaterial.new(); mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	fx_node.material = mat; add_child(fx_node)
 	var mp: Dictionary = A.map
-	for cy in range(0, (mp.H + CH - 1) / CH):
-		for cx in range(0, (mp.W + CH - 1) / CH):
-			_build_chunk(Vector2i(cx, cy))
+	_stream(Vector2i(int(G.pl.x) / CH, int(G.pl.y) / CH), 0)
 	# area-level fixed things
 	for n in A.npcs: ysort.add_child(_npc_view(n))
 	_objn = 0
@@ -91,6 +89,37 @@ func build(area: Dictionary) -> void:
 	hero_light = _mk_light(Vector2.ZERO, D.THEMES[A.th].light, dark * 1.02, Color(1, .96, .9))
 	add_child(hero_light)
 	sync_dynamic()
+
+## 주인공 주변 구역만 만들고, 멀어지면 지운다 (지도 전체를 한꺼번에 만들면 폰이 못 버팀)
+const NEAR := 2         # 보이는 구역
+func _stream(cc: Vector2i, extra := 1) -> void:
+	var nx: int = (int(A.map.W) + CH - 1) / CH; var ny: int = (int(A.map.H) + CH - 1) / CH
+	for r in range(0, NEAR + 2):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r: continue
+				var c := cc + Vector2i(dx, dy)
+				if c.x < 0 or c.y < 0 or c.x >= nx or c.y >= ny or chunks.has(c): continue
+				if r > NEAR:                     # 곧 보일 구역은 한 프레임에 하나씩 미리
+					if extra <= 0: return
+					extra -= 1
+				_build_chunk(c)
+				var vis := r <= NEAR
+				chunks[c].props.visible = vis; chunks[c].floor.visible = vis
+	for k in chunks.keys():
+		if maxi(absi(k.x - cc.x), absi(k.y - cc.y)) > NEAR + 2:
+			for tr in chunks[k].torches: torches.erase(tr)
+			chunks[k].props.queue_free(); chunks[k].floor.queue_free(); chunks.erase(k)
+			return                                # 지우기도 한 프레임에 하나씩
+
+## 첫 화면을 단계별로 그리기 (튕기면 어느 단계였는지 기록에 남음)
+const STAGES := ["빈 화면", "바닥", "소품·벽·인물", "효과", "조명"]
+func set_stage(n: int) -> void:
+	floor_layer.visible = n >= 1; decal_node.visible = n >= 1
+	ysort.visible = n >= 2
+	parts_node.visible = n >= 3; fx_node.visible = n >= 3
+	for l in get_children():
+		if l is PointLight2D: l.visible = n >= 4
 
 func _build_chunk(c: Vector2i) -> void:
 	var mp: Dictionary = A.map
@@ -304,8 +333,9 @@ func _process(_dt: float) -> void:
 	# stream chunks: only chunks near the camera are visible (keeps y-sort and lights cheap on huge maps)
 	var cam: Vector2 = G.cam
 	var cc := Vector2i(int(cam.x) / CH, int(cam.y) / CH)
+	_stream(cc)
 	for key in chunks:
-		var vis: bool = absi(key.x - cc.x) <= 2 and absi(key.y - cc.y) <= 2
+		var vis: bool = absi(key.x - cc.x) <= NEAR and absi(key.y - cc.y) <= NEAR
 		var ch: Dictionary = chunks[key]
 		if ch.props.visible != vis: ch.props.visible = vis
 		if ch.floor.visible != vis: ch.floor.visible = vis
