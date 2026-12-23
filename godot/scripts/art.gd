@@ -120,7 +120,7 @@ func px_frame(id: String, dir: int, i: int) -> Texture2D:
 func draw_px(ci: CanvasItem, id: String, dir: int, i: int, h: float, mod := Color.WHITE, lift := 0.0) -> bool:
 	var t := px_frame(id, dir, i)
 	if t == null: return false
-	var c := float(slots.get(id, {}).get("cell", 64)); var k := h / c
+	var c := float(slots.get(id, {}).get("cell", 64)); var k := h / float(slots.get(id, {}).get("base", 64))
 	var foot := float(slots.get(id, {}).get("foot", c - 4))
 	ci.draw_texture_rect(t, Rect2(-c * k / 2, -foot * k - lift, c * k, c * k), false, mod)
 	return true

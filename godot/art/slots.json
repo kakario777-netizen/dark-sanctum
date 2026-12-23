@@ -5561,40 +5561,44 @@
   ],
   "frames": 1,
   "cell": 64,
+  "base": 64,
   "foot": 63,
   "name": "px_bar_t0 idle"
  },
  "px_bar_t0_cast": {
   "kind": "px",
   "size": [
-   576,
-   512
+   792,
+   704
   ],
   "frames": 9,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t0 cast"
  },
  "px_bar_t0_attack": {
   "kind": "px",
   "size": [
-   576,
-   512
+   792,
+   704
   ],
   "frames": 9,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t0 attack"
  },
  "px_bar_t0_walk": {
   "kind": "px",
   "size": [
-   512,
-   512
+   704,
+   704
   ],
   "frames": 8,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t0 walk"
  },
  "px_bar_t1_idle": {
@@ -5605,40 +5609,44 @@
   ],
   "frames": 1,
   "cell": 64,
+  "base": 64,
   "foot": 63,
   "name": "px_bar_t1 idle"
  },
  "px_bar_t1_cast": {
   "kind": "px",
   "size": [
-   576,
-   512
+   792,
+   704
   ],
   "frames": 9,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t1 cast"
  },
  "px_bar_t1_attack": {
   "kind": "px",
   "size": [
-   576,
-   512
+   792,
+   704
   ],
   "frames": 9,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t1 attack"
  },
  "px_bar_t1_walk": {
   "kind": "px",
   "size": [
-   512,
-   512
+   704,
+   704
   ],
   "frames": 8,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t1 walk"
  },
  "px_bar_t2_idle": {
@@ -5649,40 +5657,44 @@
   ],
   "frames": 1,
   "cell": 64,
+  "base": 64,
   "foot": 63,
   "name": "px_bar_t2 idle"
  },
  "px_bar_t2_cast": {
   "kind": "px",
   "size": [
-   576,
-   512
+   792,
+   704
   ],
   "frames": 9,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t2 cast"
  },
  "px_bar_t2_attack": {
   "kind": "px",
   "size": [
-   576,
-   512
+   792,
+   704
   ],
   "frames": 9,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t2 attack"
  },
  "px_bar_t2_walk": {
   "kind": "px",
   "size": [
-   512,
-   512
+   704,
+   704
   ],
   "frames": 8,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t2 walk"
  },
  "px_bar_t3_idle": {
@@ -5693,84 +5705,92 @@
   ],
   "frames": 1,
   "cell": 64,
+  "base": 64,
   "foot": 63,
   "name": "px_bar_t3 idle"
  },
  "px_bar_t3_cast": {
   "kind": "px",
   "size": [
-   576,
-   512
+   828,
+   736
   ],
   "frames": 9,
-  "cell": 64,
-  "foot": 63,
+  "cell": 92,
+  "base": 64,
+  "foot": 77,
   "name": "px_bar_t3 cast"
  },
  "px_bar_t3_attack": {
   "kind": "px",
   "size": [
-   576,
-   512
+   828,
+   736
   ],
   "frames": 9,
-  "cell": 64,
-  "foot": 63,
+  "cell": 92,
+  "base": 64,
+  "foot": 77,
   "name": "px_bar_t3 attack"
  },
  "px_bar_t3_walk": {
   "kind": "px",
   "size": [
-   512,
-   512
+   736,
+   736
   ],
   "frames": 8,
-  "cell": 64,
-  "foot": 63,
+  "cell": 92,
+  "base": 64,
+  "foot": 77,
   "name": "px_bar_t3 walk"
  },
  "px_bar_t0_breathe": {
   "kind": "px",
   "size": [
-   512,
-   512
+   704,
+   704
   ],
   "frames": 8,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t0 breathe"
  },
  "px_bar_t1_breathe": {
   "kind": "px",
   "size": [
-   512,
-   512
+   704,
+   704
   ],
   "frames": 8,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t1 breathe"
  },
  "px_bar_t2_breathe": {
   "kind": "px",
   "size": [
-   512,
-   512
+   704,
+   704
   ],
   "frames": 8,
-  "cell": 64,
-  "foot": 63,
+  "cell": 88,
+  "base": 64,
+  "foot": 75,
   "name": "px_bar_t2 breathe"
  },
  "px_bar_t3_breathe": {
   "kind": "px",
   "size": [
-   512,
-   512
+   736,
+   736
   ],
   "frames": 8,
-  "cell": 64,
-  "foot": 63,
+  "cell": 92,
+  "base": 64,
+  "foot": 77,
   "name": "px_bar_t3 breathe"
  }
 }

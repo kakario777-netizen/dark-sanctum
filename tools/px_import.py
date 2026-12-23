@@ -30,12 +30,15 @@ def run(gid, src):
         if miss: print(f"  ! {name}: 방향 없음 {miss} → 서 있기 그림으로 채움")
         for d in miss: got[d] = [rot[d]]
         sheets[name] = [got[d] for d in D]
+    R0 = C                                          # 기준 칸(64): 게임 크기 계산용
     for name, rows in sheets.items():
+        # 움직이는 그림은 픽셀랩이 더 큰 칸(84·88)으로 줌 → 자르지 말고 큰 칸 가운데에 맞춤
+        C = max(max(f.width, f.height) for r in rows for f in r); C += (C - R0) % 2
         n = max(len(r) for r in rows); sh = Image.new("RGBA", (C * n, C * 8))
         for y, r in enumerate(rows):
-            for x in range(n): sh.paste(r[min(x, len(r) - 1)], (x * C, y * C))
+            for x in range(n): f = r[min(x, len(r) - 1)]; sh.paste(f, (x * C + (C - f.width) // 2, y * C + (C - f.height) // 2))
         k = f"{gid}_{name}"; sh.save(f"{ROOT}/{k}.png")
-        slots[k] = {"kind": "px", "size": [C * n, C * 8], "frames": n, "cell": C, "foot": foot, "name": f"{gid} {name}"}
+        slots[k] = {"kind": "px", "size": [C * n, C * 8], "frames": n, "cell": C, "base": R0, "foot": foot + (C - R0) // 2, "name": f"{gid} {name}"}
         print(k, n, "프레임")
     json.dump(slots, open(f"{ROOT}/slots.json", "w"), ensure_ascii=False, indent=1)
 
