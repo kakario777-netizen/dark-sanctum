@@ -46,7 +46,8 @@ if job.get("openapi"):   # API 명세 저장(엔드포인트 확인용)
     os.makedirs(root, exist_ok=True); d = req("GET", "https://api.pixellab.ai/v2/openapi.json", auth=False)
     open(f"{root}/openapi.json", "wb").write(d if isinstance(d, bytes) else json.dumps(d).encode())
 print("잔액:", json.dumps(req("GET", "/balance")))
-for t in job["tasks"]:
+def one(t):
+    t = json.loads(json.dumps(t))
     out = f"{root}/{t['name']}"; os.makedirs(out, exist_ok=True)
     print("==", t["name"], t.get("path", "fetch"))
     b = t.get("body", {})
@@ -59,12 +60,13 @@ for t in job["tasks"]:
         r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"])
         if r is not None or t.get("fetch") or LAST_CODE != 429: break     # 동시작업 초과(429)만 다시 시도
         time.sleep(30)
-    if not r: continue
+    if not r: print("실패", t["name"]); return
     if not t.get("fetch"): print("응답:", {k: v for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
     jobs = r.get("background_job_ids") or ([r["background_job_id"]] if r.get("background_job_id") else [])
     for jb in jobs:
         j = wait(jb); print("작업", jb, (j or {}).get("status"))
         if j: save(j.get("last_response"), out, "job")
+    if not jobs and not r.get("character_id"): print("저장", t["name"], save(r, out))
     cid = r.get("character_id") or t.get("body", {}).get("character_id")
     if cid: ids[t["name"]] = cid
     if cid:
@@ -72,4 +74,9 @@ for t in job["tasks"]:
         if c:
             json.dump({k: v for k, v in c.items()}, open(f"{out}/info.json", "w"), ensure_ascii=False, indent=1)
             print("캐릭터:", c.get("id"), c.get("width"), c.get("height"), c.get("status"), "저장", save(c, out, "c"))
+
+# stage 순서대로, 같은 stage 안에서는 par개씩 동시에 (애니메이션은 stage 2: 앞에서 만든 그림을 씀)
+from concurrent.futures import ThreadPoolExecutor
+for st in sorted({t.get("stage", 1) for t in job["tasks"]}):
+    with ThreadPoolExecutor(job.get("par", 1)) as ex: list(ex.map(one, [t for t in job["tasks"] if t.get("stage", 1) == st]))
 print("잔액:", json.dumps(req("GET", "/balance")))

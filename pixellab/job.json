@@ -1,83 +1,125 @@
 {
  "tasks": [
   {
-   "name": "bar_t0_breathe",
-   "path": "/animate-character",
+   "name": "t_chest",
+   "path": "/create-image-pixen",
    "body": {
-    "character_id": "4ef9620a-8ab1-45ee-bbfd-7028853cfdc9",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "animation_name": "breathe",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
+    "description": "heavy old wooden treasure chest bound with rusted iron bands, closed, dark gothic fantasy, grim and weathered, desaturated browns and cold iron grey, muted ember orange accents, gritty realistic shading, not cute",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   },
+   "stage": 1
+  },
+  {
+   "name": "t_tent",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "weathered leather and patched canvas field tent, tattered fur trim, bone and rope poles, dark open entrance facing the viewer, dark gothic fantasy, grim and weathered, desaturated browns and cold iron grey, muted ember orange accents, gritty realistic shading, not cute",
+    "image_size": {
+     "width": 176,
+     "height": 160
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   },
+   "stage": 1
+  },
+  {
+   "name": "t_fire",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "campfire with charred logs and ring of blackened stones, burning embers and flames, dark gothic fantasy, grim and weathered, desaturated browns and cold iron grey, muted ember orange accents, gritty realistic shading, not cute",
+    "image_size": {
+     "width": 80,
+     "height": 80
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   },
+   "stage": 1
+  },
+  {
+   "name": "t_pine",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "tall dead-looking dark pine tree, twisted trunk, sparse needles, dark gothic fantasy, grim and weathered, desaturated browns and cold iron grey, muted ember orange accents, gritty realistic shading, not cute",
+    "image_size": {
+     "width": 128,
+     "height": 176
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "low top-down"
+   },
+   "stage": 1
+  },
+  {
+   "name": "t_btn",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "wide horizontal empty button plate, dark forged iron frame with rivets and worn edges, cracked black stone center completely blank, no text, dark gothic fantasy, grim and weathered, desaturated browns and cold iron grey, muted ember orange accents, gritty realistic shading, not cute",
+    "image_size": {
+     "width": 256,
+     "height": 56
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   },
+   "stage": 1
+  },
+  {
+   "name": "t_bg",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "ruined black fortress on a cliff at night under drifting ember ash, glowing red horizon, foggy dead forest, wide landscape, empty sky area in the middle, dark gothic fantasy, grim and weathered, desaturated browns and cold iron grey, muted ember orange accents, gritty realistic shading, not cute",
+    "image_size": {
+     "width": 752,
+     "height": 344
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": false,
+    "view": "side"
+   },
+   "stage": 1
+  },
+  {
+   "name": "t_tent_map",
+   "path": "/map-objects",
+   "body": {
+    "description": "weathered leather and patched canvas field tent, tattered fur trim, bone and rope poles, dark open entrance facing the viewer, dark gothic fantasy, grim and weathered, desaturated browns and cold iron grey, muted ember orange accents, gritty realistic shading, not cute",
+    "image_size": {
+     "width": 176,
+     "height": 160
+    },
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "high detail"
    }
   },
   {
-   "name": "bar_t1_breathe",
-   "path": "/animate-character",
+   "name": "t_fire_anim",
+   "stage": 2,
+   "path": "/animate-pixminimax",
    "body": {
-    "character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "animation_name": "breathe",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "bar_t2_breathe",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "8284f06e-1020-4c33-96d4-7ea2b4996e56",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "animation_name": "breathe",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "bar_t3_breathe",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "0ab3a9ae-c495-491a-bcdb-fd1ac681e9c9",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "animation_name": "breathe",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
+    "first_frame": "pixellab/out/t_fire/image.png",
+    "description": "campfire flames flickering and licking upward, a few embers rising, logs stay still",
+    "frame_count": 8,
+    "no_background": true
    }
   }
  ],
@@ -508,6 +550,87 @@
     ],
     "action_description": "casts a spell: thrusts the right open hand forward at chest height, holds it briefly, then lowers it. Empty hands, no visual effects. Keep the character's look and colors unchanged."
    }
+  },
+  {
+   "name": "bar_t0_breathe",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "4ef9620a-8ab1-45ee-bbfd-7028853cfdc9",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "animation_name": "breathe",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "bar_t1_breathe",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "animation_name": "breathe",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "bar_t2_breathe",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8284f06e-1020-4c33-96d4-7ea2b4996e56",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "animation_name": "breathe",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "bar_t3_breathe",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "0ab3a9ae-c495-491a-bcdb-fd1ac681e9c9",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "animation_name": "breathe",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
   }
- ]
+ ],
+ "par": 3
 }
