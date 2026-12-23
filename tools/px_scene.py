@@ -51,16 +51,16 @@ def place(o, items):
 def camp():
     W, H = 600, 277; random.seed(3); cx, cy = 300, 172
     o = ground(W, H, lambda s, t, x, y: rnd(s, t, ["mud_a", "mud_b", "mud_c", "dirt_a", "mud_d"]) if ((x - cx) / 230) ** 2 + ((y - cy) / 105) ** 2 < 1 else rnd(s, t, ["grass_a", "grass_b", "gstone_a"]))
-    it = [(cx, cy + 22, fr("campfire", 2), 0)]
+    it = [(cx, cy + 16, fr("campfire", 2), 0)]
     for a in (200, 236, 304, 340): 
-        b = L("bench"); b = b if a > 270 else b.transpose(Image.FLIP_LEFT_RIGHT); it.append((cx + math.cos(math.radians(a)) * 172, cy + math.sin(math.radians(a)) * 74 + 18, b, 1))
-    it.append((cx - 74, cy + 44, hero(1, 2), 1))
+        b = L("bench"); b = b if a > 270 else b.transpose(Image.FLIP_LEFT_RIGHT); it.append((cx + math.cos(math.radians(a)) * 138, cy + math.sin(math.radians(a)) * 62 + 18, b, 1))
+    it.append((cx - 62, cy + 38, hero(1, 2), 1))
     for x, y, n in [(20, 120, "pine_a"), (70, 92, "dead_a"), (128, 78, "pine_b"), (196, 60, "pine_a"), (262, 52, "willow"), (338, 54, "pine_b"), (404, 62, "pine_a"), (470, 80, "dead_a"), (532, 96, "pine_b"), (584, 128, "pine_a"), (12, 236, "pine_b"), (590, 240, "pine_a"), (60, 268, "bush_a"), (540, 270, "rock_a"), (66, 190, "stump"), (520, 206, "log"), (150, 262, "grass_b"), (440, 264, "fern"), (180, 120, "grass_a"), (420, 118, "shroom")]: it.append((x, y, n, 1))
     place(o, it); return light(o, [(cx, cy + 6, 210, (255, 176, 104))], (66, 63, 80)).resize((W * 4, H * 4), 0)
 def town():
     W, H = 780, 360; cx, cy = 390, 190; road = lambda x, y: abs((y - cy) - (x - cx) * .5) < 24 and x > cx
     o = ground(W, H, lambda s, t, x, y: rnd(s, t, ["cobble_a", "cobble_b"]) if road(x, y) or ((x - cx) / 100) ** 2 + ((y - cy) / 50) ** 2 < 1 else rnd(s, t, ["mud_a", "mud_b", "straw_a", "mud_c", "dirt_b", "mud_d", "mud_a", "mud_b"]) if ((x - cx) / 370) ** 2 + ((y - cy) / 165) ** 2 < 1 else rnd(s, t, ["grass_a", "grass_b", "gstone_b"]), -9)
-    it = [(cx, cy + 22, fr("campfire", 5), 0), (cx - 74, cy + 40, hero(1, 1), 1)]
-    for x, y, n in [(150, 164, "tent_a"), (292, 116, "tent_heal"), (468, 108, "stall"), (622, 150, "forge"), (568, 168, "anvil"), (694, 196, "rack"), (116, 262, "wagon"), (206, 290, "sacks"), (508, 214, "stash"), (272, 222, "bench"), (330, 262, "stump_seat"), (236, 176, "camp_pot"), (380, 98, "banner"), (546, 120, "torch"), (60, 190, "firewood"), (424, 322, "wp"), (36, 128, "pine_a"), (14, 230, "pine_b"), (752, 118, "pine_a"), (700, 84, "dead_a"), (38, 344, "bush_a"), (168, 334, "barrel"), (204, 346, "crate"), (680, 330, "gate_b"), (570, 352, "palisade_b"), (766, 250, "totem"), (208, 74, "pine_b"), (560, 60, "pine_b"), (90, 80, "dead_b"), (640, 62, "pine_a"), (72, 304, "grass_b"), (300, 336, "grass_a"), (330, 60, "pine_a"), (424, 50, "oak_a"), (632, 244, "sign")]: it.append((x, y, n, n not in ("wp", "grass_a", "grass_b")))
-    place(o, it); return light(o, [(cx, cy + 6, 300, (232, 160, 98)), (546, 34, 120, (190, 110, 50)), (616, 116, 120, (200, 116, 52)), (424, 300, 70, (40, 90, 110))], (112, 108, 122)).resize((W * 3, H * 3), 0)
+    it = [(cx, cy + 16, fr("campfire", 5), 0), (cx - 64, cy + 34, hero(1, 1), 1)]
+    for x, y, n in [(138, 158, "tent_a"), (300, 118, "tent_heal"), (476, 112, "stall"), (624, 150, "forge"), (574, 166, "anvil"), (694, 178, "rack"), (112, 250, "wagon"), (188, 262, "sacks"), (482, 178, "stash"), (300, 192, "bench"), (338, 232, "stump_seat"), (446, 232, "stump_seat"), (236, 178, "camp_pot"), (392, 104, "banner"), (548, 116, "torch"), (226, 128, "torch"), (56, 176, "firewood"), (398, 312, "wp"), (32, 128, "pine_a"), (12, 232, "pine_b"), (752, 118, "pine_a"), (706, 92, "dead_a"), (40, 330, "bush_a"), (166, 326, "barrel"), (190, 334, "barrel"), (222, 332, "crate"), (690, 316, "gate_b"), (600, 344, "palisade_b"), (762, 226, "totem"), (208, 74, "pine_b"), (566, 62, "pine_b"), (88, 86, "dead_b"), (640, 66, "pine_a"), (72, 290, "grass_b"), (300, 330, "grass_a"), (332, 62, "pine_a"), (428, 56, "oak_a"), (626, 226, "sign"), (74, 344, "rock_a"), (268, 280, "dummy"), (520, 300, "well"), (740, 344, "bush_b")]: it.append((x, y, n, n not in ("wp", "grass_a", "grass_b")))
+    place(o, it); return light(o, [(cx, cy + 6, 300, (232, 160, 98)), (548, 52, 110, (190, 110, 50)), (616, 122, 110, (200, 116, 52)), (226, 66, 100, (170, 100, 46)), (398, 294, 70, (40, 90, 110))], (112, 108, 122)).resize((W * 3, H * 3), 0)
 for n, f in (("인트로", title), ("모닥불", camp), ("마을", town)): f().convert("RGB").save(f"{OUT}/{n}.png")

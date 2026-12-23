@@ -54,7 +54,11 @@ def strip(dst, src, box=None):
     for k, f in enumerate(im): o.paste(f.crop(box), (k * w, 0))
     sv(dst, o); print(dst, len(im), (w, h))
 strip("title_fire_anim", "v1_title_fire_anim", (0, 0, 256, 67))
-for n in ("campfire", "torch", "bportal", "rportal"): strip(n + "_anim", f"v1_{n}_anim")
+for n in ("campfire", "torch", "bportal", "rportal"): strip(n + "_anim", f"s1_{n}_anim")
+# 주인공 키(60칸) 기준으로 도트를 다시 찍은 것(tools/px_scale.json)으로 바꿔 넣기
+import json
+for n in json.load(open(f"{B}/tools/px_scale.json")): sv(n, trim(ld("s1_" + n)))
+for n in ("palisade", "gate"): sv(n + "_b", trim(ld("s1_" + n)).transpose(Image.FLIP_LEFT_RIGHT))
 # 타이틀 배경: 화면 비율(2340x1080)로 아래쪽 위주 자르기
 b = ld("v2_title_bg_b"); h = round(600 * 1080 / 2340); sv("title_bg", b.crop((0, 432 - h, 600, 432))); 
 b = ld("v1_select_bg_a1"); sv("select_bg_a1", b)
