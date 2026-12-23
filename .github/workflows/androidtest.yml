@@ -1,0 +1,81 @@
+name: 안드로이드 가상폰 테스트
+
+# 앱을 안드로이드 에뮬레이터에 설치해서 자동 플레이 테스트를 돌리고, 튕기면 안드로이드 충돌 기록(logcat)을 남긴다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/androidtest.yml', 'tools/android_run.sh']
+permissions:
+  contents: write
+env:
+  GODOT: 4.4.1
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Godot + export templates
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT}-stable_linux.x86_64.zip && mv Godot_v${GODOT}-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT}.stable
+          unzip -q Godot_v${GODOT}-stable_export_templates.tpz
+          mv templates/* ~/.local/share/godot/export_templates/${GODOT}.stable/
+          rm -f *.tpz *.zip
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.4.tres <<EOT
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOT
+          sed -i 's/^ *//' ~/.config/godot/editor_settings-4.4.tres
+          cat ~/.config/godot/editor_settings-4.4.tres
+      - name: Stage assets
+        run: |
+          mkdir -p godot/img
+          cp -r game/img/* godot/img/
+          if [ -d tools/ui_hd ]; then for f in tools/ui_hd/*; do b=$(basename $f); if [ "$b" = icons.png ]; then cp $f godot/img/icons.png; else cp $f godot/img/ui/$b; fi; done; fi
+          python3 tools/extract_assets.py
+          sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/; s/^version\/name=.*/version\/name=\"0.1.${{ github.run_number }}\"/" godot/export_presets.cfg
+      - name: Import
+        run: cd godot && godot --headless --import --path . 2>&1 | grep -E "ERROR|SCRIPT" || true
+      - name: 가상폰용 APK (x86_64, 자동 플레이)
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/app/emberfall.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: emberfall
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: emberfall
+        run: |
+          cd godot && mkdir -p build
+          sed -i 's/^architectures\/x86_64=.*/architectures\/x86_64=true/; s/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s#^command_line/extra_args=.*#command_line/extra_args="-- --playtest=user://pt"#' export_presets.cfg
+          godot --headless --path . --export-release "Android" build/t.apk 2>&1 | tail -5
+          ls -la build
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: 가상폰 실행
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash tools/android_run.sh
+      - name: 결과 올리기 (androidtest 브랜치)
+        if: always()
+        run: |
+          mkdir -p aout && cd aout && git init -q && git checkout -q -b androidtest
+          git config user.name "playtest-bot" && git config user.email "bot@users.noreply.github.com"
+          git add -A && git commit -qm "androidtest ${GITHUB_SHA::7}"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} androidtest

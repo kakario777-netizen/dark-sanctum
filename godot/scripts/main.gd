@@ -66,7 +66,7 @@ func _ready() -> void:
 	var llayer := CanvasLayer.new(); llayer.layer = 2; add_child(llayer); llayer.add_child(lc)
 	G.area_entered.connect(func():
 		if not _shot.has("d2test"): world.build(G.area)
-		if _shot.is_empty() and G.area.has("name"): lc.show_for(str(G.area.name), 2 if int(G.area.get("floor", 0)) >= 40 else 1))
+		if (_shot.is_empty() or _shot.has("playtest")) and G.area.has("name"): lc.show_for(str(G.area.name), 2 if int(G.area.get("floor", 0)) >= 40 else 1))
 	_resize()
 
 var _upd_us := 0
