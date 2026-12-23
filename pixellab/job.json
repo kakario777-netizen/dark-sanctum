@@ -1,10 +1,14 @@
 {
  "tasks": [
   {
-   "name": "v3_gate",
+   "name": "v3_tiles",
+   "get": "/tiles-pro/77039b94-2515-4860-ba7e-5e29e3ea217d"
+  },
+  {
+   "name": "v4_gate_a",
    "path": "/create-image-pixen",
    "body": {
-    "description": "tall wooden torii-like camp gateway, two thick rough log posts and one crossbeam, ram skulls and torn dark red cloth hanging from the beam, nothing between the posts, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "description": "crude barbarian camp entrance, two thick crooked sharpened tree trunks standing upright, a rough log tied across the top with rope, hanging animal skulls and ragged dark fur, open gap in between, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
     "image_size": {
      "width": 208,
      "height": 168
@@ -12,156 +16,24 @@
     "outline": "single color black outline",
     "detail": "highly detailed",
     "no_background": true,
-    "view": "side"
+    "view": "side",
+    "seed": 3
    }
   },
   {
-   "name": "v3_cliff_a",
+   "name": "v4_gate_b",
    "path": "/create-image-pixen",
    "body": {
-    "description": "rugged natural mountain rock formation, irregular jagged silhouette, dark grey stone with cracks and patches of moss, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "description": "crude barbarian camp entrance, two thick crooked sharpened tree trunks standing upright, a rough log tied across the top with rope, hanging animal skulls and ragged dark fur, open gap in between, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
     "image_size": {
-     "width": 176,
-     "height": 132
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "side"
-   }
-  },
-  {
-   "name": "v3_cliff_b",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "rugged natural rock outcrop, irregular rounded silhouette, dark brown grey stone, hanging roots, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
-    "image_size": {
-     "width": 152,
-     "height": 124
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "side"
-   }
-  },
-  {
-   "name": "v3_rock_b",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "tall natural standing rock, irregular jagged silhouette, dark slate, moss, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
-    "image_size": {
-     "width": 80,
-     "height": 112
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "side"
-   }
-  },
-  {
-   "name": "v3_pine_b",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "tall thin very dark green fir tree, some bare broken branches, visible roots, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
-    "image_size": {
-     "width": 100,
-     "height": 184
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "side"
-   }
-  },
-  {
-   "name": "v3_oak_a",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "old oak tree with thick crooked trunk, visible roots, dense dark brownish green leaf canopy, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
-    "image_size": {
-     "width": 168,
-     "height": 176
-    },
-    "outline": "single color black outline",
-    "detail": "highly detailed",
-    "no_background": true,
-    "view": "side"
-   }
-  },
-  {
-   "name": "v3_willow",
-   "path": "/create-image-pixen",
-   "body": {
-    "description": "dead dark willow tree with long hanging bare branches, visible roots, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
-    "image_size": {
-     "width": 152,
+     "width": 208,
      "height": 168
     },
     "outline": "single color black outline",
     "detail": "highly detailed",
     "no_background": true,
-    "view": "side"
-   }
-  },
-  {
-   "name": "v3_floor_town",
-   "path": "/create-image-pixflux",
-   "body": {
-    "description": "top down game ground texture, dark brown packed mud ground with tiny pebbles, even, low contrast, muted dark colors",
-    "image_size": {
-     "width": 192,
-     "height": 192
-    },
-    "outline": "lineless",
-    "shading": "basic shading",
-    "detail": "medium detail",
-    "view": "high top-down",
-    "no_background": false
-   }
-  },
-  {
-   "name": "v3_floor_field",
-   "path": "/create-image-pixflux",
-   "body": {
-    "description": "top down game ground texture, dark olive short dead grass ground, even, low contrast, muted dark colors",
-    "image_size": {
-     "width": 192,
-     "height": 192
-    },
-    "outline": "lineless",
-    "shading": "basic shading",
-    "detail": "medium detail",
-    "view": "high top-down",
-    "no_background": false
-   }
-  },
-  {
-   "name": "v3_floor_dirt",
-   "path": "/create-image-pixflux",
-   "body": {
-    "description": "top down game ground texture, dark brown dry soil ground, even, low contrast, muted dark colors",
-    "image_size": {
-     "width": 192,
-     "height": 192
-    },
-    "outline": "lineless",
-    "shading": "basic shading",
-    "detail": "medium detail",
-    "view": "high top-down",
-    "no_background": false
-   }
-  },
-  {
-   "name": "v3_tiles",
-   "path": "/create-tiles-pro",
-   "body": {
-    "description": "1). dark brown packed mud with tiny pebbles 2). dark brown mud with sparse straw 3). dark olive dead grass 4). dark olive dead grass with small stones 5). dry dark brown soil 6). worn dark cobblestone, muted grim dark fantasy, low contrast",
-    "tile_type": "isometric",
-    "tile_size": 64,
-    "tile_view": "top-down",
-    "outline_mode": "segmentation"
+    "view": "side",
+    "seed": 8
    }
   }
  ],
@@ -2657,6 +2529,170 @@
     "no_background": false,
     "view": "high top-down",
     "seed": 6
+   }
+  },
+  {
+   "name": "v3_gate",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "tall wooden torii-like camp gateway, two thick rough log posts and one crossbeam, ram skulls and torn dark red cloth hanging from the beam, nothing between the posts, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 208,
+     "height": 168
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v3_cliff_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "rugged natural mountain rock formation, irregular jagged silhouette, dark grey stone with cracks and patches of moss, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 176,
+     "height": 132
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v3_cliff_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "rugged natural rock outcrop, irregular rounded silhouette, dark brown grey stone, hanging roots, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 152,
+     "height": 124
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v3_rock_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "tall natural standing rock, irregular jagged silhouette, dark slate, moss, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 80,
+     "height": 112
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v3_pine_b",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "tall thin very dark green fir tree, some bare broken branches, visible roots, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 100,
+     "height": 184
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v3_oak_a",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "old oak tree with thick crooked trunk, visible roots, dense dark brownish green leaf canopy, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 168,
+     "height": 176
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v3_willow",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "dead dark willow tree with long hanging bare branches, visible roots, grim dark fantasy, weathered, desaturated earthy browns and cold grey, gritty shading",
+    "image_size": {
+     "width": 152,
+     "height": 168
+    },
+    "outline": "single color black outline",
+    "detail": "highly detailed",
+    "no_background": true,
+    "view": "side"
+   }
+  },
+  {
+   "name": "v3_floor_town",
+   "path": "/create-image-pixflux",
+   "body": {
+    "description": "top down game ground texture, dark brown packed mud ground with tiny pebbles, even, low contrast, muted dark colors",
+    "image_size": {
+     "width": 192,
+     "height": 192
+    },
+    "outline": "lineless",
+    "shading": "basic shading",
+    "detail": "medium detail",
+    "view": "high top-down",
+    "no_background": false
+   }
+  },
+  {
+   "name": "v3_floor_field",
+   "path": "/create-image-pixflux",
+   "body": {
+    "description": "top down game ground texture, dark olive short dead grass ground, even, low contrast, muted dark colors",
+    "image_size": {
+     "width": 192,
+     "height": 192
+    },
+    "outline": "lineless",
+    "shading": "basic shading",
+    "detail": "medium detail",
+    "view": "high top-down",
+    "no_background": false
+   }
+  },
+  {
+   "name": "v3_floor_dirt",
+   "path": "/create-image-pixflux",
+   "body": {
+    "description": "top down game ground texture, dark brown dry soil ground, even, low contrast, muted dark colors",
+    "image_size": {
+     "width": 192,
+     "height": 192
+    },
+    "outline": "lineless",
+    "shading": "basic shading",
+    "detail": "medium detail",
+    "view": "high top-down",
+    "no_background": false
+   }
+  },
+  {
+   "name": "v3_tiles",
+   "path": "/create-tiles-pro",
+   "body": {
+    "description": "1). dark brown packed mud with tiny pebbles 2). dark brown mud with sparse straw 3). dark olive dead grass 4). dark olive dead grass with small stones 5). dry dark brown soil 6). worn dark cobblestone, muted grim dark fantasy, low contrast",
+    "tile_type": "isometric",
+    "tile_size": 64,
+    "tile_view": "top-down",
+    "outline_mode": "segmentation"
    }
   }
  ],

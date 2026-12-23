@@ -50,6 +50,8 @@ def one(t):
     t = json.loads(json.dumps(t))
     out = f"{root}/{t['name']}"; os.makedirs(out, exist_ok=True)
     print("==", t["name"], t.get("path", "fetch"))
+    if "get" in t:                                   # 이미 만든 결과 받아만 오기(크레딧 없음)
+        r = req("GET", t["get"]); print("받음", t["name"], save(r, out) if r else 0, [k for k in (r or {})]); return
     b = t.get("body", {})
     for k, v in list(b.items()):   # 저장소 안 그림 경로 → base64 그림으로
         if isinstance(v, str) and v.endswith(".png") and os.path.exists(v):
