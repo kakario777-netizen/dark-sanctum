@@ -492,6 +492,7 @@ func load_last_err() -> void:
 	if crumb_bad:                                    # 게임을 여는 중에 멈췄으면: 안전 모드 + 안드로이드가 남긴 종료 이유
 		G.cfg.safe = 1; G.save_cfg()
 		last_err += "\n[안전 모드로 전환: 조명·고화질·원근 끔]"
+	if last_err != "": print("LASTERR0 ", last_err.replace("\n", " | "))
 	var ex := _android_exit()
 	if ex != "" and (crumb_bad or last_err != ""): last_err += "\n" + ex
 	last_err += "\n[기기] %s · %s · 화면 %s · 버전 %s" % [OS.get_model_name(), RenderingServer.get_video_adapter_name(), str(DisplayServer.window_get_size()), OS.get_version()] if last_err != "" else ""

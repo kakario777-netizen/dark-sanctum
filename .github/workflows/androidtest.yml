@@ -53,10 +53,13 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/app/emberfall.keystore
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: emberfall
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: emberfall
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/app/emberfall.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: emberfall
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: emberfall
         run: |
           cd godot && mkdir -p build
           sed -i 's/^architectures\/x86_64=.*/architectures\/x86_64=true/; s/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s#^command_line/extra_args=.*#command_line/extra_args="-- --playtest=user://pt --only=02"#' export_presets.cfg
-          godot --headless --path . --export-release "Android" build/t.apk 2>&1 | tail -5
+          godot --headless --path . --export-debug "Android" build/t.apk 2>&1 | tail -5
           ls -la build
       - name: KVM
         run: |
