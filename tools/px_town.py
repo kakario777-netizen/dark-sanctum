@@ -117,7 +117,7 @@ def build():
     def free(x, y, d): return all(((x - a) / 1.0) ** 2 + ((y - b) * 1.7) ** 2 > (d + q * .4) ** 2 for a, b, q in used)
     for _ in range(9000):                                     # 목책 밖 숲: 아래쪽 담 앞은 낮은 것만(마을을 가리지 않게)
         x, y = random.uniform(-46, 46), random.uniform(-46, 46); q = max(abs(x), abs(y)); sx, sy = S(x, y)
-        if q < R + 1.6 or not (-60 < sx < W + 60 and 20 < sy < H + 190) or droad(x, y) < 3: continue
+        if q < R + 1.6 or not (-60 < sx < W + 60 and 20 < sy < H + 190) or droad(x, y) < 5.5: continue
         front = x > 0 and abs(x) >= abs(y) or y > 0 and abs(y) > abs(x)
         if front and q < R + 7.5: n, d = random.choice([("bush_a", 60), ("rock_a", 74), ("grass_a", 30), ("grass_b", 30), ("bush_b", 50), ("rock_c", 44), ("stump", 60), ("fern", 32)])
         else: n, d = random.choice([("pine_a", 84), ("pine_b", 80), ("pine_a", 84), ("pine_b", 80), ("dead_a", 100), ("oak_a", 116), ("pine_c", 62), ("willow", 110), ("rock_b", 70), ("bush_a", 50), ("log", 90)])
