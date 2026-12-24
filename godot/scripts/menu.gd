@@ -37,6 +37,10 @@ const SIM_MONS := ["fallen1", "zombie1", "quillrat1", "fallenshaman1", "corruptr
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	get_viewport().size_changed.connect(func():
+		size = get_viewport_rect().size
+		if visible and page != "intro": show_page(page))
 	font = load("res://fonts/Hahmlet-SemiBold.ttf")
 	load_last_err()
 	font_b = load("res://fonts/Hahmlet-ExtraBold.ttf")
@@ -63,6 +67,8 @@ func _vol() -> void:
 
 func open_menu() -> void:
 	visible = true
+	size = get_viewport_rect().size          # 게임 중에는 숨어 있어 크기가 0 → 버튼이 화면 밖으로 밀리던 원인
+	t = 5.0
 	if not bgm.playing: bgm.play()
 	show_page("main")
 
@@ -91,7 +97,7 @@ func _draw() -> void:
 			_draw_logo(size.y * (.34 if page == "main" else .42), a)
 			if page == "intro":
 				var a3 := clampf((t - 2.2) / .8, 0, 1) * (.6 + .4 * sin(t * 3))
-				_txt(Vector2(size.x / 2, size.y * .84), "화면을 누르세요", 15, Color(.8, .7, .55, a3), font, 4)
+				_txt(Vector2(size.x / 2, size.y * .84), "화면을 누르세요", 19, Color(.8, .7, .55, a3), font, 4)
 				draw_rect(R, Color(0, 0, 0, 1.0 - clampf(t / .8, 0, 1)))
 		"chars", "diff":
 			var act := 1
@@ -132,13 +138,10 @@ func _draw_flame(id: String, base: Vector2, w: float, h: float, a := 1.0) -> voi
 		draw_colored_polygon(PackedVector2Array([pts[0].lerp(pts[1], .1), pts[1].lerp(base, .35), pts[2].lerp(pts[1], .1)]), Color(1, .8, .35, .6 * a))
 
 func _draw_logo(y: float, a: float) -> void:
-	var w := minf(size.x * .62, size.y * 1.5)
-	var h := w * 460.0 / 1400.0
-	_draw_flame("title_fire", Vector2(size.x / 2, y + h * .2), w * .9, h * 1.15, a * .9)
-	if Art.has("title_logo"):
-		Art.draw(self, "title_logo", Rect2(size.x / 2 - w / 2, y - h / 2, w, h), Color(1, 1, 1, a)); return
-	var col := Color("#f3c98a"); col.a = a
-	_txt(Vector2(size.x / 2, y + h * .2), "엠 버 폴", int(h * .52), col, font_b, 12)
+	var w := minf(size.x * .62, size.y * 1.25)
+	var h := w * 94.0 / 290.0
+	_draw_flame("title_fire", Vector2(size.x / 2, y + h * .42), w * .95, h * 1.5, a * .85)
+	Art.draw(self, "title_logo", Rect2(size.x / 2 - w / 2, y - h / 2, w, h), Color(1, 1, 1, a))
 
 ## 직업 그림 — 그림 자리 cls_<직업>_t0 (4방향 한 장, 0번 칸 = 남쪽 정면). 없으면 실루엣
 func _draw_hero(cls: String, feet: Vector2, h: float, mod := Color.WHITE, lit := true, dir := 0) -> void:
@@ -170,7 +173,7 @@ func _hero_pos(c: String) -> Vector2:
 	return p
 
 func _draw_camp() -> void:
-	Art.draw(self, "create_bg", Rect2(Vector2.ZERO, size))
+	Art.draw(self, "create_bg" if Art.has("create_bg") else "select_bg_a1", Rect2(Vector2.ZERO, size), Color(.75, .7, .7))
 	var f := _camp_fire()
 	var fl := .85 + .15 * float((int(t * 8) * 7) % 5) / 4.0
 	for i in 5: draw_circle(f, size.y * (.12 + i * .08), Color(1, .5, .15, .05 * fl))
@@ -239,10 +242,8 @@ func _lab(s: String, sz := 15, col := Color("#e8dcc0"), wrap := false) -> Label:
 
 func _panel_box(r: Rect2) -> PanelContainer:
 	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(.04, .03, .02, .82); sb.border_color = Color("#6a5434")
-	sb.set_border_width_all(2); sb.set_content_margin_all(14)
-	pc.add_theme_stylebox_override("panel", sb)
+	var sb := StyleBoxEmpty.new(); sb.set_content_margin_all(28); pc.add_theme_stylebox_override("panel", sb)
+	pc.draw.connect(func(): pc.draw_rect(Rect2(Vector2(6, 6), pc.size - Vector2(12, 12)), Color("#0b0807")); Art.draw(pc, "panel_box", Rect2(Vector2.ZERO, pc.size)))
 	pc.position = r.position; pc.size = r.size
 	root.add_child(pc)
 	return pc
@@ -279,7 +280,7 @@ func _mbtn(label: String, cb: Callable, w := 260.0, h := 52.0, fs := 19, slot :=
 	for sg in ["focus_entered", "focus_exited", "mouse_entered", "mouse_exited", "button_down", "button_up"]: b.connect(sg, b.queue_redraw)
 	b.draw.connect(func():
 		var hot := b.has_focus() or b.is_hovered()
-		var m := Color(.45, .42, .4) if b.disabled else (Color(1.15, 1.05, .9) if hot else Color.WHITE)
+		var m := Color(.45, .42, .4) if b.disabled else (Color(1.7, 1.35, 1.1) if hot else Color(1.25, 1.1, 1.0))
 		Art.draw(b, slot, Rect2(Vector2.ZERO, b.size), m)
 		var c := Color("#5a5040") if b.disabled else (Color("#ffe2a8") if hot else Color("#e8d0a0"))
 		var tw := font_b.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -296,15 +297,14 @@ func _art_box(r: Rect2, slot := "panel_box") -> Control:
 
 # ---------- 타이틀: 로고 + 시작·설정·나가기
 func _p_main() -> void:
-	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_BEGIN
-	v.add_theme_constant_override("separation", 10)
-	v.position = Vector2(size.x / 2 - 140, size.y * .58); v.size = Vector2(280, size.y * .4)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8)
+	v.position = Vector2(size.x / 2 - 130, size.y * .56); v.size = Vector2(260, size.y * .42)
 	root.add_child(v)
-	v.add_child(_mbtn("시작", func(): show_page("chars"), 280, 54, 21))
-	v.add_child(_mbtn("설정", func(): show_page("options"), 280, 50))
-	v.add_child(_mbtn("나가기", func(): get_tree().quit(), 280, 50))
-	var sb := Button.new(); sb.flat = true; sb.text = "시험장"; sb.add_theme_font_size_override("font_size", 12)
-	sb.add_theme_color_override("font_color", Color("#5e5242")); sb.position = Vector2(size.x - 70, size.y - 34)
+	v.add_child(_mbtn("시작", func(): show_page("chars"), 260, 54, 23))
+	v.add_child(_mbtn("설정", func(): show_page("options"), 260, 48, 19))
+	v.add_child(_mbtn("나가기", func(): get_tree().quit(), 260, 48, 19))
+	var sb := Button.new(); sb.flat = true; sb.text = "시험장"; sb.add_theme_font_size_override("font_size", 13)
+	sb.add_theme_color_override("font_color", Color("#8a7a62")); sb.position = Vector2(size.x - 84, size.y - 42); sb.custom_minimum_size = Vector2(70, 34)
 	sb.pressed.connect(func(): show_page("sandbox")); root.add_child(sb)
 	_focus_first(v)
 
@@ -352,23 +352,24 @@ func _char_card(c: Dictionary, w: float) -> Control:
 		b.draw_string(font_b, Vector2(70, 30), c.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f0c27a"))
 		b.draw_string(font, Vector2(70, 53), "%s  레벨 %d" % [DB.class_name_ko(c.cls), c.lvl], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d8ccb0"))
 		var dn: String = DB.DIFF_NAME[c.dmax]
-		b.draw_string(font, Vector2(b.size.x - 14 - font.get_string_size(dn, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, 53), dn, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a89878")))
+		b.draw_string(font, Vector2(b.size.x - 14 - font.get_string_size(dn, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, 53), dn, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#a89878")))
 	return b
 
 const CLS_COL := {"bar": "#b0603a", "ama": "#8aa04a", "sor": "#4a7ad0", "nec": "#7a8a6a", "pal": "#d0b050", "dru": "#5a9a5a", "ass": "#8a5ab0", "war": "#a03a6a"}
 func _emblem(ci: CanvasItem, c: Vector2, r: float, cls: String) -> void:
-	var col := Color(CLS_COL.get(cls, "#888"))
-	ci.draw_circle(c, r + 3, Color(0, 0, 0, .8))
-	ci.draw_circle(c, r, col.darkened(.55))
-	ci.draw_arc(c, r, 0, TAU, 32, col, 2.5)
-	var ch := DB.class_name_ko(cls).left(1)
-	var w := font_b.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, int(r)).x
-	ci.draw_string(font_b, c + Vector2(-w / 2, r * .36), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, int(r), col.lightened(.35))
+	ci.draw_circle(c, r, Color(.045, .035, .03))
+	if Art.has("px_%s_t1_idle" % cls):                # 도트 얼굴
+		var t := Art.px_frame("px_%s_t1_idle" % cls, 0, 0) as AtlasTexture; var s := r * 1.5
+		ci.draw_texture_rect_region(t.atlas, Rect2(c - Vector2(s, s) / 2, Vector2(s, s)), Rect2(t.region.position + Vector2(t.region.size.x / 2 - 15, 5), Vector2(30, 30)))
+	else:
+		var ch := DB.class_name_ko(cls).left(1); var w := font_b.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, int(r)).x
+		ci.draw_string(font_b, c + Vector2(-w / 2, r * .36), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, int(r), Color(CLS_COL.get(cls, "#888")).lightened(.35))
+	Art.icon(ci, "ring_skill", c, r * 2.5)
 
 func _confirm_delete(c: Dictionary) -> void:
 	if c.is_empty(): return
 	_clear()
-	var bx := Rect2(size.x / 2 - 230, size.y * .3, 460, 210)
+	var bx := Rect2(size.x / 2 - 240, size.y * .24, 480, 230)
 	_art_box(bx)
 	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.position = bx.position + Vector2(20, 20); v.size = bx.size - Vector2(40, 40); root.add_child(v)
@@ -392,21 +393,21 @@ func _p_create() -> void:
 		b.draw.connect(func(): if b.has_focus(): b.draw_rect(Rect2(Vector2.ZERO, b.size), Color(1, .8, .4, .5), false, 1.0))
 		b.focus_entered.connect(b.queue_redraw); b.focus_exited.connect(b.queue_redraw)
 		root.add_child(b)
-	var tl := _lab("직업 선택", 22, Color("#f0c27a")); tl.position = Vector2(W / 2 - 50, 12); root.add_child(tl)
+	var tl := _lab("직업 선택", 24, Color("#f0c27a")); tl.size.x = W; tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; tl.position = Vector2(0, 10); root.add_child(tl)
 	# 왼쪽 아래: 직업 설명
-	var ib := Rect2(W * .015, H * .6, W * .29, H * .38)
+	var ib := Rect2(W * .015, H * .56, W * .31, H * .43)
 	_art_box(ib)
-	var info := VBoxContainer.new(); info.position = ib.position + Vector2(16, 14); info.size = ib.size - Vector2(32, 28); root.add_child(info)
+	var info := VBoxContainer.new(); info.position = ib.position + Vector2(28, 22); info.size = ib.size - Vector2(56, 44); root.add_child(info)
 	var cr := DB.char_row(sel_cls)
 	info.add_child(_lab(DB.class_name_ko(sel_cls) + ("" if sel_cls in PLAYABLE else "  (준비 중)"), 20, Color("#f0c27a")))
-	info.add_child(_lab(CLS_DESC.get(sel_cls, ""), 13, Color("#d8ccb0"), true))
-	info.add_child(_lab("힘 %d · 민첩 %d · 활력 %d · 에너지 %d" % [int(cr.get("str", 0)), int(cr.get("dex", 0)), int(cr.get("vit", 0)), int(cr.get("int", 0))], 12, Color("#a89878"), true))
+	info.add_child(_lab(CLS_DESC.get(sel_cls, ""), 15, Color("#d8ccb0"), true))
+	info.add_child(_lab("힘 %d · 민첩 %d · 활력 %d · 에너지 %d" % [int(cr.get("str", 0)), int(cr.get("dex", 0)), int(cr.get("vit", 0)), int(cr.get("int", 0))], 14, Color("#a89878"), true))
 	# 오른쪽 아래: 이름 + 만들기
-	var nb := Rect2(W * .695, H * .6, W * .29, H * .38)
+	var nb := Rect2(W * .675, H * .56, W * .31, H * .43)
 	_art_box(nb)
-	var right := VBoxContainer.new(); right.position = nb.position + Vector2(16, 14); right.size = nb.size - Vector2(32, 28); root.add_child(right)
+	var right := VBoxContainer.new(); right.position = nb.position + Vector2(28, 20); right.size = nb.size - Vector2(56, 40); root.add_child(right)
 	right.add_child(_lab("이름", 14, Color("#a89878")))
-	var le := LineEdit.new(); le.custom_minimum_size = Vector2(nb.size.x - 32, 40); le.max_length = 12
+	var le := LineEdit.new(); le.custom_minimum_size = Vector2(nb.size.x - 56, 38); le.max_length = 12
 	le.placeholder_text = "이름을 입력하세요"
 	if new_name == "": new_name = NAMES[randi() % NAMES.size()]
 	le.text = new_name
@@ -414,7 +415,7 @@ func _p_create() -> void:
 	le.text_changed.connect(func(s): new_name = s.strip_edges())
 	right.add_child(le)
 	var hb := HBoxContainer.new(); right.add_child(hb)
-	var bw := (nb.size.x - 42) / 2.0
+	var bw := (nb.size.x - 66) / 2.0
 	var ok := _mbtn("만들기", func(): _create(), bw, 46, 17); ok.disabled = not sel_cls in PLAYABLE; hb.add_child(ok)
 	hb.add_child(_mbtn("취소", func(): show_page("chars"), bw, 46, 16))
 	_focus_first(hb)
@@ -558,28 +559,31 @@ func _p_errlog() -> void:
 
 # ---------- 옵션
 func _p_options() -> void:
-	var box := _panel_box(Rect2(size.x / 2 - 300, 40, 600, size.y - 70))
-	var v := VBoxContainer.new(); box.add_child(v)
-	v.add_child(_lab("옵션", 22, Color("#f0c27a")))
+	var P := preload("res://scripts/panel.gd")
+	var W := minf(size.x - 80, 720.0)
+	var box := _panel_box(Rect2((size.x - W) / 2, 14, W, size.y - 28))
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); box.add_child(v)
+	var tl := _lab("설정", 24, Color("#f0c27a")); tl.add_theme_font_override("font", font_b); tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(tl)
 	for r in [["bgm", "배경 음악"], ["sfx", "효과음"]]:
 		var h := HBoxContainer.new(); v.add_child(h)
-		var l := _lab(r[1], 16); l.custom_minimum_size.x = 160; h.add_child(l)
-		var s := HSlider.new(); s.min_value = 0; s.max_value = 10; s.step = 1; s.value = G.cfg.get(r[0], 7)
-		s.custom_minimum_size = Vector2(300, 32); s.focus_mode = Control.FOCUS_ALL
+		var l := _lab(r[1], 17); l.custom_minimum_size.x = 130; h.add_child(l)
+		var s := HSlider.new(); s.min_value = 0; s.max_value = 10; s.step = 1; s.value = G.cfg.get(r[0], 7); s.custom_minimum_size = Vector2(200, 40); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.focus_mode = Control.FOCUS_ALL
+		P.skin_slider(s); h.add_child(s)
+		var vl := _lab(str(int(s.value)), 17, Color("#f0c27a")); vl.custom_minimum_size.x = 34; vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(vl)
 		var key: String = r[0]
-		s.value_changed.connect(func(x): G.cfg[key] = int(x); G.save_cfg())
-		h.add_child(s)
-	for r in [["persp", "원근 효과"], ["shadow", "그림자와 조명"], ["hq", "고화질"], ["safe", "안전 모드 (튕길 때)"]]:
-		var h := HBoxContainer.new(); v.add_child(h)
-		var l := _lab(r[1], 16); l.custom_minimum_size.x = 160; h.add_child(l)
-		var on: bool = int(G.cfg.get(r[0], 0 if r[0] == "safe" else 1)) == 1
-		var key: String = r[0]
-		h.add_child(_btn("켜짐" if on else "꺼짐", func(): G.cfg[key] = 0 if on else 1; G.save_cfg(); show_page("options"), on, 38, 110, 15))
+		s.value_changed.connect(func(x): G.cfg[key] = int(x); G.save_cfg(); vl.text = str(int(x)); if key == "sfx": Sfx.play("pick"))
+	var gc := GridContainer.new(); gc.columns = 2; gc.add_theme_constant_override("h_separation", 34); gc.add_theme_constant_override("v_separation", 10); v.add_child(gc)
+	for r in [["persp", "원근감", "먼 곳이 작게 보임"], ["shadow", "그림자와 조명", "불빛 따라 움직임"], ["hq", "고화질", "끄면 발열이 줄어듦"], ["safe", "안전 모드", "튕길 때 켜세요"]]:
+		var h := HBoxContainer.new(); h.size_flags_horizontal = Control.SIZE_EXPAND_FILL; gc.add_child(h)
+		var iv := VBoxContainer.new(); iv.add_theme_constant_override("separation", 0); iv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(iv)
+		iv.add_child(_lab(r[1], 17)); iv.add_child(_lab(r[2], 13, Color("#b5a486")))
+		var key: String = r[0]; var on: bool = int(G.cfg.get(key, 0 if key == "safe" else 1)) == 1
+		h.add_child(P.toggle(on, func(): G.cfg[key] = 0 if on else 1; G.save_cfg(); show_page("options")))
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sp)
-	var hb := HBoxContainer.new(); v.add_child(hb)
-	hb.add_child(_btn("뒤로", func(): show_page("main"), true, 42, 200, 16))
-	hb.add_child(_btn("오류 기록 보기" + (" (있음)" if last_err != "" else ""), func(): show_page("errlog"), true, 42, 220, 16))
-	_focus_first(v)
+	var hb := HBoxContainer.new(); hb.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(hb)
+	hb.add_child(_mbtn("뒤로", func(): show_page("main"), 220, 48, 18))
+	hb.add_child(_mbtn("오류 기록 보기" + (" (있음)" if last_err != "" else ""), func(): show_page("errlog"), 250, 48, 16))
+	_focus_first(hb)
 
 # ---------- 샌드박스 (개발·테스트용)
 func _p_sandbox() -> void:

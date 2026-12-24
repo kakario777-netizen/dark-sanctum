@@ -775,7 +775,7 @@ func _page_wp() -> void:
 		b.pressed.connect(func(): if not _dragged: Sfx.play("pick"); close(); G.wp_go(w)); body.add_child(b)
 	var R := _box(Rect2(paneR.position + Vector2(18, 18), paneR.size - Vector2(36, 36)), 10); R.alignment = BoxContainer.ALIGNMENT_CENTER
 	var tx := Control.new(); tx.custom_minimum_size = Vector2(0, 120); R.add_child(tx); tx.draw.connect(func(): Art.icon(tx, "wp_icon", tx.size / 2, 150))
-	R.add_child(head(DB.area_name(cur))); R.add_child(ctext("갈 곳을 누르면 바로 이동합니다.\n길에서 순간이동 터를 밟으면 여기에 새로 열립니다.", 15, Color("#d8ccb0")))
+	R.add_child(head(DB.area_name(cur))); R.add_child(ctext("갈 곳을 누르면 바로 이동합니다.\n길에서 웨이포인트를 밟으면 여기에 새로 열립니다.", 15, Color("#d8ccb0")))
 
 func _page_cfg() -> void:
 	var L := _box(Rect2(paneL.position + Vector2(16, 12), paneL.size - Vector2(32, 24)), 7)
@@ -1025,7 +1025,7 @@ static func _num(n: int) -> String:
 		o += s[i]
 	return o
 
-func npc_title() -> String: return {"shop": "약방", "smith": "대장간", "gamble": "떠돌이 상인", "merc": "용병", "sage": "현자", "stash": "보관함", "wp": "순간이동", "magic": "마법상"}.get(page, "")
+func npc_title() -> String: return {"shop": "약방", "smith": "대장간", "gamble": "떠돌이 상인", "merc": "용병", "sage": "현자", "stash": "보관함", "wp": "웨이포인트", "magic": "마법상"}.get(page, "")
 
 ## r 안에 세로 상자를 놓음 (가운데 정렬 없이 위에서부터)
 

@@ -53,26 +53,31 @@ func cells(n: Node, src: String, o := []) -> Array:
 		cells(c, src, o)
 	return o
 
+## 원하는 등급으로 만든 아이템 (감정 안 된 것은 그대로 둠)
+func mk(code: String, q: String) -> Dictionary:
+	if q == "normal": return D.d2_item(code, 14, "normal")
+	return D.from_d2(DB.make_item(code, 20, 100, {"Unique" if q == "unique" else ("Set" if q == "set" else q.capitalize()): 1024}, 14))
+
 func setup() -> void:
 	seed(11)
 	G.start_new("카일", "bar", 0, false, 7); main.hud.mode = "play"
 	var P: Dictionary = G.P
-	P.lvl = 14; P.exp = int(DB.exp_for(14, "bar") * .5 + DB.exp_for(15, "bar") * .5); P.base.str += 30; P.base.vit += 20; P.sp = 5; P.kp = 13; P.gold = 23480
-	G.auto_skills(); P.kp = 2
+	P.lvl = 14; P.exp = int(DB.exp_for(14, "bar") * .5 + DB.exp_for(15, "bar") * .5); P.base.str += 30; P.base.vit += 20; P.kp = 13; P.gold = 23480
+	G.auto_skills(); P.kp = 2; P.sp = 5
 	for e in [["armor", "scl", "magic"], ["helm", "hlm", "rare"], ["weapon", "2ax", "magic"], ["shield", "lrg", "normal"], ["gloves", "mgl", "magic"], ["boots", "mbt", "normal"], ["belt", "mbl", "magic"], ["ring1", "rin", "magic"], ["amulet", "amu", "rare"]]:
-		var it: Dictionary = D.d2_item(e[1], 14, e[2])
+		var it: Dictionary = mk(e[1], e[2])
 		if it.has("d2"): it.d2.id = true
 		P.eq[e[0]] = it
 	for e in [["bsd", "magic"], ["lax", "rare"], ["spr", "normal"], ["stu", "magic"], ["skp", "normal"], ["sml", "unique"], ["lgl", "set"], ["rin", "magic"], ["amu", "magic"], ["hbw", "magic"], ["gcr", "normal"], ["gfb", "normal"], ["r05", "normal"], ["r07", "normal"], ["hp3", "normal"], ["hp3", "normal"], ["mp2", "normal"], ["cm1", "magic"], ["lbt", "rare"]]:
-		var it: Dictionary = D.d2_item(e[0], 14, e[1])
+		var it: Dictionary = mk(e[0], e[1])
 		if it.has("d2") and e[0] in ["lax", "rin", "sml"]: it.d2.id = true
 		G.place(P.inv, G.INV.x, G.INV.y, it)
 	for c in ["cm1", "cm2", "cm3"]:
-		var ch: Dictionary = D.d2_item(c, 14, "magic"); ch.d2.id = true; G.place(P.charms, G.CHARM.x, G.CHARM.y, ch)
-	for e in ["gfr", "r03", "brs", "hal"]: G.place(P.stash, G.STASH.x, G.STASH.y, D.d2_item(e, 14, "magic" if e.length() == 3 and e in ["brs", "hal"] else "normal"))
+		var ch: Dictionary = mk(c, "magic"); ch.d2.id = true; G.place(P.charms, G.CHARM.x, G.CHARM.y, ch)
+	for e in ["gfr", "r03", "brs", "hal"]: G.place(P.stash, G.STASH.x, G.STASH.y, mk(e, "magic" if e in ["brs", "hal"] else "normal"))
 	for i in 4: P.belt[i] = [["hp2", "hp2", "hp2"], ["hp2", "hp2"], ["mp2", "mp2", "mp2"], ["rvs"]][i]
 	P.scr.tsc = 12; P.scr.isc = 7; P.keys = 5; P.q.den = 2; P.wps = [1, 3, 4]
-	P.merc = {"hired": 1, "dead": 0, "hp": null, "eq": {"weapon": D.d2_item("hbw", 12, "magic"), "armor": D.d2_item("stu", 12, "normal")}, "name": "세린", "id": 0, "lvl": 12}
+	P.merc = {"hired": 1, "dead": 0, "hp": null, "eq": {"weapon": mk("hbw", "magic"), "armor": D.d2_item("stu", 12, "normal")}, "name": "세린", "id": 0, "lvl": 12}
 	G.recalc(); G.mk_merc(); P.life = P.st.maxLife * .72; P.mana = P.st.maxMana * .6
 	G.travel(0, "start"); await secs(2.0)
 	while get_tree().get_nodes_in_group("loadcard").any(func(c): return c.visible): await wait(2)
@@ -86,7 +91,7 @@ func s_loot() -> void:
 	await to_field(); await secs(1.0)
 	var i := 0
 	for e in [["lax", "rare"], ["brs", "magic"], ["r05", "normal"], ["sml", "unique"], ["hp3", "normal"], ["lgl", "set"]]:
-		G.drop(G.pl.x + 1.2 + i * .5, G.pl.y - 1 + i * .6, {"kind": "item", "it": D.d2_item(e[0], 14, e[1])}); i += 1
+		G.drop(G.pl.x + 1.2 + i * .5, G.pl.y - 1 + i * .6, {"kind": "item", "it": mk(e[0], e[1])}); i += 1
 	await secs(1.0); await snap("03_전리품")
 	G.travel(0, "start"); await secs(1.0)
 func s_menu() -> void:
