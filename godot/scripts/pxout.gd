@@ -77,6 +77,7 @@ func setup(w, map: Dictionary) -> void:
 					1: a[i + 3] = 255; a[i + 1] = 0
 					2: a[i + 1] = 255
 					3: a[i + 2] = 255
+					4: a[i] = 255
 					5: b[i] = 255
 					6: b[i + 1] = 255
 					7: b[i + 2] = 255

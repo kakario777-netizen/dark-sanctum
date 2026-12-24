@@ -165,8 +165,11 @@ func s_walk() -> void:
 			if ok: break
 		G.pl.x = q.x; G.pl.y = q.y; G.cam = q; await secs(.5)
 	for p in [F + Vector2(-3, 3), F + Vector2(-9, -4), F + Vector2(4, -10), F + Vector2(9, 9), F + Vector2(15, 1.8), F + Vector2(25, 1.8)]: i += 1; await at.call(p); await snap("60_마을%d" % i)
+	print("UX 무게 노드 ", Performance.get_monitor(Performance.OBJECT_NODE_COUNT), " 그리기 ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " 그림메모리MB ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1e6), " 정적MB ", int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1e6))
+	var tmg := Time.get_ticks_msec(); load("res://scripts/mapgen.gd").gen_act1(); print("UX 지도 만들기 ms ", Time.get_ticks_msec() - tmg)
 	i = 0
 	for k in range(38, mini(mp.path.size(), 330), 24): i += 1; await at.call(mp.path[k]); G.pl.life = G.P.st.maxLife; G.P.life = G.P.st.maxLife; await snap("61_길%02d" % i)
+	print("UX 무게 필드 노드 ", Performance.get_monitor(Performance.OBJECT_NODE_COUNT), " 그리기 ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	i = 0
 	for u in mp.scenes:
 		if int(mp.zone[int(u[1]) * mp.W + int(u[0])]) != 2: continue

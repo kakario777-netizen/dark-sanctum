@@ -84,6 +84,9 @@ static func town(m: M, F: Vector2, npcs: Array) -> void:
 		if n in ["hero1", "campfire", "stash", "wp"]: continue
 		m.put(F.x + it.x, F.y + it.y, n)
 	for p in [[-16.6, -11, "pine_c"], [-11, -16.6, "pine_c"], [16.2, -13.6, "bush_a"], [12.4, 16.4, "bush_a"]]: m.put(F.x + p[0], F.y + p[1], p[2])
+	for q in [[0, 0, -9.5, -9.5], [3, 1, R, 1.8], [-10.4, -9, -10.4, 6], [-9, -10.2, 11, -10.2], [-3, 0, -11, -1.2], [.8, -7, 2, -11], [3, -3, 10.6, -10.4], [3, 3, 11, 11], [-1, 3, -3.6, 12.2], [-3.6, 12.2, 5, 12.6]]:
+		var a := Vector2(q[0], q[1]); var b := Vector2(q[2], q[3]); var n := int(a.distance_to(b))
+		for i in n + 1: var p := a.lerp(b, float(i) / n); m.yards.append([F.x + p.x, F.y + p.y, .95, 4])      # 사람이 다녀 난 흙길
 	m.yards.append_array([[F.x, F.y, 5.0, 5]])
 
 ## 길을 따라 장면을 좌우 번갈아 놓고, 사이에 돌담·나무 울타리 토막과 작은 볼거리

@@ -101,7 +101,34 @@ func build(area: Dictionary) -> void:
 
 ## 주인공 주변 구역만 만들고, 멀어지면 지운다 (지도 전체를 한꺼번에 만들면 폰이 못 버팀)
 const NEAR := 2         # 보이는 구역
+## 구역 네모(화면 좌표)가 주인공 둘레 화면에서 얼마나 떨어졌나. 0 이하면 화면 안(큰 나무 여유 포함)
+func _off(k: Vector2i) -> float:
+	var h: Vector2 = iso(G.pl.x, G.pl.y); var c: Vector2 = iso((k.x + .5) * CH, (k.y + .5) * CH)
+	var ax := absf(c.x - h.x); var dy := c.y - h.y; var hx := 620.0; var hy := 420.0 if dy > 0 else 290.0
+	# 마름모 구역과 네모 화면: 가로·세로·빗변 세 방향으로 떨어진 거리 중 가장 큰 것
+	return maxf(maxf(ax - hx - CH * 32.0, absf(dy) - hy - CH * 16.0), (ax * .5 + absf(dy)) - (hx * .5 + hy) - CH * 16.0)
+func _stream_px(cc: Vector2i, extra: int) -> void:
+	var nx: int = (int(A.map.W) + CH - 1) / CH; var ny: int = (int(A.map.H) + CH - 1) / CH
+	for dy in range(-3, 4):
+		for dx in range(-3, 4):
+			var c := cc + Vector2i(dx, dy)
+			if c.x < 0 or c.y < 0 or c.x >= nx or c.y >= ny or chunks.has(c): continue
+			var o := _off(c)
+			if o > 260: continue
+			if o > 0:
+				if extra <= 0: continue
+				extra -= 1
+			_build_chunk(c)
+			chunks[c].props.visible = o <= 0; chunks[c].floor.visible = o <= 0
+			for q in chunks[c].get("more", []): q.visible = o <= 0
+	for k in chunks.keys():
+		if _off(k) > 620:
+			for tr in chunks[k].torches: torches.erase(tr)
+			chunks[k].props.queue_free(); chunks[k].floor.queue_free()
+			for q in chunks[k].get("more", []): q.queue_free()
+			chunks.erase(k); return
 func _stream(cc: Vector2i, extra := 1) -> void:
+	if pxo != null: _stream_px(cc, extra); return
 	var nx: int = (int(A.map.W) + CH - 1) / CH; var ny: int = (int(A.map.H) + CH - 1) / CH
 	for r in range(0, NEAR + 2):
 		for dy in range(-r, r + 1):
@@ -348,7 +375,7 @@ func _process(_dt: float) -> void:
 	var cc := Vector2i(int(cam.x) / CH, int(cam.y) / CH)
 	_stream(cc)
 	for key in chunks:
-		var vis: bool = absi(key.x - cc.x) <= NEAR and absi(key.y - cc.y) <= NEAR
+		var vis: bool = _off(key) <= 0 if pxo != null else absi(key.x - cc.x) <= NEAR and absi(key.y - cc.y) <= NEAR
 		var ch: Dictionary = chunks[key]
 		if ch.props.visible != vis: ch.props.visible = vis
 		if ch.floor.visible != vis:

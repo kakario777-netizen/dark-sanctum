@@ -2688,7 +2688,11 @@ func up_merc(dt: float) -> void:
 	var A := area
 	M.atkT -= dt; M.swing -= dt; M.hitT -= dt; M.hp = minf(M.maxhp, M.hp + M.maxhp*.012*dt)
 	var dp := _d(M, pl)
-	if dp > 12: M.x = pl.x; M.y = pl.y
+	if dp > 12 or dp < .05:                               # 곁으로 불러올 때 주인공과 겹치지 않는 빈자리
+		M.x = pl.x; M.y = pl.y
+		for o in [[-1.3, .5], [.5, -1.3], [-1.0, -1.0], [1.3, -.5], [-.5, 1.3], [1.0, 1.0], [.7, 0.0], [0.0, .7]]:
+			if free_at(pl.x + o[0], pl.y + o[1], .3): M.x = pl.x + o[0]; M.y = pl.y + o[1]; break
+		dp = _d(M, pl)
 	var tg = null; var bd := 7.0
 	if not in_town():
 		for m in A.mons:
@@ -2707,6 +2711,7 @@ func up_merc(dt: float) -> void:
 	if dp > 2.6: ux = (pl.x-M.x)/dp; uy = (pl.y-M.y)/dp; mv = 1
 	elif tg != null and M.get("melee", false) and bd > M.r + tg.r + .4: ux = (tg.x-M.x)/bd; uy = (tg.y-M.y)/bd; mv = 1.0
 	elif tg != null and bd < 2 and not M.get("melee", false): ux = (M.x-tg.x)/bd; uy = (M.y-tg.y)/bd; mv = .8
+	elif dp < 1.1 and dp > .05 and tg == null: ux = (M.x-pl.x)/dp; uy = (M.y-pl.y)/dp; mv = .6    # 너무 붙으면 비켜섬
 	if mv > 0:
 		var sp := D.SPD*1.05*mv*dt; try_move(M, ux*sp, uy*sp); M.walk += sp*3; M.mvT = time
 		if tg == null: M.fx = ux; M.fy = uy
