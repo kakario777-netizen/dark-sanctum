@@ -36,9 +36,9 @@ var buttons: Array = []         # [{id, c:Vector2, r:float, kind}]
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	font = load("res://fonts/NanumMyeongjo-Bold.ttf")
-	font_b = load("res://fonts/NanumMyeongjo-ExtraBold.ttf")
-	font_num = load("res://fonts/Cinzel.ttf")
+	font = load("res://fonts/Hahmlet-SemiBold.ttf")
+	font_b = load("res://fonts/Hahmlet-ExtraBold.ttf")
+	font_num = load("res://fonts/Hahmlet-ExtraBold.ttf")
 	G.toast_msg.connect(func(t): toasts.append({"t":t,"time":0.0}); if toasts.size() > 4: toasts.pop_front())
 	G.died.connect(func(lost): dead_lost = lost; dead_ms = Time.get_ticks_msec(); G.pl.deadMs = dead_ms)
 	G.wp_menu.connect(func(): wp_open = true)

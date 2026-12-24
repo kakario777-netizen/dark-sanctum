@@ -11,13 +11,17 @@ var sel := false
 var col := Color("#e8d8b4")
 var edge := Color("#6b5532")
 var fsize := 13
+var icon := ""         # 탭 왼쪽 작은 그림
+var badge := false     # 새로 할 일이 있음(빨간 점)
+var clip := false      # 긴 글은 …으로 줄임
+var mark := -1         # 임무 칸 상태 표시
 static var font: Font
 
 func _init(t := "", s := false, k := "tab") -> void:
 	label = t; sel = s; kind = k; flat = true
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	if font == null: font = load("res://fonts/NanumMyeongjo-Bold.ttf")
+	if font == null: font = load("res://fonts/Hahmlet-SemiBold.ttf")
 
 func _ready() -> void:
 	if kind == "tab" and custom_minimum_size.x <= 0:
@@ -29,6 +33,20 @@ func _ready() -> void:
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	var hot := has_focus() or is_hovered()
+	if kind == "tab":
+		var dn := is_pressed()
+		Art.draw(self, "win_tab", r, Color(1.9, 1.5, 1.15) if sel else (Color(.7, .65, .6) if dn else (Color(1.0, .92, .85) if not disabled else Color(.45, .43, .42))))
+		if sel: draw_rect(Rect2(6, r.size.y - 4, r.size.x - 12, 2), Color("#ffb050"))
+		var tc := (Color("#ffe9b8") if sel else Color("#c8b48c")) if not disabled else Color("#584c3e")
+		var tx := label; var x0 := 0.0
+		if icon != "": Art.icon(self, icon, Vector2(20, r.size.y / 2), 22, Color.WHITE if sel else Color(.75, .72, .7)); x0 = 26.0
+		if clip:
+			while tx.length() > 3 and font.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > size.x - 16: tx = tx.left(-2) + "…"
+		var w := font.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+		var p := Vector2(x0 + (size.x - x0 - w) / 2, r.get_center().y + fsize * .34)
+		draw_string_outline(font, p, tx, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 3, Color(0, 0, 0, .85)); draw_string(font, p, tx, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, tc)
+		if badge: draw_circle(Vector2(size.x - 7, 7), 5, Color(0, 0, 0)); draw_circle(Vector2(size.x - 7, 7), 4, Color("#e04830"))
+		return
 	if kind == "tab" and Art.has("win_tab"):
 		Art.draw(self, "win_tab", r, Color(1.15, 1.05, .9) if sel else (Color(.85, .82, .78) if hot else Color(.6, .58, .55)))
 		_text(label, r.get_center().y + fsize * .36, fsize, (Color("#f3dca8") if sel else Color("#9a8a6c")) if not disabled else Color("#4a4034"))
@@ -46,15 +64,13 @@ func _draw() -> void:
 		_text(label, r.get_center().y + fsize * .36, fsize, c)
 		return
 	# 사각 칸
-	draw_rect(r, Color("#0e0a07"))
-	draw_rect(r.grow(-3), Color("#1d150e") if not sel else Color("#2e2215"))
-	var e2: Color = Color("#e0b060") if sel else (edge.lightened(.25) if hot else edge)
-	draw_rect(r.grow(-1), e2, false, 2.0)
-	draw_rect(r.grow(-5), Color(e2, .35), false, 1.0)
+	Art.draw(self, "select_slot", r, Color(1.35, 1.12, .95) if sel else Color(.72, .66, .62))
+	draw_rect(r.grow(-1), Color("#ffc060") if sel else Color(edge, .8), false, 2.0)
+	if mark >= 2: draw_circle(Vector2(r.size.x - 14, 14), 5, Color("#ffa030") if mark == 2 else Color("#7aa050"))
 	var lines := _wrap(label, r.size.x - 12, fsize)
-	var y0 := r.size.y * .46 - (lines.size() - 1) * fsize * .6
+	var y0 := r.size.y * .4 - (lines.size() - 1) * fsize * .6
 	for i in lines.size(): _text(lines[i], y0 + i * fsize * 1.2 + fsize * .36, fsize, col)
-	if sub != "": _text(sub, r.size.y - 9, maxi(9, fsize - 3), Color(col, .8))
+	if sub != "": _text(sub, r.size.y - 13, maxi(12, fsize - 3), Color(col, .8))
 
 func _text(t: String, y: float, fs: int, c: Color) -> void:
 	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

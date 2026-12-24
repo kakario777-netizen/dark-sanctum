@@ -6,7 +6,7 @@ var _cache := {}
 var font: Font
 
 func _ready() -> void:
-	font = load("res://fonts/NanumMyeongjo-Bold.ttf")
+	font = load("res://fonts/Hahmlet-SemiBold.ttf")
 	var f := FileAccess.open("res://art/slots.json", FileAccess.READ)
 	if f:
 		var j = JSON.parse_string(f.get_as_text())
@@ -22,6 +22,17 @@ func tex(id: String) -> Texture2D:
 	return t
 
 func has(id: String) -> bool: return tex(id) != null
+## 가운데 c에 상자 크기 b 안에 맞춰 아이콘 그리기
+func icon(ci: CanvasItem, id: String, c: Vector2, b: float, mod := Color.WHITE) -> void:
+	var t := tex(id)
+	if t == null: return
+	var s := t.get_size() * (b / maxf(t.get_width(), t.get_height()))
+	ci.draw_texture_rect(t, Rect2(c - s / 2, s), false, mod)
+## 기술 그림: 새 도트 아이콘, 없으면 예전 그림
+func skill(ci: CanvasItem, i: int, r: Rect2, mod := Color.WHITE) -> void:
+	var k: String = "sk_" + D.SK[i].img
+	if has(k): ci.draw_texture_rect(tex(k), r, false, mod)
+	else: ci.draw_texture_rect(AS.ui(k + ".jpg"), r, false, mod * D.SK[i].tint)
 
 func frames(id: String) -> int: return int(slots.get(id, {}).get("frames", 1))
 
@@ -39,18 +50,38 @@ func frame(id: String, i: int) -> Texture2D:
 	_cache[key] = a
 	return a
 
+## 도트 1칸의 크기(화면 좌표). n = 1080p 폰에서 도트 하나가 몇 픽셀인지 → 항상 정수 픽셀이라 뭉개지지 않음
+func ps(n := 2) -> float:
+	var wh := float(get_window().size.y)
+	return maxf(1.0, roundf(n * wh / 1080.0)) * get_viewport().get_visible_rect().size.y / wh
+
+var _sbx := {}
+func _box9(id: String, t: Texture2D, sl: Array) -> StyleBoxTexture:
+	if not _sbx.has(id):
+		var sb := StyleBoxTexture.new(); sb.texture = t
+		for i in 4: sb.set_texture_margin([SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM][i], sl[i])
+		sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT; sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		_sbx[id] = sb
+	return _sbx[id]
+
 ## 그림이 있으면 r에 그리고 true. 없으면 종류별 임시 그림을 그리고 false
 func draw(ci: CanvasItem, id: String, r: Rect2, mod := Color.WHITE, i := 0) -> bool:
-	var t := frame(id, i)
-	var sl := int(slots.get(id, {}).get("slice", 0))
-	if t and sl > 0:                                  # 9조각: 테두리 두께는 edge(화면 px)로 고정, 변·가운데만 늘림 → 일그러짐 없음
-		var sb := StyleBoxTexture.new(); sb.texture = t; sb.modulate_color = mod
-		sb.set_texture_margin_all(sl)
-		var f := float(slots[id].get("edge", sl)) / sl
-		f = minf(f, minf(r.size.x, r.size.y) / (2.0 * sl))   # 칸이 작으면 테두리째 고르게 줄임(찌그러뜨리지 않음)
-		ci.draw_set_transform(r.position, 0, Vector2(f, f))
-		ci.draw_style_box(sb, Rect2(Vector2.ZERO, r.size / f))
-		ci.draw_set_transform(Vector2.ZERO)
+	var t := frame(id, i); var S: Dictionary = slots.get(id, {})
+	if t and S.has("slice") and S.slice is Array:     # 픽셀 9조각: 모서리는 그대로, 변·가운데는 늘리지 않고 이어 붙임
+		var sl: Array = S.slice; var f := ps(int(S.get("px", 2)))
+		f = minf(f, minf(r.size.x / float(sl[0] + sl[2] + 2), r.size.y / float(sl[1] + sl[3] + 1)))
+		var sb := _box9(id, t, sl); sb.modulate_color = mod
+		ci.draw_set_transform(r.position, 0, Vector2(f, f)); ci.draw_style_box(sb, Rect2(Vector2.ZERO, r.size / f)); ci.draw_set_transform(Vector2.ZERO)
+		return true
+	if t and str(S.get("kind", "")) == "tile":        # 바탕 무늬: 같은 크기로 이어 붙임
+		var f := ps(int(S.get("px", 2))); var ts := t.get_size() * f
+		var y := 0.0
+		while y < r.size.y:
+			var x := 0.0; var hh := minf(ts.y, r.size.y - y)
+			while x < r.size.x:
+				var ww := minf(ts.x, r.size.x - x)
+				ci.draw_texture_rect_region(t, Rect2(r.position + Vector2(x, y), Vector2(ww, hh)), Rect2(0, 0, ww / f, hh / f), mod); x += ts.x
+			y += ts.y
 		return true
 	if t:                                             # 비율 유지: 배경은 꽉 채우고 넘치는 쪽을 잘라냄, 나머지는 안에 맞춤
 		var ts := t.get_size(); var k := ts.x / ts.y; var rk := r.size.x / maxf(1.0, r.size.y)

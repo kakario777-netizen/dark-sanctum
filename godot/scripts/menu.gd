@@ -37,10 +37,10 @@ const SIM_MONS := ["fallen1", "zombie1", "quillrat1", "fallenshaman1", "corruptr
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	font = load("res://fonts/NanumMyeongjo-Bold.ttf")
+	font = load("res://fonts/Hahmlet-SemiBold.ttf")
 	load_last_err()
-	font_b = load("res://fonts/NanumMyeongjo-ExtraBold.ttf")
-	font_l = load("res://fonts/Cinzel.ttf")
+	font_b = load("res://fonts/Hahmlet-ExtraBold.ttf")
+	font_l = load("res://fonts/Hahmlet-ExtraBold.ttf")
 	var th := Theme.new()
 	th.default_font = font; th.default_font_size = 15
 	th.set_color("font_color", "Label", Color("#e8dcc0"))

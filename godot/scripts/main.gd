@@ -58,6 +58,9 @@ func _ready() -> void:
 	if _shot.has("playtest"):
 		var pt := preload("res://scripts/playtest.gd").new(); add_child(pt)
 		pt.run.call_deferred(self, str(_shot.playtest), str(_shot.get("only", "")))
+	if _shot.has("ux"):
+		var ux := preload("res://scripts/uxtour.gd").new(); add_child(ux)
+		ux.run.call_deferred(self, str(_shot.ux), str(_shot.get("only", "")))
 	if _shot.has("shot") or _shot.has("bot") or _shot.has("samples") or _shot.has("loadtest") or _shot.has("d2test"):
 		menu.visible = false; menu.bgm.stop()
 	G.open_panel.connect(func(k): panel.open(k))
@@ -67,7 +70,7 @@ func _ready() -> void:
 	var llayer := CanvasLayer.new(); llayer.layer = 2; add_child(llayer); llayer.add_child(lc)
 	G.area_entered.connect(func():
 		if not _shot.has("d2test"): world.build(G.area)
-		if (_shot.is_empty() or _shot.has("playtest")) and G.area.has("name"): lc.show_for(str(G.area.name), 2 if int(G.area.get("floor", 0)) >= 40 else 1))
+		if (_shot.is_empty() or _shot.has("playtest") or _shot.has("ux")) and G.area.has("name"): lc.show_for(str(G.area.name), 2 if int(G.area.get("floor", 0)) >= 40 else 1))
 	_resize()
 
 var _upd_us := 0

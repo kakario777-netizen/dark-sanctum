@@ -1,0 +1,132 @@
+extends "res://scripts/playtest.gd"
+## 유저처럼 눌러 보는 화면 점검: godot -- --ux=/out/dir [--only=inv,cfg]
+## 며칠 플레이한 캐릭터(레벨 14)를 만들고, 실제 터치로 창을 열고 아이템을 눌러 가며 찍는다.
+
+var small := []           # 너무 작은 글자
+func run(m, dir: String, only: String) -> void:
+	main = m; out = dir; cur = "."
+	DirAccess.make_dir_recursive_absolute(out)
+	G.toast_msg.connect(func(t): print("UX TOAST ", t))
+	main.menu.visible = false; main.menu.bgm.stop()
+	await setup()
+	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "title": s_title}
+	for k in steps:
+		if only != "" and not k in only.split(","): continue
+		print("UX STEP ", k); await steps[k].call()
+	print("UX DONE"); get_tree().quit()
+
+func snap(n: String) -> void:
+	await wait(3); await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	_check_text(n)
+## 화면에 보이는 글자가 칸을 넘는지 검사
+func _check_text(n: String) -> void:
+	var st: Array = [main.panel, main.menu]
+	var vr: Rect2 = main.hud.get_viewport_rect()
+	while not st.is_empty():
+		var c = st.pop_back()
+		if not (c is CanvasItem) or not c.visible: continue
+		st.append_array(c.get_children())
+		if c is Label and c.text != "" and c.autowrap_mode == TextServer.AUTOWRAP_OFF:
+			var r: Rect2 = c.get_global_rect()
+			if r.position.x < -1 or r.end.x > vr.size.x + 1: print("UX 넘침 ", n, " ", c.text.left(30))
+func tap(p: Vector2) -> void:
+	var w: Vector2 = get_viewport().get_final_transform() * p
+	for d in [true, false]:
+		var e := InputEventScreenTouch.new(); e.index = 0; e.position = w; e.pressed = d; Input.parse_input_event(e)
+		var m := InputEventMouseButton.new(); m.button_index = MOUSE_BUTTON_LEFT; m.position = w; m.global_position = w; m.pressed = d; m.device = InputEvent.DEVICE_ID_EMULATION; Input.parse_input_event(m)
+		await wait(2)
+func tap_node(c) -> void:
+	if c == null: print("UX 없음"); return
+	await tap(c.get_global_rect().get_center()); await wait(4)
+func find_label(n: Node, t: String) -> Control:
+	for c in n.get_children():
+		if c is CanvasItem and not c.visible: continue
+		if c is BaseButton and "label" in c and str(c.label).begins_with(t): return c
+		var r := find_label(c, t)
+		if r: return r
+	return null
+func cells(n: Node, src: String, o := []) -> Array:
+	for c in n.get_children():
+		if c is ItemCell and c.src == src and c.it != null and not c.is_queued_for_deletion(): o.append(c)
+		cells(c, src, o)
+	return o
+
+func setup() -> void:
+	seed(11)
+	G.start_new("카일", "bar", 0, false, 7); main.hud.mode = "play"
+	var P: Dictionary = G.P
+	P.lvl = 14; P.exp = int(DB.exp_for(14, "bar") * .5 + DB.exp_for(15, "bar") * .5); P.base.str += 30; P.base.vit += 20; P.sp = 5; P.kp = 13; P.gold = 23480
+	G.auto_skills(); P.kp = 2
+	for e in [["armor", "scl", "magic"], ["helm", "hlm", "rare"], ["weapon", "2ax", "magic"], ["shield", "lrg", "normal"], ["gloves", "mgl", "magic"], ["boots", "mbt", "normal"], ["belt", "mbl", "magic"], ["ring1", "rin", "magic"], ["amulet", "amu", "rare"]]:
+		var it: Dictionary = D.d2_item(e[1], 14, e[2])
+		if it.has("d2"): it.d2.id = true
+		P.eq[e[0]] = it
+	for e in [["bsd", "magic"], ["lax", "rare"], ["spr", "normal"], ["stu", "magic"], ["skp", "normal"], ["sml", "unique"], ["lgl", "set"], ["rin", "magic"], ["amu", "magic"], ["hbw", "magic"], ["gcr", "normal"], ["gfb", "normal"], ["r05", "normal"], ["r07", "normal"], ["hp3", "normal"], ["hp3", "normal"], ["mp2", "normal"], ["cm1", "magic"], ["lbt", "rare"]]:
+		var it: Dictionary = D.d2_item(e[0], 14, e[1])
+		if it.has("d2") and e[0] in ["lax", "rin", "sml"]: it.d2.id = true
+		G.place(P.inv, G.INV.x, G.INV.y, it)
+	for c in ["cm1", "cm2", "cm3"]:
+		var ch: Dictionary = D.d2_item(c, 14, "magic"); ch.d2.id = true; G.place(P.charms, G.CHARM.x, G.CHARM.y, ch)
+	for e in ["gfr", "r03", "brs", "hal"]: G.place(P.stash, G.STASH.x, G.STASH.y, D.d2_item(e, 14, "magic" if e.length() == 3 and e in ["brs", "hal"] else "normal"))
+	for i in 4: P.belt[i] = [["hp2", "hp2", "hp2"], ["hp2", "hp2"], ["mp2", "mp2", "mp2"], ["rvs"]][i]
+	P.scr.tsc = 12; P.scr.isc = 7; P.keys = 5; P.q.den = 2; P.wps = [1, 3, 4]
+	P.merc = {"hired": 1, "dead": 0, "hp": null, "eq": {"weapon": D.d2_item("hbw", 12, "magic"), "armor": D.d2_item("stu", 12, "normal")}, "name": "세린", "id": 0, "lvl": 12}
+	G.recalc(); G.mk_merc(); P.life = P.st.maxLife * .72; P.mana = P.st.maxMana * .6
+	G.travel(0, "start"); await secs(2.0)
+	while get_tree().get_nodes_in_group("loadcard").any(func(c): return c.visible): await wait(2)
+
+func s_play() -> void:
+	await snap("01_마을")
+	for n in G.area.npcs:
+		if n.k == "smith" or n.k == "healer":
+			G.pl.x = n.x + 1.0; G.pl.y = n.y + 1.0; G.cam = Vector2(G.pl.x, G.pl.y); await secs(.8); await snap("02_대화_" + n.k)
+func s_loot() -> void:
+	await to_field(); await secs(1.0)
+	var i := 0
+	for e in [["lax", "rare"], ["brs", "magic"], ["r05", "normal"], ["sml", "unique"], ["hp3", "normal"], ["lgl", "set"]]:
+		G.drop(G.pl.x + 1.2 + i * .5, G.pl.y - 1 + i * .6, {"kind": "item", "it": D.d2_item(e[0], 14, e[1])}); i += 1
+	await secs(1.0); await snap("03_전리품")
+	G.travel(0, "start"); await secs(1.0)
+func s_menu() -> void:
+	await tap(main.hud.L().menu_btn); await secs(.6); await snap("04_메뉴펼침"); main.hud.menu_open = false; await secs(.4)
+	main.hud.big_map = true; await secs(.3); await snap("05_큰지도"); main.hud.big_map = false
+func s_inv() -> void:
+	main.panel.open("inv"); await secs(.3); await snap("10_가방")
+	var cs := cells(main.panel, "inv")
+	var i := 0
+	for c in cs:
+		if c.it.has("d2") and c.it.d2.code in ["lax", "r05", "bsd", "sml", "hp3"]:
+			i += 1; var code: String = c.it.d2.code
+			await tap_node(c); await secs(.5); await snap("11_아이템_" + code); main.panel._close_tip()
+			if i >= 5: break
+	main.panel.close()
+func s_char() -> void:
+	main.panel.open("char"); await secs(.3); await snap("12_능력치"); main.panel.close()
+func s_skills() -> void:
+	main.panel.open("skills"); await secs(.3); await snap("13_기술"); main.panel.close()
+func s_quest() -> void:
+	main.panel.open("quest"); await secs(.3); await snap("14_임무"); main.panel.close()
+func s_cfg() -> void:
+	main.panel.open("cfg"); await secs(.3); await snap("15_설정"); main.panel.close()
+func s_npc(k: String) -> void:
+	main.panel.open(k); await secs(.3); await snap("20_" + k)
+	if k in ["shop", "smith"]:
+		var cs := cells(main.panel, "stock")
+		if not cs.is_empty(): await tap_node(cs[0]); await secs(.5); await snap("21_%s_사기" % k)
+	main.panel.close()
+func s_field() -> void:
+	await to_field(); await secs(1.0)
+	var ms := near_spawn(["zombie1", "fallen1", "fallen1", "quillrat1"], 2.0)
+	for m in ms: m.aggro = false
+	await secs(.3); G.act("atk"); await secs(.2); await snap("30_전투")
+	G.travel(0, "start"); await secs(1.0)
+func s_death() -> void:
+	G.hurt(999999, 0); await secs(2.2); await snap("31_죽음")
+	main.hud.dead_lost = -1; G.respawn(); await secs(1.0)
+func s_title() -> void:
+	var mn = main.menu
+	G.save_game(); G.to_menu.emit(); mn.t = 5.0; await secs(1.0); await snap("40_시작화면")
+	for p in ["chars", "create", "options"]:
+		mn.sel_cls = "bar"; mn.show_page(p); await secs(.5); await snap("41_" + p)

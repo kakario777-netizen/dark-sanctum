@@ -8,6 +8,7 @@ var src := ""
 var slot := ""
 var selected := false
 var bad := false
+var ghost := ""       # 빈 장비 칸에 흐리게 보일 그림
 
 func _init() -> void:
 	flat = true; focus_mode = Control.FOCUS_ALL
@@ -73,14 +74,17 @@ static func icon_tint(item: Dictionary) -> Color:
 			"y": return Color(1.25, 1.0, .3)
 	return Color.WHITE
 
+## 비율 그대로 칸에 맞춰 넣기. 작은 그림을 지나치게 키우지는 않음(도트 크기가 제각각이 되지 않게)
+static func _fit(ci: CanvasItem, t: Texture2D, r: Rect2, col: Color) -> void:
+	var k := minf(minf(r.size.x / t.get_width(), r.size.y / t.get_height()), Art.ps(4))
+	var sz := t.get_size() * k
+	ci.draw_texture_rect(t, Rect2(r.get_center() - sz / 2, sz), false, col)
+
 static func draw_icon(ci: CanvasItem, item: Dictionary, r: Rect2) -> void:
 	var af: String = Art.item_fam(item)
 	if af != "" and Art.has("item_" + af):
 		var t: Texture2D = Art.tex("item_" + af)
-		var k := minf(r.size.x / t.get_width(), r.size.y / t.get_height())
-		var sz := t.get_size() * k
-		ci.draw_texture_rect(t, Rect2(r.get_center() - sz / 2, sz), false)
-		return
+		_fit(ci, t, r, Color.WHITE); return
 	var tex := AS.tex("img/icons.png")
 	var cw := tex.get_width() / 8.0; var ch := tex.get_height() / 32.0
 	var i := icon_idx(item)
@@ -92,27 +96,26 @@ static func draw_icon(ci: CanvasItem, item: Dictionary, r: Rect2) -> void:
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	if it == null:
-		draw_texture_rect(AS.ui("slot.png"), r, false, Color(1, 1, 1, .55))
-		if empty_label != "":
-			var f: Font = load("res://fonts/NanumMyeongjo-Bold.ttf")
-			var w := f.get_string_size(empty_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			draw_string(f, Vector2((size.x - w)/2, size.y/2 + 4), empty_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(.6, .55, .45, .7))
+		Art.draw(self, "win_cell", r, Color(.75, .68, .62))
+		if ghost != "" and Art.has("item_" + ghost): _fit(self, Art.tex("item_" + ghost), r.grow(-5), Color(.5, .45, .42, .28))
+		elif empty_label != "":
+			var f: Font = UTile.font
+			draw_string(f, Vector2(0, size.y/2 + 5), empty_label, HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, Color(.6, .55, .45, .7))
 	else:
 		var rc := rcol(it)
-		var bg := Color(0, 0, 0, .55)
-		if D.is_rune(it) or it.r > 0: bg = Color(rc.r*.25, rc.g*.25, rc.b*.25, .7)
-		if bad: bg = Color(.45, .05, .05, .55)
-		if it.has("d2") and not it.d2.id and it.d2.q in ["magic", "rare", "set", "unique"]: bg = Color(.08, .08, .12, .7)
+		var un: bool = it.has("d2") and not it.d2.id and it.d2.q in ["magic", "rare", "set", "unique"]
+		var bg := Color("#17120f")
+		if D.is_rune(it) or it.r > 0: bg = Color(rc.r*.2, rc.g*.2, rc.b*.2).lerp(Color("#17120f"), .25)
 		draw_rect(r.grow(-1), bg)
-		draw_icon(self, it, r.grow(-3))
-		if it.has("d2") and D.BASES[it.b].has("slot") and not G.can_equip(it): draw_rect(r.grow(-1), Color(.55, 0, 0, .3))
+		draw_rect(r.grow(-2), Color(rc, .75 if it.r > 0 or D.is_rune(it) else .22), false, 1.5)
+		draw_icon(self, it, r.grow(-4))
+		if bad: draw_rect(r.grow(-1), Color(.5, .02, .02, .28)); draw_colored_polygon(PackedVector2Array([Vector2(size.x - 14, size.y - 2), Vector2(size.x - 2, size.y - 14), Vector2(size.x - 2, size.y - 2)]), Color("#d03a28"))
+		if un: draw_string_outline(UTile.font, Vector2(5, 17), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0, 0, 0)); draw_string(UTile.font, Vector2(5, 17), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ff8a70"))
 		if it.has("sk"):
 			for k in it.sk:
 				var p := Vector2(size.x - 7, 7 + k * 9)
 				draw_circle(p, 3.5, Color(0, 0, 0, .8)); draw_arc(p, 3.5, 0, TAU, 12, Color(.7, .7, .7), 1.0)
 				if k < it.so.size(): draw_circle(p, 2.5, Color("#ffa64a"))
-		draw_rect(r.grow(-1), Color(rc.r, rc.g, rc.b, .45 if it.r > 0 or D.is_rune(it) else .18), false, 1.0)
-		if it.has("d2") and not it.d2.id: draw_circle(Vector2(6, 6), 3.0, Color("#d83a2a"))       # 감정 안 됨
 		if src == "inv" and G.better_than_eq(it):                                                   # 지금 낀 것보다 좋음
 			var ap := Vector2(size.x - 8, 9)
 			draw_colored_polygon(PackedVector2Array([ap + Vector2(0, -6), ap + Vector2(5, 1), ap + Vector2(-5, 1)]), Color("#4ce04c"))
@@ -120,5 +123,5 @@ func _draw() -> void:
 		if it.get("lock", false):                                                                   # 잠금
 			var lp := Vector2(size.x - 8, size.y - 8)
 			draw_arc(lp + Vector2(0, -3), 3, PI, TAU, 8, Color("#e8c890"), 1.5); draw_rect(Rect2(lp - Vector2(4, 3), Vector2(8, 6)), Color("#e8c890"))
-	if selected: draw_rect(r.grow(-2), Color(1, .7, .3), false, 3.0)
+	if selected: draw_rect(r.grow(-1), Color(1, .88, .5), false, 3.0)
 	if has_focus(): draw_rect(r.grow(-1), Color(1, .85, .45), false, 2.0)
