@@ -50,37 +50,66 @@ def shadow(M, n, x, y):
             mx, rw = x0 + f.mean(), max(5, (f.max() - f.min()) * .52)
             yy, xx = np.mgrid[-4:5, -int(rw) - 1:int(rw) + 2]; e = (xx / rw) ** 2 + (yy / max(2.2, min(4.5, rw * .22))) ** 2 <= 1; put(mx + xx[e], y0 + h - 2 + yy[e])
 # ---------------- 배치: (모닥불에서 도트 거리 x, y, 그림)
-A = [(0, 14, "campfire"), (-64, 2, "bench~"), (60, -10, "bench"), (-40, 48, "stump_seat"), (46, 48, "stump_seat"), (-78, 40, "hero1"), (6, 140, "wp"),
- (-150, -36, "stash"), (-186, -40, "lantern"), (-116, -46, "crate"), (-178, -20, "urn"), (-60, -112, "banner"), (66, -112, "banner"), (-66, 122, "sign"),
- (196, -8, "well"), (160, -8, "urn"), (172, 6, "urn"), (236, 2, "bench"),                                   # 우물가
- # 치유소: 천막 왼쪽에 약단지, 앞에 약 달이는 솥, 오른쪽에 짐
- (-430, -150, "tent_heal"), (-512, -146, "urn"), (-530, -134, "urn"), (-508, -128, "urn"), (-496, -84, "camp_pot"), (-530, -78, "stump_seat"), (-462, -76, "stump_seat"), (-526, -100, "firewood"),
- (-346, -146, "lantern"), (-334, -174, "crate"), (-304, -164, "crate"), (-322, -148, "sacks"), (-390, -98, "npc:healer:south-east"),
- # 살림 천막(치유소와 현자 사이)
- (-222, -232, "tent_b~"), (-280, -224, "barrel"), (-262, -214, "barrel"), (-168, -232, "firewood"), (-184, -186, "camp_pot"), (-216, -178, "stump_seat"), (-152, -180, "stump_seat"),
- # 현자: 룬 나무 아래
- (22, -338, "tree_rune"), (-84, -308, "tent_b"), (-146, -298, "crate"), (-160, -282, "urn"), (-136, -280, "chest"), (-28, -296, "lantern"), (106, -308, "totem"), (80, -296, "cairn"), (134, -298, "cairn"), (22, -262, "npc:elder:south"), (-34, -256, "bench"), (76, -258, "stump_seat"),
- # 대장간: 화로 옆 장작, 앞에 모루, 왼쪽에 무기 걸이
- (392, -198, "forge"), (452, -196, "firewood"), (474, -184, "firewood"), (446, -176, "firewood"), (346, -176, "anvil"), (366, -138, "npc:smith:south-west"), (432, -152, "barrel_open"), (300, -226, "rack"), (262, -244, "rack"), (290, -186, "crate"), (268, -196, "barrel"), (312, -170, "chest"), (236, -222, "torch"),
- (500, -160, "crate"), (524, -148, "crate"), (506, -136, "barrel"),
- # 상점: 가판대 양옆으로 상품 더미, 뒤에 상인 천막
- (660, -14, "stall"), (566, -92, "tent_b"), (622, -78, "barrel"), (606, -34, "crate"), (580, -24, "crate"), (598, -8, "sacks"), (566, -8, "barrel"), (546, -2, "torch"), (722, -26, "crate"), (746, -14, "barrel"), (728, -4, "barrel"), (758, 4, "crate"), (734, 14, "sacks"), (698, 12, "chest"), (628, 36, "npc:gambler:south-west"),
- # 정문 옆 초소 짐
- (560, 96, "crate"), (586, 88, "crate"), (572, 112, "barrel"), (546, 118, "barrel"), (598, 104, "sacks"), (524, 122, "torch"),
- # 훈련장: 허수아비 한 줄, 뒤로 무기 걸이, 옆에 부대 천막
- (-76, 262, "dummy"), (-30, 285, "dummy"), (16, 308, "dummy"), (82, 288, "npc:captain:west"), (100, 206, "rack"), (138, 225, "rack"), (78, 200, "banner"), (212, 276, "tent_b~"), (166, 252, "crate"), (152, 276, "chest"), (268, 268, "barrel"), (250, 282, "barrel"), (180, 304, "torch"),
- (-128, 246, "crate"), (-154, 258, "sacks"), (-126, 266, "barrel"), (-104, 230, "torch"),
- # 마차 쉼터: 마차 뒤 짐 더미, 가운데 솥을 두고 천막 두 채
- (-636, 26, "tent_a"), (-552, 14, "lantern"), (-722, 14, "crate"), (-548, 30, "crate"), (-566, 84, "camp_pot"), (-602, 86, "stump_seat"), (-534, 98, "stump_seat"), (-590, 62, "firewood"),
- (-440, 122, "wagon"), (-380, 104, "crate"), (-354, 116, "crate"), (-372, 130, "sacks"), (-396, 132, "barrel"), (-340, 132, "barrel"), (-418, 170, "npc:caravan:south-east"), (-296, 206, "tent_b"), (-240, 206, "barrel"), (-238, 222, "crate"), (-344, 184, "torch")]
-YARD = [(-430, -110, 150), (-200, -200, 90), (0, -270, 150), (370, -170, 150), (640, 0, 150), (560, 110, 70), (50, 270, 190), (-560, 60, 140), (-370, 150, 140), (196, 0, 60), (-150, -30, 60)]   # 사람이 밟아 다져진 마당
-ROADS = [((0, 0), T(-400, -60)), ((0, 0), T(20, -200)), ((0, 0), T(330, -90)), (T(200, 10), T(560, 80)), (T(0, 40), T(40, 330)), (T(-60, 10), T(-330, 190)), ((3, 1), (R + 9, 2))]
+# 차지하는 자리(칸): (x쪽 길이, y쪽 길이). 그림은 모두 왼쪽 아래(+y)를 보고, ~ 로 뒤집으면 오른쪽 아래(+x)를 본다(길이도 바뀜)
+FOOT = {"tent_a": (2.5, 3.5), "tent_b": (1.7, 2.1), "tent_heal": (2.5, 2.6), "wagon": (1.4, 2.9), "stall": (1.95, 1.85), "forge": (1.6, 1.5), "well": (1.2, 1.2), "stash": (1.15, .75), "chest": (.75, .5), "rack": (1.3, .5), "bench": (.4, 1.3), "firewood": (.7, .7), "crate": (.7, .7),
+ "barrel": (.46, .46), "sacks": (.8, .75), "urn": (.46, .46), "camp_pot": (.8, .8), "anvil": (.5, .5), "stump_seat": (.42, .42), "stump": (.6, .6), "torch": (.46, .46), "lantern": (.6, .6), "sign": (.3, .3), "banner": (.3, .3), "dummy": (.4, .4), "campfire": (1.08, 1.08), "wp": (1.75, 1.75), "totem": (.7, .7), "cairn": (.6, .6), "tree_rune": (1.6, 1.6), "pine_c": (.5, .5), "hero1": (.5, .5), "npc": (.5, .5), "log": (1.7, .7)}
+def foot(n):
+    f = FOOT.get(n.rstrip("~").split(":")[0], (0, 0)); return f[::-1] if n.endswith("~") else f
+# 배치: (칸 x, 칸 y, 그림). x=-18 왼쪽 위 담, y=-18 오른쪽 위 담, x=18 오른쪽 아래 담(정문), y=18 왼쪽 아래 담
+PLAN = [
+ # 광장: 모닥불을 통나무 넷이 둘러쌈. 보관 상자는 불을 보고, 표지판은 정문 길 어귀에
+ (0, 0, "campfire"), (-2.3, 0, "bench"), (2.3, 0, "bench"), (0, -2.3, "bench~"), (0, 2.3, "bench~"), (-3.4, 2.6, "hero1"),
+ (0, -5.6, "stash"), (1.7, -5.8, "lantern"), (6.3, 5.6, "wp"), (6.2, -.6, "sign"), (-6.4, -3.6, "banner"), (-3.6, -6.4, "banner"),
+ (-6.2, 3.2, "well"), (-6.6, 4.9, "urn"), (-6.6, 5.6, "urn"),
+ # 위쪽 구석: 룬 나무. 토템과 돌탑이 나무 좌우로 마주 섬
+ (-14.6, -14.6, "tree_rune"), (-14.9, -11.6, "cairn"), (-11.6, -14.9, "cairn"), (-11.4, -11.4, "npc:elder:south"), (-13.0, -9.8, "bench~"), (-9.8, -13.0, "bench"),
+ # 왼쪽 위 담(오른쪽 아래를 봄): 현자 천막 → 치유소 → 큰 천막
+ (-15.0, -7.4, "tent_b~"), (-16.2, -5.5, "chest~"),
+ (-14.8, -1.4, "tent_heal~"), (-11.6, -1.4, "npc:healer:south-east"), (-16.4, 1.0, "urn"), (-16.4, 1.8, "urn"), (-16.4, 2.6, "urn"), (-13.6, 2.6, "camp_pot"), (-13.6, 1.3, "stump_seat"), (-12.3, 2.6, "stump_seat"), (-16.3, 3.8, "firewood~"),
+ (-14.2, 8.2, "tent_a~"), (-11.4, 6.4, "lantern"), (-16.3, 10.6, "barrel"), (-16.3, 11.3, "barrel"), (-10.0, 9.4, "camp_pot"), (-10.0, 11.0, "bench~"), (-8.4, 9.4, "bench"),
+ # 왼쪽 구석: 장작 패는 자리
+ (-16.0, 13.4, "firewood~"), (-16.0, 14.3, "firewood~"), (-16.0, 15.2, "firewood~"), (-14.2, 14.4, "stump_seat"), (-13.6, 15.9, "log"),
+ # 오른쪽 위 담(왼쪽 아래를 봄): 살림 천막 → 대장간 → 창고 짐 → 상점
+ (-7.4, -15.0, "tent_b"), (-5.7, -15.9, "barrel"), (-7.4, -11.9, "camp_pot"), (-6.1, -11.9, "stump_seat"),
+ (-2.6, -16.1, "rack"), (-.9, -16.1, "rack"), (1.6, -15.0, "forge"), (1.6, -12.4, "anvil"), (3.0, -12.2, "npc:smith:south-west"), (3.5, -14.2, "barrel"), (3.4, -16.2, "firewood"), (4.3, -16.2, "firewood"), (-.6, -13.2, "torch"),
+ (6.4, -16.2, "crate"), (7.35, -16.2, "crate"), (8.3, -16.2, "crate"), (6.9, -15.1, "sacks"),
+ (11.4, -14.8, "stall"), (10.6, -11.7, "npc:gambler:south-west"), (8.7, -12.4, "torch"), (13.4, -14.4, "barrel"), (14.1, -14.4, "barrel"), (13.7, -16.1, "crate"), (14.65, -16.1, "crate"), (15.6, -16.1, "crate"),
+ # 오른쪽 아래 담(담과 나란히): 상인 천막, 짐마차, 정문
+ (14.8, -10.4, "tent_b"), (15.0, -5.6, "wagon"), (13.0, -6.2, "crate"), (13.0, -5.2, "sacks"),
+ # 훈련장: 허수아비가 담을 등지고 한 줄, 무기 걸이가 훈련장을 봄, 대장은 허수아비 앞
+ (15.2, 9.0, "dummy"), (15.2, 11.2, "dummy"), (15.2, 13.4, "dummy"), (11.6, 11.2, "npc:captain:south-east"), (10.4, 7.6, "rack"), (12.1, 7.6, "rack"), (15.6, 6.8, "banner"), (9.0, 14.9, "torch"), (15.2, 15.8, "sacks"), (8.4, 12.8, "bench"),
+ # 마차 쉼터: 짐마차 두 대가 담과 나란히, 사이에 내려놓은 짐 한 줄, 끝에 상단 천막
+ (-8.6, 14.8, "wagon~"), (-5.4, 15.1, "crate~"), (-4.4, 15.1, "crate~"), (-3.4, 15.1, "crate~"), (-4.9, 13.9, "sacks"), (-3.8, 13.9, "barrel"), (-.4, 14.8, "wagon~"), (-3.6, 11.6, "npc:caravan:south-east"), (-6.8, 12.2, "torch"),
+ (4.6, 14.7, "tent_b~"), (6.4, 13.2, "lantern")]
+A = [((u - v) * 26, (u + v) * 13 + sum(foot(n)) * 6.5, n) for u, v, n in PLAN]
+def lint():
+    """사람 눈에 이상한 것 찾기: 자리가 겹침, 불이 천막에 가까움, 서로 너무 가림, 담에 붙음, 문 앞이 막힘"""
+    R4 = [(u - foot(n)[0] / 2, v - foot(n)[1] / 2, u + foot(n)[0] / 2, v + foot(n)[1] / 2) for u, v, n in PLAN]; big = ("tent", "stall", "forge", "wagon")
+    ms = []
+    for (x, y, n) in A:
+        i = L(n); m = np.zeros((H, W), bool); x0, y0 = round(CX + x - i.width / 2), round(CY + y - i.height); m[y0:y0 + i.height, x0:x0 + i.width] = np.array(i)[..., 3] > 60; ms.append((m, x0, y0, i.width, i.height))
+    for i, (u, v, n) in enumerate(PLAN):
+        a = R4[i]
+        if max(abs(a[0]), abs(a[1]), abs(a[2]), abs(a[3])) > R - .8: print("담에 붙음", n, u, v)
+        door = (a[2], a[1] + .3, a[2] + 1.6, a[3] - .3) if n.endswith("~") else (a[0] + .3, a[3], a[2] - .3, a[3] + 1.6)
+        for j, (p, q, k) in enumerate(PLAN):
+            if i == j: continue
+            b = R4[j]; gx, gy = max(a[0] - b[2], b[0] - a[2]), max(a[1] - b[3], b[1] - a[3]); gap = math.hypot(max(gx, 0), max(gy, 0))
+            if n.startswith(("tent", "stall", "forge")) and k != "anvil" and min(door[2], b[2]) > max(door[0], b[0]) and min(door[3], b[3]) > max(door[1], b[1]): print("문 앞 막힘", n, "<-", k)
+            if n.startswith(big) and gap < .35: print("큰 것에 붙음", n, k, round(gap, 2))
+            if n in ("torch", "campfire") and k.startswith("tent") and gap < 1.8: print("불이 천막에 가까움", k, round(gap, 2))
+            if j > i and gx < .08 and gy < .08: print("자리 겹침", n, k)
+            if p + q > u + v:
+                m, x0, y0, w, h = ms[i]; s_ = np.s_[y0:y0 + h, x0:x0 + w]; c = (m[s_] & ms[j][0][s_]).sum() / m[s_].sum()
+                if c > (.12 if n.startswith(("npc", "hero")) else .27): print("가림 %d%%" % (c * 100), n, "<-", k, (u, v))
+ROADS = [((0, 0), (-9.5, -9.5)), ((3, 1), (R + 9, 1.8)), ((-10.4, -9), (-10.4, 6)), ((-9, -10.2), (11, -10.2)), ((-3, 0), (-11, -1.2)), ((.8, -7), (2, -11)), ((3, -3), (10.6, -10.4)), ((3, 3), (11, 11)), ((-1, 3), (-3.6, 12.2)), ((-3.6, 12.2), (5, 12.6))]
 def droad(x, y):
     b = 99
     for (ax, ay), (bx, by) in ROADS:
         t = max(0, min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); wob = .5 * math.sin((x + y) * .9 + ax)
         b = min(b, math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) + wob)
     return b
+YARD = [((u - v) * 26, (u + v) * 13, r) for u, v, r in ((-12.6, -12.6, 150), (-12.6, -1, 120), (-11.5, 9, 140), (-14, 14.6, 80), (-7, -12.6, 90), (1.6, -13, 130), (7.4, -15, 70), (11.4, -12.5, 120), (14.4, -7, 100), (12.6, 11.4, 170), (-4.4, 14.4, 170), (5, 14, 80), (-6.3, 4, 60))]   # 사람이 밟아 다져진 마당
 rnd = lambda s, t, l: l[(s * 73856093 ^ t * 19349663) % 9973 % len(l)]
 def floor(x, y):
     r = math.hypot(x, y); q = max(abs(x), abs(y)); n = .7 * math.sin(x * 1.7 + y * .6) + .5 * math.sin(y * 2.1 - x * .8)
@@ -115,7 +144,7 @@ def build():
     yd = np.full((H, W), 9, np.float32)
     for x, y, r in YARD: yd = np.minimum(yd, np.hypot(xx - CX - x, (yy - CY - y) * 1.9) / r)
     mix(layer(["mud_a", "mud_c", "straw_a", "mud_b"]) * 1.2, yd + n1 * .13 < .95)
-    di = layer(["dirt_a", "dirt_b", "mud_a"]); mix(di * 1.22, dr + n1 * .6 < 1.7); mix(di * 1.42, dr + n1 * .6 < 1.15)
+    di = layer(["dirt_a", "dirt_b", "mud_a"]); mix(di * 1.1, dr + n1 * .6 < 1.7); mix(di * 1.24, dr + n1 * .6 < 1.15)
     mix(layer(["cobble_a", "cobble_b"]) * 1.12, rr + n1 * .7 < 5.0)
     o = Image.fromarray(np.clip(f, 0, 255).astype(np.uint8)).convert("RGBA")
     it = [(CX + a, CY + b, n) for a, b, n in A]
@@ -125,7 +154,7 @@ def build():
         for x, y, n in ((-R, c, k), (R, c, k), (c, -R, k + "~"), (c, R, k + "~")):
             if x == R and n == k and yl - 3.45 < y < yl + .1: continue
             sx, sy = S(x, y); fence.append((sx, sy + 2, n))
-    sx, sy = S(R, yl); it.append((sx + 51, sy + 3, "gate")); sx, sy = S(R, gy); it += [(sx - 112, sy + 24, "torch"), (sx + 60, sy - 66, "torch")]
+    sx, sy = S(R, yl); it.append((sx + 51, sy + 3, "gate")); sx, sy = S(R, gy); it += [(S(16.4, yl + 1.3)[0], S(16.4, yl + 1.3)[1] + 3, "torch"), (S(16.4, yl - 4.7)[0], S(16.4, yl - 4.7)[1] + 3, "torch")]
     random.seed(12); used = [(a, b, 46) for a, b, n in it]
     def free(x, y, d): return all(((x - a) / 1.0) ** 2 + ((y - b) * 1.7) ** 2 > (d + q * .4) ** 2 for a, b, q in used)
     for _ in range(9000):                                     # 목책 밖 숲: 아래쪽 담 앞은 낮은 것만(마을을 가리지 않게)
@@ -144,19 +173,16 @@ def build():
         for u, v in ((-R + 1.1, c), (c, -R + 1.1), (R - 1.4, c), (c, R - 1.4)):
             if math.sin(c * 1.3 + u) > -.1 and math.hypot(u - R, v - yl + 1.7) > 5: tuft(*S(u, v), 3)
     for a, b, n in A:
-        if n.rstrip("~") in ("tent_a", "tent_b", "tent_heal", "tree_rune", "wagon", "well", "stall"): w = L(n).width * .46; tuft(CX + a - w, CY + b - w * .5, 3); tuft(CX + a + w, CY + b - w * .5, 3)
+        if n.rstrip("~") in ("tent_a", "tent_b", "tent_heal", "tree_rune", "stall"): w = L(n).width * .46; tuft(CX + a - w, CY + b - w * .5, 3)
     it += gr
-    for u, v, n in ((-16.2, 11.5, "pine_c"), (-15.6, 13.2, "stump"), (-16.3, -8.2, "pine_c"), (15.6, -15.9, "pine_c"), (-14.8, 14.6, "bush_a")): sx, sy = S(u, v); it.append((sx, sy, n))
-    for x, y, n in it[:len(A)]:
-        u, v = T(x - CX, y - CY)
-        if max(abs(u), abs(v)) > R - 1.2: print("담에 너무 붙음", n, round(u, 1), round(v, 1))
-    town = list(it); it += fence
+    for u, v, n in ((-16.6, -11, "pine_c"), (-11, -16.6, "pine_c"), (16.2, -13.6, "bush_a"), (12.4, 16.4, "bush_a"), (16.4, 6.6, "bush_a")): sx, sy = S(u, v); it.append((sx, sy, n))
+    it += fence
     M = np.zeros((H, W), np.uint8)
     for x, y, n in it: shadow(M, n, x, y)
     sh = Image.new("RGBA", (W, H), (6, 7, 14, 0)); sh.putalpha(Image.fromarray(M * 118)); o.alpha_composite(sh)
-    for x, y, n in sorted(it, key=lambda q: (q[2] != "wp", q[1])):
+    for x, y, n in sorted(it, key=lambda q: (q[2] != "wp", q[1] - sum(foot(q[2])) * 6.5)):
         i = L(n); o.paste(i, (round(x - i.width / 2), round(y - i.height)), i)
-    json.dump({"R": R, "gate": [R, yl], "fence_step": .5, "items": [{"n": n, "x": round(T(x - CX, y - CY)[0], 2), "y": round(T(x - CX, y - CY)[1], 2)} for x, y, n in town if max(map(abs, T(x - CX, y - CY))) < R + 2]}, open(f"{B}/pixellab/town1.json", "w"), ensure_ascii=False)
+    json.dump({"R": R, "gate": [R, yl], "fence_step": .25, "items": [{"n": n, "x": u, "y": v, "foot": foot(n)} for u, v, n in PLAN]}, open(f"{B}/pixellab/town1.json", "w"), ensure_ascii=False)
     pts = [(CX, CY, 330, (120, 70, 26))] + [(x, y - 62, 130, (110, 60, 24)) for x, y, n in it if n == "torch"] + [(x + 10, y - 40, 110, (120, 92, 44)) for x, y, n in it if n == "lantern"] + [(x - 8, y - 30, 130, (110, 54, 20)) for x, y, n in it if n == "forge"] + [(x, y - 20, 90, (24, 66, 80)) for x, y, n in it if n == "wp"]
     m = Image.new("RGB", (W // 4, H // 4), (172, 165, 176))
     for x, y, r, c in pts:
@@ -164,7 +190,7 @@ def build():
         for k in range(20): s = (1 - k / 20) * r / 4; f = (k / 20) ** 1.25; d.ellipse((x / 4 - s, y / 4 - s * .6, x / 4 + s, y / 4 + s * .6), fill=tuple(int(v * f) for v in c))
         m = ImageChops.add(m, q)
     return ImageChops.multiply(o.convert("RGB"), m.filter(ImageFilter.GaussianBlur(4)).resize((W, H), Image.BILINEAR))
-o = build(); o.save(f"{OUT}/마을_전체.png")
+lint(); o = build(); o.save(f"{OUT}/마을_전체.png")
 VW, VH = 666, 307
-for n, a, b in (("광장", 0, 10), ("치유소", -440, -90), ("현자", 0, -300), ("대장간", 410, -150), ("상점", 620, 20), ("훈련장", 60, 300), ("마차쉼터", -520, 150), ("정문", 430, 270)):
+for n, a, b in (("광장", 0, 10), ("치유소", -350, -170), ("현자", 0, -300), ("대장간", 390, -160), ("상점", 660, -30), ("훈련장", 60, 300), ("마차쉼터", -480, 160), ("정문", 410, 230)):
     x, y = CX + a - VW // 2, CY + b - VH // 2 - 14; o.crop((x, y, x + VW, y + VH)).resize((2331, 1075), 0).save(f"{OUT}/마을_{n}.png")
