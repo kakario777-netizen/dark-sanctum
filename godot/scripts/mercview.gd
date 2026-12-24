@@ -21,8 +21,10 @@ func _draw() -> void:
 	if Art.has("px_m_merc") and not M.get("melee", false):          # 도트 8방향 활잡이
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		draw_set_transform(Vector2(4, 0), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, 16, Color(0, 0, 0, .42)); draw_set_transform(Vector2.ZERO)
-		var sw := float(M.get("swing", 0.0)); var of := -Art.scr_dir(M.fx, M.fy) * sin(clampf(1.0 - sw / .45, 0, 1) * PI) * 4.0 if sw > 0 else Vector2.ZERO
-		draw_set_transform(of.round()); Art.draw_px(self, "px_m_merc", Art.dir8(M.fx, M.fy), 0, 77.0, Color(1.6, 1.1, 1.1) if M.hitT > 0 else Color.WHITE, roundf(absf(sin(G.time * 9)) * 4) * 1.25 if G.time - float(M.get("mvT", -9.0)) < .15 and sw <= 0 else 0.0)
+		var sw := float(M.get("swing", 0.0)); var d8 := Art.dir8(M.fx, M.fy); var tc := Color(1.6, 1.1, 1.1) if M.hitT > 0 else Color.WHITE
+		if sw > 0 and Art.has("px_m_merc_attack"): Art.draw_px(self, "px_m_merc_attack", d8, int(clampf(1.0 - sw / .45, 0, .999) * Art.frames("px_m_merc_attack")), 77.0, tc)
+		elif G.time - float(M.get("mvT", -9.0)) < .15 and Art.has("px_m_merc_walk"): Art.draw_px(self, "px_m_merc_walk", d8, int(G.time * 11.0), 77.0, tc)
+		else: Art.draw_px_idle(self, "px_m_merc", d8, 77.0, tc, 1.3, .7)
 		draw_set_transform(Vector2.ZERO); return
 	if Art.has("merc_rogue"):
 		var st := {"ph": 1.3}

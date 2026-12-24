@@ -156,6 +156,17 @@ func draw_px(ci: CanvasItem, id: String, dir: int, i: int, h: float, mod := Colo
 	ci.draw_texture_rect(t, Rect2(-c * k / 2, -foot * k - lift, c * k, c * k), false, mod)
 	return true
 
+## 서 있을 때 숨쉬기: 허리 위쪽만 도트 한 칸 내렸다 올림 (따로 그림 없이도 살아 있어 보임)
+func draw_px_idle(ci: CanvasItem, id: String, dir: int, h: float, mod := Color.WHITE, ph := 0.0, waist := .68) -> bool:
+	var t := tex(id)
+	if t == null: return false
+	var sl: Dictionary = slots.get(id, {}); var c := float(sl.get("cell", 64)); var k := h / float(sl.get("base", 64)); var foot := float(sl.get("foot", c - 4))
+	var w := roundf(foot * waist); var dn := 1.0 if sin(G.time * 2.6 + ph) > .15 else 0.0
+	var o := Vector2(-c * k / 2, -foot * k)
+	ci.draw_texture_rect_region(t, Rect2(o + Vector2(0, w * k), Vector2(c, c - w) * k), Rect2(0, dir * c + w, c, c - w), mod)
+	ci.draw_texture_rect_region(t, Rect2(o + Vector2(0, dn * k), Vector2(c, w) * k), Rect2(0, dir * c, c, w), mod)
+	return true
+
 func dir4(fx: float, fy: float) -> int:
 	var sx := fx - fy; var sy := (fx + fy) * .5
 	if absf(sx) > absf(sy) * 1.2: return 3 if sx > 0 else 1

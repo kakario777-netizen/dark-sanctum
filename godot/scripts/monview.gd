@@ -94,7 +94,8 @@ func _draw_art() -> bool:
 	return true
 
 ## 도트 몬스터(8방향 기본 모습). 걷기 = 통통, 공격 = 앞으로 튀어나감
-const PXM := {"zombie": ["px_m_zombie", 1.0], "fallen": ["px_m_imp", .86], "fallenshaman": ["px_m_imp", 1.0], "quillrat": ["px_m_quill", .8]}
+const PXM := {"zombie": ["px_m_zombie", 1.0, 1.0, .66], "fallen": ["px_m_imp", .86, 1.5, .72], "fallenshaman": ["px_m_imp", 1.0, 1.5, .72], "quillrat": ["px_m_quill", .8, 1.2, .6]}
+var _lp := Vector2(-1e6, 0); var _dist := 0.0
 const PXTINT := {1: Color.WHITE, 2: Color(.8, .95, 1.25), 3: Color(1.2, 1.05, .7), 4: Color(1.1, .75, 1.2), 5: Color(.75, 1.15, .8)}
 func _draw_px_mon() -> bool:
 	var mid := str(m.get("id", "")); var q = PXM.get(mid.rstrip("0123456789"))
@@ -105,16 +106,30 @@ func _draw_px_mon() -> bool:
 	if m.rank == 1: tint = tint * Color(.75, .85, 1.4)
 	elif m.rank >= 2: tint = tint * Color(1.3, 1.05, .7)
 	if m.dead:
-		var k := clampf(m.deadT / .3, 0, 1); tint = tint.darkened(.45 * k); tint.a = clampf((118 - m.deadT) / 3.0, 0, 1)
+		var a := clampf((118 - m.deadT) / 3.0, 0, 1); var dn: String = q[0] + "_die"
+		if Art.has(dn):                                     # 쓰러지는 그림: 마지막 장면이 시체로 남음
+			tint = tint.darkened(.35 * clampf((m.deadT - .4) / .6, 0, 1)); tint.a = a
+			draw_set_transform(Vector2(0, -2), 0, Vector2(1, .4)); draw_circle(Vector2.ZERO, 20 * sc, Color(0, 0, 0, .3 * a)); draw_set_transform(Vector2.ZERO)
+			var n := Art.frames(dn); Art.draw_px(self, dn, dir, mini(n - 1, int(m.deadT / .62 * n)), 80.0 * sc, tint, 0.0); return true
+		var k := clampf(m.deadT / .3, 0, 1); tint = tint.darkened(.45 * k); tint.a = a
 		draw_set_transform(Vector2(0, 2), (PI * .5 if (m.fx - m.fy) >= 0 else -PI * .5) * k, Vector2.ONE); Art.draw_px(self, q[0], dir, 0, 80.0 * sc, tint, -14.0 * k); draw_set_transform(Vector2.ZERO); return true
 	draw_set_transform(Vector2(4, 0), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, 17 * sc, Color(0, 0, 0, .42))
 	if m.rank: draw_arc(Vector2.ZERO, 23 * sc, 0, TAU, 28, [Color.WHITE, Color(.45, .6, 1, .7), Color(1, .8, .4, .7), Color(1, .45, .2, .8)][m.rank], 2.5)
 	draw_set_transform(Vector2.ZERO)
-	var off := Vector2.ZERO; var lift := 0.0
-	if m.swing > 0: off = Art.scr_dir(m.fx, m.fy) * sin(clampf(1.0 - m.swing / .45, 0, 1) * PI) * 13.0
-	elif G.time - m.mvT < .15: lift = roundf(absf(sin(G.time * 9 + m.walk)) * 4) * 1.25
+	var off := Vector2.ZERO
 	if m.hitT > 0: tint = Color(2.2, 1.6, 1.6); off += Vector2(randf_range(-1.5, 1.5), 0)
-	draw_set_transform(off.round()); Art.draw_px(self, q[0], dir, 0, 80.0 * sc, tint, lift); draw_set_transform(Vector2.ZERO)
+	# 걸은 거리만큼 걷기 그림을 넘김 → 발이 미끄러지지 않음
+	var p := Vector2(m.x, m.y)
+	if _lp.x > -9e5 and p.distance_to(_lp) < 1.0: _dist += p.distance_to(_lp)
+	_lp = p
+	if m.swing > 0 and Art.has(q[0] + "_attack"):
+		var n := Art.frames(q[0] + "_attack"); var u := clampf(1.0 - m.swing / .45, 0, .999)
+		off += Art.scr_dir(m.fx, m.fy) * sin(u * PI) * (7.0 if m.t.kind == "melee" else 2.0)
+		draw_set_transform(off.round()); Art.draw_px(self, q[0] + "_attack", dir, int(u * n), 80.0 * sc, tint)
+	elif G.time - m.mvT < .15 and Art.has(q[0] + "_walk"):
+		draw_set_transform(off.round()); Art.draw_px(self, q[0] + "_walk", dir, int(_dist / q[2] * 8.0 + m.hx * 3.0), 80.0 * sc, tint)
+	else: draw_set_transform(off.round()); Art.draw_px_idle(self, q[0], dir, 80.0 * sc, tint, m.hx * 5.0, q[3])
+	draw_set_transform(Vector2.ZERO)
 	if m.hp < m.maxhp and not m.rank:
 		var y := -70.0 * sc; draw_rect(Rect2(-17, y - 1, 34, 5), Color(0, 0, 0, .8)); draw_rect(Rect2(-16, y, 32 * maxf(0, m.hp / m.maxhp), 3), Color("#c8302c"))
 	return true

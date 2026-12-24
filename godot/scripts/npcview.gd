@@ -17,7 +17,10 @@ func _draw() -> void:
 		draw_set_transform(Vector2(4, 0), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, 17, Color(0, 0, 0, .42)); draw_set_transform(Vector2.ZERO)
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var wk: bool = n.has("mvT") and G.time - n.mvT < .2
-		Art.draw_px(self, pn, Art.dir8(n.get("fx", 1.0), n.get("fy", 1.0)), 0, 80.0, Color.WHITE, roundf(absf(sin(G.time * 8)) * 3) * 1.25 if wk else 0.0); return
+		var d8 := Art.dir8(n.get("fx", 1.0), n.get("fy", 1.0))
+		if wk and Art.has(pn + "_walk"): Art.draw_px(self, pn + "_walk", d8, int(G.time * 8.0), 80.0)
+		else: Art.draw_px_idle(self, pn, d8, 80.0, Color.WHITE, float(hash(n.k) % 7), .7)
+		return
 	var on := {"stash": "obj_stash", "wp": "obj_wp", "fire": "obj_fire"}.get(n.k, "") as String
 	if on != "" and int(n.get("act", 1)) == 1 and Art.has(on):
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; var fr := int(G.time * 9) % Art.frames(on); var tx := Art.frame(on, fr)
