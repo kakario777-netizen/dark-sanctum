@@ -1,0 +1,16 @@
+"""8방향 기본 모습(픽셀랩 캐릭터) → 게임 시트(세로 8방향, 칸 64) / 필드 물건 그림 자리"""
+import json, os
+from PIL import Image
+B = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); A = f"{B}/godot/art/"; P = f"{B}/pixellab/pick/"; S = json.load(open(A + "slots.json"))
+DIR = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
+def sheet(src, dst):
+    im = [Image.open(f"{B}/pixellab/out/{src}/c_rotation_urls_{d}.png").convert("RGBA") for d in DIR]; c = max(i.width for i in im); o = Image.new("RGBA", (c, c * 8))
+    for k, i in enumerate(im): o.paste(i, ((c - i.width) // 2, k * c + c - i.height))
+    foot = max(i.getbbox()[3] + c - i.height for i in im); o.save(A + dst + ".png"); S[dst] = {"kind": "sheet", "size": list(o.size), "frames": 1, "cell": c, "base": 64, "foot": foot}; print(dst, c, foot, [i.getbbox() for i in im][:3])
+for k, v in json.load(open(f"{B}/pixellab/npc1_pick.json")).items(): sheet(f"npc1_{k}_{v}", "px_npc_" + k)
+for k in ("zombie", "imp", "quill"): sheet("m1_" + k, "px_m_" + k)
+def put(n, src, fr=1): i = Image.open(P + src + ".png"); i.save(A + n + ".png"); S[n] = {"kind": "prop", "size": list(i.size), "frames": fr, "native": 1}
+for n, s in {"obj_chest": "chest", "obj_chest_used": "chest_open", "obj_lchest": "chest", "obj_lchest_used": "chest_open", "obj_gchest": "gchest", "obj_gchest_used": "gchest_open", "obj_hchest": "chest", "obj_hchest_used": "chest_open", "obj_crate": "crate", "obj_barrel": "barrel", "obj_barrel_used": "barrel_open", "obj_urn": "urn",
+             "obj_tree": "tree_rune", "obj_shrine": "shrine", "obj_well": "well", "obj_cairn": "cairn", "obj_bones": "bones", "obj_cage": "cage", "obj_corpse": "corpse", "obj_stash": "stash", "obj_wp": "wp"}.items(): put(n, s)
+put("obj_bportal", "bportal_anim", 8); put("obj_rportal", "rportal_anim", 8); put("obj_fire", "campfire_anim", 8)
+json.dump(S, open(A + "slots.json", "w"), ensure_ascii=False, indent=1)
