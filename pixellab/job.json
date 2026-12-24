@@ -1,3 +1,26 @@
-{"par":2,"tasks":[
-{"name":"m1_merc","path":"/create-character-v3","body":{"description":"chibi pixel art character, about 2 heads tall, big head, short body. young woman scout archer mercenary, dark green hood and short cloak, brown leather armor, quiver on back, holding a wooden longbow, blonde braid, serious face, dark fantasy, gritty, muted dark colors, clean dark outline","n_directions":8,"image_size":{"width":64,"height":64},"view":"low top-down"}}
-]}
+{
+ "par": 1,
+ "tasks": [
+  {
+   "name": "m1_zombie_anim",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "a39a3ae8-76a5-480a-bb98-16dbce81e399",
+    "mode": "pixminimax",
+    "animation_name": "walk",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "walks forward in place with a slow heavy undead shamble, dragging one foot, torso swaying side to side, arms hanging forward. Looping walk cycle. Keep the character's look, size and colors unchanged."
+   }
+  }
+ ]
+}
