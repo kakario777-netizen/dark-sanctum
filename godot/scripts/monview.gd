@@ -93,7 +93,34 @@ func _draw_art() -> bool:
 	Art.draw_unit(self, fid, dir, H, st)
 	return true
 
+## 도트 몬스터(8방향 기본 모습). 걷기 = 통통, 공격 = 앞으로 튀어나감
+const PXM := {"zombie": ["px_m_zombie", 1.0], "fallen": ["px_m_imp", .86], "fallenshaman": ["px_m_imp", 1.0], "quillrat": ["px_m_quill", .8]}
+const PXTINT := {1: Color.WHITE, 2: Color(.8, .95, 1.25), 3: Color(1.2, 1.05, .7), 4: Color(1.1, .75, 1.2), 5: Color(.75, 1.15, .8)}
+func _draw_px_mon() -> bool:
+	var mid := str(m.get("id", "")); var q = PXM.get(mid.rstrip("0123456789"))
+	if q == null or not Art.has(q[0]): return false
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var sc: float = q[1] * (1.3 if m.type == "boss" or m.rank == 3 else (1.12 if m.rank else 1.0)); var dir := Art.dir8(m.fx, m.fy)
+	var tint: Color = PXTINT.get(int(mid.right(1)), Color.WHITE)
+	if m.rank == 1: tint = tint * Color(.75, .85, 1.4)
+	elif m.rank >= 2: tint = tint * Color(1.3, 1.05, .7)
+	if m.dead:
+		var k := clampf(m.deadT / .3, 0, 1); tint = tint.darkened(.45 * k); tint.a = clampf((118 - m.deadT) / 3.0, 0, 1)
+		draw_set_transform(Vector2(0, 2), (PI * .5 if (m.fx - m.fy) >= 0 else -PI * .5) * k, Vector2.ONE); Art.draw_px(self, q[0], dir, 0, 80.0 * sc, tint, -14.0 * k); draw_set_transform(Vector2.ZERO); return true
+	draw_set_transform(Vector2(4, 0), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, 17 * sc, Color(0, 0, 0, .42))
+	if m.rank: draw_arc(Vector2.ZERO, 23 * sc, 0, TAU, 28, [Color.WHITE, Color(.45, .6, 1, .7), Color(1, .8, .4, .7), Color(1, .45, .2, .8)][m.rank], 2.5)
+	draw_set_transform(Vector2.ZERO)
+	var off := Vector2.ZERO; var lift := 0.0
+	if m.swing > 0: off = Art.scr_dir(m.fx, m.fy) * sin(clampf(1.0 - m.swing / .45, 0, 1) * PI) * 13.0
+	elif G.time - m.mvT < .15: lift = roundf(absf(sin(G.time * 9 + m.walk)) * 4) * 1.25
+	if m.hitT > 0: tint = Color(2.2, 1.6, 1.6); off += Vector2(randf_range(-1.5, 1.5), 0)
+	draw_set_transform(off.round()); Art.draw_px(self, q[0], dir, 0, 80.0 * sc, tint, lift); draw_set_transform(Vector2.ZERO)
+	if m.hp < m.maxhp and not m.rank:
+		var y := -70.0 * sc; draw_rect(Rect2(-17, y - 1, 34, 5), Color(0, 0, 0, .8)); draw_rect(Rect2(-16, y, 32 * maxf(0, m.hp / m.maxhp), 3), Color("#c8302c"))
+	return true
+
 func _draw() -> void:
+	if _draw_px_mon(): return
 	if _draw_art(): return
 	if m.has("rogue"): _draw_rogue(); return
 	var S: Dictionary = AS.A.spr[m.type]

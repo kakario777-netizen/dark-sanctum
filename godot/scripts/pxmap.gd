@@ -1,0 +1,140 @@
+extends RefCounted
+## 도트 야외 배치: 첫 마을(town1.json)과 필드의 장면·담장·길가 볼거리.
+## 결과: px {칸: [[그림, x, y], …]} · pxb {칸: true} 물건이 막은 칸 · clr {칸: true} 나무를 심지 않는 칸 · yards [[x, y, 반지름, 바닥]] (3 진흙 4 흙길 5 돌 6 재 7 물)
+
+## 장면: [[x, y, 그림] …] 가운데가 (0,0). r = 비워 둘 반지름, g = 바닥. 그림은 왼쪽 아래(+y)를 보고, ~ 는 오른쪽 아래(+x)를 봄
+const SC := {
+	"ambush": {"r": 4.6, "g": [[0, 0, 4.2, 3]], "p": [[0, 0, "wreck"], [2.9, 1.9, "wheel"], [-2.8, 1.6, "crate"], [-1.9, 2.3, "barrel"], [.6, 2.4, "corpse"], [-3.4, -1.0, "sacks"], [2.0, -2.0, "swords"], [3.4, 0.4, "crow"], [1.8, 3.4, "bones"]]},
+	"gibbet": {"r": 3.6, "g": [[0, .5, 2.6, 3]], "p": [[0, 0, "gibbet"], [1.3, .9, "skulls"], [-1.4, 1.5, "bones"], [1.7, -1.1, "crow~"], [-1.0, -1.6, "crow"], [.4, 2.3, "crow"], [-2.6, -2.4, "tree_hang"]]},
+	"imps": {"r": 5.6, "g": [[0, 0, 4.8, 3], [0, 0, 1.6, 6]], "p": [[0, 0, "campfire"], [-4.0, .2, "hut~"], [.2, -4.0, "hut"], [-3.2, -3.2, "spikes"], [3.4, -2.2, "spikes"], [-2.0, 3.6, "spikes~"], [1.9, 1.3, "skulls"], [-1.2, 1.9, "bones"], [3.6, .9, "cage"], [-3.6, 2.6, "sacks"], [1.9, -1.6, "corpse"]]},
+	"farm": {"r": 9.0, "g": [[-1, -3.4, 4.6, 6], [0, 4, 5.0, 3]], "p": [[-1, -4, "ruin"], [3.4, -3.6, "haystack"], [-5.2, -2.6, "well"], [-5.6, -.6, "barrel"], [2.4, -1.4, "wheel"], [-3.2, -.6, "crate"], [0, 4.0, "scarecrow"], [-1.6, 3.4, "crow"], [1.4, 5.2, "crow~"],
+		[-3, 2, "wheat"], [-2, 2, "wheat~"], [-1, 2, "wheat"], [1, 2, "wheat~"], [2, 2, "wheat"], [3, 2, "wheat"], [-3, 3, "wheat~"], [-2, 3, "wheat"], [2, 3, "wheat~"], [3, 3, "wheat"], [-3, 4, "wheat"], [-2, 4, "wheat"], [2, 4, "wheat"], [3, 4, "wheat~"], [-3, 5, "wheat"], [-1, 5, "wheat~"], [0, 5.4, "wheat"], [3, 5, "wheat"], [-2, 6, "wheat~"], [-1, 6, "wheat"], [1, 6, "wheat"], [2, 6, "wheat"],
+		[-3, 7.4, "rail"], [0, 7.4, "rail"], [3, 7.4, "rail"], [-4.7, 3.4, "rail~"], [-4.7, 6.2, "rail~"], [4.8, 3.4, "rail~"]]},
+	"graves": {"r": 5.2, "g": [[0, 0, 4.4, 2]], "p": [[-2.4, -2.4, "grave_a"], [0, -2.4, "grave_b"], [2.4, -2.4, "grave_a"], [-2.4, 0, "grave_c"], [2.4, 0, "grave_b"], [-2.4, 2.4, "grave_a"], [0, 2.4, "grave_c"], [0, -.9, "coffin"], [3.0, 2.8, "dead_b"], [-4.3, -4.2, "dead_a"], [1.2, 1.2, "bones"], [-1.2, -1.2, "crow"], [-3.9, 3.9, "wall"], [.4, 3.9, "wall"], [4.2, -2, "wall~"]]},
+	"ruins": {"r": 6.2, "g": [[0, 0, 4.2, 5]], "p": [[0, 3.0, "arch"], [-3.8, .8, "pillar_a"], [-3.8, -2.2, "pillar_b"], [3.8, .8, "pillar_b"], [3.8, -2.2, "pillar_a"], [0, -4.0, "statue"], [0, -1.6, "altar"], [-2.6, -4.2, "bush_b"], [2.4, 4.6, "rock_c"], [-1.3, .8, "skulls"], [5.0, 3.4, "rocks"]]},
+	"battle": {"r": 5.2, "g": [[0, 0, 4.4, 3]], "p": [[0, 0, "banner"], [-2.2, -1.2, "swords"], [2.4, 1.4, "swords~"], [1.6, -1.8, "shields"], [-1.8, 1.8, "shields~"], [-3.4, .4, "skeleton"], [.8, 2.6, "skeleton~"], [3.2, -.8, "skeleton"], [0, -3.2, "corpse"], [1.2, .6, "crow"], [-1.0, -2.4, "crow~"], [-3.0, 3.2, "wheel"], [3.4, 3.0, "skulls"], [-.8, .9, "bones"]]},
+	"lumber": {"r": 5.0, "g": [[0, 0, 3.8, 3]], "p": [[-2.6, -1.8, "stump"], [1.4, -2.8, "stump"], [3.0, .4, "stump~"], [-3.2, 1.8, "stump~"], [.2, 0, "log"], [.2, 1.3, "log"], [-1.0, -3.0, "firewood"], [-1.0, -3.9, "firewood"], [-.1, -3.4, "firewood"], [2.6, 2.6, "corpse"], [1.6, 3.4, "sacks"], [-2.0, 3.6, "camp_pot"]]},
+	"swamp": {"r": 6.4, "g": [[0, 0, 5.4, 3], [0, 0, 3.8, 7], [2.2, -1.8, 2.4, 7]], "p": [[-4.2, -1.2, "willow"], [-3.0, 3.2, "reeds"], [-1.6, 3.9, "reeds~"], [.4, 4.0, "reeds"], [3.6, 2.2, "reeds"], [4.4, .8, "reeds~"], [-3.8, 1.6, "reeds"], [-1.2, -3.8, "reeds"], [4.6, -3.2, "log"], [2.6, 3.4, "fern"], [-4.8, 3.0, "shroom"], [1.4, 4.9, "skulls"], [4.9, 3.0, "rock_c"]]},
+	"nest": {"r": 4.6, "g": [[0, 0, 3.8, 2]], "p": [[0, 0, "nest"], [-2.4, 1.0, "nest~"], [2.2, -1.6, "nest"], [-2.6, -2.2, "bramble"], [1.8, 2.4, "bramble~"], [3.4, .6, "bramble"], [.6, 1.6, "bones"], [-1.0, -1.6, "skeleton"], [-.4, 3.0, "skulls"]]},
+	"redtree": {"r": 4.8, "g": [[0, 0, 4.0, 1]], "p": [[0, 0, "tree_red"], [-2.6, 0, "cairn"], [2.6, 0, "cairn"], [0, 2.6, "cairn"], [1.6, 1.6, "shroom"], [-1.5, 1.4, "heath_a"], [1.2, -1.8, "heath_a~"], [2.2, 2.4, "heath_a"], [-2.2, 2.4, "heath_a~"], [-.9, 2.0, "skulls"], [3.4, -2.6, "rock_c"]]},
+	"camp": {"r": 5.0, "g": [[0, 0, 4.0, 3]], "p": [[0, .4, "camp_pot"], [-1.8, .4, "bench"], [0, 2.2, "bench~"], [.4, -3.2, "tent_b"], [-3.4, -1.8, "tent_b~"], [2.8, -1.6, "crate"], [2.8, -.6, "crate"], [2.4, 1.6, "corpse"], [-2.8, 2.8, "sacks"], [1.0, 1.2, "bones"], [3.0, 3.0, "stump_seat"]]},
+	"cross": {"r": 3.2, "g": [[0, .4, 2.0, 3]], "p": [[0, 0, "signold"], [-2.6, .6, "rocks"], [1.5, .9, "stump_seat"], [-.9, 1.3, "grass_a"], [1.1, -.9, "bush_b"]]},
+	"grove": {"r": 4.2, "g": [[0, 0, 3.4, 5]], "p": [[0, 0, "statue"], [-2.4, 0, "pillar_b"], [2.4, 0, "pillar_b"], [0, -2.6, "altar"], [1.2, 1.6, "shroom"], [-1.6, 1.9, "fern"], [2.8, 2.6, "bush_a"]]},
+}
+## 지역별: 길가에 번갈아 나올 장면 / 길에서 떨어진 볼거리
+const ROADSIDE := {2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["cross", "ruins", "ambush", "camp", "gibbet", "battle", "grove"]}
+const WILD := {2: ["farm", "swamp", "imps", "ruins", "redtree", "nest", "imps", "battle", "graves", "farm", "swamp", "lumber", "nest", "gibbet"], 3: ["ruins", "imps", "farm", "swamp", "grove", "battle", "imps", "nest", "graves", "lumber"], 17: ["graves", "graves", "redtree", "graves", "ruins", "graves"]}
+## 밟고 지나갈 수 있는 것
+const SOFT := ["bones", "corpse", "skulls", "skeleton", "shields", "swords", "crow", "wheel", "wheat", "reeds", "grass_a", "grass_b", "heath_a", "fern", "shroom", "stump_seat", "bush_b", "deadbush"]
+
+class M:
+	var g
+	var ft := {}
+	func _init() -> void: ft = JSON.parse_string(FileAccess.get_file_as_string("res://art/px_props.json"))
+	var px := {}
+	var pxb := {}
+	var clr := {}
+	var yards := []
+	var used := []        # [x, y, r] 장면끼리 겹치지 않게
+	func put(x: float, y: float, n: String, block := true) -> void:
+		var k := Vector2i(int(floorf(x)), int(floorf(y)))
+		if not px.has(k): px[k] = []
+		px[k].append([n, x, y]); clr[k] = true
+		if not block or n.trim_suffix("~") in SOFT: return
+		var f: Array = ft[n].f if ft.has(n) else [0, 0]; var a := maxf(.25, f[0] / 2.0); var b := maxf(.25, f[1] / 2.0)
+		for yy in range(int(floorf(y - b)), int(floorf(y + b)) + 1):
+			for xx in range(int(floorf(x - a)), int(floorf(x + a)) + 1):
+				var ov := maxf(0, minf(x + a, xx + 1) - maxf(x - a, xx)) * maxf(0, minf(y + b, yy + 1) - maxf(y - b, yy))
+				if ov >= .38 or (xx == k.x and yy == k.y): g.s(xx, yy, 0); pxb[Vector2i(xx, yy)] = true; clr[Vector2i(xx, yy)] = true
+	func vacant(x: float, y: float, r: float) -> bool: return used.all(func(u): return Vector2(u[0] - x, u[1] - y).length() > u[2] + r + 1.5)
+	func scene(k: String, x: float, y: float) -> void:
+		var S: Dictionary = SC[k]; used.append([x, y, S.r])
+		for yy in range(int(y - S.r) - 1, int(y + S.r) + 2):
+			for xx in range(int(x - S.r) - 1, int(x + S.r) + 2):
+				if Vector2(xx + .5 - x, yy + .5 - y).length() <= S.r + .4 and not pxb.has(Vector2i(xx, yy)): g.s(xx, yy, 1); clr[Vector2i(xx, yy)] = true
+		for q in S.g:
+			yards.append([x + q[0], y + q[1], q[2], q[3]])
+			if q[3] == 7:                         # 물은 못 들어감
+				for yy in range(int(y + q[1] - q[2]), int(y + q[1] + q[2]) + 1):
+					for xx in range(int(x + q[0] - q[2]), int(x + q[0] + q[2]) + 1):
+						if Vector2(xx + .5 - x - q[0], yy + .5 - y - q[1]).length() < q[2] - .5: g.s(xx, yy, 0); pxb[Vector2i(xx, yy)] = true
+		for q in S.p: put(x + q[0], y + q[1], q[2])
+
+## 마을: 모닥불 F(정수 칸)를 가운데로 ±18칸
+static func town(m: M, F: Vector2, npcs: Array) -> void:
+	var J: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/town1.json")); var R := int(J.R)
+	for y in range(-R - 1, R + 1):
+		for x in range(-R - 1, R + 1):
+			var k := Vector2i(int(F.x) + x, int(F.y) + y); m.clr[k] = true
+			if x == -R - 1 or y == -R - 1 or x == R or y == R: m.g.s(k.x, k.y, 0); m.pxb[k] = true
+			else: m.g.s(k.x, k.y, 1)
+	for y in range(-R - 1, R + 2): m.clr[Vector2i(int(F.x) + R, int(F.y) + y)] = true
+	var yl: float = J.gate[1]
+	for y in 3:                                    # 정문 세 칸
+		for x in range(R - 1, R + 8): var k := Vector2i(int(F.x) + x, int(F.y) + y); m.g.s(k.x, k.y, 1); m.pxb.erase(k); m.clr[k] = true
+	for e in range(R * 8 + 1):                     # 목책 말뚝: 1/4칸마다
+		var c := -R + e * .25; var n := "post%d" % (e * 5 % 7)
+		m.put(F.x - R, F.y + c, n, false); m.put(F.x + c, F.y - R, n + "~", false); m.put(F.x + c, F.y + R, n + "~", false)
+		if c < yl - 3.45 or c > yl + .1: m.put(F.x + R, F.y + c, n, false)
+	m.put(F.x + R, F.y + yl - 1.69, "gate", false)
+	for p in [[16.4, yl + 1.3], [16.4, yl - 4.7]]: m.put(F.x + p[0], F.y + p[1], "torch")
+	for it in J.items:
+		var n: String = it.n
+		if n.begins_with("npc:"): var a := n.split(":"); npcs.append([a[1], F.x + it.x, F.y + it.y, a[2]]); continue
+		if n in ["hero1", "campfire", "stash", "wp"]: continue
+		m.put(F.x + it.x, F.y + it.y, n)
+	for p in [[-16.6, -11, "pine_c"], [-11, -16.6, "pine_c"], [16.2, -13.6, "bush_a"], [12.4, 16.4, "bush_a"]]: m.put(F.x + p[0], F.y + p[1], p[2])
+	m.yards.append_array([[F.x, F.y, 5.0, 5]])
+
+## 길을 따라 장면을 좌우 번갈아 놓고, 사이에 돌담·나무 울타리 토막과 작은 볼거리
+static func roadside(m: M, path: Array, zone: PackedByteArray, W: int, town_r: Rect2i) -> void:
+	var side := 1.0; var next := 13.0; var walk := 0.0; var bag := {}; var wnext := 6.0
+	for i in range(1, path.size() - 6):
+		var p: Vector2 = path[i]; walk += p.distance_to(path[i - 1])
+		var z := int(zone[int(p.y) * W + int(p.x)])
+		if not ROADSIDE.has(z) or town_r.grow(5).has_point(Vector2i(p)): continue
+		var d: Vector2 = (path[mini(path.size() - 1, i + 5)] - path[maxi(0, i - 5)]).normalized(); var nn := Vector2(-d.y, d.x) * side
+		if walk >= next:
+			if not bag.has(z) or bag[z].is_empty(): bag[z] = ROADSIDE[z].duplicate(); if walk > 200: bag[z].shuffle()
+			var k: String = bag[z][0]; var r: float = SC[k].r; var c := p + nn * (r + 2.4)
+			if m.vacant(c.x, c.y, r) and _off_road(path, c, r + 1.0) and not town_r.grow(int(r) + 3).has_point(Vector2i(c)):
+				bag[z].pop_front(); m.scene(k, c.x, c.y); side = -side; next = walk + randf_range(15, 21); wnext = walk + 7
+			elif walk > next + 6: side = -side; next = walk + 2
+		elif walk >= wnext:                        # 길과 거의 나란한 축으로 담장 두세 토막
+			var along_x := absf(d.x) > absf(d.y); var kind := "wall" if randf() < .55 else "rail"; var st := 4.2 if kind == "wall" else 2.9
+			for q in randi_range(2, 3):
+				var o: Vector2 = p + (Vector2(d.x, 0).normalized() if along_x else Vector2(0, d.y).normalized()) * q * st + Vector2(-d.y, d.x) * side * -3.6
+				if along_x: o.y = p.y + signf((Vector2(-d.y, d.x) * -side).y) * 3.6
+				else: o.x = p.x + signf((Vector2(-d.y, d.x) * -side).x) * 3.6
+				if m.vacant(o.x, o.y, 2.0) and _off_road(path, o, 2.7) and not town_r.grow(4).has_point(Vector2i(o)): m.put(o.x, o.y, kind + ("" if along_x else "~"))
+			wnext = walk + randf_range(22, 34)
+
+static func _off_road(path: Array, c: Vector2, r: float) -> bool: return path.all(func(q): return q.distance_to(c) > r)
+
+## 길에서 떨어진 들판: 무리 자리마다 하나씩, 지역에 정한 순서대로
+static func wild(m: M, rooms: Array, path: Array) -> void:
+	var idx := {}
+	for r in rooms:
+		if not WILD.has(r.z): continue
+		var L: Array = WILD[r.z]; var i: int = idx.get(r.z, 0)
+		if i >= L.size() * (2 if r.z == 17 else 1): continue
+		var k: String = L[i % L.size()]; var c := Vector2(r.cx + .5, r.cy + .5); var rr: float = SC[k].r
+		if not m.vacant(c.x, c.y, rr + 3) or not _off_road(path, c, rr + 2.5): continue
+		m.scene(k, c.x, c.y); idx[r.z] = i + 1
+		if m.g.g(r.cx, r.cy) == 0:              # 무리 자리 가운데를 물건이 막으면 옆 빈 칸으로
+			for o in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(2, 2), Vector2i(-2, 2), Vector2i(2, -2), Vector2i(4, 4), Vector2i(5, -5)]:
+				if m.g.g(r.cx + o.x, r.cy + o.y) != 0: r.cx += o.x; r.cy += o.y; break
+
+## 굴 입구: 바위 언덕 그림이 뒤 칸을 막고, 앞마당에 뼈와 횃불
+static func cave(m: M, c: Vector2) -> void:
+	for y in range(-3, 7):
+		for x in range(-3, 7):
+			var k := Vector2i(int(c.x) + x, int(c.y) + y); m.clr[k] = true
+			if x >= 0 and y >= 0 and x + y < 9 or (x >= 0 and y >= -1 and x < 4) : if not m.pxb.has(k): m.g.s(k.x, k.y, 1)
+			elif x < 0 and y < 0 or (x + y < -1 and x > -4 and y > -4): m.g.s(k.x, k.y, 0); m.pxb[k] = true
+	m.g.s(int(c.x), int(c.y), 4)
+	var kk := Vector2i(int(c.x) - 1, int(c.y) - 1)
+	if not m.px.has(kk): m.px[kk] = []
+	m.px[kk].append(["cave", c.x - .9, c.y - .9])
+	m.yards.append([c.x + 1.6, c.y + 1.6, 3.6, 3]); m.used.append([c.x + 1, c.y + 1, 5.0])
+	for p in [[3.0, -.6, "torch"], [-.6, 3.0, "torch"], [1.6, 2.6, "skulls"], [3.0, 1.0, "bones"], [2.4, 3.6, "corpse"], [4.4, -1.6, "spikes"], [-1.6, 4.4, "spikes~"], [4.6, 2.6, "bones"]]: m.put(c.x + p[0], c.y + p[1], p[2])

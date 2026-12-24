@@ -38,10 +38,12 @@ func _draw() -> void:
 		var af: String = Art.item_fam(l.it)
 		if af != "" and Art.has("item_" + af):
 			var t: Texture2D = Art.tex("item_" + af)
-			var k := 30.0 / maxf(t.get_width(), t.get_height())
+			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; var k := 38.0 / maxf(t.get_width(), t.get_height())
 			draw_set_transform(o + Vector2(0, -6), .5, Vector2(k, k * .8))
 			draw_texture(t, -t.get_size() / 2)
 			draw_set_transform(Vector2.ZERO); return
+	var pk := {"pot": "item_" + str(Art.ITEM_FAM.get(str(l.get("code", "")), "pot_hp_s")), "gold": "item_gold", "scroll": "item_scroll_tp", "key": "item_key"}.get(l.kind, "") as String
+	if pk != "" and Art.has(pk): texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; Art.icon(self, pk, o + Vector2(0, -8), 26.0 if l.kind != "gold" else 24.0); return
 	if f == null:
 		draw_circle(o, 4, G.loot_col(l)); return
 	var s := 1.0 / AS.LOOT_S

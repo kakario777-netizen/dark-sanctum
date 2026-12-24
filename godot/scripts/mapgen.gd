@@ -406,7 +406,9 @@ static func gen_town() -> Dictionary:
 # ================================================================ 액트 1 야외 (디아2 실제 크기, 한 장으로 이어진 오픈맵)
 ## 1칸 = 디아2 2야드.  levels.txt 크기(타일 = 5야드): 야영지 56×40, 핏빛 황야·서리 평원 80×80, 잊힌 묘역 40×48
 ## 배치(서→동): 방랑자 야영지 | 핏빛 황야 | 서리 평원(북쪽에 잊힌 묘역).  지역 경계는 숲·바위 띠, 넓은 통로로 연결.
-const A1_TOWN := Rect2i(40, 202, 40, 32)     # 야영지 자리(담 안쪽만 안전 지대)
+const PM := preload("res://scripts/pxmap.gd")
+const A1_FIRE := Vector2(60, 218)
+const A1_TOWN := Rect2i(42, 200, 36, 36)     # 야영지 자리(담 안쪽만 안전 지대)
 const A1_ZONES := {
 	1: Rect2i(0, 170, 140, 100),     # 방랑자 야영지 (안전 지대)
 	2: Rect2i(140, 120, 200, 200),   # 핏빛 황야
@@ -434,7 +436,7 @@ static func gen_act1() -> Dictionary:
 				var v := n1[i] * .7 + n2[i] * .3
 				var open_k := .22 if z == 1 else (.2 if z == 17 else .24)
 				if edge > .55 and v > open_k: g.t[i] = 1
-				zone[i] = 2 if z == 1 and not A1_TOWN.grow(2).has_point(Vector2i(x, y)) else z      # 디아2: 야영지 담 밖은 바로 핏빛 황야
+				zone[i] = 2 if z == 1 and not A1_TOWN.has_point(Vector2i(x, y)) else z      # 디아2: 야영지 담 밖은 바로 핏빛 황야
 	# 2) 지역 사이 통로 (디아2처럼 넓은 틈)
 	var gate := func(a: Vector2, b: Vector2, r: float) -> void:
 		var d := a.distance_to(b); var k := 0.0
@@ -447,20 +449,21 @@ static func gen_act1() -> Dictionary:
 	var y23b := randf_range(240, 290); gate.call(Vector2(318, y23b), Vector2(362, y23b + randf_range(-8, 8)), 6.5)
 	var x317 := randf_range(415, 465); gate.call(Vector2(x317, 98), Vector2(x317 + randf_range(-6, 6), 142), 6.0)
 	# 3) 길: 야영지 동문 → 핏빛 황야 → 서리 평원 → 동쪽 끝(돌무덤 들판 방향)
-	var road_pts := [Vector2(78, 220), Vector2(140, y12), Vector2(240, randf_range(170, 270)), Vector2(340, y23a), Vector2(440, randf_range(170, 270)), Vector2(532, randf_range(190, 250))]
+	var road_pts := [Vector2(77, 219.6), Vector2(140, y12), Vector2(240, randf_range(170, 270)), Vector2(340, y23a), Vector2(440, randf_range(170, 270)), Vector2(532, randf_range(190, 250))]
+	var path: Array = []
 	for i in road_pts.size() - 1:
 		var a: Vector2 = road_pts[i]; var b: Vector2 = road_pts[i + 1]
 		var d := a.distance_to(b); var k := 0.0
 		var wob := randf() * 10.0
 		while k <= d:
 			var p := a.lerp(b, k / d)
-			var off := Vector2(-(b - a).y, (b - a).x).normalized() * sin(k * .045 + wob) * 9.0
-			p += off
-			g.disc(p.x, p.y, 2.6)
-			for yy in range(int(p.y) - 1, int(p.y) + 2):
-				for xx in range(int(p.x) - 1, int(p.x) + 2):
-					if g.inb(xx, yy): g.road[yy * W + xx] = 1
-			k += 1.0
+			p += Vector2(-(b - a).y, (b - a).x).normalized() * sin(k * .045 + wob) * 9.0 * sin(PI * k / d)       # 끝점은 정확히(정문과 이어짐)
+			g.disc(p.x, p.y, 4.2 + sin(k * .21) * 1.2)
+			var rw := 1.5 + .45 * sin(k * .13 + wob)          # 폭이 넓어졌다 좁아짐
+			for yy in range(int(p.y) - 3, int(p.y) + 4):
+				for xx in range(int(p.x) - 3, int(p.x) + 4):
+					if g.inb(xx, yy) and Vector2(xx + .5, yy + .5).distance_to(p) < rw: g.road[yy * W + xx] = 1
+			path.append(p); k += 1.0
 	g.smooth(2)
 	g.fill_small_islands(7)
 	# 4) 공터(몬스터 무리 자리) — 지역별
@@ -480,32 +483,30 @@ static func gen_act1() -> Dictionary:
 			if not ok: continue
 			rooms.append({"x": cx - 6, "y": cy - 6, "w": 12, "h": 12, "cx": cx, "cy": cy, "z": 2 if z == 1 else z})      # 몬스터 무리 자리(구역 전체에 고르게, 공터를 파지 않음)
 			cnt += 1
-	# 5) 지형 장식: 폐허·무덤·버려진 야영지 (묘역은 무덤으로 가득)
-	for i in rooms.size():
-		var r: Dictionary = rooms[i]
-		if r.z == 17: _graveyard(g, r.cx, r.cy); continue
-		match i % 11:
-			3: _ruin(g, r.cx, r.cy)
-			6: _graveyard(g, r.cx, r.cy)
-			9: _camp(g, r.cx, r.cy)
-	# 6) 야영지(고정 배치)를 야영지 지역 안에 찍어 넣기
-	var town := gen_town()
-	var ox := 40; var oy := 202
-	for y in town.H:
-		for x in town.W:
-			var i = (y + oy) * W + x + ox
-			var tv: int = town.t[y * town.W + x]
-			g.t[i] = 1 if tv != 0 else 0
-			g.road[i] = town.road[y * town.W + x]
-			zone[i] = 1
-	for k in town.deco: g.deco[Vector2i(k.x + ox, k.y + oy)] = town.deco[k]
-	# 야영지 동문에서 바깥으로
-	gate.call(Vector2(ox + 38, oy + 16), Vector2(ox + 48, oy + 16), 2.6)
-	for x in range(ox + 36, ox + 50):
-		for y in range(oy + 15, oy + 18):
-			g.s(x, y, 1); g.road[y * W + x] = 1
+	# 5) 야영지(고정 배치)와 장면들: 길가 → 악의 굴·동굴 입구 → 들판
+	var F := A1_FIRE; var m := PM.M.new(); m.g = g; var npcs: Array = []
+	PM.town(m, F, npcs)
+	for y in range(A1_TOWN.position.y, A1_TOWN.end.y):
+		for x in range(A1_TOWN.position.x, A1_TOWN.end.x): zone[y * W + x] = 1
+	PM.roadside(m, path, zone, W, A1_TOWN)
+	var den: Dictionary = _edge_spot(g, zone, 2, A1_ZONES[2], Vector2(250, 150), m)          # 디아2: 악의 굴은 황야 안쪽 언덕에 뚫린 굴
+	PM.cave(m, Vector2(den.cx + .5, den.cy + .5))
+	var cave1: Dictionary = _edge_spot(g, zone, 3, A1_ZONES[3], Vector2(460, 150), m)
+	PM.cave(m, Vector2(cave1.cx + .5, cave1.cy + .5))
+	PM.wild(m, rooms, path)
+	# 6) 굴 앞에서 가장 가까운 길까지 트기
+	for c in [den, cave1]:
+		var q := Vector2(c.cx + 3.5, c.cy + 3.5); var best: Vector2 = path[0]
+		for p in path: if p.distance_to(q) < best.distance_to(q): best = p
+		var d2 := q.distance_to(best); var k2 := 0.0
+		while k2 <= d2:
+			var p := q.lerp(best, k2 / maxf(d2, .01)) + Vector2(sin(k2 * .11), cos(k2 * .09)) * 3.0 * sin(PI * k2 / maxf(d2, .01)); k2 += 1.0
+			for yy in range(int(p.y) - 2, int(p.y) + 3):
+				for xx in range(int(p.x) - 2, int(p.x) + 3):
+					if not m.pxb.has(Vector2i(xx, yy)): g.s(xx, yy, 1)
+			m.yards.append([p.x, p.y, .75, 3])           # 굴로 가는 희미한 발자국 길
 	# 7) 연결 확인 (야영지에서 닿지 않는 곳은 막음)
-	var sx: int = ox + 19; var sy: int = oy + 19
+	var sx: int = int(F.x) - 3; var sy: int = int(F.y) + 3
 	var dist := bfs(g.t, W, H, sx, sy)
 	for i in g.t.size():
 		if g.t[i] != 0 and dist[i] < 0: g.t[i] = 0
@@ -514,36 +515,34 @@ static func gen_act1() -> Dictionary:
 	var pick_room := func(z: int, far_from: Vector2) -> Dictionary:
 		var best: Dictionary = {}; var bd := -1.0
 		for r in rooms:
-			if r.z != z: continue
+			if r.z != z or not m.vacant(r.cx, r.cy, 1.0): continue
 			var d := Vector2(r.cx, r.cy).distance_to(far_from) + randf() * 60
 			if d > bd: bd = d; best = r
 		return best
-	var den: Dictionary = _edge_spot(g, zone, 2, A1_ZONES[2], Vector2(250, 120))          # 디아2: 악의 굴은 황야 안쪽 언덕에 뚫린 굴
 	var wp3: Dictionary = pick_room.call(3, Vector2(540, 120))
-	var cave1: Dictionary = _edge_spot(g, zone, 3, A1_ZONES[3], Vector2(wp3.cx, wp3.cy - 80))  # 동굴은 서리 평원 가장자리 절벽
 	var bg: Dictionary = {}
 	for r in rooms:
 		if r.z == 17 and (bg.is_empty() or Vector2(r.cx, r.cy).distance_to(Vector2(440, 50)) < Vector2(bg.cx, bg.cy).distance_to(Vector2(440, 50))): bg = r
-	g.t[den.cy * W + den.cx] = 4
-	g.t[cave1.cy * W + cave1.cx] = 4
 	# 동쪽 끝 출구(돌무덤 들판 — 준비 중)
 	var ex := Vector2i(532, int(road_pts[5].y))
 	g.disc(ex.x, ex.y, 3)
 	g.t[ex.y * W + ex.x] = 2
 	return {"W": W, "H": H, "t": g.t, "road": g.road, "deco": g.deco, "zone": zone, "rooms": rooms,
-		"start": Vector2(sx + .5, sy + .5), "fire": Vector2(ox + 19, oy + 16), "portal": Vector2(ox + 18.5, oy + 20.5),
-		"town_wp": Vector2(ox + 25.5, oy + 13.8), "stairs": Vector2(ex.x + .5, ex.y + .5), "entr": Vector2(sx + .5, sy + .5),
+		"start": Vector2(sx + .5, sy + .5), "fire": F, "portal": F + Vector2(4.4, -3.6), "stash": F + Vector2(0, -5.6), "npc_at": npcs, "path": path,
+		"px": m.px, "pxb": m.pxb, "clr": m.clr, "yards": m.yards, "scenes": m.used,
+		"town_wp": F + Vector2(6.3, 5.6), "stairs": Vector2(ex.x + .5, ex.y + .5), "entr": Vector2(sx + .5, sy + .5),
 		"wpPos": Vector2(wp3.cx + .5, wp3.cy + .5), "far": bg, "dist": dist,
 		"caves": [{"x": den.cx + .5, "y": den.cy + .5, "to": 8}, {"x": cave1.cx + .5, "y": cave1.cy + .5, "to": 9}],
 		"raven": Vector2(bg.cx + .5, bg.cy + .5) if not bg.is_empty() else Vector2(440, 60)}
 
 ## 구역 가장자리 절벽(벽)에 붙은 걸을 수 있는 자리 — 동굴 입구용
-static func _edge_spot(g: Grid, zone: PackedByteArray, z: int, r: Rect2i, near: Vector2) -> Dictionary:
+static func _edge_spot(g: Grid, zone: PackedByteArray, z: int, r: Rect2i, near: Vector2, m = null) -> Dictionary:
 	var best := Vector2i(-1, -1); var bd := 1e9
 	for _i in 5000:
 		var x := randi_range(r.position.x + 4, r.end.x - 5); var y := randi_range(r.position.y + 4, r.end.y - 5)
 		var i := y * g.W + x
 		if g.t[i] != 1 or zone[i] != z or g.road[i] != 0: continue
+		if m != null and (not m.vacant(x + 1.0, y + 1.0, 6.0) or g.g(x - 2, y - 2) != 0 or g.g(x + 2, y + 2) == 0): continue      # 언덕이 뒤(위)에, 앞이 트인 자리
 		var walls := 0
 		for dy in range(-2, 3):
 			for dx in range(-2, 3):

@@ -31,6 +31,13 @@ func _draw_obj_art() -> bool:
 	elif not Art.has(id): return false
 	if k == "bportal" and o.used: return true
 	var h: float = OBJ_H.get(k, 70)
+	if Art.slots.get(id, {}).has("native"):           # 도트 그림: 도트 크기 그대로, 발밑 그림자
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; var fr := int(G.time * 9) % Art.frames(id); var t := Art.frame(id, fr); h = t.get_height() * 1.25
+		if k not in ["wp", "bones", "corpse"]: draw_set_transform(Vector2(5, 2), 0, Vector2(1, .42)); draw_circle(Vector2.ZERO, t.get_width() * .56, Color(0, 0, 0, .36)); draw_set_transform(Vector2.ZERO)
+		var dm: bool = o.used and not id.ends_with("_used") and k not in ["rportal", "tree", "wp"]
+		Art.draw_feet(self, id, Vector2(0, 8 if k != "wp" else h * .5), h, Color(.55, .55, .55) if dm else Color.WHITE, fr)
+		if k == "corpse": draw_string(preload("res://fonts/Hahmlet-SemiBold.ttf"), Vector2(-60, -34), "내 시체", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color("#ff9a8a"))
+		return true
 	draw_set_transform(Vector2(0, 4), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, h * .35, Color(0, 0, 0, .35)); draw_set_transform(Vector2.ZERO)
 	var dim: bool = o.used and not id.ends_with("_used") and k not in ["rportal", "tree", "wp"]
 	Art.draw_feet(self, id, Vector2(0, 6), h, Color(.55, .55, .55) if dim else Color.WHITE)

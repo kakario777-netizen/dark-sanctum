@@ -1,0 +1,172 @@
+extends RefCounted
+## 도트 야외 그리기: 바닥(셰이더로 도트 단위로 섞음) · 그림자 · 풀 · 소품 · 숲
+const IW := 32.0
+const IH := 16.0
+const PX := 1.25              # 도트 1칸 = 월드 1.25
+const PropS := preload("res://scripts/pxprop.gd")
+const SHADER := """
+shader_type canvas_item;
+uniform sampler2D ground : filter_nearest, repeat_disable;
+uniform sampler2D noise : filter_nearest, repeat_enable;
+uniform sampler2D m1 : filter_linear, repeat_disable;   // r 길, g 숲, b 진흙, a 붉은 풀
+uniform sampler2D m2 : filter_linear, repeat_disable;   // r 돌, g 재, b 물, a 갈라진 정도
+uniform vec2 msize;
+varying vec2 wp;
+void vertex() { wp = VERTEX; }
+vec3 lay(int k, ivec2 p) { ivec2 q = ivec2(((p.x % 832) + 832) % 832, ((p.y % 416) + 416) % 416); return texelFetch(ground, q + ivec2((k % 2) * 832, (k / 2) * 416), 0).rgb; }
+void fragment() {
+	ivec2 p = ivec2(floor(wp / 1.25));
+	vec2 w = (vec2(p) + 0.5) * 1.25;
+	vec2 t = vec2(w.x / 32.0 + w.y / 16.0, w.y / 16.0 - w.x / 32.0) * 0.5;
+	vec3 a = texelFetch(noise, ivec2(p.x & 255, p.y & 255), 0).rgb - 0.5;
+	vec3 b = texelFetch(noise, ivec2((p.x + 97) & 255, (p.y * 2 + 41) & 255), 0).rgb - 0.5;
+	vec2 j = vec2(a.r * 2.6 + a.g * 1.3 + a.b * 0.55, b.r * 2.6 + b.g * 1.3 + b.b * 0.55);
+	vec4 x = texture(m1, (t + j) / msize);
+	vec4 y = texture(m2, (t + j * 0.8) / msize);
+	float n = a.g * 0.5 + a.b * 0.35;
+	vec3 c = lay(0, p);
+	if (x.a + n > 0.5) c = lay(1, p);
+	if (x.g + n * 0.6 > 0.45) c = lay(2, p);
+	if (x.b + n * 0.6 > 0.45) c = lay(3, p);
+	float edge = texture(m1, (t + j * 1.7) / msize).r;
+	if (edge > 0.28) c = lay(3, p) * 0.94;
+	if (x.r + n * 0.5 > 0.5) c = lay(4, p);
+	if (y.g + n * 0.7 > 0.5) c = lay(6, p);
+	if (y.r + n * 0.5 > 0.5) c = lay(5, p);
+	float wa = texture(m2, (t + j * 0.35) / msize).b;
+	if (wa > 0.30) c = lay(3, p) * 0.62;
+	if (wa > 0.46) {
+		c = lay(7, p) + vec3(0.02, 0.05, 0.06);
+		float s = sin(w.y * 0.35 + w.x * 0.06 + TIME * 0.8 + a.r * 9.0);
+		if (s > 0.93 && a.g > 0.05) c += vec3(0.10, 0.15, 0.16);
+	}
+	COLOR = vec4(c, 1.0);
+}
+"""
+var W := 0
+var H := 0
+var mp: Dictionary
+var world
+var mat: ShaderMaterial
+var at: Texture2D
+var J: Dictionary
+var heath: PackedFloat32Array
+var kind: PackedFloat32Array
+
+func setup(w, map: Dictionary) -> void:
+	world = w; mp = map; W = mp.W; H = mp.H
+	at = Art.tex("px_props"); J = JSON.parse_string(FileAccess.get_file_as_string("res://art/px_props.json"))
+	heath = MapGen.vnoise(W, H, 17, 771); kind = MapGen.vnoise(W, H, 29, 3391)
+	var a := PackedByteArray(); a.resize(W * H * 4); var b := PackedByteArray(); b.resize(W * H * 4)
+	var t: PackedByteArray = mp.t; var road: PackedByteArray = mp.road; var zone: PackedByteArray = mp.zone; var pxb: Dictionary = mp.pxb
+	for i in W * H:
+		var z := zone[i]
+		if road[i]: a[i * 4] = 255
+		if z == 1: a[i * 4 + 2] = 255
+		elif t[i] == 0: a[i * 4 + 1] = 255
+		elif z == 2 or z == 0: a[i * 4 + 3] = 255 if heath[i] > .53 else 0
+		elif heath[i] > .66: a[i * 4 + 3] = 255
+	for k in pxb: if zone[k.y * W + k.x] != 1: a[(k.y * W + k.x) * 4 + 1] = 0
+	for q in mp.yards:
+		var r: float = q[2]; var ch := int(q[3])
+		for y in range(maxi(0, int(q[1] - r) - 1), mini(H, int(q[1] + r) + 2)):
+			for x in range(maxi(0, int(q[0] - r) - 1), mini(W, int(q[0] + r) + 2)):
+				if Vector2(x + .5 - q[0], y + .5 - q[1]).length() > r: continue
+				var i := (y * W + x) * 4
+				match ch:
+					1: a[i + 3] = 255; a[i + 1] = 0
+					2: a[i + 1] = 255
+					3: a[i + 2] = 255
+					5: b[i] = 255
+					6: b[i + 1] = 255
+					7: b[i + 2] = 255
+	mat = ShaderMaterial.new(); var sh := Shader.new(); sh.code = SHADER; mat.shader = sh
+	mat.set_shader_parameter("ground", Art.tex("px_ground")); mat.set_shader_parameter("noise", Art.tex("px_noise")); mat.set_shader_parameter("msize", Vector2(W, H))
+	mat.set_shader_parameter("m1", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, a))); mat.set_shader_parameter("m2", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, b)))
+
+func iso(x: float, y: float) -> Vector2: return Vector2((x - y) * IW, (x + y) * IH)
+
+const PINE := ["pine_a", "pine_b", "pine_c", "pine_a", "pine_b", "pine_c", "oak_a"]
+const DEAD := ["dead_a", "tree_hang", "dead_b", "dead_a", "stump", "pine_c", "dead_b"]
+const RED := ["tree_red", "oak_a", "tree_red", "dead_a", "bush_a", "pine_b", "tree_red"]
+const ROCK := ["rocks", "rock_a", "cliff_a", "rock_d", "spire", "pine_c", "rock_b"]
+const EDGE := {"PINE": ["bush_a", "bush_b", "fern", "rock_c", "bush_a", "pine_c"], "DEAD": ["deadbush", "bramble", "stump", "rock_c", "deadbush", "log"], "RED": ["bush_b", "bramble", "deadbush", "rock_b", "bush_a", "heath_a"], "ROCK": ["rock_c", "rock_b", "rock_a", "bush_b", "rock_d", "deadbush"]}
+
+## 막힌 칸에 나무·바위: 3칸 묶음마다 하나(가장자리는 덤불로 메움). 숲 종류는 넓은 덩어리로 바뀜
+func _tree(x: int, y: int, adj: bool, h: int) -> String:
+	var k := kind[y * W + x]; var fam := "PINE" if k < .42 else ("RED" if k < .54 else ("DEAD" if k < .66 else "ROCK"))
+	var bx := x / 3; var by := y / 3; var bh := world.hsh(bx * 3 + 1, by * 7 + 2) as int
+	if x % 3 == (bh >> 2) % 3 and y % 3 == (bh >> 5) % 3:
+		# 바로 뒤(화면 위)에 걸을 땅이 있으면 큰 나무 대신 낮은 것 → 주인공·몬스터를 가리지 않게
+		for o in [1, 2, 3]:
+			if mp.t[maxi(0, y - o) * W + maxi(0, x - o)] != 0: return ["bush_a", "rock_a", "bramble", "rock_b", "stump", "bush_a", "rocks", "deadbush"][(bh >> 8) % 8]
+		var L: Array = {"PINE": PINE, "RED": RED, "DEAD": DEAD, "ROCK": ROCK}[fam]; return L[(bh >> 8) % L.size()]
+	if adj and h % 100 < 62: var E: Array = EDGE[fam]; return E[(h >> 7) % E.size()]
+	if not adj and h % 100 < 16: return ["fern", "bush_b", "shroom", "bush_a"][(h >> 7) % 4]
+	return ""
+
+## 열린 땅의 낮은 풀: 붉은 풀밭은 빽빽하게, 초원은 무리 지어, 길 위에는 없음
+func _tuft(x: int, y: int, h: int, near: bool) -> String:
+	var i := y * W + x
+	if mp.road[i] or mp.zone[i] == 1 or mp.clr.has(Vector2i(x, y)): return ""
+	var r := h % 100; var red: bool = heath[i] > (.53 if mp.zone[i] == 2 else .66)
+	var cr := kind[(y * 5 % H) * W + x * 5 % W]             # 붉은 풀도 무더기로: 짙은 곳과 빈 곳
+	if red: return "" if r > (64 if cr > .56 else (14 if cr > .42 else 3)) else ("heath_a" if r % 9 < 7 else ("grass_b" if r % 9 < 8 else "deadbush"))
+	if near and r < 40: return ["grass_a", "fern", "grass_b", "bush_b", "grass_a"][(h >> 7) % 5]
+	var cl := kind[(y * 3 % H) * W + x * 3 % W]             # 작은 무리
+	if cl > .6 and r < 34: return ["grass_a", "grass_b", "grass_b", "fern"][(h >> 7) % 4]
+	if r < 2: return ["rock_c", "shroom", "rock_c", "grass_a", "bones", "stump_seat" if h % 3 == 0 else "grass_b"][(h >> 7) % 6]
+	return ""
+const LOW := ["heath_a", "grass_a", "grass_b", "fern", "shroom", "bones", "skulls", "corpse", "skeleton", "wheel", "stump_seat", "rock_c", "shields", "crow"]
+
+class Flat extends Node2D:          # 낮은 것·그림자를 한 번에 그리는 판
+	var L: Array = []
+	var tex: Texture2D
+	func _draw() -> void:
+		for q in L: draw_texture_rect_region(tex, q[0], q[1])
+class Ground extends Node2D:
+	var c0 := Vector2i.ZERO
+	func _draw() -> void:
+		var f := func(x: float, y: float) -> Vector2: return Vector2((x - y) * 32.0, (x + y) * 16.0)
+		draw_colored_polygon(PackedVector2Array([f.call(c0.x, c0.y), f.call(c0.x + 16, c0.y), f.call(c0.x + 16, c0.y + 16), f.call(c0.x, c0.y + 16)]), Color.WHITE)
+
+func chunk(c: Vector2i, floor_p: Node2D, sh_p: Node2D, low_p: Node2D, ys: Node2D) -> Dictionary:
+	var gnd := Ground.new(); gnd.c0 = c * 16; gnd.material = mat; floor_p.add_child(gnd)
+	var sh := Flat.new(); sh.tex = at; var low := Flat.new(); low.tex = at; low.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; sh.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var props := Node2D.new(); props.y_sort_enabled = true; props.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; ys.add_child(props)
+	var info := {"floor": gnd, "props": props, "torches": [], "walls": [], "more": [sh, low]}
+	var t: PackedByteArray = mp.t; var lows := []
+	var wall := func(x: int, y: int) -> bool: return x < 0 or y < 0 or x >= W or y >= H or t[y * W + x] == 0
+	for y in range(c.y * 16, mini(H, c.y * 16 + 16)):
+		for x in range(c.x * 16, mini(W, c.x * 16 + 16)):
+			var k := Vector2i(x, y); var h: int = world.hsh(x, y)
+			if mp.px.has(k): for q in mp.px[k]: _put(q[0], iso(q[1], q[2]), x, y, info, sh, lows)
+			var n := ""; var hj := Vector2(float((h >> 9) % 37) - 18, float((h >> 14) % 15) - 7)
+			if t[y * W + x] == 0:
+				if mp.pxb.has(k) or mp.clr.has(k): continue
+				var adj := false
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if not wall.call(x + d.x, y + d.y): adj = true
+				n = _tree(x, y, adj, h >> 3)
+				if adj: hj *= .4
+			elif t[y * W + x] == 1: n = _tuft(x, y, h >> 3, wall.call(x + 1, y) or wall.call(x - 1, y) or wall.call(x, y + 1) or wall.call(x, y - 1))
+			if n != "": _put(n + ("~" if h % 2 else ""), iso(x + .5, y + .5) + hj, x, y, info, sh, lows)
+	lows.sort_custom(func(a, b): return a[2] < b[2]); low.L = lows
+	sh_p.add_child(sh); low_p.add_child(low)
+	return info
+
+func _put(n: String, p: Vector2, x: int, y: int, info: Dictionary, sh: Flat, lows: Array) -> void:
+	var e = J.get(n)
+	if e == null: return
+	p = (p / PX).round() * PX
+	var r := Rect2(e.r[0], e.r[1], float(e.r[2]) / int(e.n), e.r[3]); var fd := roundf((float(e.f[0]) + float(e.f[1])) * IH * .5 / PX)      # 자리 가운데 → 그림 밑변
+	if e.has("s"): sh.L.append([Rect2(p + Vector2(e.o[0], e.o[1] + fd) * PX, Vector2(e.s[2], e.s[3]) * PX), Rect2(e.s[0], e.s[1], e.s[2], e.s[3])])
+	var off := Vector2(-floorf(r.size.x / 2), -r.size.y + fd); var base := n.trim_suffix("~")
+	if base in LOW: lows.append([Rect2(p + off * PX, r.size * PX), r, p.y]); return
+	var s := PropS.new(); s.texture = at; s.region_enabled = true; s.region_rect = r; s.centered = false; s.offset = off; s.scale = Vector2(PX, PX); s.position = p; s.tx = x; s.ty = y
+	s.r0 = r; s.n = int(e.n); s.ph = float((x * 7 + y * 3) % 8); s.set_process(s.n > 1); s.tall = r.size.y > 66 and base != "gate" and r.size.x > 30
+	info.props.add_child(s)
+	if s.tall: info.walls.append(s)
+	var lt = {"torch": [3.4, 62, Color(1, .62, .3)], "campfire": [5.0, 22, Color(1, .6, .28)], "lantern": [2.6, 48, Color(1, .8, .5)], "forge": [3.0, 34, Color(1, .5, .22)], "altar": [2.0, 24, Color(1, .4, .3)]}.get(base)
+	if lt != null:
+		var l: PointLight2D = world._mk_light(p + Vector2(0, -lt[1]), lt[0], .85 * world.dark + .15, lt[2]); info.props.add_child(l)
+		var tr := [x + .5, y + .5, x * 13 + y, lt[1], l]; info.torches.append(tr); world.torches.append(tr)

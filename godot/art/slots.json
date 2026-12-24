@@ -2419,70 +2419,58 @@
   "desc": "무거운 석궁 아이템 하나를 정면에서 본 인벤토리 아이콘. 칸 비율 2×3에 꽉 차게(세로로 긴 무기는 비스듬히 말고 세로로 곧게). 테두리·글자 없음, 노말·고급·정예 공용이라 너무 화려하지 않게."
  },
  "obj_chest": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   32,
+   32
   ],
   "frames": 1,
-  "name": "물건 · 보물 상자",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 쇠띠 두른 묵직한 나무 상자, 닫힌 상태"
+  "native": 1
  },
  "obj_chest_used": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   30,
+   32
   ],
   "frames": 1,
-  "name": "물건 · 보물 상자(열림)",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 같은 상자가 뚜껑이 열리고 비어 있는 상태"
+  "native": 1
  },
  "obj_gchest": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   37,
+   36
   ],
   "frames": 1,
-  "name": "물건 · 황금 상자",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 금세공과 붉은 보석의 화려한 상자, 닫힘"
+  "native": 1
  },
  "obj_crate": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   36,
+   41
   ],
   "frames": 1,
-  "name": "물건 · 나무 궤짝",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 밧줄로 묶인 낡은 궤짝 두 개 쌓음"
+  "native": 1
  },
  "obj_barrel": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   24,
+   37
   ],
   "frames": 1,
-  "name": "물건 · 나무통",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 녹슨 쇠테 두른 참나무 통"
+  "native": 1
  },
  "obj_urn": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   25,
+   33
   ],
   "frames": 1,
-  "name": "물건 · 장례 항아리",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 금 간 키 큰 진흙 항아리"
+  "native": 1
  },
  "obj_sarco": {
   "kind": "none",
@@ -2496,114 +2484,94 @@
   "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 인물이 조각된 돌 석관"
  },
  "obj_shrine": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   56,
+   71
   ],
   "frames": 1,
-  "name": "물건 · 성소",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 빛나는 룬 수반이 있는 돌 제단"
+  "native": 1
  },
  "obj_well": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   64,
+   79
   ],
   "frames": 1,
-  "name": "물건 · 우물",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 나무 도르래 달린 둥근 돌 우물"
+  "native": 1
  },
  "obj_wp": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   93,
+   56
   ],
   "frames": 1,
-  "name": "물건 · 웨이포인트",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 바닥에 납작한 둥근 돌 발판, 파란 룬"
+  "native": 1
  },
  "obj_cairn": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   32,
+   55
   ],
   "frames": 1,
-  "name": "물건 · 고인돌(돌밭 5개 중 하나)",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 납작한 돌을 높이 쌓은 돌탑, 붉은 룬 빛"
+  "native": 1
  },
  "obj_bones": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   35,
+   24
   ],
   "frames": 1,
-  "name": "물건 · 뼈 무더기",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 바닥에 낮게 깔린 해골과 뼈"
+  "native": 1
  },
  "obj_cage": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   62,
+   77
   ],
   "frames": 1,
-  "name": "물건 · 감옥 우리",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 녹슨 쇠창살 죄수 우리, 안은 비움"
+  "native": 1
  },
  "obj_corpse": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   60,
+   37
   ],
   "frames": 1,
-  "name": "물건 · 시체",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 바닥에 쓰러진 사람 시체(뒤지기용)"
+  "native": 1
  },
  "obj_tree": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   184,
+   197
   ],
   "frames": 1,
-  "name": "물건 · 이니푸스 나무",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 거대한 고목, 가지에 두루마리가 걸린 신성한 나무"
+  "native": 1
  },
  "obj_bportal": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   432,
+   86
   ],
-  "frames": 1,
-  "name": "물건 · 파란 포털",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 소용돌이치는 파란 타원 마법 문"
+  "frames": 8,
+  "native": 1
  },
  "obj_rportal": {
-  "kind": "none",
+  "kind": "prop",
   "size": [
-   512,
-   512
+   456,
+   84
   ],
-  "frames": 1,
-  "name": "물건 · 붉은 포털",
-  "tag": "(물건) (배경은 투명으로)",
-  "desc": "위에서 비스듬히 본 쿼터뷰, 물건 하나만, 바닥에 닿는 아래쪽이 평평하게 끝남. 소용돌이치는 핏빛 타원 마법 문"
+  "frames": 8,
+  "native": 1
  },
  "obj_entr_cave": {
   "kind": "none",
@@ -6263,5 +6231,200 @@
    54
   ],
   "frames": 1
+ },
+ "px_props": {
+  "kind": "sheet",
+  "size": [
+   2048,
+   985
+  ],
+  "frames": 1
+ },
+ "px_ground": {
+  "kind": "sheet",
+  "size": [
+   1664,
+   1664
+  ],
+  "frames": 1
+ },
+ "px_noise": {
+  "kind": "sheet",
+  "size": [
+   256,
+   256
+  ],
+  "frames": 1
+ },
+ "px_npc_healer": {
+  "kind": "sheet",
+  "size": [
+   64,
+   512
+  ],
+  "frames": 1,
+  "cell": 64,
+  "base": 64,
+  "foot": 62
+ },
+ "px_npc_smith": {
+  "kind": "sheet",
+  "size": [
+   64,
+   512
+  ],
+  "frames": 1,
+  "cell": 64,
+  "base": 64,
+  "foot": 63
+ },
+ "px_npc_gambler": {
+  "kind": "sheet",
+  "size": [
+   64,
+   512
+  ],
+  "frames": 1,
+  "cell": 64,
+  "base": 64,
+  "foot": 62
+ },
+ "px_npc_captain": {
+  "kind": "sheet",
+  "size": [
+   64,
+   512
+  ],
+  "frames": 1,
+  "cell": 64,
+  "base": 64,
+  "foot": 62
+ },
+ "px_npc_caravan": {
+  "kind": "sheet",
+  "size": [
+   64,
+   512
+  ],
+  "frames": 1,
+  "cell": 64,
+  "base": 64,
+  "foot": 62
+ },
+ "px_npc_elder": {
+  "kind": "sheet",
+  "size": [
+   64,
+   512
+  ],
+  "frames": 1,
+  "cell": 64,
+  "base": 64,
+  "foot": 63
+ },
+ "px_m_zombie": {
+  "kind": "sheet",
+  "size": [
+   64,
+   512
+  ],
+  "frames": 1,
+  "cell": 64,
+  "base": 64,
+  "foot": 63
+ },
+ "px_m_imp": {
+  "kind": "sheet",
+  "size": [
+   64,
+   512
+  ],
+  "frames": 1,
+  "cell": 64,
+  "base": 64,
+  "foot": 61
+ },
+ "px_m_quill": {
+  "kind": "sheet",
+  "size": [
+   64,
+   512
+  ],
+  "frames": 1,
+  "cell": 64,
+  "base": 64,
+  "foot": 62
+ },
+ "obj_lchest": {
+  "kind": "prop",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "native": 1
+ },
+ "obj_lchest_used": {
+  "kind": "prop",
+  "size": [
+   30,
+   32
+  ],
+  "frames": 1,
+  "native": 1
+ },
+ "obj_gchest_used": {
+  "kind": "prop",
+  "size": [
+   37,
+   36
+  ],
+  "frames": 1,
+  "native": 1
+ },
+ "obj_hchest": {
+  "kind": "prop",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "native": 1
+ },
+ "obj_hchest_used": {
+  "kind": "prop",
+  "size": [
+   30,
+   32
+  ],
+  "frames": 1,
+  "native": 1
+ },
+ "obj_barrel_used": {
+  "kind": "prop",
+  "size": [
+   27,
+   21
+  ],
+  "frames": 1,
+  "native": 1
+ },
+ "obj_stash": {
+  "kind": "prop",
+  "size": [
+   49,
+   45
+  ],
+  "frames": 1,
+  "native": 1
+ },
+ "obj_fire": {
+  "kind": "prop",
+  "size": [
+   464,
+   59
+  ],
+  "frames": 8,
+  "native": 1
  }
 }

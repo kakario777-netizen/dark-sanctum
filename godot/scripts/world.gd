@@ -23,6 +23,9 @@ var torches: Array = [] # [wx, wy, h, up, light]
 var dark := .8
 var light_tex: Texture2D
 var cave_glow: Array = []
+var pxo = null             # 도트 야외 (있으면 바닥·숲·소품을 이걸로)
+var sh_layer: CanvasGroup
+var low_layer: Node2D
 
 func _ready() -> void:
 	var g := Gradient.new()
@@ -55,12 +58,18 @@ func build(area: Dictionary) -> void:
 	A = area; TSd = AS.tileset(A.th)
 	dark = D.THEMES[A.th].dark
 	if A.map.get("desert", false): dark = .48         # 사막은 밝게
+	pxo = null
+	if A.map.has("px"): dark = .5
 	modulate_node = CanvasModulate.new()
 	var k := 1.0 - dark
 	modulate_node.color = Color(k*1.02, k, k*1.05) if not A.map.get("desert", false) else Color(minf(1, k*1.25), k*1.05, k*.78)
 	if G.safe_gfx: modulate_node.color = Color.WHITE
 	add_child(modulate_node)
 	floor_layer = Node2D.new(); floor_layer.z_index = -20; add_child(floor_layer)
+	if A.map.has("px"):
+		pxo = preload("res://scripts/pxout.gd").new(); pxo.setup(self, A.map)
+		sh_layer = CanvasGroup.new(); sh_layer.z_index = -14; sh_layer.self_modulate = Color(1, 1, 1, .44); sh_layer.fit_margin = 0; sh_layer.clear_margin = 0; add_child(sh_layer)      # 그림자가 겹쳐도 더 진해지지 않게 한 덩어리로
+		low_layer = Node2D.new(); low_layer.z_index = -13; add_child(low_layer)
 	decal_node = preload("res://scripts/decals.gd").new(); decal_node.z_index = -15; add_child(decal_node)
 	ysort = Node2D.new(); ysort.y_sort_enabled = true; add_child(ysort)
 	parts_node = preload("res://scripts/parts.gd").new(); parts_node.z_index = 5; add_child(parts_node)
@@ -106,10 +115,13 @@ func _stream(cc: Vector2i, extra := 1) -> void:
 				_build_chunk(c)
 				var vis := r <= NEAR
 				chunks[c].props.visible = vis; chunks[c].floor.visible = vis
+				for q in chunks[c].get("more", []): q.visible = vis
 	for k in chunks.keys():
 		if maxi(absi(k.x - cc.x), absi(k.y - cc.y)) > NEAR + 2:
 			for tr in chunks[k].torches: torches.erase(tr)
-			chunks[k].props.queue_free(); chunks[k].floor.queue_free(); chunks.erase(k)
+			chunks[k].props.queue_free(); chunks[k].floor.queue_free()
+			for q in chunks[k].get("more", []): q.queue_free()
+			chunks.erase(k)
 			return                                # 지우기도 한 프레임에 하나씩
 
 ## 첫 화면을 단계별로 그리기 (튕기면 어느 단계였는지 기록에 남음)
@@ -122,6 +134,7 @@ func set_stage(n: int) -> void:
 		if l is PointLight2D: l.visible = n >= 4
 
 func _build_chunk(c: Vector2i) -> void:
+	if pxo != null: chunks[c] = pxo.chunk(c, floor_layer, sh_layer, low_layer, ysort); return
 	var mp: Dictionary = A.map
 	var fl := preload("res://scripts/floorchunk.gd").new()
 	fl.A = A; fl.TSd = TSd; fl.c0 = c * CH; fl.size = Vector2i(CH, CH)
@@ -338,12 +351,15 @@ func _process(_dt: float) -> void:
 		var vis: bool = absi(key.x - cc.x) <= NEAR and absi(key.y - cc.y) <= NEAR
 		var ch: Dictionary = chunks[key]
 		if ch.props.visible != vis: ch.props.visible = vis
-		if ch.floor.visible != vis: ch.floor.visible = vis
+		if ch.floor.visible != vis:
+			ch.floor.visible = vis
+			for q in ch.get("more", []): q.visible = vis
 	# torch flicker
 	for tr in torches:
 		var l: PointLight2D = tr[4]
 		if l.is_visible_in_tree(): l.energy = (.85*dark + .15) * (1.0 + .08*sin(G.time*9 + tr[2]))
 	# fade walls in front of the hero
+	if pxo != null: _fade_px(pp); return
 	var pd: float = G.pl.x + G.pl.y; var pdx: float = G.pl.x - G.pl.y
 	var pc := Vector2i(int(G.pl.x) / CH, int(G.pl.y) / CH)
 	for dy in range(-1, 2):
@@ -355,6 +371,20 @@ func _process(_dt: float) -> void:
 				var fade := dd > pd and dd - pd < 7 and absf((w.tx - w.ty) - pdx) < 3.6
 				var a := .3 if fade else 1.0
 				if w.modulate.a != a: w.modulate.a = a
+
+## 도트 야외: 주인공 몸을 실제로 가리는 앞쪽 나무·건물만 부드럽게 흐려짐
+func _fade_px(pp: Vector2) -> void:
+	var body := pp + Vector2(0, -34); var pc := Vector2i(int(G.pl.x) / CH, int(G.pl.y) / CH)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var ch = chunks.get(pc + Vector2i(dx, dy))
+			if ch == null: continue
+			for w in ch.walls:
+				var a := 1.0
+				if w.position.y > pp.y:
+					var sz: Vector2 = w.r0.size * w.scale; var o: Vector2 = w.position + w.offset * w.scale
+					if Rect2(o, sz).grow_individual(-sz.x * .12, 0, -sz.x * .12, 0).has_point(body): a = .34
+				if absf(w.modulate.a - a) > .01: w.modulate.a = move_toward(w.modulate.a, a, .08)
 
 func sync_dynamic() -> void:
 	# monsters

@@ -12,6 +12,19 @@ func _process(_dt: float) -> void:
 	if light: light.energy = .5 + .06*sin(G.time*7)
 
 func _draw() -> void:
+	var pn := "px_npc_" + str(n.k)
+	if int(n.get("act", 1)) == 1 and Art.has(pn):          # 도트 8방향
+		draw_set_transform(Vector2(4, 0), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, 17, Color(0, 0, 0, .42)); draw_set_transform(Vector2.ZERO)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var wk: bool = n.has("mvT") and G.time - n.mvT < .2
+		Art.draw_px(self, pn, Art.dir8(n.get("fx", 1.0), n.get("fy", 1.0)), 0, 80.0, Color.WHITE, roundf(absf(sin(G.time * 8)) * 3) * 1.25 if wk else 0.0); return
+	var on := {"stash": "obj_stash", "wp": "obj_wp", "fire": "obj_fire"}.get(n.k, "") as String
+	if on != "" and int(n.get("act", 1)) == 1 and Art.has(on):
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; var fr := int(G.time * 9) % Art.frames(on); var tx := Art.frame(on, fr)
+		if n.k != "wp": draw_set_transform(Vector2(6, 2), 0, Vector2(1, .42)); draw_circle(Vector2.ZERO, tx.get_width() * .62, Color(0, 0, 0, .36)); draw_set_transform(Vector2.ZERO)
+		Art.draw_feet(self, on, Vector2(0, tx.get_height() * 1.25 * (.5 if n.k == "wp" else .28)), tx.get_height() * 1.25, Color.WHITE, fr)
+		if n.k == "fire" and randf() < .3: G.parts.append({"x":n.x+D.R(-.2,.2),"y":n.y+D.R(-.2,.2),"vx":D.R(-.3,.3),"vy":-D.R(.3,.8),"t":0.0,"life":1.0,"col":Color("#ffb867"),"sz":2.0})
+		return
 	var nid := ("npc2_" if int(n.get("act", 1)) == 2 else "npc_") + str(n.k)
 	if Art.has(nid):
 		draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 15, Color(0, 0, 0, .45)); draw_set_transform(Vector2.ZERO)

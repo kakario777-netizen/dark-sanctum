@@ -10,7 +10,7 @@ func run(m, dir: String, only: String) -> void:
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
 	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
-		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "title": s_title}
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
 		print("UX STEP ", k); await steps[k].call()
@@ -151,3 +151,23 @@ func s_extra() -> void:
 	p.open("cfg"); await wait(3); await tap_node(find_label(p, "저장하고")); await secs(.4); await snap("56_확인창"); p.close()
 	for t in [1, 2]: p.sel_tab = t; p.open("skills"); await secs(.3); await snap("57_기술%d" % t); p.close()
 	G.P.sp = 0; G.merc.dead = true; p.open("merc"); await secs(.3); await snap("58_용병구하기"); p.close()
+
+## 정문에서 나가 길을 따라 걸으며 찍기 + 장면마다 옆에 서서 찍기
+func s_walk() -> void:
+	var mp: Dictionary = G.area.map; var F: Vector2 = mp.fire; var i := 0
+	var at := func(p: Vector2) -> void:
+		var q := p
+		for r in range(0, 7):
+			var ok := false
+			for a in 12:
+				var c := p + Vector2(cos(a * TAU / 12), sin(a * TAU / 12)) * r
+				if G.free_at(c.x, c.y, .4): q = c; ok = true; break
+			if ok: break
+		G.pl.x = q.x; G.pl.y = q.y; G.cam = q; await secs(.5)
+	for p in [F + Vector2(-3, 3), F + Vector2(-9, -4), F + Vector2(4, -10), F + Vector2(9, 9), F + Vector2(15, 1.8), F + Vector2(25, 1.8)]: i += 1; await at.call(p); await snap("60_마을%d" % i)
+	i = 0
+	for k in range(38, mini(mp.path.size(), 330), 24): i += 1; await at.call(mp.path[k]); G.pl.life = G.P.st.maxLife; G.P.life = G.P.st.maxLife; await snap("61_길%02d" % i)
+	i = 0
+	for u in mp.scenes:
+		if int(mp.zone[int(u[1]) * mp.W + int(u[0])]) != 2: continue
+		i += 1; G.P.life = G.P.st.maxLife; await at.call(Vector2(u[0] + u[2] * .6, u[1] + u[2] * .6)); await snap("62_장면%02d" % i)

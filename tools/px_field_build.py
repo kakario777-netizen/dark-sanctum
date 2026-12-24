@@ -64,8 +64,8 @@ def crop26(i): i = i.crop(i.getbbox()); o = Image.new("RGBA", (52, 26)); o.paste
 G = [ # 0 풀 1 붉은 마른풀 2 숲 바닥 3 진흙 4 길 5 돌바닥 6 재 7 물
  [T_("grass_a"), T_("grass_b"), T_("grass_a"), T_("gstone_a"), T_("gstone_b"), T_("grass_b")],
  [adj(crop26(F_(k)), m, .55, (1, .93, .85)) for k, m in ((3, .8), (4, .8), (5, .8), (0, 1.05), (3, .74))],
- [adj(crop26(F_(k)), 1.0, .6, (.95, 1, .92)) for k in (6, 7, 8)] + [adj(T_("mud_c"), .85)],
- [T_("mud_a"), T_("mud_b"), T_("mud_c"), T_("mud_d"), T_("mud_a"), T_("straw_a")],
+ [adj(crop26(F_(k)), 1.0, .6, (.95, 1, .92)) for k in (6, 7, 8)],
+ [T_("mud_a"), T_("mud_b"), T_("mud_c"), T_("mud_d"), T_("mud_a")],
  [adj(T_("dirt_a"), 1.24), adj(T_("dirt_b"), 1.24), adj(T_("mud_a"), 1.3)],
  [adj(T_("cobble_a"), 1.12), adj(T_("cobble_b"), 1.12)],
  [adj(crop26(F_(k)), 1.1, .5) for k in (9, 10, 11)],

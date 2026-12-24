@@ -6,9 +6,12 @@ DIR = ["south", "south-east", "east", "north-east", "north", "north-west", "west
 def sheet(src, dst):
     im = [Image.open(f"{B}/pixellab/out/{src}/c_rotation_urls_{d}.png").convert("RGBA") for d in DIR]; c = max(i.width for i in im); o = Image.new("RGBA", (c, c * 8))
     for k, i in enumerate(im): o.paste(i, ((c - i.width) // 2, k * c + c - i.height))
+    if dst == "px_m_imp":                                 # 잿빛 살을 검붉은 재 빛으로
+        import numpy as np
+        a = np.array(o).astype(float); rgb = a[..., :3]; g = (rgb.max(-1) - rgb.min(-1) < 26) & (rgb.max(-1) > 40) & (rgb.max(-1) < 185); a[g, :3] = rgb[g] * (.98, .66, .60); o = Image.fromarray(a.clip(0, 255).astype("uint8"))
     foot = max(i.getbbox()[3] + c - i.height for i in im); o.save(A + dst + ".png"); S[dst] = {"kind": "sheet", "size": list(o.size), "frames": 1, "cell": c, "base": 64, "foot": foot}; print(dst, c, foot, [i.getbbox() for i in im][:3])
 for k, v in json.load(open(f"{B}/pixellab/npc1_pick.json")).items(): sheet(f"npc1_{k}_{v}", "px_npc_" + k)
-for k in ("zombie", "imp", "quill"): sheet("m1_" + k, "px_m_" + k)
+for k in ("zombie", "imp", "quill", "merc"): sheet("m1_" + k, "px_m_" + k)
 def put(n, src, fr=1): i = Image.open(P + src + ".png"); i.save(A + n + ".png"); S[n] = {"kind": "prop", "size": list(i.size), "frames": fr, "native": 1}
 for n, s in {"obj_chest": "chest", "obj_chest_used": "chest_open", "obj_lchest": "chest", "obj_lchest_used": "chest_open", "obj_gchest": "gchest", "obj_gchest_used": "gchest_open", "obj_hchest": "chest", "obj_hchest_used": "chest_open", "obj_crate": "crate", "obj_barrel": "barrel", "obj_barrel_used": "barrel_open", "obj_urn": "urn",
              "obj_tree": "tree_rune", "obj_shrine": "shrine", "obj_well": "well", "obj_cairn": "cairn", "obj_bones": "bones", "obj_cage": "cage", "obj_corpse": "corpse", "obj_stash": "stash", "obj_wp": "wp"}.items(): put(n, s)

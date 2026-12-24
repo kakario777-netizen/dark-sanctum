@@ -590,10 +590,9 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 		a.th = "field"; a.map = MapGen.gen_act1(); a.name = DB.area_name(1); a.sub = "액트 1"
 		TOWN_FIRE = a.map.fire; TOWN_PORTAL = a.map.portal
 		var F := TOWN_FIRE
-		# 디아2 로그 야영지 역할 그대로: 아카라(치유·물약·마법 지팡이) 찰시(대장장이·수리) 기드(도박) 카샤(용병) 와리브(상단) 케인(무료 감정)
-		a.npcs = [{"k":"healer","n":NPC_NAME.healer,"x":F.x-6.5,"y":F.y-4.0},{"k":"stash","n":"보관함","x":F.x+.0,"y":F.y-4.6},
-			{"k":"fire","n":"","x":F.x,"y":F.y},{"k":"elder","n":NPC_NAME.elder,"x":F.x-3.0,"y":F.y+2.6},{"k":"captain","n":NPC_NAME.captain,"x":F.x+6.0,"y":F.y+3.5},
-			{"k":"smith","n":NPC_NAME.smith,"x":F.x-2.5,"y":F.y-6.8},{"k":"gambler","n":NPC_NAME.gambler,"x":F.x+5.5,"y":F.y-3.0},{"k":"caravan","n":NPC_NAME.caravan,"x":F.x-7.5,"y":F.y+4.5}]
+		# 디아2 로그 야영지 역할 그대로: 아카라(치유·물약·마법 지팡이) 찰시(대장장이·수리) 기드(도박) 카샤(용병) 와리브(상단) 케인(무료 감정). 자리는 town1.json
+		a.npcs = [{"k":"stash","n":"보관함","x":a.map.stash.x,"y":a.map.stash.y}, {"k":"fire","n":"","x":F.x,"y":F.y}]
+		for q in a.map.npc_at: a.npcs.append({"k": q[0], "n": NPC_NAME[q[0]], "x": q[1], "y": q[2], "fx": {"south": 1.0, "south-east": 1.0, "south-west": 0.0, "west": -1.0}.get(q[3], 1.0), "fy": {"south": 1.0, "south-east": 0.0, "south-west": 1.0, "west": 1.0}.get(q[3], 1.0)})
 		if int(P.q.get("cain", 0)) < 3: a.npcs = a.npcs.filter(func(n): return n.k != "elder")   # 디아2: 케인은 구해 온 뒤에 야영지에
 		var m: Dictionary = a.map
 		m.wps = {1: m.town_wp, 3: m.wpPos}; m.links = []; m.spots = {}
@@ -2097,7 +2096,7 @@ const WALKERS := ["healer", "smith", "gambler", "captain", "caravan", "elder", "
 func _update_npcs(dt: float) -> void:
 	for n in area.npcs:
 		if not str(n.k) in WALKERS: continue
-		if not n.has("hx"): n.hx = n.x; n.hy = n.y; n.tx = n.x; n.ty = n.y; n.wait = randf_range(1, 5); n.fx = 0.0; n.fy = 1.0
+		if not n.has("hx"): n.hx = n.x; n.hy = n.y; n.tx = n.x; n.ty = n.y; n.wait = randf_range(1, 5); n.fx = n.get("fx", 0.0); n.fy = n.get("fy", 1.0)
 		var dp := Vector2(pl.x - n.x, pl.y - n.y)
 		if dp.length() < 3.2:
 			n.fx = dp.x; n.fy = dp.y; continue
