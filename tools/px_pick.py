@@ -95,3 +95,22 @@ for y in range(h):
         elif ck[x, y]: col = (255, 170, 60) if y > h * .55 else (40, 26, 22)
         q[x, y] = col + (255,)
 ol = m.filter(ImageFilter.MaxFilter(5)); base = Image.new("RGBA", (w, h)); base.paste((10, 6, 5, 255), (0, 0), ol); base.alpha_composite(L); sv("title_logo", base); print("logo", base.size)
+
+# 치유사 천막 구멍: 지붕 천의 작은 구멍이 글자처럼 보여 옆 천 색으로 메움
+i = Image.open(f"{P}/tent_heal.png").convert("RGBA"); q = i.load(); w, h = i.size; seen = set(); n = 0
+for y in range(h):
+    for x in range(w):
+        if q[x, y][3] > 20 or (x, y) in seen: continue
+        st = [(x, y)]; seen.add((x, y)); g = []; edge = False
+        while st:
+            a, b = st.pop(); g.append((a, b))
+            for u, v in ((a+1, b), (a-1, b), (a, b+1), (a, b-1)):
+                if not (0 <= u < w and 0 <= v < h): edge = True; continue
+                if q[u, v][3] <= 20 and (u, v) not in seen: seen.add((u, v)); st.append((u, v))
+        if not edge and len(g) < 60 and min(a for a, _ in g) > w * .4:
+            n += 1
+            for a, b in g: q[a, b] = (74, 26, 32, 255)
+for y in range(57, 86):               # 찢어진 천 끝의 검은 선이 글자처럼 보임 → 어두운 천 색
+    for x in range(78, 117):
+        if q[x, y][3] > 20 and sum(q[x, y][:3]) < 90: q[x, y] = (66, 26, 31, 255)
+i.save(f"{P}/tent_heal.png"); print("천막 구멍", n)
