@@ -2,99 +2,623 @@
 "par": 6,
 "tasks": [
 {
-"name": "it_shield_tower",
+"name": "f1_wreck",
 "path": "/create-image-pixen",
 "body": {
-"description": "tall rectangular iron knight shield with curved top and rivets, hand held shield seen from the front, flat plate, single game inventory item icon, grim dark gothic fantasy, worn and weathered, iron grey and earthy brown with a few warm highlights, clear readable silhouette, strong light from upper left",
+"description": "smashed overturned merchant wagon lying on its side, broken wooden wheel, torn canvas, splintered planks, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
 "image_size": {
-"width": 64,
-"height": 128
+"width": 140,
+"height": 104
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 700
+}
+},
+{
+"name": "f1_wheel",
+"path": "/create-image-pixen",
+"body": {
+"description": "broken wooden wagon wheel lying flat with missing spokes, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 44,
+"height": 32
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 701
+}
+},
+{
+"name": "f1_gibbet",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall wooden gallows post with an iron cage hanging from it, a skeleton inside the cage, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 76,
+"height": 116
 },
 "outline": "single color black outline",
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 1249
+"seed": 702
 }
 },
 {
-"name": "it_helm_cap",
+"name": "f1_hut",
 "path": "/create-image-pixen",
 "body": {
-"description": "empty brown leather cap with ear flaps and stitched seams, plain hat, nobody inside, single game inventory item icon, grim dark gothic fantasy, worn and weathered, iron grey and earthy brown with a few warm highlights, clear readable silhouette, strong light from upper left",
+"description": "primitive demon hut made of animal hides, bones and tusks, dark round doorway in front, horned skull above the door, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
 "image_size": {
-"width": 64,
-"height": 64
+"width": 112,
+"height": 100
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 703
+}
+},
+{
+"name": "f1_spikes",
+"path": "/create-image-pixen",
+"body": {
+"description": "crude totem of three severed skulls impaled on one tall wooden spike with red rags, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 40,
+"height": 88
 },
 "outline": "single color black outline",
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 1240
+"seed": 704
 }
 },
 {
-"name": "it_gem_emerald",
+"name": "f1_ruin",
 "path": "/create-image-pixen",
 "body": {
-"description": "single faceted bright green emerald gem, vivid green, glowing, single game inventory item icon, grim dark gothic fantasy, worn and weathered, iron grey and earthy brown with a few warm highlights, clear readable silhouette, strong light from upper left",
+"description": "burned down stone cottage ruin, collapsed roof beams, half standing charred walls, empty doorway, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 188,
+"height": 148
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 705
+}
+},
+{
+"name": "f1_scarecrow",
+"path": "/create-image-pixen",
+"body": {
+"description": "creepy scarecrow with sackcloth head, straw hat, ragged coat on a wooden cross, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 60,
+"height": 88
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 706
+}
+},
+{
+"name": "f1_wheat",
+"path": "/create-image-pixen",
+"body": {
+"description": "clump of tall dead dry wheat stalks, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
 "image_size": {
 "width": 48,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 707
+}
+},
+{
+"name": "f1_grave_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "old cracked rounded tombstone with moss and a small dirt mound in front, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 40,
+"height": 48
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 708
+}
+},
+{
+"name": "f1_grave_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "leaning stone cross grave marker, cracked, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 36,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 709
+}
+},
+{
+"name": "f1_grave_c",
+"path": "/create-image-pixen",
+"body": {
+"description": "crude wooden cross grave tied with rope, helmet hanging on it, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 36,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 710
+}
+},
+{
+"name": "f1_coffin",
+"path": "/create-image-pixen",
+"body": {
+"description": "broken open wooden coffin half buried in dirt, bones inside, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 72,
+"height": 48
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 711
+}
+},
+{
+"name": "f1_pillar_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall ancient stone pillar, cracked and mossy, broken top, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 44,
+"height": 104
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 712
+}
+},
+{
+"name": "f1_pillar_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "short broken ancient stone pillar stump with rubble at its base, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 52,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 713
+}
+},
+{
+"name": "f1_arch",
+"path": "/create-image-pixen",
+"body": {
+"description": "ruined ancient stone archway, two pillars with broken arch, moss and dead vines, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 144,
+"height": 136
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 714
+}
+},
+{
+"name": "f1_statue",
+"path": "/create-image-pixen",
+"body": {
+"description": "broken stone statue of a hooded knight with missing head, on a square pedestal, moss, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 60,
+"height": 104
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 715
+}
+},
+{
+"name": "f1_swords",
+"path": "/create-image-pixen",
+"body": {
+"description": "three rusty swords stuck in the ground, one with a torn red cloth, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 48,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 716
+}
+},
+{
+"name": "f1_shields",
+"path": "/create-image-pixen",
+"body": {
+"description": "small pile of broken shields, a dented helmet and a snapped spear on the ground, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 60,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 717
+}
+},
+{
+"name": "f1_skeleton",
+"path": "/create-image-pixen",
+"body": {
+"description": "human skeleton lying on the ground in rusty armor remains, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 64,
+"height": 40
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 718
+}
+},
+{
+"name": "f1_skulls",
+"path": "/create-image-pixen",
+"body": {
+"description": "small heap of human skulls and bones, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 48,
+"height": 36
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 719
+}
+},
+{
+"name": "f1_warbanner",
+"path": "/create-image-pixen",
+"body": {
+"description": "torn dark red war banner on a tilted broken pole stuck in the ground, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 56,
+"height": 100
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 720
+}
+},
+{
+"name": "f1_crow",
+"path": "/create-image-pixen",
+"body": {
+"description": "single black crow standing on the ground, side view, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 32,
+"height": 32
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 721
+}
+},
+{
+"name": "f1_reeds",
+"path": "/create-image-pixen",
+"body": {
+"description": "clump of tall swamp reeds and cattails, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 44,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 722
+}
+},
+{
+"name": "f1_cave",
+"path": "/create-image-pixen",
+"body": {
+"description": "rocky hill mound with a big dark cave entrance in the front, jagged rocks like teeth around the opening, roots hanging, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 212,
+"height": 168
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 723
+}
+},
+{
+"name": "f1_rocks",
+"path": "/create-image-pixen",
+"body": {
+"description": "cluster of three mossy grey boulders of different sizes, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 104,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 724
+}
+},
+{
+"name": "f1_spire",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall jagged dark rock spire, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 64,
+"height": 116
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 725
+}
+},
+{
+"name": "f1_deadbush",
+"path": "/create-image-pixen",
+"body": {
+"description": "leafless thorny dead bush, dark brown twigs, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 52,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 726
+}
+},
+{
+"name": "f1_heath_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "small tuft of dark crimson red heather grass, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 36,
+"height": 32
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 727
+}
+},
+{
+"name": "f1_heath_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "low clump of rusty red dry grass blades, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 40,
+"height": 28
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 728
+}
+},
+{
+"name": "f1_bramble",
+"path": "/create-image-pixen",
+"body": {
+"description": "wide tangled bramble bush with dark red berries and thorns, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 76,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 729
+}
+},
+{
+"name": "f1_tree_hang",
+"path": "/create-image-pixen",
+"body": {
+"description": "huge twisted leafless dead tree with bare black branches, two ropes hanging from a branch, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 184,
+"height": 192
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 730
+}
+},
+{
+"name": "f1_tree_red",
+"path": "/create-image-pixen",
+"body": {
+"description": "old crooked tree with sparse blood red autumn leaves, dark trunk, visible roots, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 168,
+"height": 184
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 731
+}
+},
+{
+"name": "f1_wall",
+"path": "/create-image-pixen",
+"body": {
+"description": "low broken fieldstone wall segment, mossy stacked stones, long horizontal, front view, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 112,
 "height": 48
 },
 "outline": "single color black outline",
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 1277
+"seed": 732
 }
 },
 {
-"name": "sk_b_mmace",
+"name": "f1_rail",
 "path": "/create-image-pixen",
 "body": {
-"description": "one upright iron ball mace with round spiked head on a short handle, square game skill icon filling the whole frame, steel blue and grey on a near black background, grim dark gothic fantasy, bold simple shapes, high contrast",
+"description": "old broken wooden rail fence segment with two posts and two crossbars, front view, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
 "image_size": {
-"width": 64,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 1412
-}
-},
-{
-"name": "sk_b_mspear",
-"path": "/create-image-pixen",
-"body": {
-"description": "one long upright spear with a leaf shaped tip and red tassel, square game skill icon filling the whole frame, steel blue and grey on a near black background, grim dark gothic fantasy, bold simple shapes, high contrast",
-"image_size": {
-"width": 64,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 1415
-}
-},
-{
-"name": "it_quest_leg",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden prosthetic peg leg with leather straps at the top, long thin wooden post, single game inventory item icon, grim dark gothic fantasy, worn and weathered, iron grey and earthy brown with a few warm highlights, clear readable silhouette, strong light from upper left",
-"image_size": {
-"width": 32,
-"height": 96
+"width": 84,
+"height": 48
 },
 "outline": "single color black outline",
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 1288
+"seed": 733
+}
+},
+{
+"name": "f1_haystack",
+"path": "/create-image-pixen",
+"body": {
+"description": "old rotten haystack with a pitchfork stuck in it, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 84,
+"height": 72
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 734
+}
+},
+{
+"name": "f1_altar",
+"path": "/create-image-pixen",
+"body": {
+"description": "small bloody stone altar with candles and dark red stains, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 80,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 735
+}
+},
+{
+"name": "f1_nest",
+"path": "/create-image-pixen",
+"body": {
+"description": "cracked pile of giant eggs and bones covered in sticky dark goo, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 72,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 736
+}
+},
+{
+"name": "f1_signold",
+"path": "/create-image-pixen",
+"body": {
+"description": "old crooked wooden road signpost with two blank arrow boards and a hanging skull, grim dark gothic fantasy, weathered and grimy, desaturated earthy browns and cold iron grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 48,
+"height": 80
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 737
+}
+},
+{
+"name": "f1_tiles",
+"path": "/create-tiles-pro",
+"body": {
+"description": "1). dark crimson red heath moss ground 2). dark rusty red dry grass ground 3). dark forest floor with rotting brown leaves 4). black burnt ash ground with grey cinders 5). still dark murky swamp water 6). dark brown wet mud with small puddles, muted grim dark fantasy, low contrast",
+"tile_type": "isometric",
+"tile_size": 52,
+"tile_view_angle": 30,
+"tile_depth_ratio": 0.0,
+"outline_mode": "segmentation"
 }
 }
 ]
