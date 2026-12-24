@@ -179,26 +179,26 @@ func s_walk() -> void:
 func s_motion() -> void:
 	var mp: Dictionary = G.area.map; var F: Vector2 = mp.fire
 	main.hud.visible = false
-	G.pl.x = F.x - 1.0; G.pl.y = F.y + 2.0; G.cam = Vector2(G.pl.x, G.pl.y); await secs(.6)
+	G.pl.x = F.x - 1.0; G.pl.y = F.y + 2.0; G.cam = Vector2(G.pl.x, G.pl.y); await gsecs(.6)
 	var c := 0
 	for n in G.area.npcs:                                  # 다 같이 한 바퀴 (녹화용: 실제로는 쉬다 걷다 함)
 		if not n.has("hx"): continue
-		n.hx = F.x - 3.0 + (c % 3) * 3.4; n.hy = F.y - 5.0 + int(c / 3) * 9.4; n.x = n.hx; n.y = n.hy; n.wait = 0.0; c += 1
+		var ho: Vector2 = [Vector2(-5.2, 2.6), Vector2(3.6, -2.6), Vector2(-4.4, -2.2), Vector2(4.2, 2.2), Vector2(.4, 6.0), Vector2(-1, -4)][c % 6]; n.hx = F.x + ho.x; n.hy = F.y + ho.y; n.x = n.hx; n.y = n.hy; n.wait = 0.0; c += 1
 	print("UX 녹화 마을 ", Engine.get_process_frames())
 	for i in 14:
 		for n in G.area.npcs:
 			if n.has("hx") and Vector2(n.tx - n.x, n.ty - n.y).length() < .1: n.wait = 0.0
-		await secs(.5)
+		await gsecs(.5)
 	var q: Vector2 = mp.path[66]; G.pl.x = q.x; G.pl.y = q.y; G.cam = q
 	for m in G.area.mons:
 		if Vector2(m.x - q.x, m.y - q.y).length() < 16: m.dead = true; m.deadT = 119.0
-	await secs(.8); G.P.st.maxLife = 9000; G.P.life = 9000; G.merc.hp = 9000
+	await gsecs(.8); G.P.st.maxLife = 9000; G.P.life = 9000; G.merc.hp = 9000
 	print("UX 녹화 싸움 ", Engine.get_process_frames())
 	var k := 0
 	for id in ["zombie1", "fallen1", "quillrat1", "fallen1", "zombie1", "fallen1", "quillrat1"]:
 		var a := k * TAU / 7; k += 1
-		var m: Dictionary = G.spawn_d2(G.area, id, 0, q.x + cos(a) * 5.5, q.y + sin(a) * 5.5, 9000, 2); m.aggro = true; m.hp = 60.0; m.maxhp = 60.0
+		var m: Dictionary = G.spawn_d2(G.area, id, 0, q.x + cos(a) * 5.5, q.y + sin(a) * 5.5, 9000, 2); m.aggro = true; m.hp = 26.0; m.maxhp = 26.0
 		if not m in G.area.mons: G.area.mons.append(m)
-	await secs(3.4)
-	key(KEY_SPACE, true); await secs(6.0); key(KEY_SPACE, false)
-	await secs(1.0); print("UX 녹화 끝 ", Engine.get_process_frames())
+	await gsecs(3.4)
+	key(KEY_SPACE, true); await gsecs(9.0); key(KEY_SPACE, false)
+	await gsecs(1.0); print("UX 녹화 끝 ", Engine.get_process_frames())

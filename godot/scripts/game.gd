@@ -1192,7 +1192,7 @@ func nearest_mon(rng: float):
 		var d := _d(m, pl)
 		if d < bd: bd = d; best = m
 	return best
-func reach(m: Dictionary) -> float: return m.r + pl.r + .55
+func reach(m: Dictionary) -> float: return m.r + pl.r + .75
 func face(m: Dictionary) -> void:
 	var a := atan2(m.y-pl.y, m.x-pl.x); pl.fx = cos(a); pl.fy = sin(a)
 func busy() -> bool: return pl.actT > 0 or pl.leap != null or pl.get("ww") != null or pl.cast != null or pl.dead or paused or pl.get("stag", 0.0) > 0
@@ -1910,7 +1910,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 		elif m.dead: m.deadT += dt
 	var n_eng := 0
 	for m in act:
-		if not m.dead and m.aggro and m.t.kind == "melee" and _d(m, pl) < m.r + pl.r + .45: n_eng += 1
+		if not m.dead and m.aggro and m.t.kind == "melee" and _d(m, pl) < m.r + pl.r + .65: n_eng += 1
 	for m in act:
 		if m.dead: m.deadT += dt; continue
 		m.hitT -= dt; m.atkT -= dt; m.swing -= dt
@@ -1961,7 +1961,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 		m.fx = ux; m.fy = uy
 		var k: String = m.t.kind; var mv := 0
 		if k == "melee" or k == "boss":
-			if d2 > m.r + T.r + .2:
+			if d2 > m.r + T.r + .42:           # 도트 몸집만큼 떨어져 서서 때림 (겹쳐 보이지 않게)
 				if not tm and k == "melee" and n_eng >= 3 and d < 2.4: m.walk += dt
 				else: mv = 1
 			elif m.atkT <= 0:
@@ -2016,10 +2016,10 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 		for j in range(i+1, ms.size()):
 			var b: Dictionary = ms[j]
 			if b.dead: continue
-			var dx: float = b.x-a.x; var dy: float = b.y-a.y; var dd := Vector2(dx, dy).length(); var mn: float = a.r + b.r
+			var dx: float = b.x-a.x; var dy: float = b.y-a.y; var dd := Vector2(dx, dy).length(); var mn: float = a.r + b.r + .2
 			if dd < mn and dd > .001:
 				var p := (mn-dd)/2/dd; try_move(a, -dx*p, -dy*p); try_move(b, dx*p, dy*p)
-		var dx: float = pl.x-a.x; var dy: float = pl.y-a.y; var dd := Vector2(dx, dy).length(); var mn: float = a.r + pl.r
+		var dx: float = pl.x-a.x; var dy: float = pl.y-a.y; var dd := Vector2(dx, dy).length(); var mn: float = a.r + pl.r + .28
 		if dd < mn and dd > .001:
 			var p := (mn-dd)/dd; try_move(a, -dx*p, -dy*p)
 	A.mons = A.mons.filter(func(m): return not m.dead or m.deadT < 120)   # 디아2처럼 시체가 남음 (시체 스킬용)
@@ -2093,6 +2093,11 @@ func better_than_eq(it: Dictionary) -> bool:
 
 ## 마을 NPC: 자기 자리 근처를 천천히 오가다가, 플레이어가 다가오면 멈춰서 바라봄 (디아2)
 const WALKERS := ["healer", "smith", "gambler", "captain", "caravan", "elder", "magic", "potion", "atma", "jerhyn"]
+## 보관함·모닥불·웨이포인트·다른 사람을 뚫고 지나가지 않게
+func _npc_clear(n: Dictionary, x: float, y: float) -> bool:
+	for o in area.npcs:
+		if o != n and Vector2(o.x - x, o.y - y).length() < (1.5 if o.k == "wp" else 1.15): return false
+	return true
 func _update_npcs(dt: float) -> void:
 	for n in area.npcs:
 		if not str(n.k) in WALKERS: continue
@@ -2106,12 +2111,12 @@ func _update_npcs(dt: float) -> void:
 			if n.wait <= 0:
 				var a := randf() * TAU; var r := randf_range(.6, 2.6)
 				var tx: float = n.hx + cos(a) * r; var ty: float = n.hy + sin(a) * r
-				if free_at(tx, ty, .3): n.tx = tx; n.ty = ty
+				if free_at(tx, ty, .3) and _npc_clear(n, tx, ty): n.tx = tx; n.ty = ty
 				n.wait = randf_range(3, 8)
 			continue
 		var st := minf(to.length(), .9 * dt)
 		var nx: float = n.x + to.x / to.length() * st; var ny: float = n.y + to.y / to.length() * st
-		if not free_at(nx, ny, .3): n.tx = n.x; n.ty = n.y; continue
+		if not free_at(nx, ny, .3) or (not _npc_clear(n, nx, ny) and _npc_clear(n, n.x, n.y)): n.tx = n.x; n.ty = n.y; continue
 		n.x = nx; n.y = ny; n.fx = to.x; n.fy = to.y; n.mvT = time
 
 func can_equip(it: Dictionary) -> bool:
@@ -2711,7 +2716,7 @@ func up_merc(dt: float) -> void:
 	if dp > 2.6: ux = (pl.x-M.x)/dp; uy = (pl.y-M.y)/dp; mv = 1
 	elif tg != null and M.get("melee", false) and bd > M.r + tg.r + .4: ux = (tg.x-M.x)/bd; uy = (tg.y-M.y)/bd; mv = 1.0
 	elif tg != null and bd < 2 and not M.get("melee", false): ux = (M.x-tg.x)/bd; uy = (M.y-tg.y)/bd; mv = .8
-	elif dp < 1.1 and dp > .05 and tg == null: ux = (M.x-pl.x)/dp; uy = (M.y-pl.y)/dp; mv = .6    # 너무 붙으면 비켜섬
+	elif dp < 1.1 and dp > .05: ux = (M.x-pl.x)/dp; uy = (M.y-pl.y)/dp; mv = .6    # 너무 붙으면 비켜섬
 	if mv > 0:
 		var sp := D.SPD*1.05*mv*dt; try_move(M, ux*sp, uy*sp); M.walk += sp*3; M.mvT = time
 		if tg == null: M.fx = ux; M.fy = uy

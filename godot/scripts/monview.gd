@@ -124,7 +124,7 @@ func _draw_px_mon() -> bool:
 	_lp = p
 	if m.swing > 0 and Art.has(q[0] + "_attack"):
 		var n := Art.frames(q[0] + "_attack"); var u := clampf(1.0 - m.swing / .45, 0, .999)
-		off += Art.scr_dir(m.fx, m.fy) * sin(u * PI) * (7.0 if m.t.kind == "melee" else 2.0)
+		u = pow(u, .7); off += Art.scr_dir(m.fx, m.fy) * sin(u * PI) * (7.0 if m.t.kind == "melee" else 2.0)
 		draw_set_transform(off.round()); Art.draw_px(self, q[0] + "_attack", dir, int(u * n), 80.0 * sc, tint)
 	elif G.time - m.mvT < .15 and Art.has(q[0] + "_walk"):
 		draw_set_transform(off.round()); Art.draw_px(self, q[0] + "_walk", dir, int(_dist / q[2] * 8.0 + m.hx * 3.0), 80.0 * sc, tint)
