@@ -586,8 +586,8 @@ func _skill_line(sname: String, st: Dictionary, isc: Dictionary) -> String:
 func _skill_by_par(par) -> String:
 	if par == null: return ""
 	var s2 := str(par)
-	if s2.is_valid_int():
-		return str(row("skills", "Id", int(s2)).get("skill", ""))
+	if s2.is_valid_float():                 # JSON 숫자는 44.0 처럼 들어옴 → 정수로
+		return str(row("skills", "Id", int(float(s2))).get("skill", ""))
 	return s2
 
 ## 툴팁용 줄 목록 [[텍스트, 색]]
