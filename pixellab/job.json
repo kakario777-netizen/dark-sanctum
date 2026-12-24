@@ -2,26 +2,54 @@
  "par": 3,
  "tasks": [
   {
-   "name": "tmp_m1_zombie_attackb",
+   "name": "tmp_imp_walk",
    "path": "/animate-character",
    "body": {
-    "character_id": "a39a3ae8-76a5-480a-bb98-16dbce81e399",
+    "character_id": "8f78b105-0e2e-4231-ad16-9a04353cc891",
     "mode": "pixminimax",
-    "animation_name": "attackb",
+    "animation_name": "walk",
+    "animation_group_id": "a39c18f4-3619-4a3e-bc10-ce7893364fb8",
+    "frame_count": 8,
     "directions": [
      "north",
-     "north-east",
-     "north-west"
+     "north-west",
+     "south-west",
+     "west"
     ],
-    "frame_count": 8,
-    "initial_pose": "standing with its back to the viewer, face not visible",
-    "action_description": "seen from behind the whole time, back of the bald head always to the viewer, face never visible, never turns around: raises both clawed arms and slashes down hard away from the viewer, then returns to the starting pose. No slash effects. Keep the character's look, size and colors unchanged."
+    "action_description": "scurries forward in place with quick short hopping steps, knees high, cleaver bobbing in hand. Looping run cycle. Keep the character's look, size and colors unchanged."
    }
   },
   {
-   "name": "m1_zombie_anim",
-   "fetch": "a39a3ae8-76a5-480a-bb98-16dbce81e399",
-   "stage": 2
+   "name": "tmp_quill_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8e4aa166-e60d-4b8c-aad3-d72c18768525",
+    "mode": "pixminimax",
+    "animation_name": "walk",
+    "animation_group_id": "1b59a3b7-7d5d-4e01-84e1-dabe26fa8707",
+    "frame_count": 8,
+    "directions": [
+     "north-west",
+     "south-west",
+     "west"
+    ],
+    "action_description": "four-legged animal walks forward in place, four paws stepping in turn low to the ground, tail swaying. Looping walk cycle. Keep the character's look, size and colors unchanged."
+   }
+  },
+  {
+   "name": "tmp_quill_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8e4aa166-e60d-4b8c-aad3-d72c18768525",
+    "mode": "pixminimax",
+    "animation_name": "attack",
+    "animation_group_id": "9b33409f-39e8-4c2e-acfd-c1c0e7b8dd8a",
+    "frame_count": 8,
+    "directions": [
+     "south-west"
+    ],
+    "action_description": "four-legged animal arches its back and bristles its quills upright, body snaps forward as quills fire, then settles back to the starting pose. No projectiles or effects drawn. Keep the character's look, size and colors unchanged."
+   }
   },
   {
    "name": "m1_imp_anim",
