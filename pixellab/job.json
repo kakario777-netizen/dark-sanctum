@@ -1,43 +1,171 @@
 {
  "tasks": [
   {
-   "name": "s1_campfire_anim",
-   "path": "/animate-pixminimax",
+   "name": "npc1_healer_a",
+   "path": "/create-character-v3",
    "body": {
-    "first_frame": "pixellab/src_anim_campfire.png",
-    "description": "campfire flames flickering and licking upward, logs and stones stay completely still, seamless loop",
-    "frame_count": 8,
-    "no_background": true
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. an old wrinkled priestess herbalist woman with grey hair under a deep faded purple hood, long worn purple grey robe reaching her feet, a rope belt with small herb pouches and tiny bottles, kind tired eyes, empty hands",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 101
    }
   },
   {
-   "name": "s1_torch_anim",
-   "path": "/animate-pixminimax",
+   "name": "npc1_healer_b",
+   "path": "/create-character-v3",
    "body": {
-    "first_frame": "pixellab/src_anim_torch.png",
-    "description": "torch flame flickering, iron pole stays completely still, seamless loop",
-    "frame_count": 8,
-    "no_background": true
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. an old wrinkled priestess herbalist woman with grey hair under a deep faded purple hood, long worn purple grey robe reaching her feet, a rope belt with small herb pouches and tiny bottles, kind tired eyes, empty hands",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 202
    }
   },
   {
-   "name": "s1_bportal_anim",
-   "path": "/animate-pixminimax",
+   "name": "npc1_smith_a",
+   "path": "/create-character-v3",
    "body": {
-    "first_frame": "pixellab/src_anim_bportal.png",
-    "description": "blue light swirling slowly inside the oval, stone frame stays completely still, seamless loop",
-    "frame_count": 8,
-    "no_background": true
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. a sturdy grown woman blacksmith with thick muscular arms, short messy auburn hair tied with a cloth headband, soot on her cheeks, heavy dark brown leather apron over a grey sleeveless shirt, thick work gloves and boots, small iron hammer in one hand",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 101
    }
   },
   {
-   "name": "s1_rportal_anim",
-   "path": "/animate-pixminimax",
+   "name": "npc1_smith_b",
+   "path": "/create-character-v3",
    "body": {
-    "first_frame": "pixellab/src_anim_rportal.png",
-    "description": "red light swirling slowly inside the oval, stone frame stays completely still, seamless loop",
-    "frame_count": 8,
-    "no_background": true
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. a sturdy grown woman blacksmith with thick muscular arms, short messy auburn hair tied with a cloth headband, soot on her cheeks, heavy dark brown leather apron over a grey sleeveless shirt, thick work gloves and boots, small iron hammer in one hand",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 202
+   }
+  },
+  {
+   "name": "npc1_gambler_a",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. a fat sly middle aged travelling merchant man with a big round belly, thin curled moustache and greasy black hair, worn dark red and mustard striped vest over a dirty shirt, gold rings and a coin purse on his belt, smirking",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 101
+   }
+  },
+  {
+   "name": "npc1_gambler_b",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. a fat sly middle aged travelling merchant man with a big round belly, thin curled moustache and greasy black hair, worn dark red and mustard striped vest over a dirty shirt, gold rings and a coin purse on his belt, smirking",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 202
+   }
+  },
+  {
+   "name": "npc1_captain_a",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. a stern grown woman mercenary captain with dark red hair in a long braid, scar over one eyebrow, dark green and brown hardened leather armor with a fur shoulder cape, longbow on her back, quiver, empty hands",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 101
+   }
+  },
+  {
+   "name": "npc1_captain_b",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. a stern grown woman mercenary captain with dark red hair in a long braid, scar over one eyebrow, dark green and brown hardened leather armor with a fur shoulder cape, longbow on her back, quiver, empty hands",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 202
+   }
+  },
+  {
+   "name": "npc1_caravan_a",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. a weathered middle aged caravan leader man with a thick dark brown beard and sun tanned skin, sand colored head wrap, long dusty brown travelling cloak, holding a tall wooden walking staff",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 101
+   }
+  },
+  {
+   "name": "npc1_caravan_b",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. a weathered middle aged caravan leader man with a thick dark brown beard and sun tanned skin, sand colored head wrap, long dusty brown travelling cloak, holding a tall wooden walking staff",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 202
+   }
+  },
+  {
+   "name": "npc1_elder_a",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. a very old bald scholar man with a long white beard and bushy white eyebrows, tattered dark blue grey robe with a hood down, leaning on a crooked wooden staff, an old book hanging from his belt",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 101
+   }
+  },
+  {
+   "name": "npc1_elder_b",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi pixel art character, super deformed about 2 heads tall, huge round head, tiny short body and short stubby limbs, simple round shapes, flat colors with one shadow tone, clean dark outline, cute but gloomy dark fantasy like Cult of the Lamb, muted dark colors, NOT detailed, NOT realistic. a very old bald scholar man with a long white beard and bushy white eyebrows, tattered dark blue grey robe with a hood down, leaning on a crooked wooden staff, an old book hanging from his belt",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "seed": 202
    }
   }
  ],
@@ -3726,7 +3854,47 @@
     "no_background": true,
     "view": "low top-down"
    }
+  },
+  {
+   "name": "s1_campfire_anim",
+   "path": "/animate-pixminimax",
+   "body": {
+    "first_frame": "pixellab/src_anim_campfire.png",
+    "description": "campfire flames flickering and licking upward, logs and stones stay completely still, seamless loop",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  {
+   "name": "s1_torch_anim",
+   "path": "/animate-pixminimax",
+   "body": {
+    "first_frame": "pixellab/src_anim_torch.png",
+    "description": "torch flame flickering, iron pole stays completely still, seamless loop",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  {
+   "name": "s1_bportal_anim",
+   "path": "/animate-pixminimax",
+   "body": {
+    "first_frame": "pixellab/src_anim_bportal.png",
+    "description": "blue light swirling slowly inside the oval, stone frame stays completely still, seamless loop",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  {
+   "name": "s1_rportal_anim",
+   "path": "/animate-pixminimax",
+   "body": {
+    "first_frame": "pixellab/src_anim_rportal.png",
+    "description": "red light swirling slowly inside the oval, stone frame stays completely still, seamless loop",
+    "frame_count": 8,
+    "no_background": true
+   }
   }
  ],
- "par": 4
+ "par": 2
 }
