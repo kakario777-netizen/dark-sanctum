@@ -49,6 +49,7 @@ func _ready() -> void:
 	th.default_font = font; th.default_font_size = 15
 	th.set_color("font_color", "Label", Color("#e8dcc0"))
 	th.set_constant("separation", "VBoxContainer", 8); th.set_constant("separation", "HBoxContainer", 10)
+	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	theme = th
 	bgm = AudioStreamPlayer.new()
 	var st = load("res://audio/menu.ogg")
@@ -102,7 +103,7 @@ func _draw() -> void:
 		"chars", "diff":
 			var act := 1
 			for c in G.list_chars(false):
-				if c.id == sel_char: act = clampi(int(c.get("act", 1)), 1, 5); _draw_sel_bg(act); _draw_hero(c.cls, Vector2(size.x * .27, size.y * .9), size.y * .62, Color.WHITE, true); return
+				if c.id == sel_char: act = clampi(int(c.get("act", 1)), 1, 5); _draw_sel_bg(act); _draw_hero(c.cls, Vector2(size.x * .33, size.y * .93), size.y * .62, Color.WHITE, true); return
 			_draw_sel_bg(act)
 		"create":
 			_draw_camp()
@@ -189,7 +190,7 @@ func _draw_camp() -> void:
 		var hh := size.y * (.3 if on else .24)
 		var m := Color(1, .95, .85) if on else Color(.22, .2, .22)
 		if p.y < f.y: _draw_hero(c, p, hh, m, on, _face(p, f))
-	draw_rect(Rect2(f.x - size.y * .06, f.y - size.y * .01, size.y * .12, size.y * .025), Color(.2, .1, .05))
+	if not Art.has("create_fire"): draw_rect(Rect2(f.x - size.y * .06, f.y - size.y * .01, size.y * .12, size.y * .025), Color(.2, .1, .05))
 	_draw_flame("create_fire", f, size.y * .16, size.y * .2)
 	for c in order:
 		var p := _hero_pos(c)
@@ -237,6 +238,7 @@ func _lab(s: String, sz := 15, col := Color("#e8dcc0"), wrap := false) -> Label:
 	var l := Label.new(); l.text = s
 	l.add_theme_font_size_override("font_size", sz); l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, .85)); l.add_theme_constant_override("outline_size", 4)
+	if wrap: l.text = preload("res://scripts/panel.gd").kw(s)
 	if wrap: l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
@@ -279,7 +281,7 @@ func _mbtn(label: String, cb: Callable, w := 260.0, h := 52.0, fs := 19, slot :=
 	b.pressed.connect(func(): Sfx.play("pick"); cb.call())
 	for sg in ["focus_entered", "focus_exited", "mouse_entered", "mouse_exited", "button_down", "button_up"]: b.connect(sg, b.queue_redraw)
 	b.draw.connect(func():
-		var hot := b.has_focus() or b.is_hovered()
+		var hot := (b.has_focus() and G.has_meta("pad")) or b.is_pressed()
 		var m := Color(.45, .42, .4) if b.disabled else (Color(1.7, 1.35, 1.1) if hot else Color(1.25, 1.1, 1.0))
 		Art.draw(b, slot, Rect2(Vector2.ZERO, b.size), m)
 		var c := Color("#5a5040") if b.disabled else (Color("#ffe2a8") if hot else Color("#e8d0a0"))
@@ -434,7 +436,7 @@ func _p_diff() -> void:
 	var nm := ""
 	for c in G.list_chars(sandbox):
 		if c.id == sel_char: dmax = 2 if sandbox else c.dmax; nm = c.name
-	var bx := Rect2(size.x * .55, size.y * .12, size.x * .42, size.y * .78)
+	var bx := Rect2(size.x * .55, size.y * .03, size.x * .42, size.y * .94)
 	_art_box(bx)
 	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.position = bx.position + Vector2(24, 20); v.size = bx.size - Vector2(48, 40); root.add_child(v)

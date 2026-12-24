@@ -55,6 +55,7 @@ func _ready() -> void:
 	th.set_color("default_color", "RichTextLabel", Color("#e8dcc0"))
 	th.set_font("normal_font", "RichTextLabel", font); th.set_font("bold_font", "RichTextLabel", font_b)
 	th.set_constant("separation", "VBoxContainer", 6); th.set_constant("separation", "HBoxContainer", 8)
+	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	theme = th
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -109,7 +110,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#0c0908"))
 	Art.draw(self, "win_pane", Rect2(Vector2.ZERO, size), Color(.8, .72, .68))
 	for r in [paneL, paneR]: _well(self, r)
-	Art.draw(self, "win_frame", frame)
+	Art.draw(self, "win_frame", frame, Color(.78, .74, .74))
 	if G.P.size() > 0:
 		var gx := size.x - 92.0
 		var gs := _num(int(G.P.gold)); var w := font_b.get_string_size(gs, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
@@ -131,8 +132,15 @@ func lab(t: String, sz := 14, col := Color("#e8dcc0")) -> Label:
 	return l
 func dim(t: String) -> Label: return lab(t, 13, Color("#b5a486"))
 
+## 한글이 낱말 중간에서 줄이 끊기지 않게 글자 사이를 붙여 둠
+static func kw(t: String) -> String:
+	var o := ""
+	for i in t.length():
+		o += t[i]
+		if i + 1 < t.length() and t.unicode_at(i) > 0x20 and t.unicode_at(i + 1) > 0x20 and (t.unicode_at(i) >= 0xAC00 or t.unicode_at(i + 1) >= 0xAC00): o += "\u2060"
+	return o
 func ctext(t: String, sz := 14, col := Color("#e8dcc0")) -> Label:
-	var l := lab(t, sz, col); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var l := lab(kw(t), sz, col); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
 func cdim(t: String) -> Label: return ctext(t, 13, Color("#b5a486"))
@@ -331,8 +339,8 @@ func _build_tabs() -> void:
 	var x0 := 48.0
 	for i in tabs.size():
 		var t: Array = tabs[i]
-		var b := UTile.new(t[1], t[0] == page, "tab"); b.fsize = 16; b.icon = {"char": "ico_char", "inv": "ico_inv", "skills": "ico_skill", "quest": "ico_quest", "cfg": "ico_opt"}.get(t[0], "")
-		var w: float = UTile.font.get_string_size(t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + (48 if b.icon != "" else 30)
+		var b := UTile.new(t[1], t[0] == page, "tab"); b.fsize = 16; b.ico = {"char": "ico_char", "inv": "ico_inv", "skills": "ico_skill", "quest": "ico_quest", "cfg": "ico_opt"}.get(t[0], "")
+		var w: float = UTile.font.get_string_size(t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + (48 if b.ico != "" else 30)
 		b.custom_minimum_size = Vector2(w, 36); b.position = Vector2(x0, 23); b.size = Vector2(w, 36); x0 += w + 3
 		var k: String = t[0]
 		if t[0] in ["char", "skills"]: b.badge = int(G.P.sp if t[0] == "char" else G.P.kp) > 0
@@ -437,9 +445,11 @@ func _stack_cell(k: String, c: String, cs: float) -> Control:
 	if n > 0:
 		var it := D.from_d2({"code": c, "ilvl": 1, "q": "normal", "props": [], "id": true, "sock": 0, "eth": false}); cell.it = it
 	else: cell.empty_label = ""
-	cell.modulate = Color.WHITE if n > 0 else Color(1, 1, 1, .35)
+	cell.modulate = Color.WHITE if n > 0 else Color(1, 1, 1, .6)
 	cell.pressed.connect(func(): if not _dragged and n > 0: G.stack_take(k, c); render())
-	var nl := lab(str(n) if n > 0 else "", 11, Color("#ffe0a0")); nl.position = Vector2(2, cs - 16); cell.add_child(nl)
+	if k == "runes":                       # 룬은 그림이 같으므로 이름을 적음
+		var rn := lab(DB.base_name(c).replace(" 룬", ""), 13, Color("#ffc890") if n > 0 else Color("#8a7a64")); rn.position = Vector2(4, 0); cell.add_child(rn); rn.add_theme_constant_override("outline_size", 4); rn.add_theme_color_override("font_outline_color", Color.BLACK)
+	var nl := lab(str(n) if n > 0 else "", 13, Color("#ffe0a0")); nl.position = Vector2(4, cs - 19); nl.add_theme_constant_override("outline_size", 4); nl.add_theme_color_override("font_outline_color", Color.BLACK); cell.add_child(nl)
 	return cell
 
 func _stack_all() -> void:
@@ -581,7 +591,7 @@ static func _q4(v) -> String:
 func _page_char() -> void:
 	var P: Dictionary = G.P; var st: Dictionary = P.st; var cr := DB.char_row(P.get("cls", "bar"))
 	var hw := 150.0
-	var hb := preload("res://scripts/herobox.gd").new(); hb.position = paneL.position + Vector2(10, 10); hb.size = Vector2(hw, paneL.size.y - 98); hb.custom_minimum_size = hb.size; body.add_child(hb)
+	var hb := preload("res://scripts/herobox.gd").new(); hb.position = paneL.position + Vector2(10, 10); hb.size = Vector2(hw, 190); hb.position.y += (paneL.size.y - 98 - 190) * .6; hb.custom_minimum_size = hb.size; body.add_child(hb)
 	var nv := _box(Rect2(paneL.position.x + 10, paneL.end.y - 84, hw, 78), 2)
 	nv.add_child(ctext(str(P.get("name", "")), 19, Color("#f0c27a"))); nv.add_child(ctext("%s 레벨 %d" % [DB.class_name_ko(P.get("cls", "bar")), P.lvl], 14, Color("#e8dcc0")))
 	var e0: int = DB.exp_for(P.lvl, P.cls); var e1: int = DB.exp_for(mini(99, P.lvl + 1), P.cls); var xk := clampf(float(P.exp - e0) / maxf(1, e1 - e0), 0, 1)
@@ -634,7 +644,7 @@ class SkillCell extends Button:
 		var r := Rect2(Vector2.ZERO, size)
 		var lv: int = G.P.sk[idx]
 		Art.draw(self, "win_cell", r, Color(1.5, 1.25, .9) if lv else Color(.7, .66, .62))
-		Art.skill(self, idx, r.grow(-3), Color.WHITE if lv else (Color(.62, .58, .55) if can else Color(.26, .25, .25)))
+		Art.skill(self, idx, r.grow(-3), Color.WHITE if lv else (Color(.62, .58, .55) if can else Color(.4, .37, .36)))
 		if can: draw_rect(r.grow(1), Color(1, .75, .35, .85), false, 2.0)
 		if sel or has_focus(): draw_rect(r.grow(3), Color(1, .88, .5), false, 3.0)
 		var f: Font = load("res://fonts/Hahmlet-ExtraBold.ttf")
@@ -694,9 +704,9 @@ func _page_skills() -> void:
 	var two := hbox(); iv.add_child(two)
 	for e in ([["지금", el, "#f4ead2"], ["다음 레벨", el + 1, "#9aa4ff"]] if lv and lv < 20 else ([["지금 (최대)", el, "#f4ead2"]] if lv else [["배우면", 1, "#9aa4ff"]])):
 		var cv := vbox(); cv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cv.add_theme_constant_override("separation", 3); two.add_child(cv)
-		cv.add_child(lab(e[0], 14, Color("#b5a486"))); var dl := lab(sk_desc(i, e[1]), 15, Color(e[2])); dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cv.add_child(dl)
+		cv.add_child(lab(e[0], 14, Color("#b5a486"))); var dl := lab(kw(sk_desc(i, e[1])), 15, Color(e[2])); dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cv.add_child(dl)
 	var syn: String = G.sks.synergy_text(i)
-	if syn != "": var sl := dim(syn); sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; iv.add_child(sl)
+	if syn != "": var sl := dim(kw(syn)); sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; iv.add_child(sl)
 	if not ok[0] and lv < 20: R.add_child(ctext(ok[1], 14, Color("#ff7a68")))
 	if not s.passive and lv > 0:
 		var hb := hbox(); R.add_child(hb); var bl := lab("단축 버튼", 14, Color("#b5a486")); bl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; hb.add_child(bl)
@@ -749,7 +759,7 @@ func _page_quest() -> void:
 	var hl := head(q.n); hl.add_theme_font_size_override("font_size", 23); R.add_child(hl)
 	R.add_child(ctext(tags[st2], 15, [Color("#a89878"), Color("#f4ead2"), Color("#ffb867"), Color("#9ac07a")][st2]))
 	var ln := HSeparator.new(); R.add_child(ln)
-	var d := lab(q.d[st2] if q.d[st2] != "" else q.d[1], 17, Color("#f4ead2")); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; R.add_child(d)
+	var d := lab(kw(q.d[st2] if q.d[st2] != "" else q.d[1]), 17, Color("#f4ead2")); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; R.add_child(d)
 	if q.k == "cain" and st2 == 1:
 		var f: Dictionary = G.P.get("qf", {})
 		for stp in [["scroll", "이니퍼스 나무의 두루마리"], ["decoded", "오르사의 해독"], ["cairn", "돌무덤 다섯 개와 붉은 포털"]]:
@@ -795,7 +805,7 @@ func _page_cfg() -> void:
 	var pad := G.has_meta("pad")
 	R.add_child(head("조작"))
 	for p in ([["이동", "왼쪽 스틱"], ["공격", "A"], ["기술", "X · Y · B · R1"], ["물약", "십자키"], ["말 걸기 · 줍기", "R2"], ["가방 · 능력치", "Start · Select"], ["지도", "L2"], ["귀환", "L1"]] if pad
-			else [["이동", "화면 왼쪽을 누른 채 끌기"], ["공격", "오른쪽 아래 큰 버튼"], ["말 걸기 · 줍기", "가까이 가면 뜨는 버튼"], ["물약", "왼쪽 십자 버튼"], ["귀환", "왼쪽 위 파란 문"], ["지도 크게", "작은 지도 누르기"], ["바로 입기 · 옮기기", "아이템 두 번 누르기"]]): R.add_child(kv(p[0], p[1], 15))
+			else [["이동", "화면 왼쪽을 누른 채 끌기"], ["공격", "오른쪽 아래 큰 버튼"], ["말 걸기 · 줍기", "가까이 가면 뜨는 버튼"], ["물약", "왼쪽 십자 버튼"], ["귀환", "왼쪽 위 두루마리 버튼"], ["지도 크게", "작은 지도 누르기"], ["바로 입기 · 옮기기", "아이템 두 번 누르기"]]): R.add_child(kv(p[0], p[1], 15))
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; R.add_child(sp)
 	var mm := btn("저장하고 시작 화면으로", func(): _confirm("시작 화면으로 나갈까요?\n지금까지 한 것은 저장됩니다.", func(): G.to_menu.emit()), true, 46, paneR.size.x - 32); mm.fsize = 17; R.add_child(mm)
 
@@ -814,15 +824,17 @@ func tip_d2(it: Dictionary) -> String:
 	var s := "[font_size=19][color=#%s]%s[/color][/font_size]\n" % [col, it.n]
 	if it.has("rw"):
 		s += "[color=#a89878]%s · '%s'[/color]\n" % [DB.base_name(d.code), "".join(it.socks.map(func(c): return DB.base_name(c).replace(" 룬", "").replace(" Rune", "")))]
+	lines = _tidy(lines)
 	for i in range(2 if it.has("rw") else 1, lines.size()):
 		var ln: Array = lines[i]
 		var t: String = ln[0]; var c: String = ln[1]
-		if t.begins_with("착용 가능한 힘") and P.st.str < int(t.get_slice(":", 1)): c = "#e2554a"
-		if t.begins_with("착용 가능한 민첩") and P.st.dex < int(t.get_slice(":", 1)): c = "#e2554a"
-		if t.begins_with("착용 가능한 레벨") and P.lvl < it.req: c = "#e2554a"
+		if t.begins_with("필요한 힘") and P.st.str < int(t.get_slice(":", 1)): c = "#e2554a"
+		if t.begins_with("필요한 민첩") and P.st.dex < int(t.get_slice(":", 1)): c = "#e2554a"
+		if t.begins_with("필요한 레벨") and P.lvl < it.req: c = "#e2554a"
 		s += "[color=%s]%s[/color]\n" % [c, t]
 	if it.has("sk"):
 		s += "[color=#a89878]소켓 %d/%d%s[/color]\n" % [it.get("socks", []).size(), it.sk, (" · " + ", ".join(it.socks.map(func(c): return DB.base_name(c)))) if it.has("socks") and not it.socks.is_empty() else ""]
+	s += _what(it)
 	if d.q == "set" and d.has("set_name"):
 		var si: Array = G.set_info.get(str(d.set_name), [0, DB.tab("setitems").filter(func(r): return str(r.get("set", "")) == str(d.set_name)).size()])
 		s += "[color=#3ce03c]%s · %d/%d 착용 (2개부터 세트 보너스)[/color]\n" % [DB.nm("set", d.set_name, d.set_name), si[0], si[1]]
@@ -883,7 +895,7 @@ func _place_tip() -> void:
 	if tip.has_meta("side"):
 		var r: Rect2 = tip.get_meta("side"); tip.position = r.position; tip.size = r.size; tip.queue_redraw(); return
 	tip.size = tip.get_combined_minimum_size()
-	tip.position = ((size - tip.size) / 2).max(Vector2(6, 6))
+	tip.position = ((size - tip.size) / 2).max(Vector2(6, 6)); tip.queue_redraw()
 
 func _rich(t: String) -> RichTextLabel:
 	var r := RichTextLabel.new(); r.bbcode_enabled = true; r.fit_content = true; r.text = t; r.scroll_active = false; r.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1095,7 +1107,7 @@ func _bag_side() -> void:
 		b.pressed.connect(func(): if k != inv_tab: Sfx.play("pick"); _close_tip(); inv_tab = k; render()); bar.add_child(b)
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; bar.add_child(sp)
 	if page in ["shop", "smith", "gamble", "magic"]:
-		var jv := _junk().reduce(func(a, i): return a + G.item_val(i), 0)
+		var jv: int = _junk().reduce(func(a, i): return a + G.item_val(i), 0)
 		var sb0 := btn("잡템 팔기 +%s" % _num(jv) if jv > 0 else "잡템 없음", _sell_all, false, 32); sb0.fsize = 14; sb0.disabled = jv == 0; bar.add_child(sb0)
 	var sb := btn("정리", _sort_bag, false, 32, 64); sb.fsize = 14; bar.add_child(sb)
 
@@ -1122,8 +1134,8 @@ func _buy_tile(icon: String, t: String, sub: String, cb: Callable, on := true) -
 	var b := Button.new(); b.flat = true; b.custom_minimum_size = Vector2(73, 60); b.disabled = not on; b.focus_mode = Control.FOCUS_ALL
 	b.draw.connect(func():
 		var m := Color(.5, .48, .46) if not on else (Color(.8, .75, .7) if b.is_pressed() else Color(1.1, 1.05, 1))
-		Art.draw(b, "btn_small", Rect2(Vector2.ZERO, b.size), m); Art.icon(b, icon, Vector2(b.size.x * .3, 22), 28, m)
-		b.draw_string(font_b, Vector2(b.size.x * .52, 28), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#f0cf7a") if on else Color("#8a7a60"))
+		Art.draw(b, "btn_small", Rect2(Vector2.ZERO, b.size), m); Art.icon(b, icon, Vector2(20, 22), 27, m)
+		b.draw_string(font_b, Vector2(36, 28), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#f0cf7a") if on else Color("#8a7a60"))
 		b.draw_string(font, Vector2(0, 50), sub, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 12, Color("#e8dcc0")))
 	b.button_down.connect(b.queue_redraw); b.button_up.connect(b.queue_redraw)
 	b.pressed.connect(func(): if not _dragged: Sfx.play("pick"); cb.call(); render())
@@ -1188,9 +1200,9 @@ func _diff(it: Dictionary, cur: Dictionary) -> String:
 	if it.has("d2") and not it.d2.id: return ""
 	var o := []; var b: Dictionary = D.BASES[it.b]
 	var add := func(nm: String, v: float, u := ""): if absf(v) >= .5: o.append("[color=%s]%s %s%d%s[/color]" % ["#7ad06a" if v > 0 else "#ff7a68", nm, "+" if v > 0 else "-", int(absf(roundf(v))), u])
-	if b.slot == "weapon":
-		var x := D.dmg_of(it); var y := D.dmg_of(cur); add.call("평균 피해", (x[0] + x[1] - y[0] - y[1]) / 2.0)
-	if it.has("def") or cur.has("def"): add.call("방어력", float(D.def_of(it) - D.def_of(cur)))
+	var sx := _shown(it); var sy := _shown(cur)
+	if b.slot == "weapon": add.call("평균 피해", sx.dmg - sy.dmg)
+	if sx.def > 0 or sy.def > 0: add.call("방어력", sx.def - sy.def)
 	for k in [["life", "생명력", ""], ["mana", "마나", ""], ["str", "힘", ""], ["dex", "민첩", ""], ["vit", "활력", ""], ["fres", "화염 저항", "%"], ["cres", "냉기 저항", "%"], ["lres", "번개 저항", "%"], ["mf", "아이템 발견", "%"]]: add.call(k[1], float(it.m.get(k[0], 0)) - float(cur.m.get(k[0], 0)), k[2])
 	return "[font_size=14]바꾸면  " + "  ".join(o) + "[/font_size]" if o.size() else "[font_size=14][color=#b5a486]지금 것과 차이가 없습니다[/color][/font_size]"
 
@@ -1199,3 +1211,49 @@ func _mark(n: Node, it) -> void:
 	for ch in n.get_children():
 		if ch is ItemCell: ch.selected = ch.it != null and is_same(ch.it, it); ch.queue_redraw()
 		else: _mark(ch, it)
+
+## 화면에 적힌 피해·방어 숫자 그대로 (비교용)
+func _shown(it: Dictionary) -> Dictionary:
+	var o := {"dmg": 0.0, "def": 0.0}
+	if not it.has("d2"): var x := D.dmg_of(it) if D.BASES[it.b].get("slot", "") == "weapon" else [0, 0]; o.dmg = (x[0] + x[1]) / 2.0; o.def = float(D.def_of(it)); return o
+	for l in DB.item_lines(it.d2, G.P.lvl):
+		var t: String = l[0]
+		if t.begins_with("한손 데미지:") or t.begins_with("양손 데미지:"): var a := t.get_slice(":", 1).split("-"); o.dmg = (float(a[0]) + float(a[1])) / 2.0
+		elif t.begins_with("방어:"): o.def = float(t.get_slice(":", 1))
+	return o
+
+## 말 통일(데미지→피해 등) + 같은 능력치 두 줄은 더해서 한 줄로
+const WORDS := [["데미지", "피해"], ["파이어", "화염"], ["콜드", "냉기"], ["라이트닝", "번개"], ["포이즌", "독"], ["공격등급", "명중률"], ["공격속도 증가", "공격 속도"], ["공격저지 성공율 증가", "막기 확률"], ["방어 상승", "방어력"], ["미확인", "감정하지 않음"], ["착용 가능한", "필요한"], ["민첩성", "민첩"]]
+func _tidy(lines: Array) -> Array:
+	var out := []; var at := {}; var re := RegEx.create_from_string("^([^0-9+]*)\\+([0-9]+)(%?)$")
+	for l in lines:
+		var t: String = l[0]
+		for w in WORDS: t = t.replace(w[0], w[1])
+		var m := re.search(t); var k := m.get_string(1) + m.get_string(3) if m else ""
+		if m and at.has(k): var i: int = at[k][0]; at[k][1] += int(m.get_string(2)); out[i][0] = "%s+%d%s" % [m.get_string(1), at[k][1], m.get_string(3)]; continue
+		if m: at[k] = [out.size(), int(m.get_string(2))]
+		out.append([t, l[1]])
+	return out
+
+## 룬·보석은 박았을 때 효과, 물약은 쓰임새
+func _what(it: Dictionary) -> String:
+	var c: String = it.d2.code; var g := DB.row("gems", "code", c)
+	if not g.is_empty():
+		var s := ""
+		for e in [["weapon", "무기"], ["helm", "투구·갑옷"], ["shield", "방패"]]:
+			var ps := []
+			for i in range(1, 4):
+				var mc = g.get(e[0] + "Mod%dCode" % i)
+				if mc == null: continue
+				for st in DB.roll_prop(str(mc), g.get(e[0] + "Mod%dParam" % i), g.get(e[0] + "Mod%dMin" % i), g.get(e[0] + "Mod%dMax" % i)):
+					var tx: String = DB.stat_line(st, G.P.lvl)
+					if st.s in ["mindamage", "maxdamage"]: tx = ("최소" if st.s == "mindamage" else "최대") + " 피해 +%d" % int(st.v)
+					elif st.s in DB.ELEM_DMG:
+						if st.s.ends_with("length"): continue
+						tx = "%s %s 피해 %d" % ["최소" if st.s.ends_with("mindam") else "최대", {"fire": "화염", "cold": "냉기", "light": "번개", "poison": "독", "magic": "마법"}.get(st.s.replace("mindam", "").replace("maxdam", ""), ""), int(st.v)]
+					if tx != "": ps.append(tx)
+			if ps.size(): s += "[color=#b5a486]%s[/color]  [color=#8d96ff]%s[/color]\n" % [e[1], ", ".join(_tidy(ps.map(func(x): return [x, ""])).map(func(x): return x[0]))]
+		return "소켓에 박으면\n" + s if s != "" else ""
+	for e in [["hp", "생명력을 서서히 채웁니다."], ["mp", "마나를 서서히 채웁니다."], ["rv", "생명력과 마나를 바로 채웁니다."], ["vps", "잠시 지치지 않고 달립니다."], ["yps", "독을 풀고 독 저항을 올립니다."], ["wms", "얼어붙은 몸을 녹이고 냉기 저항을 올립니다."], ["cm", "참 가방에 넣어 두면 효과가 납니다."]]:
+		if c.begins_with(e[0]): return "[color=#d8c8a0]%s[/color]\n" % e[1]
+	return ""

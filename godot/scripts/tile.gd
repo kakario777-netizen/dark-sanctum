@@ -11,7 +11,7 @@ var sel := false
 var col := Color("#e8d8b4")
 var edge := Color("#6b5532")
 var fsize := 13
-var icon := ""         # 탭 왼쪽 작은 그림
+var ico := ""          # 탭 왼쪽 작은 그림
 var badge := false     # 새로 할 일이 있음(빨간 점)
 var clip := false      # 긴 글은 …으로 줄임
 var mark := -1         # 임무 칸 상태 표시
@@ -39,7 +39,7 @@ func _draw() -> void:
 		if sel: draw_rect(Rect2(6, r.size.y - 4, r.size.x - 12, 2), Color("#ffb050"))
 		var tc := (Color("#ffe9b8") if sel else Color("#c8b48c")) if not disabled else Color("#584c3e")
 		var tx := label; var x0 := 0.0
-		if icon != "": Art.icon(self, icon, Vector2(20, r.size.y / 2), 22, Color.WHITE if sel else Color(.75, .72, .7)); x0 = 26.0
+		if ico != "": Art.icon(self, ico, Vector2(20, r.size.y / 2), 22, Color.WHITE if sel else Color(.75, .72, .7)); x0 = 26.0
 		if clip:
 			while tx.length() > 3 and font.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > size.x - 16: tx = tx.left(-2) + "…"
 		var w := font.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x

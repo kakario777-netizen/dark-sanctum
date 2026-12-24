@@ -19,7 +19,7 @@ func _draw() -> void:
 		if n.has("fx"): dir = Art.dir4(n.fx, n.fy)
 		var st := {"ph": float(hash(n.k) % 7)}
 		if n.has("mvT") and G.time - n.mvT < .2: st.walk = G.time * 8
-		Art.draw_unit(self, nid, dir, 96.0, st); return
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; Art.draw_unit(self, nid, dir, 80.0, st); return
 	var Gs: Dictionary = AS.A.tiles.grass
 	if n.k == "stash":
 		AS.draw_tile(self, Gs, 76, Vector2.ZERO); return

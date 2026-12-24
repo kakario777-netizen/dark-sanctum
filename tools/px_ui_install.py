@@ -17,13 +17,29 @@ for f in glob.glob(P + "ico_*.png"): n = os.path.basename(f)[:-4]; put(f, n, kin
 put(P + "title_bg.png", "title_bg", kind="bg"); put(P + "select_bg_a1.png", "select_bg_a1", kind="bg")
 put(P + "title_fire_anim.png", "title_fire", kind="fx", frames=8); put(P + "campfire_anim.png", "create_fire", kind="fx", frames=8)
 for k, v in json.load(open(f"{B}/pixellab/npc1_pick.json")).items(): put(f"{O}npc1_{k}_{v}/c_rotation_urls_south.png", "npc_" + k, kind="icon")
+def hole(n):
+    """고리·지도 틀의 검은 속을 뚫어 뒤에 그린 것이 보이게"""
+    from scipy import ndimage as nd
+    a = np.array(Image.open(A + n + ".png").convert("RGBA")); h, w = a.shape[:2]
+    lb, _ = nd.label((a[..., :3].max(-1) < 34) & (a[..., 3] > 0)); k = lb[h // 2, w // 2]
+    if k: m = nd.binary_fill_holes(lb == k); a[nd.binary_erosion(m, iterations=1), 3] = 0; Image.fromarray(a).save(A + n + ".png")
+    else: print("속 못 찾음", n)
+for n in ("ring_orb", "ring_skill", "ring_attack", "minimap"): hole(n)
+def flat(n, sl, c0, c1):
+    """넓은 버튼: 테두리만 원본, 속은 고르게 물든 가죽(이어 붙여도 무늬가 반복돼 보이지 않게)"""
+    a = np.array(Image.open(A + n + ".png").convert("RGBA")).astype(float); h, w = a.shape[:2]; l, t, r, b = sl; rs = np.random.RandomState(3)
+    for y in range(t - 3, h - b + 3):
+        k = (y - t + 3) / (h - t - b + 6); c = np.array(c0) * (1 - k) + np.array(c1) * k
+        a[y, l - 3:w - r + 3, :3] = c * (1 + (rs.randint(-1, 2, (w - l - r + 6, 1)) * .045)); a[y, l - 3:w - r + 3, 3] = 255
+    Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(A + n + ".png")
+flat("btn_menu", (14, 11, 14, 11), (86, 30, 20), (44, 14, 11)); flat("btn_small", (13, 12, 13, 12), (52, 48, 46), (28, 25, 24))
 def clean(i):
     """투명 배경 아이콘: 반투명 가장자리 정리, 빈 가장자리 자르기, 떨어진 점 지우기"""
     a = np.array(i.convert("RGBA")); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); 
     from scipy import ndimage as nd
     lb, m = nd.label(a[..., 3] > 0, np.ones((3, 3)))
-    if m > 1:                                   # 떨어져 나온 점·글자 지우기(가장 큰 덩어리의 4%보다 작은 것)
-        c = nd.sum(a[..., 3] > 0, lb, range(1, m + 1)); a[np.isin(lb, 1 + np.where(c < c.max() * .04)[0]), 3] = 0
+    if m > 1:                                   # 떨어져 나온 점·글자 지우기(가장 큰 덩어리의 8%보다 작은 것)
+        c = nd.sum(a[..., 3] > 0, lb, range(1, m + 1)); a[np.isin(lb, 1 + np.where(c < c.max() * .08)[0]), 3] = 0
     i = Image.fromarray(a); bb = i.getbbox(); return i.crop(bb) if bb else i
 n = 0
 for d in sorted(glob.glob(O + "it_*")):

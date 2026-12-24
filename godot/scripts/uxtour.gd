@@ -10,7 +10,7 @@ func run(m, dir: String, only: String) -> void:
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
 	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
-		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "title": s_title}
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
 		print("UX STEP ", k); await steps[k].call()
@@ -66,14 +66,14 @@ func setup() -> void:
 	G.auto_skills(); P.kp = 2; P.sp = 5
 	for e in [["armor", "scl", "magic"], ["helm", "hlm", "rare"], ["weapon", "2ax", "magic"], ["shield", "lrg", "normal"], ["gloves", "mgl", "magic"], ["boots", "mbt", "normal"], ["belt", "mbl", "magic"], ["ring1", "rin", "magic"], ["amulet", "amu", "rare"]]:
 		var it: Dictionary = mk(e[1], e[2])
-		if it.has("d2"): it.d2.id = true
+		if it.has("d2"): it.d2.id = true; D.refresh_d2(it)
 		P.eq[e[0]] = it
 	for e in [["bsd", "magic"], ["lax", "rare"], ["spr", "normal"], ["stu", "magic"], ["skp", "normal"], ["sml", "unique"], ["lgl", "set"], ["rin", "magic"], ["amu", "magic"], ["hbw", "magic"], ["gcr", "normal"], ["gfb", "normal"], ["r05", "normal"], ["r07", "normal"], ["hp3", "normal"], ["hp3", "normal"], ["mp2", "normal"], ["cm1", "magic"], ["lbt", "rare"]]:
 		var it: Dictionary = mk(e[0], e[1])
-		if it.has("d2") and e[0] in ["lax", "rin", "sml"]: it.d2.id = true
+		if it.has("d2") and e[0] in ["lax", "rin", "sml"]: it.d2.id = true; D.refresh_d2(it)
 		G.place(P.inv, G.INV.x, G.INV.y, it)
 	for c in ["cm1", "cm2", "cm3"]:
-		var ch: Dictionary = mk(c, "magic"); ch.d2.id = true; G.place(P.charms, G.CHARM.x, G.CHARM.y, ch)
+		var ch: Dictionary = mk(c, "magic"); ch.d2.id = true; D.refresh_d2(ch); G.place(P.charms, G.CHARM.x, G.CHARM.y, ch)
 	for e in ["gfr", "r03", "brs", "hal"]: G.place(P.stash, G.STASH.x, G.STASH.y, mk(e, "magic" if e in ["brs", "hal"] else "normal"))
 	for i in 4: P.belt[i] = [["hp2", "hp2", "hp2"], ["hp2", "hp2"], ["mp2", "mp2", "mp2"], ["rvs"]][i]
 	P.scr.tsc = 12; P.scr.isc = 7; P.keys = 5; P.q.den = 2; P.wps = [1, 3, 4]
@@ -133,5 +133,21 @@ func s_death() -> void:
 func s_title() -> void:
 	var mn = main.menu
 	G.save_game(); G.to_menu.emit(); mn.t = 5.0; await secs(1.0); await snap("40_시작화면")
-	for p in ["chars", "create", "options"]:
+	for p in ["chars", "diff", "create", "options"]:
 		mn.sel_cls = "bar"; mn.show_page(p); await secs(.5); await snap("41_" + p)
+
+func s_extra() -> void:
+	var p = main.panel
+	for it in ["gcr", "gfb", "gsg", "gpy", "skz"]: G.shared.gems[it] = 3
+	for n in [1, 3, 5, 8, 14]: G.shared.runes["r%02d" % n] = n
+	p.open("stash"); p.stash_tab = "gems"; p.render(); await secs(.3); await snap("50_보석")
+	p.stash_tab = "runes"; p.render(); await secs(.3); await snap("51_룬"); p.stash_tab = "cons"; p.render(); await secs(.3); await snap("52_소모품"); p.stash_tab = "p"; p.close()
+	p.inv_tab = "charm"; p.open("inv"); await secs(.3); await snap("53_참")
+	p.inv_tab = "bag"; p.render(); await wait(3); var e := cells(p, "eq"); await tap_node(e[0]); await secs(.4); await snap("54_낀장비"); p._close_tip()
+	var it := D.d2_item("bsd", 10, "normal"); it.sk = 2; it.so = []; it.socks = []; G.place(G.P.inv, G.INV.x, G.INV.y, it)
+	for c in cells(p, "inv"):
+		if c.it.has("d2") and c.it.d2.code == "r07": p._socket_menu(c.it); break
+	await secs(.4); await snap("55_소켓"); p.close()
+	p.open("cfg"); await wait(3); await tap_node(find_label(p, "저장하고")); await secs(.4); await snap("56_확인창"); p.close()
+	for t in [1, 2]: p.sel_tab = t; p.open("skills"); await secs(.3); await snap("57_기술%d" % t); p.close()
+	G.P.sp = 0; G.merc.dead = true; p.open("merc"); await secs(.3); await snap("58_용병구하기"); p.close()

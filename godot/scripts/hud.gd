@@ -110,7 +110,7 @@ func _draw() -> void:
 	_draw_actions(l)
 	_draw_ctx(l)
 	_draw_minimap(l)
-	_draw_menu(l)
+	if not big_map: _draw_menu(l)
 	# 경험치: 화면 맨 아래 얇은 줄
 	var P0: Dictionary = G.P
 	var e0: int = DB.exp_for(P0.lvl, P0.get("cls", "bar")); var e1: int = DB.exp_for(mini(99, P0.lvl+1), P0.get("cls", "bar"))
@@ -189,7 +189,7 @@ func _draw_status(l: Dictionary) -> void:
 	# 용병
 	if not G.merc.is_empty():
 		var M: Dictionary = G.merc
-		_bar(Rect2(4*u, 28.5*u, 21*u, 3.4*u), M.hp / M.maxhp if not M.dead else 0.0, Color("#3c8038"), M.name + (" 쓰러짐" if M.dead else ""), int(2.9*u))
+		_bar(Rect2(4*u, 27.6*u, 21*u, 3.4*u), M.hp / M.maxhp if not M.dead else 0.0, Color("#3c8038"), M.name + (" 쓰러짐" if M.dead else ""), int(2.9*u))
 
 ## 동그란 버튼 바탕 + 테두리
 
@@ -361,11 +361,11 @@ func _draw_world_text() -> void:
 	for n in A.npcs:
 		if n.n == "": continue
 		var p: Vector2 = main.to_screen(n.x, n.y)
-		_str(p + Vector2(0, -58*sc/2.6), n.n, 15, Color("#f4e4c0"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
+		_str(p + Vector2(0, -(74.0 if Art.has("npc_" + str(n.k)) else 40.0) * sc), n.n, 15, Color("#f4e4c0"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
 	for f in G.floats:
 		var p: Vector2 = main.to_screen(f.x, f.y)
-		var c: Color = f.col; c.a = 1 - f.t
-		var sz := int((17 if f.big else 13) * (1 + (.12 - f.t)*4 if f.t < .12 else 1.0))
+		var c: Color = f.col; c = c.lightened(.25); c.a = clampf(1.6 - f.t * 1.6, 0, 1)
+		var sz := int((24 if f.big else 18) * (1 + (.12 - f.t)*4 if f.t < .12 else 1.0))
 		_str(p + Vector2(0, -f.t*30 - 14), f.txt, sz, c, HORIZONTAL_ALIGNMENT_CENTER, font_num)
 	for m in A.mons:
 		if m.dead or not m.rank or Vector2(m.x - pl.x, m.y - pl.y).length() > 8: continue
@@ -393,7 +393,7 @@ func _draw_minimap(l: Dictionary) -> void:
 	var k: float; var ox: float; var oy: float
 	var whole: bool = big_map and not mp.has("zone")
 	if big_map and mp.has("zone"):
-		k = 5.0 / IW
+		k = (17.0 if G.in_town() else 8.0) / IW
 		ox = inner.get_center().x - (G.pl.x - G.pl.y)*IW*k
 		oy = inner.get_center().y - (G.pl.x + G.pl.y)*IH*k
 	elif whole:
@@ -405,7 +405,7 @@ func _draw_minimap(l: Dictionary) -> void:
 		ox = inner.get_center().x - (G.pl.x - G.pl.y)*IW*k
 		oy = inner.get_center().y - (G.pl.x + G.pl.y)*IH*k
 	var P2 := func(x: float, y: float) -> Vector2: return Vector2(ox + (x - y)*IW*k, oy + (x + y)*IH*k)
-	var lim := 100000 if whole else (90 if big_map else 34)
+	var lim := 100000 if whole else (70 if big_map else 34)
 	var px := int(G.pl.x); var py := int(G.pl.y)
 	var W: int = mp.W; var t: PackedByteArray = mp.t; var ex: PackedByteArray = A.exp
 	var dw := IW*k; var dh := IH*k
@@ -423,7 +423,7 @@ func _draw_minimap(l: Dictionary) -> void:
 					var xx: int = x + o.x; var yy: int = y + o.y
 					if xx >= 0 and yy >= 0 and xx < W and yy < mp.H and t[yy*W + xx] != 0: e = true; break
 				if e: ed_pts.append(c)
-	for c in fl_pts: draw_rect(Rect2(c.x - dw/2, c.y - dh/2, dw, dh), Color(.62, .5, .36, .5 if big_map else .34))
+	for c in fl_pts: draw_rect(Rect2(c.x - dw, c.y - dh/2, dw * 2, dh), Color(.62, .5, .36, .5 if big_map else .34))
 	for c in ed_pts: draw_rect(Rect2(c.x - dw/2, c.y - dh/2, dw, dh), Color(.95, .8, .55, .95))
 	var dot := func(x: float, y: float, col: Color, rr: float) -> void:
 		var c: Vector2 = P2.call(x, y)
@@ -438,7 +438,7 @@ func _draw_minimap(l: Dictionary) -> void:
 		if o.k == "shrine": dot.call(o.x, o.y, Color("#c8a0ff"), 3)
 		elif o.k == "well": dot.call(o.x, o.y, Color("#6ad0ff"), 3)
 	for m in A.mons:
-		if not m.dead and Vector2(m.x - G.pl.x, m.y - G.pl.y).length() < 8: dot.call(m.x, m.y, Color("#ff4040"), 1.8)
+		if not m.dead and Vector2(m.x - G.pl.x, m.y - G.pl.y).length() < 8: dot.call(m.x, m.y, Color("#ff4040"), 3.0 if big_map else 2.2)
 	var pc: Vector2 = P2.call(G.pl.x, G.pl.y)
 	draw_line(pc - Vector2(4, 0), pc + Vector2(4, 0), Color.WHITE, 1.5); draw_line(pc - Vector2(0, 4), pc + Vector2(0, 4), Color.WHITE, 1.5)
 	Art.draw(self, "win_frame" if big_map else "minimap", r.grow(3 if big_map else 4))
@@ -652,10 +652,16 @@ func _dot(p: Vector2, r: float) -> void: draw_circle(p, r + 1.5, Color(0, 0, 0))
 ## 큰 지도의 이름표: 지역 이름, 사람, 다른 곳으로 가는 길
 func _map_names(P2: Callable, inner: Rect2, seen: Callable) -> void:
 	var A: Dictionary = G.area; var z := G.zone_now()
-	var tag := func(x: float, y: float, t: String, col: Color) -> void:
+	var used: Array = []
+	var tag := func(x: float, y: float, t: String, col: Color) -> void:      # 이름표끼리 겹치면 위아래로 비켜서 놓음
 		var c: Vector2 = P2.call(x, y)
 		if t == "" or not inner.grow(-14).has_point(c): return
-		draw_circle(c, 4.5, Color(0, 0, 0)); draw_circle(c, 3.2, col); _str(c + Vector2(0, -8), t, 13, col)
+		var w := font_b.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 8; var r := Rect2()
+		for o in [-24, 6, -42, 24, -60, 42, -78, 60]:
+			r = Rect2(c.x - w / 2, c.y + o, w, 18)
+			if not used.any(func(q): return q.intersects(r)): break
+		used.append(r); used.append(Rect2(c - Vector2(6, 6), Vector2(12, 12)))
+		draw_circle(c, 6, Color(0, 0, 0)); draw_circle(c, 4.2, col); _str(Vector2(c.x, r.position.y + 14), t, 15, col, HORIZONTAL_ALIGNMENT_CENTER, font_b)
 	for n in A.npcs:
 		if seen.call(n.x, n.y): tag.call(n.x, n.y, str(n.n), Color("#ffe0a0") if n.k != "wp" else Color("#8ad8ff"))
 	for lk in A.map.get("links", []):
