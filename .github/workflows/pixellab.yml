@@ -1,8 +1,6 @@
 name: 픽셀랩 그림 뽑기
 on:
-  push:
-    branches: [main]
-    paths: ['pixellab/job.json', 'pixellab/gen.py', '.github/workflows/pixellab.yml']
+  # main 에 합칠 때 저절로 돌아 크레딧을 쓰지 않도록 직접 실행만 허용
   workflow_dispatch:
 concurrency: { group: pixellab, cancel-in-progress: false }
 jobs:
