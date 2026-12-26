@@ -46,10 +46,16 @@ jobs:
         run: cd godot && godot --headless --import --path . 2>&1 | grep -E "ERROR|SCRIPT" || true
       - name: Export
         env:
-          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/app/emberfall.keystore
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: emberfall
-          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: emberfall
         run: |
+          # 서명 키: Secrets 에 있으면 그것, 아직 없으면 저장소의 키 (둘은 같은 키)
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"; export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/release.jks" GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KEYSTORE_PASSWORD"; echo "서명 키: Secrets"
+          else
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$GITHUB_WORKSPACE/app/emberfall.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=emberfall; echo "서명 키: 저장소"
+          fi
           cd godot && mkdir -p build
           godot --headless --path . --export-release "Android" build/emberfall-gd.apk 2>&1 | tail -40
           ls -la build
