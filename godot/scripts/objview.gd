@@ -5,7 +5,21 @@ var o: Dictionary
 var light: PointLight2D
 var _used := false
 
+## 열 수 있는 것 표시: 상자는 또렷한 하얀 테두리 빛이 숨쉬듯, 부술 수 있는 통·나무 상자·뼈는 은은하게. 열면 사라짐
+const GLOW := {"chest": 1.0, "lchest": 1.0, "gchest": 1.0, "hchest": 1.0, "crate": .6, "barrel": .6, "urn": .6, "bones": .6}
+var _gl: Node2D
+func _ready() -> void:
+	if not GLOW.has(str(o.k)) or o.used or not Art.slots.get("obj_" + str(o.k), {}).has("native"): return
+	_gl = Node2D.new(); _gl.show_behind_parent = true; _gl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; _gl.material = m      # 어두운 곳에서도 보이게
+	var t: Texture2D = Art.glow("obj_" + str(o.k)); var s := t.get_size() * 1.25
+	_gl.draw.connect(func(): _gl.draw_texture_rect(t, Rect2(-s.x / 2, 8 + 5 - s.y, s.x, s.y), false))
+	add_child(_gl)
+
 func _process(_dt: float) -> void:
+	if _gl:
+		if o.used: _gl.queue_free(); _gl = null
+		else: _gl.modulate = Color(1, .98, .9, float(GLOW[str(o.k)]) * (.72 + .24 * sin(G.time * 2.6 + float(o.x))))
 	if o.used != _used:
 		_used = o.used
 		if light and _used: light.queue_free(); light = null
@@ -33,7 +47,7 @@ func _draw_obj_art() -> bool:
 	var h: float = OBJ_H.get(k, 70)
 	if Art.slots.get(id, {}).has("native"):           # 도트 그림: 도트 크기 그대로, 발밑 그림자
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; var fr := int(G.time * 9) % Art.frames(id); var t := Art.frame(id, fr); h = t.get_height() * 1.25
-		if k not in ["wp", "bones", "corpse"]: draw_set_transform(Vector2(5, 2), 0, Vector2(1, .42)); draw_circle(Vector2.ZERO, t.get_width() * .56, Color(0, 0, 0, .36)); draw_set_transform(Vector2.ZERO)
+		if k not in ["wp", "bones", "corpse"]: draw_set_transform(Vector2(5, 0), 0, Vector2(1, .38)); draw_circle(Vector2.ZERO, t.get_width() * .56, Color(0, 0, 0, .36)); draw_set_transform(Vector2.ZERO)
 		var dm: bool = o.used and not id.ends_with("_used") and k not in ["rportal", "tree", "wp"]
 		Art.draw_feet(self, id, Vector2(0, 8 if k != "wp" else h * .5), h, Color(.55, .55, .55) if dm else Color.WHITE, fr)
 		if k == "corpse": draw_string(preload("res://fonts/Hahmlet-SemiBold.ttf"), Vector2(-60, -34), "내 시체", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color("#ff9a8a"))

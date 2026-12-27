@@ -102,6 +102,31 @@ func draw(ci: CanvasItem, id: String, r: Rect2, mod := Color.WHITE, i := 0) -> b
 	return false
 
 ## 바닥 기준(발끝) 가운데에 높이 h로 그림 — 캐릭터·물건용. 그림이 없으면 false
+## 그림 둘레에 번지는 하얀 빛 테두리 (그림보다 사방 4칸 큼). 한 번 만들어 두고 다시 씀
+func glow(id: String) -> Texture2D:
+	var key := id + "#glow"
+	if _cache.has(key): return _cache[key]
+	var t := frame(id, 0)
+	if t == null: return null
+	var im := t.get_image()
+	if im.is_compressed(): im.decompress()
+	var w := im.get_width(); var h := im.get_height(); var o := Image.create(w + 8, h + 8, false, Image.FORMAT_RGBA8)
+	var solid := PackedByteArray(); solid.resize((w + 8) * (h + 8))
+	for y in h:
+		for x in w: if im.get_pixel(x, y).a > .5: solid[(y + 4) * (w + 8) + x + 4] = 1
+	var AL := [0.0, .95, .42, .2, .08]
+	for y in h + 8:
+		for x in w + 8:
+			if solid[y * (w + 8) + x]: continue
+			var best := 5
+			for dy in range(-4, 5):
+				for dx in range(-4, 5):
+					var d: int = ceili(sqrt(dx * dx + dy * dy) - .3)
+					if d >= best or x + dx < 0 or y + dy < 0 or x + dx >= w + 8 or y + dy >= h + 8: continue
+					if solid[(y + dy) * (w + 8) + x + dx]: best = d
+			if best < 5: o.set_pixel(x, y, Color(1, 1, 1, AL[best]))
+	_cache[key] = ImageTexture.create_from_image(o); return _cache[key]
+
 func draw_feet(ci: CanvasItem, id: String, feet: Vector2, h: float, mod := Color.WHITE, i := 0) -> bool:
 	var t := frame(id, i)
 	if t == null: return false

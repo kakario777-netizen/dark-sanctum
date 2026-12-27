@@ -1448,6 +1448,32 @@ func belt_room(c: String) -> int:
 	for i in 4:
 		if P.belt[i].is_empty(): return i
 	return -1
+func pot_fam(c: String) -> String: return c.substr(0, 2)
+func bag_pots(fam: String) -> Array: return P.inv.filter(func(i): return i.has("d2") and is_pot(str(i.d2.code)) and pot_fam(str(i.d2.code)) == fam)
+const BAG_POTS := 4      # 자동으로 가방에 챙기는 물약: 종류(체력·마나·회춘·기타)마다 이만큼까지. 더는 손으로 줍기
+## 벨트가 한 종류로만 거의 찼을 때(세 줄 이상) 처음 줍는 다른 종류가 들어갈 줄을 비움
+func _belt_make_room(c: String) -> void:
+	var fam := pot_fam(c)
+	if belt_room(c) >= 0 or not fam in ["hp", "mp", "rv"]: return
+	var cnt := {}
+	for col in P.belt: cnt[pot_fam(str(col[0]))] = int(cnt.get(pot_fam(str(col[0])), 0)) + 1
+	if cnt.has(fam): return
+	for i in [3, 2, 1, 0]:
+		if cnt[pot_fam(str(P.belt[i][0]))] < 3: continue
+		while P.belt[i].size():
+			if not place(P.inv, INV.x, INV.y, pot_item(P.belt[i][-1])): return
+			P.belt[i].pop_back()
+		return
+## 저절로 주울 물약인가: 벨트에 자리가 있거나, 가방에 그 종류가 아직 적을 때
+func pot_auto(c: String) -> bool:
+	return belt_room(c) >= 0 or bag_pots(pot_fam(c)).size() < BAG_POTS and not place_at(pot_item(c)).is_empty()
+func place_at(it: Dictionary) -> Array:
+	var t: Array = P.inv.duplicate(); return [1] if place(t, INV.x, INV.y, it) else []
+## 비운 벨트 줄을 가방의 같은 종류 물약으로 채움
+func _belt_refill(i: int, c: String) -> void:
+	if not P.belt[i].is_empty(): return
+	var b := bag_pots(pot_fam(c))
+	if b.size(): P.inv.erase(b[0]); P.belt[i].append(str(b[0].d2.code))
 ## 물약 줍기: 벨트(같은 물약 줄 → 빈 줄) → 가방
 func get_pot(c: String, msg := true) -> bool:
 	var i := belt_room(c)
@@ -1464,7 +1490,7 @@ func fit_belt() -> void:
 			if not place(P.inv, INV.x, INV.y, pot_item(c)) and not area.is_empty(): drop(pl.x, pl.y, {"kind":"pot","code":c})
 func use_belt(i: int) -> void:
 	if pl.dead or paused or i < 0 or i > 3 or P.belt[i].is_empty(): return
-	quaff(P.belt[i].pop_front())
+	var c: String = P.belt[i].pop_front(); quaff(c); _belt_refill(i, c)
 ## Q/E·패드: 체력(h)·마나(m) 물약이 맨 아래 있는 줄을 찾아 마심 (회춘 물약은 둘 다)
 func drink(k: String) -> void:
 	if pl.dead or paused: return
@@ -1472,6 +1498,8 @@ func drink(k: String) -> void:
 		for i in 4:
 			var col: Array = P.belt[i]
 			if col.size() and (str(col[0]).begins_with("hp" if want == "h" else ("mp" if want == "m" else "rv"))): use_belt(i); return
+	var bg := bag_pots("hp" if k == "h" else "mp")           # 벨트에 없으면 가방 것을 마심
+	if bg.size(): P.inv.erase(bg[0]); quaff(str(bg[0].d2.code)); return
 	toast("벨트에 체력 물약이 없습니다" if k == "h" else "벨트에 마나 물약이 없습니다")
 ## 물약 효과: misc.txt calc1 × charstats 물약 효율(바바 체력 200%) 을 len 프레임 동안
 func quaff(c: String) -> void:
@@ -1525,7 +1553,7 @@ func use_obj(o: Dictionary) -> void:
 		var n := D.RI(3,5) if o.k == "gchest" else D.RI(1,3)
 		for i in n: drop(o.x, o.y, {"kind":"item","it":D.roll_item(L + (2 if o.k == "gchest" else 0), P.st.mf, 2 if (o.k == "gchest" and i == 0) else 0)})
 		drop(o.x, o.y, {"kind":"gold","amt":D.RI(5, 12*L+10) * (3 if o.k == "gchest" else 1)})
-		if randf() < .25: drop(o.x, o.y, {"kind":"item","it":D.mk_rune(mini(D.RUNES.size()-1, D.RI(0, L/2)))})
+		if randf() < (.05 if o.k == "gchest" else .02): drop(o.x, o.y, {"kind":"item","it":D.mk_rune(mini(D.RUNES.size()-1, D.RI(0, L/2)))})
 		spawn_fx("sparkle", o.x, o.y, {"up":10.0})
 	elif o.k in ["barrel","crate","bones"]:
 		Sfx.play("hit"); burst(o.x, o.y, Color("#d8ccb4") if o.k == "bones" else Color("#8a6a44"), 14, 3)
@@ -1713,8 +1741,9 @@ func pick_up(l: Dictionary) -> void:
 		if int(P.get("keys", 0)) >= 12: toast("열쇠를 더 들 수 없습니다"); return
 		P.keys = mini(12, int(P.get("keys", 0)) + int(l.amt)); Sfx.play("pick"); float_txt(l.x, l.y-.4, "열쇠", Color("#e8dcc0"))
 	elif l.kind == "pot":
+		_belt_make_room(l.code)
 		if not get_pot(l.code): return
-		Sfx.play("pick")
+		Sfx.play("pick"); float_txt(l.x, l.y-.4, DB.base_name(l.code), loot_col(l))
 	elif is_cube(l.it):
 		P.cube = 1; Sfx.play("lvl"); toast("호라드릭 큐브 획득 · 가방 위에 큐브 탭이 생겼습니다")
 	elif stack_kind(l.it) != "" and int(shared[stack_kind(l.it)].get(l.it.d2.code, 0)) < 99:
@@ -1786,9 +1815,13 @@ func update(dt: float) -> void:
 	if bchg: recalc()
 	# 지구력: 달리면 소모(RunDrain), 멈추거나 걸으면 회복. 마을에서는 소모 없음
 	var moving := Vector2(inp.jx, inp.jy).length() > .15 or pl.chase != null or pl.goto != null
-	var running_now: bool = moving and P.sta > 0 and not in_town() and not P.get("walkmode", false)
+	# 바닥나면 지침 상태: 30% 찰 때까지 걸음. (예전엔 0이 되자마자 조금 차서 매 순간 뛰다 걷다 했음)
+	if in_town() or P.sta >= st.maxSta * .3: pl.tired = false
+	if P.sta <= 0 and not in_town(): pl.tired = true
+	var tired: bool = pl.get("tired", false)
+	var running_now: bool = moving and not tired and not in_town() and not P.get("walkmode", false)
 	if running_now and not shr(14) and not has_buff("stapot"): P.sta = maxf(0.0, P.sta - float(DB.char_row(P.cls).get("RunDrain", 20)) * 25.0 / 256.0 * dt)
-	elif not moving or P.sta <= 0: P.sta = minf(float(st.maxSta), P.sta + (1.0 + st.maxSta * .02) * dt)
+	elif not moving or tired or in_town(): P.sta = minf(float(st.maxSta), P.sta + (1.0 + st.maxSta * .02) * dt)
 	if A.has("wards"):
 		for w in A.wards: w.t -= dt
 		A.wards = A.wards.filter(func(w): return w.t > 0)
@@ -1809,8 +1842,8 @@ func update(dt: float) -> void:
 			if pl.cast.t <= 0:
 				pl.cast = null; open_portal(); return
 	# 디아2: 달리기 9 / 걷기 6 야드/초, 이동 속도% 는 걷기 기준으로 더함
-	var base_spd: float = D.SPD if (P.sta > 0 or in_town()) and not P.get("walkmode", false) else D.SPD * 6.0 / 9.0
-	var speed: float = (base_spd + D.SPD * 6.0 / 9.0 * st.fr / 100.0) * (.5 if has_buff("chill") else 1.0) * (float(test.spd) if P.get("sandbox", false) else 1.0)
+	var base_spd: float = (D.SPD if not P.get("walkmode", false) else D.SPD * 6.0 / 9.0)
+	var speed: float = (base_spd + D.SPD * 6.0 / 9.0 * st.fr / 100.0) * (.55 if tired else 1.0) * (.5 if has_buff("chill") else 1.0) * (float(test.spd) if P.get("sandbox", false) else 1.0)
 	if pl.get("ww") != null:
 		_ww_step(dt)
 	elif pl.leap != null:
@@ -1879,7 +1912,7 @@ func update(dt: float) -> void:
 	A.proj = A.proj.filter(func(p): return p.life > 0)
 	# auto pickup gold/potions
 	for l in A.loot.duplicate():
-		if l.kind != "item" and Vector2(l.x-pl.x, l.y-pl.y).length() < .7 and not (l.kind == "pot" and belt_room(l.code) < 0) and not (l.kind == "gold" and P.gold >= gold_cap()):
+		if l.kind != "item" and Vector2(l.x-pl.x, l.y-pl.y).length() < .7 and not (l.kind == "pot" and not pot_auto(l.code)) and not (l.kind == "gold" and P.gold >= gold_cap()):
 			pick_up(l)
 	up_parts(dt)
 	cam += (Vector2(pl.x, pl.y) - cam) * minf(1, dt*8)
@@ -2051,10 +2084,10 @@ func _update_ctx(A: Dictionary) -> void:
 	if c == null:
 		var bl = null; var bd := 1.5
 		for l in A.loot:
-			if l.kind != "item": continue
+			if l.kind != "item" and l.kind != "pot": continue
 			var d := pp.distance_to(Vector2(l.x, l.y))
-			if d < bd: bd = d; bl = l
-		if bl != null: c = {"type":"loot","l":bl,"label":"줍기 · " + bl.it.n}
+			if d < bd and not (l.kind == "pot" and pot_auto(l.code)): bd = d; bl = l
+		if bl != null: c = {"type":"loot","l":bl,"label":"줍기 · " + loot_name(bl)}
 	ctx_act = c
 
 func up_parts(dt: float) -> void:

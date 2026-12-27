@@ -160,7 +160,7 @@ func _put(n: String, p: Vector2, x: int, y: int, info: Dictionary, sh: Flat, low
 	if e == null: return
 	p = (p / PX).round() * PX
 	var r := Rect2(e.r[0], e.r[1], float(e.r[2]) / int(e.n), e.r[3]); var fd := roundf((float(e.f[0]) + float(e.f[1])) * IH * .5 / PX)      # 자리 가운데 → 그림 밑변
-	if e.has("s"): sh.L.append([Rect2(p + Vector2(e.o[0], e.o[1] + fd) * PX, Vector2(e.s[2], e.s[3]) * PX), Rect2(e.s[0], e.s[1], e.s[2], e.s[3])])
+	if e.has("s"): sh.L.append([Rect2(p + Vector2(e.o[0], e.o[1] + fd - 3) * PX, Vector2(e.s[2], e.s[3]) * PX), Rect2(e.s[0], e.s[1], e.s[2], e.s[3])])
 	var off := Vector2(-floorf(r.size.x / 2), -r.size.y + fd); var base := n.trim_suffix("~")
 	if base in LOW: lows.append([Rect2(p + off * PX, r.size * PX), r, p.y]); return
 	var s := PropS.new(); s.texture = at; s.region_enabled = true; s.region_rect = r; s.centered = false; s.offset = off; s.scale = Vector2(PX, PX); s.position = p; s.tx = x; s.ty = y

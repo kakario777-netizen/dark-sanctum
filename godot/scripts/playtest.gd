@@ -234,7 +234,7 @@ func t_continue() -> void:
 	await shot("캐릭터선택")
 	var id := ""
 	for c in G.list_chars(false):
-		if c.name == nm: id = c.id
+		if c.name == nm and int(c.lvl) == lvl: id = c.id
 	check(id != "", "저장된 캐릭터 목록에 있음")
 	mn.sel_char = id; mn.show_page("diff"); await secs(.5)
 	await shot("난이도창")

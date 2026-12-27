@@ -10,7 +10,7 @@ func run(m, dir: String, only: String) -> void:
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
 	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
-		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "motion": s_motion, "title": s_title}
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "motion": s_motion, "fix1": s_fix1, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
 		print("UX STEP ", k); await steps[k].call()
@@ -202,3 +202,45 @@ func s_motion() -> void:
 	await gsecs(3.4)
 	key(KEY_SPACE, true); await gsecs(9.0); key(KEY_SPACE, false)
 	await gsecs(1.0); print("UX 녹화 끝 ", Engine.get_process_frames())
+
+## 12/27 고친 것 확인: 물약 줍기, 지구력, 룬 양, 상자 빛, 그림자
+func s_fix1() -> void:
+	var mp: Dictionary = G.area.map; var P: Dictionary = G.P
+	var ch := {}; for o in G.area.objs: ch[o.k] = int(ch.get(o.k, 0)) + 1
+	print("UX 물건 수 ", ch)
+	for id in ["zombie1", "fallen1", "quillrat1"]:
+		var c := {"룬": 0, "물약": 0, "합": 0}
+		for i in 4000:
+			for d in DB.kill_drops(id, 0, 2, 0, 0, 1):
+				c["합"] += 1
+				if DB.is_type(d.code, "rune"): c["룬"] += 1
+				elif G.is_pot(d.code): c["물약"] += 1
+		print("UX 드랍 4000마리 ", id, " ", c)
+	var q: Vector2 = mp.path[66]; G.pl.x = q.x; G.pl.y = q.y; G.cam = q
+	for m in G.area.mons:
+		if Vector2(m.x - q.x, m.y - q.y).length() < 16: m.dead = true; m.deadT = 119.0
+	P.belt = [["hp1"], ["hp1"], ["hp1"], ["hp1"]]; P.inv = P.inv.filter(func(i): return not (i.has("d2") and G.is_pot(str(i.d2.code))))
+	for c in ["mp1", "mp1", "rvs", "vps", "yps", "hp1"]: G.area.loot.append({"kind": "pot", "code": c, "x": q.x + .2, "y": q.y})
+	await gsecs(1.0)
+	print("UX 물약 벨트 ", P.belt, " 가방 ", G.P.inv.filter(func(i): return i.has("d2") and G.is_pot(str(i.d2.code))).map(func(i): return i.d2.code), " 남은것 ", G.area.loot.filter(func(l): return l.kind == "pot" and Vector2(l.x - q.x, l.y - q.y).length() < 1).size())
+	P.life = 5.0; P.mana = 0.0; var mi: int = 3
+	for i in 4: if P.belt[i].size() and str(P.belt[i][0]).begins_with("mp"): mi = i
+	G.use_belt(mi); print("UX 마나 마신 뒤 ", P.belt)
+	# 지구력: 끝까지 뛰게 해서 뛰기·지침 속도 비교
+	for ph in ["뛰기", "지침"]:
+		if ph == "지침": P.sta = 0.0
+		G.pl.x = q.x; G.pl.y = q.y; var last := Vector2(G.pl.x, G.pl.y); var dist := 0.0; var t0: float = G.time
+		key(KEY_D, true)
+		for i in 24:
+			if i == 12: key(KEY_D, false); key(KEY_A, true)
+			await main.get_tree().process_frame
+			dist += Vector2(G.pl.x, G.pl.y).distance_to(last); last = Vector2(G.pl.x, G.pl.y)
+			if ph == "지침" and i == 20: await snap("70_지침")
+		key(KEY_A, false)
+		print("UX 속도 ", ph, " ", snappedf(dist / maxf(.01, G.time - t0), .01), " 지침=", G.pl.get("tired", false), " 지구력 ", snappedf(P.sta, .1), "/", P.st.maxSta)
+	G.pl.x = q.x; G.pl.y = q.y
+	for a in [["chest", -3.2, .6], ["gchest", -.6, -2.8], ["crate", 2.6, -1.4], ["barrel", 1.4, 2.4], ["chest", -1.2, 3.2]]:
+		G.area.objs.append({"k": a[0], "x": q.x + a[1], "y": q.y + a[2], "used": a[2] == 3.2})
+	G.spawn_d2(G.area, "zombie1", 0, q.x + 3.4, q.y + 1.2, 9001, 2); P.life = P.st.maxLife
+	await gsecs(1.2); await snap("71_상자빛")
+	G.area = G.area

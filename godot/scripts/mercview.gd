@@ -20,7 +20,7 @@ func _draw() -> void:
 	if M.is_empty(): return
 	if Art.has("px_m_merc") and not M.get("melee", false):          # 도트 8방향 활잡이
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		draw_set_transform(Vector2(4, 0), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, 16, Color(0, 0, 0, .42)); draw_set_transform(Vector2.ZERO)
+		draw_set_transform(Vector2(3, -4), 0, Vector2(1, .36)); draw_circle(Vector2.ZERO, 16, Color(0, 0, 0, .42)); draw_set_transform(Vector2.ZERO)
 		var sw := float(M.get("swing", 0.0)); var d8 := Art.dir8(M.fx, M.fy); var tc := Color(1.6, 1.1, 1.1) if M.hitT > 0 else Color.WHITE
 		if sw > 0 and Art.has("px_m_merc_attack"): Art.draw_px(self, "px_m_merc_attack", d8, int(clampf(1.0 - sw / .45, 0, .999) * Art.frames("px_m_merc_attack")), 77.0, tc)
 		elif G.time - float(M.get("mvT", -9.0)) < .15 and Art.has("px_m_merc_walk"): Art.draw_px(self, "px_m_merc_walk", d8, int(G.time * 11.0), 77.0, tc)

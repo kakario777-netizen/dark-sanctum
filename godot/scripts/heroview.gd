@@ -145,7 +145,7 @@ func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 		if pl.spin > 0: dir = int(floor((1 - pl.spin / .38) * 8)) % 8
 		anim = "attack"; pose = "swing1" if sw < .5 else "swing2"; fi = int(sw * Art.frames(base + "attack"))
 	elif G.time - pl.mvT < .12 and Art.has(base + "walk"):
-		anim = "walk"; fi = int(G.time * 10.0)
+		anim = "walk"; fi = int(G.time * (6.0 if pl.get("tired", false) else 10.0))
 	elif not pl.dead and Art.has(base + "breathe"):
 		anim = "breathe"; fi = int(G.time * 6.0)
 	var id := base + anim

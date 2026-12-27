@@ -490,9 +490,18 @@ func load_last_err() -> void:
 		var fs := Array(d.get_files()).filter(func(n): return n.begins_with("godot") and n != "godot.log")
 		fs.sort()
 		if fs.size():
-			var txt := FileAccess.get_file_as_string("user://logs/" + fs[-1])
+			var txt := ""
+			var lf := FileAccess.open("user://logs/" + fs[-1], FileAccess.READ)      # 끝부분만: 예전 버전이 불려 놓은 큰 기록도 가볍게
+			if lf: lf.seek(maxi(0, lf.get_length() - 200000)); txt = lf.get_buffer(200000).get_string_from_utf8(); lf.close()
+			for n in fs:                                                            # 1MB 넘는 옛 기록은 지움
+				var bf := FileAccess.open("user://logs/" + n, FileAccess.READ)
+				if bf == null: continue
+				var big := bf.get_length() > 1000000; bf.close()
+				if big: d.remove(n)
 			var keep := 0
 			for l in txt.split("\n"):
+				if l.begins_with("LASTERR"): continue                                  # 지난 기록을 다시 기록하지 않음(켤 때마다 두 배로 커졌음)
+				l = l.left(400)
 				if "SCRIPT ERROR" in l or "ERROR:" in l or "crash" in l.to_lower() or "signal" in l.to_lower(): keep = 3
 				if keep > 0: lines.append(l); keep -= 1
 	last_err = "\n".join(lines.slice(maxi(0, lines.size() - 60)))

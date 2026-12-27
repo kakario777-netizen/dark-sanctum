@@ -174,15 +174,17 @@ func _draw_status(l: Dictionary) -> void:
 	_bar(Rect2(tx, 7.8*u, bw, 4*u), lf, Color("#b01e18"), "%d / %d" % [ceili(maxf(0, P.life)), P.st.maxLife], int(3.1*u))
 	_bar(Rect2(tx, 13*u, bw, 3.4*u), mf, Color("#2a49c8"), "%d / %d" % [floori(P.mana), P.st.maxMana], int(2.9*u))
 	var sfr: float = clampf(P.get("sta", 0.0) / maxf(1.0, P.st.get("maxSta", 1)), 0, 1)
-	_bar(Rect2(tx, 17.6*u, bw, 1.1*u), sfr, Color("#c9a02a") if sfr > .15 else Color("#d8501c"))
+	var trd: bool = G.pl.get("tired", false)
+	_bar(Rect2(tx, 17.4*u, bw, 1.8*u), sfr, Color("#d8501c").lightened(.25 + .25 * sin(G.time * 8)) if trd else (Color("#c9a02a") if sfr > .3 else Color("#d8801c")))
 	# 버프·성소
 	var by := 24.6*u; var bx := tx
 	var chips := []
 	for k in G.pl.get("buffs", {}):
 		chips.append([{"shout": "고함", "bo": "전투 명령", "bc": "전투 지휘", "frenzy": "광란", "berserk": "폭주", "conc": "집중", "stapot": "지구력 물약", "amp": "저주", "chill": "느려짐", "antidote": "해독", "thaw": "해동"}.get(k, k), ceili(G.pl.buffs[k].t), Color("#ff9a80") if k in ["amp", "chill"] else Color("#ffd28a")])
 	if P.has("shr") and P.shr != null and P.shr.t > 0: chips.append([P.shr.n, ceili(P.shr.t), Color("#d8b8ff")])
+	if trd: chips.push_front(["지침 · 걷는 중", -1, Color("#ffb060")])
 	for ch in chips:
-		var t: String = "%s %d" % [ch[0], ch[1]]
+		var t: String = "%s %d" % [ch[0], ch[1]] if ch[1] >= 0 else str(ch[0])
 		var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(3*u)).x + 3*u
 		draw_rect(Rect2(bx, by - 3.3*u, w, 4.8*u), Color(0, 0, 0, .7)); draw_rect(Rect2(bx, by - 3.3*u, w, 4.8*u), Color(ch[2], .6), false, 1.0)
 		_str(Vector2(bx + 1.5*u, by + .2*u), t, int(3*u), ch[2], HORIZONTAL_ALIGNMENT_LEFT); bx += w + u

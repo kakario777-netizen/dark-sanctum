@@ -109,11 +109,11 @@ func _draw_px_mon() -> bool:
 		var a := clampf((118 - m.deadT) / 3.0, 0, 1); var dn: String = q[0] + "_die"
 		if Art.has(dn):                                     # 쓰러지는 그림: 마지막 장면이 시체로 남음
 			tint = tint.darkened(.35 * clampf((m.deadT - .4) / .6, 0, 1)); tint.a = a
-			draw_set_transform(Vector2(0, -2), 0, Vector2(1, .4)); draw_circle(Vector2.ZERO, 20 * sc, Color(0, 0, 0, .3 * a)); draw_set_transform(Vector2.ZERO)
+			draw_set_transform(Vector2(0, -7), 0, Vector2(1, .36)); draw_circle(Vector2.ZERO, 20 * sc, Color(0, 0, 0, .3 * a)); draw_set_transform(Vector2.ZERO)
 			var n := Art.frames(dn); Art.draw_px(self, dn, dir, mini(n - 1, int(m.deadT / .62 * n)), 80.0 * sc, tint, 0.0); return true
 		var k := clampf(m.deadT / .3, 0, 1); tint = tint.darkened(.45 * k); tint.a = a
 		draw_set_transform(Vector2(0, 2), (PI * .5 if (m.fx - m.fy) >= 0 else -PI * .5) * k, Vector2.ONE); Art.draw_px(self, q[0], dir, 0, 80.0 * sc, tint, -14.0 * k); draw_set_transform(Vector2.ZERO); return true
-	draw_set_transform(Vector2(4, 0), 0, Vector2(1, .45)); draw_circle(Vector2.ZERO, 17 * sc, Color(0, 0, 0, .42))
+	draw_set_transform(Vector2(3, -4 * sc), 0, Vector2(1, .36)); draw_circle(Vector2.ZERO, 17 * sc, Color(0, 0, 0, .42))
 	if m.rank: draw_arc(Vector2.ZERO, 23 * sc, 0, TAU, 28, [Color.WHITE, Color(.45, .6, 1, .7), Color(1, .8, .4, .7), Color(1, .45, .2, .8)][m.rank], 2.5)
 	draw_set_transform(Vector2.ZERO)
 	var off := Vector2.ZERO
