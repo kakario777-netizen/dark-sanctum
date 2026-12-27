@@ -24,19 +24,22 @@ void fragment() {
 	vec4 x = texture(m1, (t + j) / msize);
 	vec4 y = texture(m2, (t + j * 0.8) / msize);
 	float n = a.g * 0.5 + a.b * 0.35;
-	vec3 c = lay(0, p);
-	if (x.a + n > 0.5) c = lay(1, p);
-	if (x.g + n * 0.6 > 0.45) c = lay(2, p);
-	if (x.b + n * 0.6 > 0.45) c = lay(3, p);
+	// 어느 바닥인지 먼저 정하고 그림은 한 번만 읽음 (픽셀당 읽기 12 → 7번)
+	int k = 0; float mu = 1.0;
+	if (x.a + n > 0.5) k = 1;
+	if (x.g + n * 0.6 > 0.45) k = 2;
+	if (x.b + n * 0.6 > 0.45) k = 3;
 	float edge = texture(m1, (t + j * 1.7) / msize).r;
-	if (edge > 0.28) c = lay(3, p) * 0.94;
-	if (x.r + n * 0.5 > 0.5) c = lay(4, p);
-	if (y.g + n * 0.7 > 0.5) c = lay(6, p);
-	if (y.r + n * 0.5 > 0.5) c = lay(5, p);
+	if (edge > 0.28) { k = 3; mu = 0.94; }
+	if (x.r + n * 0.5 > 0.5) { k = 4; mu = 1.0; }
+	if (y.g + n * 0.7 > 0.5) { k = 6; mu = 1.0; }
+	if (y.r + n * 0.5 > 0.5) { k = 5; mu = 1.0; }
 	float wa = texture(m2, (t + j * 0.35) / msize).b;
-	if (wa > 0.30) c = lay(3, p) * 0.62;
+	if (wa > 0.30) { k = 3; mu = 0.62; }
+	if (wa > 0.46) { k = 7; mu = 1.0; }
+	vec3 c = lay(k, p) * mu;
 	if (wa > 0.46) {
-		c = lay(7, p) + vec3(0.02, 0.05, 0.06);
+		c += vec3(0.02, 0.05, 0.06);
 		float s = sin(w.y * 0.35 + w.x * 0.06 + TIME * 0.8 + a.r * 9.0);
 		if (s > 0.93 && a.g > 0.05) c += vec3(0.10, 0.15, 0.16);
 	}

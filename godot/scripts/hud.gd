@@ -449,6 +449,8 @@ func _draw_minimap(l: Dictionary) -> void:
 		var z := G.zone_now()
 		var u := size.y / 100.0
 		_str(Vector2(r.end.x, r.end.y + 5.6*u), DB.area_name(z) if z > 0 else A.name, int(4.2*u), Color("#f4ead2"), HORIZONTAL_ALIGNMENT_RIGHT, font_b)
+		if int(G.cfg.get("fps", 0)) == 1:
+			var fp := int(Engine.get_frames_per_second()); _str(Vector2(r.end.x, r.end.y + 14.6*u), "초당 %d프레임" % fp, int(3.2*u), Color("#9ad07a") if fp >= 50 else (Color("#e0c060") if fp >= 28 else Color("#ff7a5a")), HORIZONTAL_ALIGNMENT_RIGHT, font)
 		var sub: String = "안전 지대" if z in G.TOWN_Z else "%s · 레벨 %d 지역" % [DB.DIFF_NAME[clampi(int(G.P.get("diff", 0)), 0, 2)], G.zone_mlvl(z)]
 		_str(Vector2(r.end.x, r.end.y + 9.6*u), sub, int(3.2*u), Color("#c8b898"), HORIZONTAL_ALIGNMENT_RIGHT)
 

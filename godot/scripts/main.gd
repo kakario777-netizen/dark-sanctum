@@ -93,7 +93,8 @@ func zoom() -> float:
 func _process(dt: float) -> void:
 	hud.poll_input()
 	var _t0 := Time.get_ticks_usec()
-	G.update(minf(dt, .05))
+	# 디아2처럼 게임 속도는 화면 프레임과 무관: 느린 순간에는 잘게 나눠 여러 번 계산 (예전엔 20프레임 아래에서 슬로모션이 됐음)
+	G.tick(dt)
 	_upd_us += Time.get_ticks_usec() - _t0; _upd_n += 1
 	if _shot.has("bot") and _upd_n % 500 == 0: print("update avg us ", _upd_us / _upd_n)
 	if G.area.is_empty(): return

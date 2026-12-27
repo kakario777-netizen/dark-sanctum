@@ -584,11 +584,11 @@ func _p_options() -> void:
 		var key: String = r[0]
 		s.value_changed.connect(func(x): G.cfg[key] = int(x); G.save_cfg(); vl.text = str(int(x)); if key == "sfx": Sfx.play("pick"))
 	var gc := GridContainer.new(); gc.columns = 2; gc.add_theme_constant_override("h_separation", 34); gc.add_theme_constant_override("v_separation", 10); v.add_child(gc)
-	for r in [["persp", "원근감", "먼 곳이 작게 보임"], ["shadow", "그림자와 조명", "불빛 따라 움직임"], ["hq", "고화질", "끄면 발열이 줄어듦"], ["safe", "안전 모드", "튕길 때 켜세요"]]:
+	for r in [["persp", "원근감", "먼 곳이 작게 보임"], ["shadow", "그림자와 조명", "불빛 따라 움직임"], ["hq", "고화질", "끄면 발열이 줄어듦"], ["safe", "안전 모드", "튕길 때 켜세요"], ["fps", "프레임 표시", "지역 이름 아래 숫자"]]:
 		var h := HBoxContainer.new(); h.size_flags_horizontal = Control.SIZE_EXPAND_FILL; gc.add_child(h)
 		var iv := VBoxContainer.new(); iv.add_theme_constant_override("separation", 0); iv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(iv)
 		iv.add_child(_lab(r[1], 17)); iv.add_child(_lab(r[2], 13, Color("#b5a486")))
-		var key: String = r[0]; var on: bool = int(G.cfg.get(key, 0 if key == "safe" else 1)) == 1
+		var key: String = r[0]; var on: bool = int(G.cfg.get(key, 0 if key in ["safe", "fps"] else 1)) == 1
 		h.add_child(P.toggle(on, func(): G.cfg[key] = 0 if on else 1; G.save_cfg(); show_page("options")))
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sp)
 	var hb := HBoxContainer.new(); hb.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(hb)

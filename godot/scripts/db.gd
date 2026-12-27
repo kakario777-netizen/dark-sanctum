@@ -32,6 +32,9 @@ func _json(n: String):
 	return JSON.parse_string(f.get_as_text())
 
 ## 테이블 (행 배열)
+func tab_dict(n: String) -> Dictionary:
+	if not _t.has(n): _t[n] = _json(n)
+	return _t[n]
 func tab(n: String) -> Array:
 	if not _t.has(n): _t[n] = _json(n)
 	return _t[n]

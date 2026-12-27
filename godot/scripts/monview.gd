@@ -30,7 +30,7 @@ func _draw_rogue() -> void:
 			if key != "" and AS.A.heroF.has(key): AS.draw_spr(self, AS.A.heroF[key], "die", dir, k, Vector2(0, 8), sc, col)
 		return
 	var sw := "shoot" if m.t.kind == "archer" else "swing"
-	if m.swing > 0 and A0.has(sw): an = sw; idx = mini(A0[sw].n - 1, int(floor((1 - m.swing/.45) * A0[sw].n)))
+	if m.swing > 0 and A0.has(sw): an = sw; idx = mini(A0[sw].n - 1, int(floor((1 - m.swing/m.swMax) * A0[sw].n)))
 	elif m.hitT > 0 and A0.has("hit"): an = "hit"; idx = 0
 	elif G.time - m.mvT < .15: an = "run"; idx = AS.aframe(A0.run, G.time + m.walk*.1)
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 12 * sc, Color(0,0,0,.45))
@@ -84,7 +84,7 @@ func _draw_art() -> bool:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, H * .16, Color(0, 0, 0, .45)); draw_set_transform(Vector2.ZERO)
 	var fid := id
 	if m.swing > 0:
-		var k: float = 1.0 - m.swing / .45
+		var k: float = 1.0 - m.swing / m.swMax
 		var a1 := id + "_atk1"; var a2 := id + "_atk2"
 		if Art.has(a1): fid = a2 if k > .5 and Art.has(a2) else a1
 		else:
@@ -123,8 +123,8 @@ func _draw_px_mon() -> bool:
 	if _lp.x > -9e5 and p.distance_to(_lp) < 1.0: _dist += p.distance_to(_lp)
 	_lp = p
 	if m.swing > 0 and Art.has(q[0] + "_attack"):
-		var n := Art.frames(q[0] + "_attack"); var u := clampf(1.0 - m.swing / .45, 0, .999)
-		u = pow(u, .7); off += Art.scr_dir(m.fx, m.fy) * sin(u * PI) * (7.0 if m.t.kind == "melee" else 2.0)
+		var n := Art.frames(q[0] + "_attack"); var u := clampf(1.0 - m.swing / m.swMax, 0, .999)
+		var hf: float = m.get("hitF", .45); u = u / hf * .45 if u < hf else .45 + (u - hf) / (1.0 - hf) * .54; off += Art.scr_dir(m.fx, m.fy) * sin(u * PI) * (7.0 if m.t.kind == "melee" else 2.0)
 		draw_set_transform(off.round()); Art.draw_px(self, q[0] + "_attack", dir, int(u * n), 80.0 * sc, tint)
 	elif G.time - m.mvT < .15 and Art.has(q[0] + "_walk"):
 		draw_set_transform(off.round()); Art.draw_px(self, q[0] + "_walk", dir, int(_dist / q[2] * 8.0 + m.hx * 3.0), 80.0 * sc, tint)
@@ -158,7 +158,7 @@ func _draw() -> void:
 	var k: String = m.t.kind
 	var sw := "shoot" if k == "archer" else ("cast" if k == "caster" else "swing")
 	if m.swing > 0 and S.a.has(sw):
-		an = sw; idx = mini(S.a[sw].n - 1, int(floor((1 - m.swing/.45) * S.a[sw].n)))
+		an = sw; idx = mini(S.a[sw].n - 1, int(floor((1 - m.swing/m.swMax) * S.a[sw].n)))
 	elif m.hitT > 0 and S.a.has("hit"): an = "hit"
 	elif G.time - m.mvT < .15 and S.a.has("run"): an = "run"; idx = AS.aframe(S.a.run, G.time + m.walk*.1)
 	else: idx = AS.aframe(S.a.stance, G.time + m.hx)

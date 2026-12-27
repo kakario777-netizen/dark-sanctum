@@ -10,7 +10,7 @@ func run(m, dir: String, only: String) -> void:
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
 	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
-		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "motion": s_motion, "fix1": s_fix1, "title": s_title}
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
 		print("UX STEP ", k); await steps[k].call()
@@ -244,3 +244,53 @@ func s_fix1() -> void:
 	G.spawn_d2(G.area, "zombie1", 0, q.x + 3.4, q.y + 1.2, 9001, 2); P.life = P.st.maxLife
 	await gsecs(1.2); await snap("71_상자빛")
 	G.area = G.area
+
+## 속도·난이도 재기: G.tick 을 직접 돌려 화면 프레임과 무관하게 잰다. 같은 조건의 주인공(시작 장비+레벨)으로 구역 순서대로
+func s_bal() -> void:
+	var mp: Dictionary = G.area.map; var P: Dictionary = G.P; var q: Vector2 = mp.path[66]
+	main.set_process(false); G.merc = {}
+	for zl in [[2, 1], [8, 2], [3, 3], [9, 4], [17, 4], [4, 5], [10, 6], [5, 7], [6, 9], [26, 11], [29, 13], [34, 15]]:
+		P.lvl = zl[1]; P.base = {"str": 30 + zl[1], "dex": 20 + zl[1], "vit": 25 + zl[1] * 3, "ene": 10}; P.eq = {"weapon": D.from_d2(DB.make_item("hax" if zl[1] < 5 else ("axe" if zl[1] < 9 else "2ax"), 3)), "armor": D.from_d2(DB.make_item("qui" if zl[1] < 5 else "stu", 5))}
+		P.sk = {}; G.pl.buffs = {}; P.shr = null; G.recalc()
+		var row: Dictionary = DB.row("levels", "Id", zl[0]); var ids := []
+		for i in range(1, 11): if row.get("mon%d" % i, "") != "": ids.append(str(row["mon%d" % i]))
+		for fps in ([60.0, 10.0] if zl[0] == 2 else [60.0]):
+			for id in ids:
+				if id.begins_with("crownest"): continue
+				var hp := 0.0; var loss := 0.0; var t := 0.0; var n := 0; var vv := 0.0; var arr := 0.0; var ttk := 0.0
+				for rep in 8:
+					G.area.mons.clear(); G.area.proj.clear(); G.hitstop = 0.0; G.pl.stag = 0.0
+					var m: Dictionary = G.spawn_d2(G.area, id, 0, q.x + 4.0, q.y, 9100, zl[0]); m.aggro = true; hp += m.maxhp / 8.0; m.atkT = 0.0
+					ttk += ceilf(m.maxhp / ((P.st.dmin + P.st.dmax) / 2.0)) / D.hit_chance(P.st.ar, m.def, P.lvl, m.lvl) * P.st.aspd / 8.0
+					var u := 0.0; var sw := 0.0; var got := -1.0
+					while u < 20.0:
+						G.pl.x = q.x; G.pl.y = q.y; P.life = P.st.maxLife; G.pl.dead = false
+						if G.has_method("tick"): G.call("tick", 1.0 / fps)
+						else: G.update(minf(1.0 / fps, .05))
+						u += 1.0 / fps
+						loss += P.st.maxLife - P.life
+						if m.swing > 0 and sw <= 0: n += 1; if got < 0: got = u
+						sw = m.swing
+						for p in G.area.proj: vv = Vector2(p.vx, p.vy).length()
+					t += 20.0; arr += (got if got > 0 else 20.0) / 8.0
+				print("UX BAL z%d L%d %d %s 첫공격 %.1f 간격 %.2f 발사체 %.1f 초당피해%% %.1f 처치 %.1f" % [zl[0], zl[1], fps, id, arr, t / maxf(1, n), vv, loss / t / P.st.maxLife * 100.0, ttk])
+		print("UX BAL 주인공 L%d 공격 %.2f 피해 %d~%d 생명 %d" % [P.lvl, P.st.aspd, P.st.dmin, P.st.dmax, P.st.maxLife])
+	main.set_process(true)
+
+## 무게 재기: 필드와 던전에서 게임 계산·화면 준비 시간(CPU)
+func s_perf() -> void:
+	for w in ["필드", "굴"]:
+		if w == "굴": G.travel(8, "start"); await gsecs(1.0)
+		else: var q: Vector2 = G.area.map.path[66]; G.pl.x = q.x; G.pl.y = q.y; await gsecs(1.0)
+		for r in 2:
+			var a := Time.get_ticks_usec()
+			for i in 60: G.tick(.016)
+			var b := Time.get_ticks_usec()
+			for i in 60: main.world.sync_dynamic()
+			var c := Time.get_ticks_usec(); var pr := 0.0
+			for i in 12: await main.get_tree().process_frame; pr += Performance.get_monitor(Performance.TIME_PROCESS) / 12.0
+			print("UX PERF ", w, " 게임계산 ", (b - a) / 60, "us 화면준비 ", (c - b) / 60, "us 프레임전체CPU ", snappedf(pr * 1000, .1), "ms 노드 ", Performance.get_monitor(Performance.OBJECT_NODE_COUNT), " 그리기 ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " 몹 ", G.area.mons.size(), " 빛 ", main.get_tree().root.find_children("*", "PointLight2D", true, false).filter(func(l): return l.is_visible_in_tree() and l.enabled).size())
+
+func s_set1() -> void:
+	G.cfg["fps"] = 1; var q: Vector2 = G.area.map.path[66]; G.pl.x = q.x; G.pl.y = q.y; G.cam = q; await gsecs(1.2); await snap("80_필드_프레임표시")
+	var mn = main.menu; mn.visible = true; mn.show_page("options"); await secs(.6); await snap("81_설정"); mn.visible = false; G.cfg["fps"] = 0; G.save_cfg()
