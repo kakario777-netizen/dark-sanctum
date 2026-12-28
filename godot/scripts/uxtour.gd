@@ -10,7 +10,7 @@ func run(m, dir: String, only: String) -> void:
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
 	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
-		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "lands": s_lands, "mobs": s_mobs, "title": s_title}
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
 		print("UX STEP ", k); await steps[k].call()
@@ -315,8 +315,12 @@ func s_bal() -> void:
 
 ## 무게 재기: 필드와 던전에서 게임 계산·화면 준비 시간(CPU)
 func s_perf() -> void:
-	for w in ["필드", "굴"]:
-		if w == "굴": G.travel(8, "start"); await gsecs(1.0)
+	for w in ["필드", "굴", "언덕", "숲", "불마을", "얼음굴"]:
+		if w not in ["필드", "굴"]:
+			G.travel({"언덕": 4, "숲": 5, "불마을": 38, "얼음굴": 9}[w], "start"); await gsecs(.5)
+			if G.area.map.has("path"): var q2: Vector2 = G.area.map.path[60]; G.pl.x = q2.x; G.pl.y = q2.y
+			await gsecs(1.0)
+		elif w == "굴": G.travel(8, "start"); await gsecs(1.0)
 		else: var q: Vector2 = G.area.map.path[66]; G.pl.x = q.x; G.pl.y = q.y; await gsecs(1.0)
 		for r in 2:
 			var a := Time.get_ticks_usec()
@@ -424,3 +428,22 @@ func s_mobs() -> void:
 		await gsecs(.05); await snap("m%02d_줄" % set_[0])
 		for m in L: m.aggro = true
 		for q in 5: await gsecs(.5); G.P.life = 9000; await snap("m%02d_싸움%d" % [set_[0], q])
+
+## 퀘스트 자리와 문 앞: 실제로 눌러서 되는지까지
+func s_qspots() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; G.P.q.keeper = 1; G.P.qf = {"scroll": 1, "decoded": 1}
+	for q in [[4, "cairn", "굴뚝돌_자리"], [5, "tree", "고목"], [38, "cage", "우리"], [38, "mayor", "이장네"]]:
+		G.travel(q[0], "start"); var c: Vector2 = G.area.map.spots[q[1]]; G.area.mons = G.area.mons.filter(func(m): return Vector2(m.x, m.y).distance_to(c) < 7 and q[1] == "mayor"); var p := c + Vector2(.6, 3.4)
+		for r in 12: if G.free_at(p.x, p.y, .4): break; p += Vector2(.3, .3)
+		G.P.st.maxLife = 9000; G.P.life = 9000; G.pl.x = p.x; G.pl.y = p.y; G.cam = p; main.hud.visible = true; await gsecs(1.6); await snap("q_" + q[2])
+		if q[1] == "cairn":
+			for o in G.area.objs.filter(func(o): return o.k == "cairn"): G.use_obj(o)
+			await gsecs(1.0); await snap("q_불문열림"); print("UX 불문 ", G.area.map.links.any(func(l): return l.to == 38))
+		if q[1] == "tree":
+			var best := 99.0; var o = G.area.objs.filter(func(o): return o.k == "tree")[0]
+			for a in 60: for r in 30: var z := Vector2(o.x + cos(a * .105) * r * .1, o.y + sin(a * .105) * r * .1); if G.free_at(z.x, z.y, G.pl.r): best = minf(best, r * .1)
+			print("UX 고목까지 가장 가까이 ", best)
+	for f in [4, 5, 10]:
+		G.travel(f, "start")
+		for l in G.area.map.links:
+			G.travel(f, "link", l.to); G.area.mons.clear(); G.cam = Vector2(G.pl.x, G.pl.y); await gsecs(1.2); await snap("q_문_%d_%d" % [f, l.to]); print("UX 문 앞 거리 ", f, ">", l.to, " ", snappedf(Vector2(l.x - G.pl.x, l.y - G.pl.y).length(), .1))

@@ -127,7 +127,7 @@ const FAR := {
 	6: [["mangrove_b", "willow", "mangrove_b", "dead_a", "mangrove_b", "willow", "reedbed"], ["dead_a", "mangrove_b", "dead_b", "tree_hang", "mangrove_b", "tree_crow", "dead_a"], ["reedbed", "reedbed", "bush_a", "reedbed", "stump", "deadbush"], ["reedbed", "bush_a", "reedbed", "stump", "reedbed", "rock_b", "bramble", "reedbed"]],
 	7: [["crag", "pine_a", "crag", "cliff_a", "boulder_c", "windtree", "spire"], ["windtree", "dead_a", "windtree", "crag", "pine_c", "windtree", "dead_b"], ["thorn", "boulder_b", "thorn", "boulder_c", "rock_c", "deadbush"], ["boulder_c", "thorn", "boulder_b", "rock_b", "thorn", "deadbush", "rock_a", "thorn"]],
 	38: [["burnt_a", "burnt_b", "ruin_a", "burnt_b", "burnt_c", "burnt_b", "burnt_a"], ["burnt_b", "burnt_c", "burnt_a", "burnt_b", "dead_a", "burnt_c", "burnt_b"], ["ashbush", "burnt_c", "ember", "ashbush", "burnt_s", "rock_b"], ["ashbush", "burnt_s", "burnt_l", "ashbush", "rock_b", "stump", "ashbush", "ember"]]}
-const TUFT := {4: ["grass_a", "thorn", "grass_b", "rock_c", "grass_b", "heath_a"], 5: ["ashbush", "burnt_c", "ember", "ashbush", "rock_c", "deadbush"], 6: ["reedbed", "reed_b", "grass_b", "reed_b", "fern", "reed_b"], 7: ["thorn", "grass_b", "heath_a", "rock_c", "grass_b", "thorn"], 38: ["ember", "ashbush", "ember", "burnt_c", "bones", "ember"]}
+const TUFT := {4: ["grass_a", "thorn", "grass_b", "rock_c", "grass_b", "heath_a"], 5: ["ashbush", "burnt_c", "ashbush", "ember", "rock_c", "deadbush"], 6: ["reedbed", "reed_b", "grass_b", "reed_b", "fern", "reed_b"], 7: ["thorn", "grass_b", "heath_a", "rock_c", "grass_b", "thorn"], 38: ["ashbush", "ashbush", "ember", "burnt_c", "bones", "rock_c"]}
 const EDGE := {"COLD": ["bush_a", "rock_b", "pine_c", "bush_a", "rock_a", "dead_b"], "ICE": ["rock_b", "ice_b", "rock_a", "ice_a", "rock_c", "bush_a"], "TOMB": ["deadbush", "bramble", "stump", "grave_e", "rock_c", "deadbush"], "PINE": ["bush_a", "bush_b", "fern", "rock_c", "bush_a", "pine_c"], "DEAD": ["deadbush", "bramble", "stump", "rock_c", "deadbush", "log"], "RED": ["bush_b", "bramble", "deadbush", "rock_b", "bush_a", "heath_a"], "ROCK": ["rock_c", "rock_b", "rock_a", "bush_b", "rock_d", "deadbush"]}
 
 ## 막힌 칸에 나무·바위: 3칸 묶음마다 하나(가장자리는 덤불로 메움). 숲 종류는 넓은 덩어리로 바뀜
@@ -160,7 +160,7 @@ func _tuft(x: int, y: int, h: int, near: bool) -> String:
 	if TUFT.has(z):                                         # 지역 풀: 무리로만, 숲 가까이는 조금 더
 		var T: Array = TUFT[z]
 		if near and r < 30: return T[(h >> 7) % 6]
-		return T[(h >> 7) % 3] if c3 > .62 and r < (34 if z == 6 else 24) else (T[(h >> 7) % 6] if r < 1 or (r < 6 and c3 > .54) else "")
+		return T[(h >> 7) % 3] if c3 > .62 and r < (34 if z == 6 else (12 if z == 38 else 22)) else (T[(h >> 7) % 6] if r < 1 or (r < 6 and c3 > .54) else "")
 	if z == 3:                                              # 눈밭은 비우고, 서리 풀은 무리로만
 		if near and r < 20: return ["grass_b", "bush_a", "rock_c", "deadbush", "grass_a"][(h >> 7) % 5]
 		if heath[i] > .5: return ["grass_b", "ice_b", "rock_c"][(h >> 7) % 3] if r < 2 else ""

@@ -899,7 +899,7 @@ func populate_d2(a: Dictionary) -> void:
 	if f == 4:
 		var c: Vector2 = mp.spots.cairn
 		for i in 5:
-			var ang := TAU * i / 5.0 - PI / 2
+			var ang := TAU * i / 5.0 + .16                      # 앞쪽을 틔워 가운데 불문이 안 가림
 			a.objs.append({"k":"cairn","x":c.x + cos(ang) * 4.2,"y":c.y + sin(ang) * 3.2,"used":int(P.get("qf", {}).get("cairn", 0)) == 1})
 	if f == 5: a.objs.append({"k":"tree","x":mp.spots.tree.x,"y":mp.spots.tree.y - 1.0,"used":false})
 	if f == 38 and int(P.q.get("keeper", 0)) < 2: a.objs.append({"k":"cage","x":mp.spots.cage.x,"y":mp.spots.cage.y,"used":false})

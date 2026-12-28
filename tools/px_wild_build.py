@@ -33,6 +33,7 @@ def deslab(i, n):                                         # 같이 나온 바닥
         for x in range(w):
             q = np.where(a[:, x, 3])[0]
             if len(q) and q[-1] > h * .7: a[q[-1] - 9:, x] = 0
+    if n == "ember": a[(g > r + 4) & (g > b + 4)] = 0
     if n == "reed_b": a[h - 9:] = 0
     return solid(Image.fromarray(a))
 ALT["e1_boulder_c"] = "e1_boulder_a"; ORG = png
@@ -78,6 +79,6 @@ def level(ts):                                            # 한 층 타일들의
     A_ = [np.array(t).astype(float) for t in ts]; M_ = [a[a[..., 3] > 0][:, :3].mean(0) for a in A_]; m0 = np.mean(M_, 0)
     for a, m in zip(A_, M_): a[..., :3] *= .15 + .85 * m0 / np.maximum(m, 4)
     return [Image.fromarray(a.clip(0, 255).astype("uint8")) for a in A_]
-for q in ("burn", "fire"): SET[q][0] = [soft(t, .5 if k else .8) for k, t in enumerate(SET[q][0])]
+for q in ("burn", "fire"): SET[q][0] = [soft(t, .3 if k == (2 if q == "burn" else 1) else .8) for k, t in enumerate(SET[q][0])]
 SET["burn"][1] = [soft(t, .6) for t in SET["burn"][1]]; SET["fire"][4] = dirt(1.12, .55, (1.12, 1, .9))
 for k, G_ in SET.items(): G_ = [level(t) for t in G_]; unseam(ground(G_, f"px_gnd_{k}.png"), (0, 1, 2, 3, 6)).save(OUTD + f"px_gnd_{k}.png")

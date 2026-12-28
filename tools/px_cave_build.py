@@ -46,6 +46,7 @@ for n in list(E2) + list(W2):
     if n in ("lantern", "sacks"): pass
     elif not f: print("없음", n); continue
     else: i = tone(solid(Image.open(f[0])), .84, .7 if n in W2 or n in ("icecol", "icicles") else .85); 
+    if n == "ember": a = np.array(i); r_, g_, b_ = [a[..., k].astype(int) for k in range(3)]; a[(g_ > r_ + 4) & (g_ > b_ + 4)] = 0; i = solid(Image.fromarray(a))
     if n == "icicles": a = np.array(i); r_, g_, b_ = [a[..., k].astype(int) for k in range(3)]; a[(g_ > b_ + 8)] = 0; i = solid(Image.fromarray(a))
     if n not in ("lantern", "sacks"): _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT)
     for v in (n, n + "~"): items.append((v, L(v), None if n in NOSH else bake(v), 1))

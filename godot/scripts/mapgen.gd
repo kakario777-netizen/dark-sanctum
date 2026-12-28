@@ -622,6 +622,12 @@ static func _out_base(W: int, H: int, zones: Dictionary, open_k := .40, dense :=
 				var v := n1[i] * .7 + n2[i] * .3
 				if edge > .55 and v > ok * .58: o.g.t[i] = 1      # 원칙: 넓게 트인 땅, 숲·바위는 덩어리로만
 				o.zone[i] = z
+	var last := 0                                          # 구역 밖 테두리도 가장 가까운 구역으로(이름·그림이 끊기지 않게)
+	for z in zones: last = z
+	for i in W * H:
+		if o.zone[i] == 0:
+			var x := i % W; o.zone[i] = last
+			for z in zones: if x < zones[z].end.x: o.zone[i] = z; break
 	return o
 
 static func _gate(g: Grid, a: Vector2, b: Vector2, r: float) -> void:
@@ -732,37 +738,37 @@ static func _wp(o: Out, m, res: Dictionary, id: int, path: Array, near: Vector2)
 ## 돌무더기 언덕 (4): 서쪽 = 서리 벌판, 길 동쪽 끝 = 숯장이 길, 가운데쯤 굴뚝돌 다섯(꺼지지 않는 마을로 가는 불문), 화로
 static func gen_stony() -> Dictionary:
 	var W := 230; var H := 220
-	var zones := {4: Rect2i(5, 5, 220, 210)}
+	var zones := {4: Rect2i(20, 5, 205, 210)}
 	var o := _out_base(W, H, zones, .40)
 	var y0 := randf_range(80, 140); var y1 := randf_range(60, 160)
-	_gate(o.g, Vector2(3, y0), Vector2(26, y0), 6.5)
-	var path := _road(o.g, [Vector2(4, y0), Vector2(70, randf_range(60, 160)), Vector2(140, randf_range(60, 160)), Vector2(212, y1)], 4.2)
+	_gate(o.g, Vector2(20, y0), Vector2(42, y0), 6.5)
+	var path := _road(o.g, [Vector2(20, y0), Vector2(78, randf_range(60, 160)), Vector2(140, randf_range(60, 160)), Vector2(212, y1)], 4.2)
 	_out_rooms(o, zones, {4: 52})
-	var dist := _out_finish(o, 8, int(y0))
-	var m := _out_dict(o, dist, Vector2(8.5, y0 + .5)); var M := PM.M.new("px_wild"); M.g = o.g
-	M.used.append([8.0, y0, 7.0])
+	var dist := _out_finish(o, 24, int(y0))
+	var m := _out_dict(o, dist, Vector2(24.5, y0 + .5)); var M := PM.M.new("px_wild"); M.g = o.g
+	M.used.append([24.0, y0, 7.0])
 	var dt := PM.door(M, "d_tunnel", 212.5, floorf(y1) - 1.5)
 	var c := _site(o, M, 4, Vector2(115, 110), 8.0, path); M.scene("gring", c.x, c.y); _trail(o.g, M, path, c + Vector2(0, 5)); m.spots.cairn = c
 	_wp(o, M, m, 4, path, Vector2(80, y0))
 	PM.land(o, M, path, m.start, m, "hill")
-	_link(m, 4, y0, 0, 2); _link(m, dt.x, dt.y, 10)
+	_link(m, 20, y0, 0, 2); _link(m, dt.x, dt.y, 10)
 	m.rooms = o.rooms.filter(func(r): return Vector2(r.cx, r.cy).distance_to(c) > 8)
 	return m
 
 ## 그을린 숲 (5) · 검은 갈대늪 (6) · 바람 고개 (7) — 한 장으로 이어짐. 서쪽 = 숯장이 길 출구, 동쪽 끝 = 구휼원 앞길
 static func gen_wood() -> Dictionary:
-	var W := 620; var H := 220
-	var zones := {5: Rect2i(5, 5, 205, 210), 6: Rect2i(210, 5, 200, 210), 7: Rect2i(410, 5, 205, 210)}
+	var W := 636; var H := 220
+	var zones := {5: Rect2i(18, 5, 192, 210), 6: Rect2i(210, 5, 200, 210), 7: Rect2i(410, 5, 205, 210)}
 	var o := _out_base(W, H, zones, .40, {5: .46, 6: .37, 7: .40})   # 그을린 숲은 나무가 빽빽
 	var y0 := randf_range(80, 140)
 	var ya := randf_range(50, 170); var yb := randf_range(50, 170); var ye := randf_range(70, 150)
 	_gate(o.g, Vector2(190, ya), Vector2(230, ya + randf_range(-8, 8)), 7.5)
 	_gate(o.g, Vector2(390, yb), Vector2(430, yb + randf_range(-8, 8)), 7.5)
-	var path := _road(o.g, [Vector2(13, y0), Vector2(110, randf_range(50, 170)), Vector2(210, ya), Vector2(310, randf_range(50, 170)), Vector2(410, yb), Vector2(510, randf_range(50, 170)), Vector2(612, ye)], 4.2)
+	var path := _road(o.g, [Vector2(25, y0), Vector2(110, randf_range(50, 170)), Vector2(210, ya), Vector2(310, randf_range(50, 170)), Vector2(410, yb), Vector2(510, randf_range(50, 170)), Vector2(612, ye)], 4.2)
 	_out_rooms(o, zones, {5: 46, 6: 46, 7: 46})
-	var dist := _out_finish(o, 16, int(y0))
-	var m := _out_dict(o, dist, Vector2(16.5, floorf(y0) + .5)); var M := PM.M.new("px_wild"); M.g = o.g
-	var dt := PM.door(M, "d_tunnel~", 12.5, floorf(y0) + .5)
+	var dist := _out_finish(o, 28, int(y0))
+	var m := _out_dict(o, dist, Vector2(28.5, floorf(y0) + .5)); var M := PM.M.new("px_wild"); M.g = o.g
+	var dt := PM.door(M, "d_tunnel~", 24.5, floorf(y0) + .5)
 	M.used.append([612.0, ye, 6.0]); o.g.disc(610, ye, 4)
 	var tree := _site(o, M, 5, Vector2(110, 110), 7.0, path); M.scene("tablet", tree.x, tree.y); m.spots.tree = tree - Vector2(0, .5)
 	for yy in range(-2, 1): for xx in range(-1, 2): var k := Vector2i(int(tree.x) + xx, int(tree.y) - 1 + yy); M.g.s(k.x, k.y, 0); M.pxb[k] = true; M.clr[k] = true      # 큰 고목 밑동
@@ -808,7 +814,7 @@ static func gen_cloister() -> Dictionary:
 
 ## 꺼지지 않는 마을 (38): 남쪽 어귀(붉은 불문) → 큰길 → 우리가 놓인 가운데 마당 → 북쪽 끝 이장네. 집은 길을 보고 늘어섬
 static func gen_burning() -> Dictionary:
-	var W := 110; var H := 120
+	var W := 110; var H := 134
 	var zones := {38: Rect2i(3, 3, 104, 114)}
 	var o := _out_base(W, H, zones, .26)
 	var path := _road(o.g, [Vector2(55, 113), Vector2(55, 84), Vector2(55, 56), Vector2(55, 20)], 4.4)
