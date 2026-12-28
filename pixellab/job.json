@@ -1,65 +1,619 @@
 {
- "par": 3,
- "tasks": [
-  {
-   "name": "tmp_imp_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "8f78b105-0e2e-4231-ad16-9a04353cc891",
-    "mode": "pixminimax",
-    "animation_name": "walk",
-    "animation_group_id": "a39c18f4-3619-4a3e-bc10-ce7893364fb8",
-    "frame_count": 8,
-    "directions": [
-     "north",
-     "north-west",
-     "south-west",
-     "west"
-    ],
-    "action_description": "scurries forward in place with quick short hopping steps, knees high, cleaver bobbing in hand. Looping run cycle. Keep the character's look, size and colors unchanged."
-   }
-  },
-  {
-   "name": "tmp_quill_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "8e4aa166-e60d-4b8c-aad3-d72c18768525",
-    "mode": "pixminimax",
-    "animation_name": "walk",
-    "animation_group_id": "1b59a3b7-7d5d-4e01-84e1-dabe26fa8707",
-    "frame_count": 8,
-    "directions": [
-     "north-west",
-     "south-west",
-     "west"
-    ],
-    "action_description": "four-legged animal walks forward in place, four paws stepping in turn low to the ground, tail swaying. Looping walk cycle. Keep the character's look, size and colors unchanged."
-   }
-  },
-  {
-   "name": "tmp_quill_attack",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "8e4aa166-e60d-4b8c-aad3-d72c18768525",
-    "mode": "pixminimax",
-    "animation_name": "attack",
-    "animation_group_id": "9b33409f-39e8-4c2e-acfd-c1c0e7b8dd8a",
-    "frame_count": 8,
-    "directions": [
-     "south-west"
-    ],
-    "action_description": "four-legged animal arches its back and bristles its quills upright, body snaps forward as quills fire, then settles back to the starting pose. No projectiles or effects drawn. Keep the character's look, size and colors unchanged."
-   }
-  },
-  {
-   "name": "m1_imp_anim",
-   "fetch": "8f78b105-0e2e-4231-ad16-9a04353cc891",
-   "stage": 2
-  },
-  {
-   "name": "m1_quill_anim",
-   "fetch": "8e4aa166-e60d-4b8c-aad3-d72c18768525",
-   "stage": 2
-  }
- ]
+"par": 6,
+"tasks": [
+{
+"name": "c1_wall_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "natural cave wall rock formation, tall rugged vertical cliff face of dark brown grey stone with deep cracks and ledges, flat wide base, jagged top, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 100,
+"height": 124
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1300
+}
+},
+{
+"name": "c1_wall_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "natural cave wall rock formation, tall rugged vertical cliff face of dark brown grey stone with deep cracks and ledges, flat wide base, jagged top, hanging roots and moss, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 100,
+"height": 128
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1301
+}
+},
+{
+"name": "c1_wall_c",
+"path": "/create-image-pixen",
+"body": {
+"description": "natural cave wall rock formation, tall rugged vertical cliff face of dark brown grey stone with deep cracks and ledges, flat wide base, jagged top, water trickling down, wet shine, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 92,
+"height": 120
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1302
+}
+},
+{
+"name": "c1_wall_d",
+"path": "/create-image-pixen",
+"body": {
+"description": "natural cave wall rock formation, tall rugged vertical cliff face of dark brown grey stone with deep cracks and ledges, flat wide base, jagged top, small dark hollow with a human skull inside, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 104,
+"height": 124
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1303
+}
+},
+{
+"name": "c1_wall_e",
+"path": "/create-image-pixen",
+"body": {
+"description": "natural cave wall rock formation, tall rugged vertical cliff face of dark brown grey stone with deep cracks and ledges, flat wide base, jagged top, narrow, split by a big vertical fissure, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 72,
+"height": 128
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1304
+}
+},
+{
+"name": "c1_wall_f",
+"path": "/create-image-pixen",
+"body": {
+"description": "natural cave wall rock formation, tall rugged vertical cliff face of dark brown grey stone with deep cracks and ledges, flat wide base, jagged top, broad layered slabs of rock, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 128,
+"height": 120
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1305
+}
+},
+{
+"name": "c1_rim_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "low wide heap of dark jagged cave rocks, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 88,
+"height": 40
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1306
+}
+},
+{
+"name": "c1_rim_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "single dark jagged low cave boulder, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 52,
+"height": 36
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1307
+}
+},
+{
+"name": "c1_rim_c",
+"path": "/create-image-pixen",
+"body": {
+"description": "low row of dark broken cave stones, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 72,
+"height": 32
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1308
+}
+},
+{
+"name": "c1_stal_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "group of three tall pointed cave stalagmites of different heights, grey brown stone, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 64,
+"height": 100
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1309
+}
+},
+{
+"name": "c1_stal_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "single medium cave stalagmite, wet stone, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 36,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1310
+}
+},
+{
+"name": "c1_stal_c",
+"path": "/create-image-pixen",
+"body": {
+"description": "cluster of small broken stalagmites, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 60,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1311
+}
+},
+{
+"name": "c1_column",
+"path": "/create-image-pixen",
+"body": {
+"description": "massive natural cave column, stalactite and stalagmite grown together, thick at the top and bottom, narrow in the middle, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 72,
+"height": 156
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1312
+}
+},
+{
+"name": "c1_exit",
+"path": "/create-image-pixen",
+"body": {
+"description": "cave exit, rough stone steps leading up into a bright rocky opening with pale daylight shining through, surrounded by jagged rocks, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 128,
+"height": 128
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1313
+}
+},
+{
+"name": "c1_mush_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "giant cave mushrooms with softly glowing pale teal caps, three of different sizes, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 72,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1314
+}
+},
+{
+"name": "c1_mush_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "small cluster of glowing pale teal cave mushrooms, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 40,
+"height": 32
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1315
+}
+},
+{
+"name": "c1_mush_c",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall sickly glowing green cave mushroom with drooping cap, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 48,
+"height": 72
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1316
+}
+},
+{
+"name": "c1_ribs",
+"path": "/create-image-pixen",
+"body": {
+"description": "giant beast ribcage skeleton lying on the ground, huge curved rib bones, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 128,
+"height": 84
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1317
+}
+},
+{
+"name": "c1_bonepile",
+"path": "/create-image-pixen",
+"body": {
+"description": "big mound of gnawed bones and skulls, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 96,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1318
+}
+},
+{
+"name": "c1_throne",
+"path": "/create-image-pixen",
+"body": {
+"description": "crude demon throne made of giant bones and skulls with horns, torn red fur on the seat, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 92,
+"height": 112
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1319
+}
+},
+{
+"name": "c1_idol",
+"path": "/create-image-pixen",
+"body": {
+"description": "crude stone demon idol with horned skull head and glowing red eyes, blood stains, small bowls at the base, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 60,
+"height": 100
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1320
+}
+},
+{
+"name": "c1_ritual",
+"path": "/create-image-pixen",
+"body": {
+"description": "flat ritual circle drawn with blood on the ground, runes, small burning candles around the edge, seen from above at an angle, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 144,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1321
+}
+},
+{
+"name": "c1_brazier",
+"path": "/create-image-pixen",
+"body": {
+"description": "iron brazier on three legs with burning orange coals and fire, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 40,
+"height": 60
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1322
+}
+},
+{
+"name": "c1_candles",
+"path": "/create-image-pixen",
+"body": {
+"description": "cluster of melted burning candles on a skull, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 32,
+"height": 32
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1323
+}
+},
+{
+"name": "c1_meatrack",
+"path": "/create-image-pixen",
+"body": {
+"description": "wooden rack with hanging bloody animal carcasses and meat hooks, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 100,
+"height": 92
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1324
+}
+},
+{
+"name": "c1_shackled",
+"path": "/create-image-pixen",
+"body": {
+"description": "skeleton shackled with chains to a wooden post, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 44,
+"height": 84
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1325
+}
+},
+{
+"name": "c1_support",
+"path": "/create-image-pixen",
+"body": {
+"description": "old wooden mine support frame, two thick posts and a crossbeam, cracked, front view, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 104,
+"height": 108
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1326
+}
+},
+{
+"name": "c1_minecart",
+"path": "/create-image-pixen",
+"body": {
+"description": "rusty overturned mine cart spilling dark ore rocks, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 88,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1327
+}
+},
+{
+"name": "c1_rubble",
+"path": "/create-image-pixen",
+"body": {
+"description": "pile of collapsed cave rubble with broken wooden beams sticking out, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 112,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1328
+}
+},
+{
+"name": "c1_tools",
+"path": "/create-image-pixen",
+"body": {
+"description": "rusty pickaxe and shovel leaning on a small rock with an old lantern, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 48,
+"height": 48
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1329
+}
+},
+{
+"name": "c1_cocoon",
+"path": "/create-image-pixen",
+"body": {
+"description": "human sized corpse wrapped in thick grey spider silk cocoon lying on the ground, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 68,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1330
+}
+},
+{
+"name": "c1_web",
+"path": "/create-image-pixen",
+"body": {
+"description": "thick torn grey spider web stretched between two rocks, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 88,
+"height": 72
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1331
+}
+},
+{
+"name": "c1_eggs",
+"path": "/create-image-pixen",
+"body": {
+"description": "clump of slimy pale rotten egg sacs with dark veins, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 64,
+"height": 48
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1332
+}
+},
+{
+"name": "c1_moss",
+"path": "/create-image-pixen",
+"body": {
+"description": "small patch of damp dark green moss and tiny ferns, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 40,
+"height": 32
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 1333
+}
+},
+{
+"name": "c1_pebbles",
+"path": "/create-image-pixen",
+"body": {
+"description": "a few small scattered dark cave stones, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 40,
+"height": 32
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1334
+}
+},
+{
+"name": "c1_hides",
+"path": "/create-image-pixen",
+"body": {
+"description": "bed made of filthy animal hides and straw with gnawed bones, grim dark gothic fantasy cave, damp and grimy, desaturated dark brown and cold grey, gritty shading, single prop on plain empty background, fully inside the frame",
+"image_size": {
+"width": 88,
+"height": 56
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 1335
+}
+},
+{
+"name": "c1_tiles",
+"path": "/create-tiles-pro",
+"body": {
+"description": "1). damp dark brown cave stone floor 2). cracked dark grey cave rock floor with small pebbles 3). dark cave floor with patches of green moss 4). very dark rough rock surface seen from above, almost black 5). dark red rotten flesh-like slimy corrupted ground 6). still black green cave water, muted grim dark fantasy, low contrast",
+"tile_type": "isometric",
+"tile_size": 52,
+"tile_view_angle": 30,
+"tile_depth_ratio": 0.0,
+"outline_mode": "segmentation"
+}
+},
+{
+"name": "m1_brute",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art monster, super deformed about 2 heads tall, big head, short stubby body. hulking hairy cave beast like a filthy yeti ape, matted dark brown fur, huge arms and claws, small angry red eyes, tusks, broad shoulders, bigger and heavier than a human, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 80,
+"height": 80
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m1_shaman",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art monster, super deformed about 2 heads tall, big head, short stubby body. small hunched ash demon goblin shaman, dark crimson skin, big horned beast skull worn as a headdress, tattered dark robe with bone charms, glowing yellow eyes, holding a gnarled wooden staff topped with a skull, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+}
+]
 }
