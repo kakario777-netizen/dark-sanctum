@@ -4,7 +4,7 @@ _B = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); _h = open(f
 exec(_h[:_h.index("for n in list(H1) +")].replace("os.path.abspath(__file__)", "'%s/tools/x'" % _B))
 from collections import deque
 exec(_d[_d.index("def unslab("):_d.index("R = {}")])
-H2 = {"stairup": (2.8, 1.8, 0), "stairdown": (2.7, 2.7, 0), "pillar": (.95, .95, 0), "pillarb": (.95, .95, 8), "sandpile": (1.4, 1.1, 0), "oillamp": (.5, .5, 0), "drain": (1.9, 1.6, 0), "wraprack": (3.0, .5, 0), "wraptable": (1.8, 1.0, 0), "saltvat": (1.4, 1.3, 9), "jarshelf": (2.4, .7, 0), "bandages": (.6, .5, 0), "sluice": (1.5, 1.2, 9),
+H2 = {"stairup": (2.8, 1.8, 0), "stairdown": (2.7, 2.7, 0), "pillar": (.95, .95, 0), "pillarb": (.95, .95, 8), "sandpile": (1.4, 1.1, 0), "oillamp": (.5, .5, 0), "drain": (1.9, 1.6, 0), "wraprack": (3.0, .5, 0), "wraptable": (1.8, 1.0, 0), "saltvat": (1.4, 1.3, 9), "jarshelf": (2.4, .7, 0), "bandages": (.6, .5, 4), "sluice": (1.5, 1.2, 9),
       "stonecof": (2.0, 1.2, 0), "stonecofb": (1.8, 1.1, 0), "guardian": (1.1, 1.1, 0), "offering": (1.3, .9, 0), "urns": (1.1, 1.0, 9), "ringtable": (2.6, 2.4, 0), "stonebench": (1.6, .7, 0), "tablet": (1.2, .7, 0), "meltpot": (2.2, 2.0, 0), "colfall": (1.2, .8, 0), "milestone": (.6, .6, 9), "beams": (2.8, 1.2, 0), "sandfall": (1.4, 1.3, 0), "oldcart": (1.8, 1.2, 9),
       "snakealtar": (2.0, 1.8, 0), "shedskin": (2.6, 2.2, 11), "skinrack": (2.8, .5, 0), "snakeeggs": (1.8, 1.3, 0), "incense": (.8, .8, 0), "snakethrone": (2.2, 2.0, 0), "snakejar": (.9, .9, 9), "slimepod": (1.3, 1.2, 10), "eggwall": (2.6, 2.4, 14), "husk": (1.8, 1.5, 0), "slimecol": (1.2, 1.2, 0), "slimecorpse": (1.5, 1.2, 9), "birthnest": (3.0, 2.8, 0)}
 SHEAR = {"wraprack", "jarshelf", "skinrack"}; NOSH = {"stairup", "stairdown", "jarshelf", "bandages"}
@@ -13,9 +13,9 @@ S2 = {}
 for n, (a, b, c) in H2.items():
     s = n + "2" if os.path.exists(f"{B}/pixellab/out/h2_{n}2") else n; i = fr(png("h2_" + s)); FT[n] = (a, b); BOX.add(n) if min(a, b) > 1 and n not in ("guardian", "sandpile", "sandfall", "husk", "tablet") else BOX.discard(n)
     if c:
-        i = unslab(i, c, 60); q = np.array(i); r_, g_, b_ = [q[..., k].astype(int) for k in range(3)]; yy = np.arange(q.shape[0])[:, None]
-        q[(g_ > r_ + 12) & (g_ > b_ + 20) & (yy > q.shape[0] * .6)] = 0; i = fr(Image.fromarray(q))          # 같이 나온 풀
-    i = tone(i, .84 if n not in ("wraprack", "skinrack", "slimepod", "saltvat") else .74, .78); S2[n] = shear(i) if n in SHEAR else i
+        i = unslab(i, c, 60 if n != "bandages" else 14); q = np.array(i); r_, g_, b_ = [q[..., k].astype(int) for k in range(3)]; yy = np.arange(q.shape[0])[:, None]
+        q[(g_ > r_ + 12) & (g_ > b_ + 20) & (yy > q.shape[0] * (.6 if n != "bandages" else 0))] = 0; i = fr(Image.fromarray(q))          # 같이 나온 풀
+    i = tone(i, .6 if n == "tablet" else .84 if n not in ("wraprack", "skinrack", "slimepod", "saltvat") else .74, .78); S2[n] = shear(i) if n in SHEAR else i
 if os.environ.get("LOOK"):
     x = y = hh = 0; o = Image.new("RGB", (1500, 620), (110, 92, 72))
     for n, i in S2.items():
