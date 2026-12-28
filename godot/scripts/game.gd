@@ -665,8 +665,8 @@ func _mk_level(a: Dictionary, f: int) -> void:
 		if L.has("down"): m.links.append({"x": st.x, "y": st.y, "to": int(L.down)})
 		else: m.t[int(st.y) * m.W + int(st.x)] = 1
 		if L.has("out"):
-			var mid: Dictionary = m.rooms[m.rooms.size() / 2]
-			MapGen._link(m, mid.cx, mid.cy, int(L.out))
+			var mid: Dictionary = m.rooms[m.rooms.size() / 2]; var oa: Vector2 = m.get("out_at", Vector2(mid.cx, mid.cy))
+			MapGen._link(m, oa.x, oa.y, int(L.out))
 		if WPS.has(f): m.wps[f] = m.wpPos
 	# 링크 이름(어느 지역으로 가는지)
 	for l in m.links:
@@ -875,6 +875,7 @@ func populate_d2(a: Dictionary) -> void:
 	var spot_of := func() -> Vector2:
 		if f == 4: return mp.spots.cairn + Vector2(5, 3)
 		if f == 5: return mp.spots.tree + Vector2(4, 2)
+		if f == 38 and mp.spots.has("mayor"): return mp.spots.mayor
 		if f == 38:
 			var b := Vector2(55, 30)
 			for r in mp.rooms:

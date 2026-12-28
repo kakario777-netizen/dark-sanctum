@@ -37,6 +37,16 @@ for n in C1 + FROM_FIELD:
     for v in (n, n + "~"): items.append((v, L(v), None if n in NOSH else bake(v), 1))
 for n in ("campfire", "torch"):
     a = Image.open(P + n + "_anim.png").convert("RGBA"); items.append((n, a, bake(n), 8))
+E2 = {"icecol": (1.3, 1.3), "icicles": (.9, .9), "rails": (2.6, .9), "pump": (.9, .8), "coalcart": (1.6, 1.2), "coalpile": (1, .9), "kiln": (1.4, 1.4), "down": (1.6, 1.6), "ember": (.3, .3), "ladder": (1.2, 1.0), "lantern": (.5, .5), "sacks": (.9, .9)}
+W2 = {"ice_a": (1.1, 1.1), "ice_b": (.4, .4), "frozen": (1, 1)}
+FT.update(E2); FT.update(W2); BOX |= {"kiln", "coalcart", "frozen"}; NOSH |= {"rails", "ember", "down"}
+exec(_s[_s.index("def tone("):_s.index("def snowcap(")])
+for n in list(E2) + list(W2):
+    f = sorted(glob.glob(f"{B}/pixellab/out/{'e1_' if n in E2 else 'w1_'}{n}/*.png"))
+    if n in ("lantern", "sacks"): pass
+    elif not f: print("없음", n); continue
+    else: i = tone(solid(Image.open(f[0])), .84, .7 if n in W2 or n in ("icecol", "icicles") else .85); _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT)
+    for v in (n, n + "~"): items.append((v, L(v), None if n in NOSH else bake(v), 1))
 # ---- 바위 벽: 긴 무늬를 칸 너비(25.6도트)로 잘라 칸 방향으로 기울임. ws = 왼쪽 아래를 보는 면, we = 오른쪽 아래를 보는 면, l 이 붙으면 낮은 벽
 WH = 104
 def face(k, y0, m, t): return mulc(Image.open(glob.glob(f"{B}/pixellab/out/c1_face{k}/*.png")[0]).convert("RGB").crop((0, y0, 256, y0 + WH)), m, t)
@@ -93,3 +103,9 @@ sm = best()
 for g in (0, 1, 2, 5, 6, 7):
     q = lay(g).copy(); r2 = np.roll(np.roll(q, 6, 0), 14, 1); m_ = sm < .06 + nz * .16; q[m_] = r2[m_]; lay(g)[:] = q
 Image.fromarray(A_).save(OUTD + "px_cground.png")
+
+# ---- 얼음굴 바닥: 서리 벌판 타일로 같은 자리(0 언 바위 1 갈라진 얼음 바위 2 눈 3 언 흙 4 다져진 길 5 핏물 6 바위 7 얼음물)
+_u = _s[_s.index("def W_(k)"):_s.index("def frost()")]; exec(_u)
+W0_ = lambda k, m, s=.6, t=(.94, 1, 1.1), c=.6: soft(adj(W_(k), m, s, t), c)
+G = [[W0_(k, m) for k, m in ((4, .5), (6, .54), (7, .52))], [W0_(k, .42) for k in (4, 5, 6)], [W0_(k, m, .5, (.96, 1, 1.05), .9) for k, m in ((1, .5), (2, .5), (3, .46))], [W0_(5, .5), W0_(6, .46)], [adj(T_("dirt_a"), .95, .3, (.92, 1, 1.14)), adj(T_("dirt_b"), .95, .3, (.92, 1, 1.14))], G[5], [W0_(k, .5, .5, (.9, 1, 1.15)) for k in (4, 6, 7)], [W0_(k, 1.0, .8, (.92, 1, 1.05), .6) for k in (10, 11)]]
+unseam(ground(G, "px_iground.png"), (0, 1, 2, 3, 6)).save(OUTD + "px_iground.png")

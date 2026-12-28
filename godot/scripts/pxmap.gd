@@ -37,6 +37,30 @@ const SC3 := {
 	"open": {"r": 5.0, "g": [[0, 0, 4.2, 1]], "p": [[-1.8, -1.6, "open"], [1.8, -1.4, "open"], [-1.6, 1.6, "open"], [1.8, 1.8, "coffin"], [0, -3.4, "tree_crow"], [-3.4, .2, "glamp"], [3.4, .4, "skeleton"], [.2, 3.2, "corpse"], [-3.0, 3.0, "grave_e"], [.2, .2, "crow"], [3.0, -3.0, "firewood"]]},
 	"ravenlair": {"r": 7.0, "g": [[0, 0, 5.8, 1], [0, -.6, 3.4, 5]], "p": [[0, -4.0, "ravenaltar"], [-3.4, -4.4, "tree_crow"], [4.0, -4.4, "tree_crow~"], [-2.4, -2.4, "sarco"], [2.4, -2.4, "sarco"], [-3.8, .4, "angel"], [3.8, .4, "angel~"], [-2.4, 2.4, "sarco"], [2.4, 2.4, "sarco"], [-4.6, 3.6, "glamp"], [4.6, 3.6, "glamp"], [-1.2, -1.4, "crow"], [1.0, 1.2, "crow~"], [-.6, 3.6, "skulls"], [1.6, 4.4, "skeleton"], [0, 5.0, "bones"]]},
 }
+## 언덕·숲·늪·고개·불타는 마을 장면 (바닥: 1 얼룩 2 숲 밑 3 진흙 4 흙길 5 돌 6 재 7 물)
+const SC4 := {
+	"gring": {"r": 8.0, "g": [[0, 0, 5.4, 5], [0, 0, 7.0, 4]], "p": [[0, -6.4, "dolmen"], [-5.8, -3.6, "menhir"], [5.6, -3.8, "menhir~"], [-6.2, 2.4, "menhir~"], [6.2, 2.0, "menhir"], [-2.6, 6.0, "boulder_b"], [2.8, 6.0, "boulder_b~"], [-1.8, -5.0, "skulls"], [2.0, -5.2, "bones"], [.6, 1.6, "ember"], [-1.2, .4, "ember"]]},
+	"goats": {"r": 6.2, "g": [[0, 0, 5.2, 3], [0, 0, 1.5, 6]], "p": [[0, 0, "campfire"], [.2, -4.4, "goattent"], [-4.6, .2, "goattent~"], [-3.8, -3.8, "horntotem"], [3.6, -3.0, "horntotem~"], [2.4, 1.6, "drum"], [-2.0, 2.4, "bones"], [3.8, 1.2, "meatrack"], [1.6, 3.8, "skulls"], [-3.6, 3.6, "spikes~"], [4.6, -.6, "spikes"], [1.0, 2.6, "corpse"]]},
+	"dolmen": {"r": 5.0, "g": [[0, .4, 3.8, 5]], "p": [[0, -1.2, "dolmen"], [-2.8, -2.2, "menhir"], [2.8, -2.4, "menhir~"], [.2, 1.4, "skeleton"], [-3.2, 1.2, "boulder_b"], [3.4, .8, "thorn"], [-.6, 2.8, "bones"]]},
+	"stones": {"r": 6.0, "g": [[0, 0, 4.6, 5]], "p": [[-3.6, 0, "menhir"], [-2.5, -2.6, "menhir~"], [0, -3.7, "menhir"], [2.6, -2.5, "menhir~"], [3.7, .2, "menhir"], [-2.4, 2.7, "boulder_b"], [2.6, 2.6, "boulder_b~"], [0, 0, "altar"], [.2, 1.3, "bones"], [-1.4, .8, "skulls"], [4.9, -3.0, "crow"], [1.6, 3.8, "skeleton"]]},
+	"crows": {"r": 5.2, "g": [[0, 0, 4.2, 3]], "p": [[0, -2.4, "windtree"], [-1.8, .4, "crownest"], [1.8, -.2, "crownest~"], [.2, 2.4, "crownest"], [-3.4, -1.8, "boulder_b"], [3.4, 1.8, "bones"], [-2.4, 2.8, "corpse"], [3.2, -2.2, "crow"], [-3.8, 1.2, "crow~"], [-.2, .8, "skulls"], [2.2, 3.4, "bones"]]},
+	"rockfall": {"r": 5.0, "g": [[0, 0, 4.0, 1]], "p": [[-2.4, -2.2, "crag"], [1.4, -2.8, "boulder_c"], [2.8, .4, "boulder_b"], [-3.0, 1.2, "boulder_b~"], [0, .4, "wreck"], [1.8, 2.4, "corpse"], [-1.2, 2.2, "crate"], [-2.0, 2.8, "wheel"], [3.4, 2.6, "thorn"], [.4, 3.4, "bones"]]},
+	"kilns": {"r": 5.8, "g": [[0, 0, 4.9, 6]], "p": [[-2.6, -3.0, "kiln"], [1.6, -3.4, "kiln"], [-4.0, .4, "kiln~"], [3.6, -1.0, "coalpile"], [.2, -.6, "log"], [.2, .5, "log~"], [2.8, 1.8, "firewood"], [-1.8, 2.0, "coalpile~"], [-3.2, 2.8, "barrel"], [1.0, 3.2, "corpse"], [4.4, .6, "sacks"], [3.8, 3.2, "wagon"], [-.4, 3.8, "bones"]]},
+	"glade": {"r": 5.0, "g": [[0, 0, 4.2, 6]], "p": [[-2.4, -2.2, "burnt_a"], [1.8, -2.6, "burnt_s"], [.6, .4, "burnt_l"], [-2.8, 1.4, "burnt_s"], [2.8, 1.0, "burnt_c"], [-.4, 2.4, "ember"], [1.6, 2.6, "skeleton"], [-1.2, -.4, "ember"], [3.4, -1.4, "ashbush"], [-1.6, 3.2, "bones"]]},
+	"webs": {"r": 5.2, "g": [[0, 0, 4.2, 2]], "p": [[-1.6, -2.8, "webtree"], [2.8, -1.8, "webtree~"], [-3.4, .6, "webtree"], [0, 0, "eggs"], [1.6, 1.6, "cocoon"], [-1.4, 1.8, "cocoon~"], [.4, 3.2, "cocoon"], [3.2, 1.0, "skeleton"], [-.4, -1.4, "bones"], [2.4, 3.2, "bones"]]},
+	"tablet": {"r": 7.0, "g": [[0, 0, 5.6, 6], [0, 3.4, 2.0, 4]], "p": [[-4.2, -2.8, "burnt_a"], [3.8, -3.4, "burnt_a~"], [-4.8, 1.2, "burnt_b"], [4.8, .8, "burnt_b"], [-2.6, 1.4, "ember"], [2.4, .8, "ember"], [.8, 2.0, "ember"], [-3.2, 3.6, "cairn"], [3.2, 3.8, "cairn"], [-1.8, 3.2, "skeleton"], [-3.8, -.6, "ashbush"], [4.2, -1.4, "crow"], [1.4, 4.6, "bones"]]},
+	"bog": {"r": 6.4, "g": [[0, 0, 5.4, 3], [0, 0, 3.6, 7], [2.2, -1.8, 2.4, 7]], "p": [[-4.4, -1.4, "mangrove_b"], [-3.0, 3.4, "reedbed"], [-1.8, 3.9, "reedbed~"], [.6, 4.1, "reedbed"], [3.8, 1.4, "reedbed~"], [4.4, .4, "reedbed"], [-.6, -4.6, "mangrove_b~"], [4.6, -3.4, "swamptotem"], [2.6, 3.8, "skeleton"], [-4.2, 1.6, "reed_b"], [-3.6, 2.4, "shroom"], [1.8, 4.6, "bones"]]},
+	"stilts": {"r": 7.2, "g": [[0, 0, 6.0, 3], [2.0, 2.2, 3.2, 7], [4.0, .4, 2.0, 7]], "p": [[-1.6, -3.8, "stilthut"], [-4.8, .6, "stilthut~"], [1.6, -3.2, "swamptotem"], [-2.0, 1.0, "campfire"], [-1.6, 4.8, "boat"], [5.4, 3.2, "reedbed"], [4.8, 4.0, "reedbed~"], [3.0, 5.4, "reedbed"], [4.6, -2.6, "mangrove_b"], [-3.4, 3.4, "barrel"], [-3.4, 4.4, "crate"], [-.4, -1.0, "corpse"], [.6, 5.6, "reed_b"], [-1.0, 2.4, "bones"]]},
+	"boats": {"r": 5.6, "g": [[0, 0, 4.8, 3], [.8, -.8, 3.0, 7]], "p": [[-3.0, 1.4, "boat~"], [0, 3.4, "boat"], [3.4, 2.4, "swamptotem"], [-2.4, -3.0, "reedbed"], [-3.4, -1.6, "reedbed~"], [.6, -4.4, "reedbed"], [4.4, -1.0, "reedbed"], [-1.8, 3.6, "skeleton"], [3.0, 3.6, "corpse"], [4.2, -3.0, "mangrove_b"], [-3.4, 3.2, "reed_b"]]},
+	"roots": {"r": 5.0, "g": [[0, 0, 4.0, 1]], "p": [[-1.6, -2.0, "mangrove_b"], [2.4, -1.4, "mangrove_b~"], [0, .8, "bigskull"], [-3.0, 1.4, "swamptotem"], [2.6, 1.8, "bones"], [-1.4, 2.8, "skulls"], [1.4, 3.2, "reed_b"], [-3.4, -.4, "reedbed"], [3.6, .4, "reedbed~"]]},
+	"d_tunnel": {"r": 5.2, "g": [[0, 1.4, 3.2, 4]], "p": [[0, -1.35, "tunnel_b"], [2.4, .6, "coalpile"], [-2.4, .4, "crate"], [-2.4, 1.4, "barrel"], [2.6, 2.2, "sacks"], [-1.6, 2.6, "bones"], [3.4, -1.4, "boulder_b"], [-3.4, -1.6, "boulder_b~"]], "door": [0, .7]},
+	"d_tunnel~": {"r": 5.2, "g": [[1.4, 0, 3.2, 4]], "p": [[-1.35, 0, "tunnel_b~"], [.6, 2.4, "coalpile"], [.4, -2.4, "crate"], [1.4, -2.4, "barrel"], [2.2, 2.6, "sacks"], [2.6, -1.6, "bones"], [-1.4, 3.4, "boulder_b"], [-1.6, -3.4, "boulder_b~"]], "door": [.7, 0]},
+	"d_mine": {"r": 5.6, "g": [[0, 1.4, 3.6, 4]], "p": [[0, -1.3, "minegate_b"], [-2.8, .6, "wreck"], [2.8, .4, "crate"], [2.8, 1.5, "barrel"], [-1.8, 2.8, "skeleton"], [1.8, 3.0, "bones"], [3.6, -1.8, "crag"], [-3.8, -1.8, "boulder_c"], [3.2, 2.8, "swords"], [-3.4, 2.6, "torch"]], "door": [0, .7]},
+	"d_well": {"r": 6.0, "g": [[0, .4, 4.6, 5], [0, 3.8, 1.6, 4]], "p": [[0, -.8, "wellhole"], [-3.0, -2.6, "pillar_b"], [3.0, -2.8, "pillar_a"], [-3.4, .6, "swamptotem"], [2.8, 1.2, "crate"], [-1.6, 2.6, "bones"], [2.0, 2.8, "skeleton"], [-3.6, 2.6, "reedbed"], [4.0, -.4, "reedbed~"], [0, -4.4, "mangrove_b"], [3.8, 2.4, "sacks"]], "door": [0, .9]},
+	"d_tower": {"r": 7.6, "g": [[0, 0, 5.8, 5], [0, 4.4, 2.0, 4]], "p": [[0, -1.6, "invtower"], [-2.4, .2, "boulder_b"], [2.2, -.2, "boulder_b~"], [-1.6, -3.2, "boulder_c"], [2.6, -2.8, "boulder_c~"], [-4.2, -2.6, "pillar_b"], [4.4, -2.0, "pillar_a"], [-3.8, 2.0, "statue"], [3.8, 2.2, "statue~"], [-1.6, 3.0, "skeleton"], [1.6, 2.6, "bones"], [-5.4, .4, "swamptotem"], [5.4, .6, "reedbed"], [.8, 4.8, "corpse"]], "door": [0, .4]},
+	"vsq": {"r": 7.4, "g": [[0, 0, 6.2, 5]], "p": [[0, -5.0, "belltower"], [-4.8, -3.2, "fire_cart~"], [4.4, -3.6, "fire_s"], [-5.4, 1.6, "fire_s"], [5.2, 1.8, "well"], [-2.2, 2.6, "corpse"], [2.4, 3.0, "corpse"], [3.4, .4, "skeleton"], [-3.2, -.6, "ember"], [1.6, -2.0, "ember"], [-1.4, -2.0, "skulls"], [4.0, 5.0, "bench"], [-4.0, 5.0, "bench"]]},
+	"vend": {"r": 7.4, "g": [[0, 0, 6.0, 6]], "p": [[0, -4.8, "fire_a"], [-5.0, -1.2, "ruin_a~"], [4.4, -3.8, "fire_s"], [4.6, 1.2, "fire_cart"], [-2.2, 1.4, "corpse"], [2.0, .8, "corpse"], [-.4, 2.6, "skeleton"], [.8, -1.6, "ember"], [-1.4, -.6, "ember"], [3.0, 3.4, "skulls"], [-4.2, 3.6, "gibbet"]]},
+}
 ## 동굴 장면 (바닥: 0 축축한 바닥 1 갈라진 바위 2 이끼 3 진흙 4 다져진 길 5 썩은 살 7 물)
 const CSC := {
 	"mine": {"r": 5.0, "g": [[0, 0, 4.0, 3]], "p": [[-.4, -3.4, "support"], [-3.6, -.6, "support~"], [1.6, 1.4, "minecart"], [-2.6, -2.8, "rubble"], [2.6, -2.4, "tools"], [-1.4, 2.4, "skeleton"], [3.4, .2, "crate"], [3.4, -.8, "crate"], [.4, 3.2, "rock_c"], [-2.4, 1.0, "rock_c"]]},
@@ -54,15 +78,33 @@ const CSC := {
 	"nook4": {"r": 3.2, "g": [[0, 0, 2.6, 2], [.4, .4, 1.3, 7]], "p": [[-1.4, -1.2, "mush_a"], [1.5, -1.3, "mush_b"], [-1.6, 1.2, "mush_c"], [1.9, 1.4, "fern"]]},
 	"nook5": {"r": 3.2, "g": [[0, 0, 2.4, 1]], "p": [[-1.0, -1.0, "bonepile"], [1.0, -.8, "brazier"], [.2, 1.0, "corpse"], [-1.6, .9, "shackled~"], [1.6, 1.3, "bones"]]},
 	"lair": {"r": 6.8, "g": [[0, 0, 5.8, 1], [0, -1.2, 3.2, 5]], "p": [[0, -4.2, "throne"], [-2.4, -4.2, "brazier"], [2.4, -4.2, "brazier"], [-4.6, -2.0, "idol~"], [4.4, -3.2, "banner"], [-4.4, 1.4, "bonepile~"], [4.4, .8, "bonepile"], [-2.2, 3.4, "ribs"], [3.0, 3.2, "spikes"], [-4.2, 3.8, "spikes~"], [-1.6, -.6, "corpse"], [1.8, -1.0, "skulls"], [.4, 1.4, "bones"], [0, -2.6, "fur"], [5.0, -1.2, "cage"], [1.2, 4.6, "skeleton"]]},
+	"icehall": {"r": 5.2, "g": [[0, 0, 4.4, 2], [0, 0, 1.6, 1]], "p": [[-2.6, -2.8, "icecol"], [2.2, -3.0, "icecol~"], [-3.6, .8, "icecol"], [3.6, -.4, "icicles"], [-.2, -2.4, "frozen"], [-1.8, 1.6, "frozen~"], [1.8, 1.4, "icicles~"], [.4, 3.2, "ice_b"], [-.6, .4, "corpse"], [2.8, 2.8, "ice_b~"], [3.0, .8, "bones"]]},
+	"icearmy": {"r": 5.2, "g": [[0, 0, 4.4, 2]], "p": [[-2.2, -2.4, "frozen"], [.2, -2.8, "frozen~"], [2.6, -2.2, "frozen"], [-3.2, .2, "frozen"], [3.2, .4, "frozen~"], [0, 0, "banner"], [-1.2, 1.2, "swords"], [1.4, 1.6, "shields"], [-2.4, 2.6, "icicles"], [.6, 3.0, "skeleton"], [2.8, 3.0, "ice_b"]]},
+	"icebeast": {"r": 5.4, "g": [[0, 0, 4.4, 1]], "p": [[0, -1.0, "ribs"], [-2.8, -2.8, "icecol"], [3.0, -2.6, "icecol~"], [-3.2, .8, "icicles"], [3.2, 1.0, "bonepile"], [-1.0, 1.4, "bones"], [1.0, 2.0, "skulls"], [-2.0, 3.0, "ice_b"], [.2, 3.6, "bones"], [2.6, 3.0, "skeleton"]]},
+	"inook1": {"r": 3.2, "g": [[0, 0, 2.4, 2]], "p": [[-.9, -1.0, "icecol"], [1.1, -.7, "icicles"], [-1.3, 1.2, "ice_b"], [1.4, 1.4, "ice_b~"], [.3, 1.0, "bones"]]},
+	"inook2": {"r": 3.2, "g": [[0, 0, 2.4, 2]], "p": [[-1.0, -.8, "frozen"], [1.1, -1.0, "frozen~"], [.2, .8, "skeleton"], [-1.5, 1.3, "icicles"], [1.6, 1.0, "swords"]]},
+	"icelair": {"r": 6.6, "g": [[0, 0, 5.6, 2], [0, -1.2, 3.0, 1]], "p": [[0, -4.2, "throne"], [-2.6, -4.0, "frozen"], [2.6, -4.0, "frozen~"], [-4.8, -2.2, "icecol"], [4.8, -2.4, "icecol~"], [-4.4, 1.2, "frozen"], [4.6, 1.0, "frozen~"], [-3.4, 3.8, "icicles"], [3.6, 3.6, "icicles~"], [-1.6, -.6, "corpse"], [1.8, -.8, "swords"], [.4, 1.6, "bones"], [-1.8, 3.0, "skeleton"], [2.0, -2.8, "brazier"], [-2.0, -2.8, "brazier"]]},
+	"charkiln": {"r": 5.4, "g": [[0, 0, 4.6, 3]], "p": [[-2.4, -2.8, "kiln"], [1.6, -3.2, "kiln"], [3.4, -.6, "coalpile"], [-3.6, .4, "coalpile~"], [.8, .8, "coalcart"], [-1.6, 2.2, "crate"], [-2.6, 2.6, "barrel"], [2.8, 2.4, "corpse"], [-.6, -1.0, "ember"], [1.4, 2.8, "tools"], [-.8, 3.6, "bones"]]},
+	"charyard": {"r": 5.2, "g": [[0, 0, 4.4, 4]], "p": [[-.4, -3.4, "support"], [-3.4, -1.4, "coalpile"], [-3.0, -.2, "coalpile~"], [2.4, -2.4, "coalcart"], [3.4, .6, "crate"], [3.4, 1.7, "crate"], [-2.2, 2.4, "tools"], [0, .4, "skeleton"], [1.2, 2.8, "ember"], [-.8, 3.4, "corpse"], [2.6, 3.2, "bones"]]},
+	"cnook": {"r": 3.2, "g": [[0, 0, 2.4, 3]], "p": [[-.9, -1.0, "coalpile"], [1.2, -.9, "barrel"], [1.4, .9, "ember"], [-1.4, 1.1, "lantern"], [.2, 1.1, "bones"]]},
+	"wellroom": {"r": 5.6, "g": [[0, 0, 4.8, 2], [1.2, .6, 2.6, 7]], "p": [[-3.0, -2.6, "pump"], [-1.4, -3.6, "barrel"], [-.4, -3.6, "barrel"], [2.6, -3.0, "mush_a"], [-3.8, .6, "mush_c"], [-1.8, 2.8, "crate"], [3.4, 3.4, "skeleton"], [-.2, 3.8, "mush_b"], [4.4, 1.6, "mush_c~"], [-2.4, -.6, "bones"], [-1.8, .6, "corpse"], [1.4, 4.0, "moss"]]},
+	"wellpool": {"r": 5.8, "g": [[0, 0, 5.0, 3], [0, -.4, 3.2, 7]], "p": [[-3.8, -2.0, "spk_b"], [3.4, -2.8, "spk_a"], [.2, -4.2, "mush_a"], [-3.6, 1.6, "mush_c"], [3.8, 1.6, "stal_c"], [-1.6, 3.6, "corpse"], [1.2, 3.6, "cocoon"], [2.8, 3.4, "bones"], [-2.8, 3.0, "lantern"]]},
+	"railyard": {"r": 5.6, "g": [[0, 0, 4.8, 4]], "p": [[-3.9, 0, "rails"], [-1.3, 0, "rails"], [1.3, 0, "rails"], [3.9, 0, "rails"], [-1.4, 0, "minecart"], [2.8, .1, "minecart"], [-.4, -3.4, "support"], [2.6, -2.8, "tools"], [-3.2, -2.6, "rubble"], [-2.6, 2.8, "crate"], [-1.5, 2.8, "crate"], [1.8, 2.6, "skeleton"], [3.4, 2.8, "rock_c"], [.2, 3.6, "corpse"]]},
+	"fallen": {"r": 5.4, "g": [[0, 0, 4.6, 1]], "p": [[-2.4, -2.8, "rubble"], [1.2, -3.2, "rubble~"], [-3.6, .4, "rubble"], [3.4, -.6, "support~"], [.2, .2, "minecart"], [-1.4, 1.4, "corpse"], [1.8, 1.4, "skeleton"], [-2.6, 2.8, "rock_c"], [2.6, 2.8, "low_b"], [.4, 3.2, "tools"], [-.8, -1.2, "rock_c"]]},
+	"pnook": {"r": 3.2, "g": [[0, 0, 2.4, 4]], "p": [[-.8, -1.2, "rubble"], [1.4, -.5, "tools"], [-1.2, 1.0, "skeleton"], [1.0, 1.3, "rock_c"], [-1.7, -.1, "torch"]]},
+	"descent": {"r": 4.4, "g": [[0, .4, 3.2, 4]], "p": [[0, -.9, "down"], [-2.4, -1.4, "torch"], [2.4, -1.6, "crate"], [2.6, .2, "barrel"], [-2.6, 1.6, "bones"], [1.8, 2.2, "skulls"]], "door": [0, .7]},
+	"ascent": {"r": 4.4, "g": [[0, .4, 3.2, 4]], "p": [[0, -1.0, "ladder"], [-2.4, -.8, "crate"], [-2.4, .4, "sacks"], [2.4, -1.0, "torch"], [2.0, 1.8, "bones"]], "door": [0, .5]},
 }
-const CSOFT := ["moss", "ritual", "fur", "rock_c", "candles", "mush_b"]
+const CSOFT := ["ember", "ice_b", "rails", "moss", "ritual", "fur", "rock_c", "candles", "mush_b"]
 ## 지역별: 길가에 번갈아 나올 장면 / 길에서 떨어진 볼거리
-const ROADSIDE := {2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["sledwreck", "bandits", "frozenarmy", "cross", "icepond", "tower", "gibbet", "wolves"]}
-const WILD := {2: ["farm", "swamp", "imps", "ruins", "redtree", "nest", "imps", "battle", "graves", "farm", "swamp", "lumber", "nest", "gibbet"], 3: ["bandits", "icepond", "imps", "bigbeast", "tower", "frozenarmy", "wolves", "bandits", "ruins", "icepond", "sledwreck", "imps", "bigbeast", "grove"], 17: ["rows", "open", "rows", "graves", "rows"]}
+const ROADSIDE := {4: ["rockfall", "goats", "dolmen", "gibbet", "crows", "battle", "stones", "cross"], 5: ["glade", "kilns", "gibbet", "webs", "ambush", "graves", "glade", "battle"], 6: ["boats", "bog", "gibbet", "roots", "stilts", "crows", "ambush", "bog"], 7: ["rockfall", "crows", "battle", "gibbet", "stones", "bandits", "cross", "goats"],
+	2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["sledwreck", "bandits", "frozenarmy", "cross", "icepond", "tower", "gibbet", "wolves"]}
+const WILD := {4: ["goats", "stones", "crows", "rockfall", "goats", "dolmen", "bigbeast", "crows", "ruins", "goats", "stones", "wolves", "rockfall", "graves", "crows", "dolmen"], 5: ["webs", "kilns", "glade", "imps", "webs", "lumber", "glade", "bandits", "graves", "webs", "imps", "kilns", "glade", "ruins"], 6: ["bog", "stilts", "goats", "roots", "boats", "crows", "bog", "stilts", "graves", "roots", "boats", "bog", "imps", "crows"], 7: ["bandits", "rockfall", "stones", "goats", "crows", "battle", "wolves", "ruins", "bandits", "dolmen", "rockfall", "crows", "imps"],
+	2: ["farm", "swamp", "imps", "ruins", "redtree", "nest", "imps", "battle", "graves", "farm", "swamp", "lumber", "nest", "gibbet"], 3: ["bandits", "icepond", "imps", "bigbeast", "tower", "frozenarmy", "wolves", "bandits", "ruins", "icepond", "sledwreck", "imps", "bigbeast", "grove"], 17: ["rows", "open", "rows", "graves", "rows"]}
 ## 밟고 지나갈 수 있는 것
-const SOFT := ["ice_b", "wreath", "bones", "corpse", "skulls", "skeleton", "shields", "swords", "crow", "wheel", "wheat", "reeds", "grass_a", "grass_b", "heath_a", "fern", "shroom", "stump_seat", "bush_b", "deadbush"]
+const SOFT := ["thorn", "ashbush", "ember", "reed_b", "reedbed", "ice_b", "wreath", "bones", "corpse", "skulls", "skeleton", "shields", "swords", "crow", "wheel", "wheat", "reeds", "grass_a", "grass_b", "heath_a", "fern", "shroom", "stump_seat", "bush_b", "deadbush"]
 
-static func of(k: String) -> Dictionary: return SC3[k] if SC3.has(k) else SC[k]
+static func of(k: String) -> Dictionary: return SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])
 
 class M:
 	var g
@@ -86,7 +128,7 @@ class M:
 				if ov >= .38 or (xx == k.x and yy == k.y): g.s(xx, yy, 0); pxb[Vector2i(xx, yy)] = true; clr[Vector2i(xx, yy)] = true
 	func vacant(x: float, y: float, r: float) -> bool: return used.all(func(u): return Vector2(u[0] - x, u[1] - y).length() > u[2] + r + 1.5)
 	func scene(k: String, x: float, y: float) -> void:
-		var S: Dictionary = (SC3[k] if SC3.has(k) else SC[k]) if not cv else CSC[k]; used.append([x, y, S.r])
+		var S: Dictionary = (SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])) if not cv else CSC[k]; used.append([x, y, S.r])
 		for yy in range(int(y - S.r) - 1, int(y + S.r) + 2):
 			for xx in range(int(x - S.r) - 1, int(x + S.r) + 2):
 				if Vector2(xx + .5 - x, yy + .5 - y).length() <= S.r + .4 and not pxb.has(Vector2i(xx, yy)): g.s(xx, yy, 1); clr[Vector2i(xx, yy)] = true
@@ -194,7 +236,21 @@ static func cave(m: M, c: Vector2) -> void:
 	for p in [[3.0, -.6, "torch"], [-.6, 3.0, "torch"], [1.6, 2.6, "skulls"], [3.0, 1.0, "bones"], [2.4, 3.6, "corpse"], [4.4, -1.6, "spikes"], [-1.6, 4.4, "spikes~"], [4.6, 2.6, "bones"]]: m.put(c.x + p[0], c.y + p[1], p[2])
 
 ## 동굴 꾸미기: 입구(낮빛) → 방마다 장면 하나 → 가장 먼 방은 우두머리 자리
-static func den(g, res: Dictionary) -> void:
+## 들어가는 곳(문 앞 칸을 돌려줌): 문 칸은 물건에 막히지 않게 비움
+static func door(m: M, k: String, x: float, y: float) -> Vector2:
+	m.scene(k, x, y); var S: Dictionary = of(k) if not m.cv else CSC[k]; var d := Vector2(floorf(x + S.door[0]), floorf(y + S.door[1]))
+	for q in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(0, 2)] if not k.ends_with("~") else [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, -1), Vector2i(2, 0)]:
+		var c: Vector2 = Vector2i(d) + q; m.pxb.erase(c); m.g.s(c.x, c.y, 1); m.clr[c] = true
+	return d + Vector2(.5, .5)
+
+## 굴마다 다른 차림새: [큰 장면, 작은 장면, 맨 끝 방]
+const THEME := {
+	"den": [["mine", "impcamp", "grotto", "larder", "ritual", "pool", "prison", "spider", "crypt"], ["nook2", "nook1", "nook4", "nook5", "nook3"], "lair"],
+	"ice": [["icehall", "icearmy", "icebeast", "crypt", "icehall", "prison", "larder", "icearmy"], ["inook1", "inook2", "nook2", "inook1", "nook5"], "icelair"],
+	"char": [["charkiln", "charyard", "mine", "impcamp", "ritual", "charkiln", "prison", "larder"], ["cnook", "nook2", "pnook", "nook5"], "lair"],
+	"well": [["wellroom", "wellpool", "grotto", "spider", "impcamp", "wellroom", "crypt", "pool"], ["nook4", "nook1", "nook3", "nook4"], "lair"],
+	"pit": [["railyard", "fallen", "mine", "impcamp", "spider", "fallen", "railyard", "crypt"], ["pnook", "nook1", "nook5", "cnook"], "lair"]}
+static func den(g, res: Dictionary, th := "den", down := false, out := false) -> void:
 	var m := M.new("px_cave"); m.cv = true; g.t = res.t; m.g = g
 	var W: int = res.W; var s: Vector2 = res.entr; var sx := int(s.x); var sy := int(s.y)
 	var up: bool = g.t[(sy - 1) * W + sx] == 0            # 북쪽 벽에 붙었나(왼쪽 아래를 봄), 서쪽 벽이면 뒤집음
@@ -212,8 +268,20 @@ static func den(g, res: Dictionary) -> void:
 			if g.t[clampi(c.y, 0, res.H - 1) * W + clampi(c.x, 0, W - 1)] == 0 and (absi(k) < 2 or (k == 2)): m.clr[c] = true
 	m.px[Vector2i(int(e.x), int(e.y))] = [["exit" if up else "exit~", e.x, e.y]]; m.clr[Vector2i(int(e.x), int(e.y))] = true
 	m.yards.append([s.x, s.y, 2.6, 4])
-	var far: Dictionary = res.far; m.scene("lair", far.cx + .5, far.cy + .5)
-	var L := ["impcamp", "grotto", "larder", "ritual", "pool", "prison", "spider", "crypt"]; L.shuffle(); L.push_front("mine")
+	res.cth = th; var T: Array = THEME[th]; var far: Dictionary = res.far
+	if down:
+		var os: Vector2 = res.stairs; g.t[int(os.y) * W + int(os.x)] = 1
+		res.stairs = door(m, "descent", far.cx + .5, far.cy + .5); g.t[int(res.stairs.y) * W + int(res.stairs.x)] = 2
+	else: m.scene(T[2] if int(res.W) > 80 or th == "ice" else ("ritual" if th != "well" else "wellroom"), far.cx + .5, far.cy + .5)
+	if out:                                                # 다른 땅으로 나가는 사다리: 입구와 맨 끝에서 모두 떨어진 방
+		var best := {}; var bd := -1.0
+		for r in res.rooms:
+			if r == far or not m.vacant(r.cx + .5, r.cy + .5, 4.4): continue
+			var dd := minf(Vector2(r.cx, r.cy).distance_to(s), Vector2(r.cx, r.cy).distance_to(Vector2(far.cx, far.cy)))
+			if dd > bd: bd = dd; best = r
+		if best.is_empty(): best = res.rooms[res.rooms.size() / 2]
+		res.out_at = door(m, "ascent", best.cx + .5, best.cy + .5)
+	var L: Array = T[0].duplicate(); var l0 = L.pop_front(); L.shuffle(); L.push_front(l0)
 	for r in res.rooms:
 		if r == far or L.is_empty(): continue
 		var S: Dictionary = CSC[L[0]]
@@ -221,12 +289,44 @@ static func den(g, res: Dictionary) -> void:
 		if r.cx < S.r + 3 or r.cy < S.r + 3 or r.cx > W - S.r - 4 or r.cy > res.H - S.r - 4: continue
 		m.scene(L.pop_front(), r.cx + .5, r.cy + .5)
 	# 빈 자리: 작은 장면으로
-	var N := ["nook2", "nook1", "nook4", "nook5", "nook3"]; var ni := 0
+	var N: Array = T[1]; var ni := 0
 	for tr in 900:
-		if ni >= 9: break
+		if ni >= (9 if W > 100 else 4): break
 		var x := randi_range(6, W - 7); var y := randi_range(6, res.H - 7); var ok: bool = m.vacant(x + .5, y + .5, 4.4)
 		if not ok: continue
 		for a in 12: if g.t[int(y + sin(a * TAU / 12) * 4.6) * W + int(x + cos(a * TAU / 12) * 4.6)] == 0: ok = false; break
 		if ok and g.t[y * W + x] == 1: m.scene(N[ni % N.size()], x + .5, y + .5); ni += 1
 	g.t[sy * W + sx] = 3
 	res.t = g.t; res.px = m.px; res.pxb = m.pxb; res.clr = m.clr; res.yards = m.yards; res.lair = Vector2(far.cx + .5, far.cy + .5)
+
+
+## 야외 한 판에 도트 장면 입히기. 문·특별한 자리를 먼저 놓고, 길가 → 들판 순서. 끝나면 길이 이어졌는지 다시 막음
+static func land(o, m: M, path: Array, start: Vector2, res: Dictionary, set_: String) -> void:
+	roadside(m, path, o.zone, o.W, Rect2i(-99, -99, 1, 1)); wild(m, o.rooms, path)
+	var G_ = load("res://scripts/mapgen.gd"); var d: PackedInt32Array = G_.bfs(o.g.t, o.W, o.H, int(start.x), int(start.y))
+	for i in o.g.t.size(): if o.g.t[i] != 0 and d[i] < 0: o.g.t[i] = 0
+	o.rooms = o.rooms.filter(func(r): return d[r.cy * o.W + r.cx] >= 0)
+	res.t = o.g.t; res.rooms = o.rooms; res.dist = d; res.px = m.px; res.pxb = m.pxb; res.clr = m.clr; res.yards = m.yards; res.scenes = m.used; res.path = path; res.pxset = set_
+
+## 불탄 마을: 가로 골목 둘과 세로 큰길. 집은 길을 바라보고 줄지어 섬(가로 길 북쪽 = 왼쪽 아래를 봄, 세로 길 서쪽 = 뒤집어 오른쪽 아래를 봄)
+static func village(m: M, X: float, rows: Array, x0: float, x1: float, y0: float, y1: float, keep: Array) -> void:
+	var H := ["fire_a", "ruin_a", "fire_b", "fire_c", "ruin_a", "fire_a", "fire_c"]; var i := randi() % 7; var lot := func(x: float, y: float, r: float) -> bool: return m.vacant(x, y, r - 1.0) and keep.all(func(k): return Vector2(k[0] - x, k[1] - y).length() > k[2] + r)
+	var yard := ["fire_cart", "barrel", "crate", "sacks", "firewood", "haystack", "bench", "wagon"]; var dead := ["corpse", "skeleton", "corpse", "bones", "skulls", "ember", "ember"]
+	for y in rows:
+		var x := x0
+		while x <= x1:
+			if absf(x - X) > 5.0 and lot.call(x, y - 4.6, 3.0):
+				m.used.append([x, y - 4.6, 2.6]); m.yards.append([x, y - 4.0, 3.4, 6]); m.put(x, y - 4.6, H[i % 7]); i += 1
+				for q in range(-3, 4): for v in range(-2, 4): if not m.pxb.has(Vector2i(int(x) + q, int(y) - 5 + v)): m.g.s(int(x) + q, int(y) - 5 + v, 1); m.clr[Vector2i(int(x) + q, int(y) - 5 + v)] = true
+				m.put(x + 2.7, y - 3.6, yard[(i * 3) % 8]); m.put(x - 1.2, y - 2.2, dead[(i * 5) % 7])
+				if i % 2: m.put(x + 1.4, y + 3.3, "rail"); m.put(x - 1.6, y + 3.3, "rail")
+				else: m.put(x + .6, y + 3.4, ["fire_s", "cart_", "burnt_s"][0 if i % 4 else 2])
+			x += randf_range(7.4, 9.0)
+	var y := y0
+	while y <= y1:
+		if rows.all(func(r): return absf(r - y) > 6.5) and lot.call(X - 4.8, y, 3.0):
+			m.used.append([X - 4.8, y, 2.6]); m.yards.append([X - 4.2, y, 3.4, 6]); m.put(X - 4.8, y, H[i % 7] + "~"); i += 1
+			for q in range(-2, 4): for v in range(-3, 4): if not m.pxb.has(Vector2i(int(X) - 5 + q, int(y) + v)): m.g.s(int(X) - 5 + q, int(y) + v, 1); m.clr[Vector2i(int(X) - 5 + q, int(y) + v)] = true
+			m.put(X - 3.8, y + 2.7, yard[(i * 3) % 8]); m.put(X - 2.2, y - 1.4, dead[(i * 5) % 7])
+			m.put(X + 3.4, y + .4, ["rail~", "fire_s", "rail~", "burnt_s", "signold"][i % 5])
+		y += randf_range(7.4, 9.0)
