@@ -1,23 +1,31 @@
 extends "res://scripts/pxcave.gd"
 ## 벽돌로 지은 던전: 반듯한 벽, 앞쪽은 낮은 벽, 벽 위는 돌 윗면이 얇게 보이고 그 너머는 어둠
-const HLOW := ["bandages", "books", "chains", "starcircle", "ritual", "candles", "skulls", "bones", "corpse", "skeleton", "shields", "crow", "grass_a", "fern", "deadbush", "stretcher"]
-const HLIGHT := {"oillamp": [3.8, 62, Color(1, .74, .42)], "meltpot": [4.6, 44, Color(1, .66, .26)], "snakealtar": [4.0, 58, Color(.45, 1, .5)], "incense": [2.0, 40, Color(.6, 1, .75)], "sandfall": [2.6, 70, Color(1, .88, .66)], "lantern": [2.6, 48, Color(1, .8, .5)], "altar": [2.0, 24, Color(1, .4, .3)], "stairup": [4.6, 44, Color(.86, .93, 1)], "sconce": [3.8, 64, Color(1, .74, .42)], "torch": [3.6, 62, Color(1, .62, .3)], "brazier": [4.2, 44, Color(1, .55, .22)], "candles": [1.8, 16, Color(1, .75, .4)], "altarc": [3.4, 50, Color(1, .72, .4)], "saint": [2.6, 46, Color(1, .6, .28)], "glass": [3.0, 60, Color(1, .66, .4)],
+const HLOW := ["rugs", "bandages", "books", "chains", "starcircle", "ritual", "candles", "skulls", "bones", "corpse", "skeleton", "shields", "crow", "grass_a", "fern", "deadbush", "stretcher"]
+const HLIGHT := {"gbrazier": [4.0, 44, Color(1, .66, .3)], "voidlamp": [3.4, 60, Color(.55, .78, 1)], "bigbook": [3.4, 40, Color(1, .86, .5)], "goldpile": [1.8, 16, Color(1, .84, .4)], "kingthrone": [4.4, 60, Color(.5, .85, 1)], "oillamp": [3.8, 62, Color(1, .74, .42)], "meltpot": [4.6, 44, Color(1, .66, .26)], "snakealtar": [4.0, 58, Color(.45, 1, .5)], "incense": [2.0, 40, Color(.6, 1, .75)], "sandfall": [2.6, 70, Color(1, .88, .66)], "lantern": [2.6, 48, Color(1, .8, .5)], "altar": [2.0, 24, Color(1, .4, .3)], "stairup": [4.6, 44, Color(.86, .93, 1)], "sconce": [3.8, 64, Color(1, .74, .42)], "torch": [3.6, 62, Color(1, .62, .3)], "brazier": [4.2, 44, Color(1, .55, .22)], "candles": [1.8, 16, Color(1, .75, .4)], "altarc": [3.4, 50, Color(1, .72, .4)], "saint": [2.6, 46, Color(1, .6, .28)], "glass": [3.0, 60, Color(1, .66, .4)],
 	"matthrone": [5.0, 70, Color(1, .66, .36)], "starcircle": [3.6, 4, Color(.45, .65, 1)], "stardesk": [2.2, 36, Color(1, .76, .45)], "forge": [4.4, 34, Color(1, .5, .22)], "ritual": [3.2, 4, Color(1, .25, .18)], "lectern": [1.8, 40, Color(1, .8, .5)], "stairdown": [2.2, 10, Color(.6, .7, 1)], "eggs": [1.6, 16, Color(.8, .9, .8)]}
 ## 층 빛깔: 바닥, 벽
-const HTINT := {47: [Vector3(1.15, 1.17, 1.12), Color(1, 1.04, 1)], 55: [Vector3(1.3, 1.24, 1.14), Color(1, 1, 1)], 56: [Vector3(1.3, 1.24, 1.22), Color(1, .98, .98)], 65: [Vector3(1.4, 1.22, 1.02), Color(1.05, .97, .9)], 58: [Vector3(1.15, 1.16, 1.12), Color(1, 1.08, 1)],
+const HTINT := {51: [Vector3(1.35, 1.3, 1.24), Color(1, 1, 1)], 52: [Vector3(1.1, 1.06, 1), Color(1.1, 1.05, 1)], 66: [Vector3(1.24, 1.16, 1.04), Color(1.1, 1.05, 1)], 73: [Vector3(1.2, 1.14, 1.08), Color(1.1, 1.05, 1.05)], 74: [Vector3(1.15, 1.1, 1.25), Color(1.1, 1.0, 1.15)],
+	47: [Vector3(1.15, 1.17, 1.12), Color(1, 1.04, 1)], 55: [Vector3(1.3, 1.24, 1.14), Color(1, 1, 1)], 56: [Vector3(1.3, 1.24, 1.22), Color(1, .98, .98)], 65: [Vector3(1.4, 1.22, 1.02), Color(1.05, .97, .9)], 58: [Vector3(1.15, 1.16, 1.12), Color(1, 1.08, 1)],
 	18: [Vector3(1, 1, 1.02), Color(1, 1, 1.04)], 21: [Vector3(1, 1, 1.08), Color(1.1, 1.1, 1.2)], 25: [Vector3(1.05, 1.05, 1.12), Color(1.15, 1.15, 1.25)], 28: [Vector3(1, 1, .95), Color(1, 1, .96)], 29: [Vector3(1, .95, .9), Color(1, .95, .9)], 32: [Vector3(.96, 1.06, 1.1), Color(.92, 1.04, 1.14)], 33: [Vector3(1.04, 1, .96), Color(1.06, 1, .96)], 34: [Vector3(1.05, .86, .84), Color(1.05, .82, .8)], 37: [Vector3(1, .88, .88), Color(1, .86, .86)]}
 var th := "crypt"
 func _init() -> void: atlas = "px_hall"; lowset = HLOW; lights = HLIGHT
 func setup(w, map: Dictionary) -> void:
-	if int(map.hf) >= 40: atlas = "px_deep"
+	if int(map.hf) >= 40: atlas = load("res://scripts/pxmap.gd").atlas_of(int(map.hf))
 	th = map.wall; var c: Array = HTINT[load("res://scripts/pxmap.gd").hall_of(int(map.hf))]; look = ["px_hg_" + str(map.hgnd), c[0], c[1], {}, true]
 	super(w, map)
 	# 경계를 반듯하게, 벽 위 돌 윗면
 	var sh := Shader.new(); sh.code = CSH.replace("t + j * 0.42)", "t + j * 0.03)").replace("t + j) / msize", "t + j * 0.35) / msize").replace("t + j * 0.8)", "t + j * 0.5)").replace("k = 6; mu = floor(mix(1.0, 0.0, smoothstep(0.50, 0.74, d + a.b * 0.03)) * 7.0) / 7.0;", "k = 6; mu = d < 0.516 ? 0.25 : (d < 0.545 ? 0.9 : 0.0);")
+	if th == "void": sh.code = sh.code.replace("k = 6; mu = d < 0.516", "k = 6; vo = 1.0; mu = d < 0.516").replace("int k = 0;", "int k = 0; float vo = 0.0;").replace("	if (k == 7) {", "	if (d > 0.522) {\n		float h = fract(sin(dot(vec2(p), vec2(12.9898, 78.233))) * 43758.5453); vec2 q = vec2(p) * 0.011;\n		float nb = sin(q.x * 1.7 + sin(q.y * 2.3)) * sin(q.y * 1.9 - sin(q.x * 1.3));\n		c = mix(vec3(0.035, 0.028, 0.085), vec3(0.17, 0.09, 0.30), floor(clamp(nb, 0.0, 1.0) * 5.0 + a.r * 0.8) / 5.0);\n		if (h > 0.9975) c = vec3(0.75, 0.8, 1.1) * (0.6 + 0.4 * sin(TIME * 1.6 + h * 9000.0));\n	}\n	if (k == 7) {")
 	(mat as ShaderMaterial).shader = sh
 func _pick_look(_m) -> void: pass
 func _face(n: String, tl: Vector2, p: Vector2, x: int, y: int, info: Dictionary) -> void: super(n, tl, p, x, y, info)
 func _wall_at(x: int, y: int, h: int, info: Dictionary, sh: Flat, lows: Array) -> void:
+	if th == "void":                                       # 바닥 끝에서 아래로 드리운 옆면
+		if not _rock(x, y): return
+		var q := iso(x + .5, y + .5) - Vector2(0, 30); var hh := 46.0 * PX
+		if y > 0 and not _rock(x, y - 1): _face("voids%d" % posmod(x, 10), iso(x, y) + Vector2(0, hh), q, x, y, info)
+		if x > 0 and not _rock(x - 1, y): _face("voide%d" % posmod(-y, 10), Vector2(iso(x, y + 1).x, iso(x, y).y + hh), q, x, y, info)
+		return
 	if not _rock(x, y) or mp.clr.has(Vector2i(x, y)): return
 	var so := _open(x, y + 1); var ea := _open(x + 1, y); var nb := 0
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if _rock(x + d.x, y + d.y): nb += 1

@@ -767,6 +767,11 @@ func _page_quest() -> void:
 		var f: Dictionary = G.P.get("qf", {})
 		for stp in [["scroll", "그을린 나무에 박힌 나무패"], ["decoded", "나린이 나무패를 읽음"], ["cairn", "굴뚝돌 다섯 개와 붉은 불문"]]:
 			var dn := int(f.get(stp[0], 0)) > 0; R.add_child(lab(("완료  " if dn else "할 일  ") + stp[1], 15, Color("#9ac07a") if dn else Color("#e8dcc0")))
+	if q.k == "hstaff" and st2 < 3:
+		for stp in [[int(G.P.qf.get("shaft", 0)), "열쇠대 자루 (애벌레 굴 3층)"], [int(G.P.qf.get("eye", 0)), "초록 눈돌 (비늘 신전 2층)"], [int(G.P.get("cube", 0)), "녹임솥 (이름 없는 회당 3층)"]]:
+			R.add_child(lab(("완료  " if stp[0] else "할 일  ") + stp[1], 15, Color("#9ac07a") if stp[0] else Color("#e8dcc0")))
+	if q.k == "tombs" and st2 == 1 and int(G.P.qf.get("book", 0)):
+		R.add_child(lab("책에 적힌 곳  " + DB.area_name(G.tomb_id()), 16, Color("#ffd27a"))); R.add_child(lab(("완료  " if int(G.P.qf.get("staff", 0)) else "할 일  ") + "일곱 문의 열쇠대", 15, Color("#9ac07a") if int(G.P.qf.get("staff", 0)) else Color("#e8dcc0")))
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; R.add_child(sp)
 	R.add_child(kv("맡긴 사람", q.giver, 15)); var rw := lab("보상  " + q.d[3].trim_prefix("완료 · 보상: "), 15, Color("#f0cf7a")); rw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; R.add_child(rw)
 

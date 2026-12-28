@@ -80,6 +80,8 @@ def slab3(a, b, z, top, side, joint):                       # 납작한 상자(�
     return Image.fromarray(o)
 for n, (a, b, z, t, s, j) in {"pier": (3, 11, 12, (112, 84, 58), (74, 55, 40), .34), "pier_s": (2, 7, 12, (112, 84, 58), (74, 55, 40), .34), "quay": (4, .9, 12, (150, 122, 86), (118, 94, 68), .9)}.items():
     FT[n] = (a, b); _i[n] = slab3(a, b, z, t, s, j); items.append((n, _i[n], None, 1))
+for n, ft in {"g_king": (5.0, 4.6), "mouthstat": (1.7, 1.5), "jarpile": (2.6, 2.4), "basin": (2.6, 2.6), **{f"stele{k}": (1.0, .5) for k in range(7)}}.items():      # 일곱 문 골짜기 (px_king_build.py 가 다듬은 그림)
+    if os.path.exists(f"{B}/pixellab/pick/king_{n}.png"): FT[n] = ft; add(n, Image.open(f"{B}/pixellab/pick/king_{n}.png").convert("RGBA"), True, n[:5] != "stele" and n != "mouthstat")
 WL = "wreck wheel gibbet spikes scarecrow grave_a coffin swords shields skeleton skulls crow bones corpse cage barrel crate sacks lantern bench cart firewood".split()
 for n in WL:
     try: items += [(v, L(v), bake(v), 1) for v in (n, n + "~")]

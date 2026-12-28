@@ -15,6 +15,10 @@ func _draw() -> void:
 		var fade := minf(1, (f.dur - f.t)/.15)
 		AS.draw_spr(self, S, "power", int(f.dir), idx, D.iso(wx, wy) + Vector2(0, -f.up), f.sc, Color(1, 1, 1, f.al*fade))
 	for p in G.area.get("proj", []):
+		if p.kind == "water":                                 # 물방울: 꼬리를 끄는 푸른 알
+			var w := (D.iso(p.x, p.y) + Vector2(0, -16)).round(); var v := D.iso(p.vx, p.vy).normalized()
+			for i in 5: draw_circle(w - v * i * 7.0, 8.0 - i * 1.4, Color(.25, .7, .9, .5 - i * .09))
+			draw_circle(w, 5, Color(.7, .95, 1, .9)); draw_circle(w, 30, Color(.2, .55, .8, .1)); continue
 		if p.kind != "fire" or p.get("own") == "merc": continue
 		var q := D.iso(p.x, p.y) + Vector2(0, -16)
 		var S: Dictionary = AS.A.fx.fireball

@@ -3,12 +3,13 @@ extends Node2D
 var world
 var base := Color.WHITE       # 원래 지역 빛
 ## 지역: [빛 곱하기, 날림(1 눈 2 재 3 불티 4 흙바람), 안개 색]
-const Z := {40: [Color(1.16, 1.16, 1.24), 0, null], 41: [Color(1.4, 1.36, 1.4), 4, null], 42: [Color(1.42, 1.34, 1.36), 4, null], 43: [Color(1.36, 1.36, 1.44), 4, null], 44: [Color(1.3, 1.26, 1.36), 4, Color(.7, .56, .38, .03)], 45: [Color(1.22, 1.16, 1.36), 0, Color(.5, .5, .38, .03)],
+const Z := {46: [Color(1.38, 1.24, 1.3), 4, Color(.66, .42, .3, .026)], 40: [Color(1.16, 1.16, 1.24), 0, null], 41: [Color(1.4, 1.36, 1.4), 4, null], 42: [Color(1.42, 1.34, 1.36), 4, null], 43: [Color(1.36, 1.36, 1.44), 4, null], 44: [Color(1.3, 1.26, 1.36), 4, Color(.7, .56, .38, .03)], 45: [Color(1.22, 1.16, 1.36), 0, Color(.5, .5, .38, .03)],
 	26: [Color(1.2, 1.22, 1.28), 0, Color(.6, .64, .7, .03)], 27: [Color(1.24, 1.28, 1.4), 0, Color(.6, .66, .74, .034)], 32: [Color(1.02, 1.1, 1.26), 0, null], 3: [Color(.98, 1.06, 1.2), 1, null], 17: [Color(.78, .78, 1.0), 0, Color(.62, .6, .78, .028)], 4: [Color(1.14, 1.14, 1.1), 4, null], 5: [Color(1.14, 1.1, 1.16), 2, null], 6: [Color(1.06, 1.2, 1.1), 0, Color(.5, .66, .52, .034)],
 	7: [Color(1.12, 1.14, 1.18), 4, null], 38: [Color(1.2, 1.0, .88), 3, Color(.5, .3, .24, .022)], 9: [Color(.86, .98, 1.18), 0, null], 13: [Color(.86, .98, 1.18), 0, null]}
 var k := {}
 var P: Array = []
 var t := 0.0
+var night := 0.0
 func _ready() -> void:
 	z_index = 900; z_as_relative = false
 	var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; material = m
@@ -20,7 +21,10 @@ func _process(dt: float) -> void:
 	for q in k.keys():
 		k[q] = move_toward(k[q], 1.0 if z == q else 0.0, dt * .7)
 		if k[q] <= .01 and q != z: k.erase(q); continue
+		if G.zone_now() in [40, 41, 42, 43, 44, 45] and int(G.P.q.get("sun", 0)) == 1: night = move_toward(night, 1.0, dt * .4)      # 해가 꺼진 동안
+		else: night = move_toward(night, 0.0, dt * .3)
 		if Z.has(q): var u: Color = Z[q][0]; c = c.lerp(Color(base.r * u.r, base.g * u.g, base.b * u.b), k[q]); any = any or Z[q][1] or Z[q][2] != null
+	c = Color(c.r * lerpf(1, .42, night), c.g * lerpf(1, .5, night), c.b * lerpf(1, .92, night))
 	if world.modulate_node != null and not G.safe_gfx: world.modulate_node.color = c
 	visible = any
 	if any: queue_redraw()

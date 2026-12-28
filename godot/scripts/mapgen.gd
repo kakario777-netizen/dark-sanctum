@@ -891,6 +891,72 @@ static func gen_act2a() -> Dictionary:
 	_link(m, 536, ye, 43, 2)
 	return m
 
+## 일곱 문 골짜기(46): 서쪽 끝이 뜬 서고에서 내려온 자리. 골짜기 길 양옆으로 왕의 무덤 일곱
+static func gen_act2c() -> Dictionary:
+	var W := 300; var H := 200
+	var zones := {46: Rect2i(18, 14, 264, 172)}
+	var o := _out_base(W, H, zones, .40)
+	var y0 := randf_range(80, 120)
+	var path := _road(o.g, [Vector2(30, y0), Vector2(90, randf_range(70, 130)), Vector2(150, randf_range(70, 130)), Vector2(210, randf_range(70, 130)), Vector2(262, randf_range(80, 120))], 4.4)
+	_out_rooms(o, zones, {46: 44})
+	var dist := _out_finish(o, 32, int(y0))
+	var m := _out_dict(o, dist, Vector2(32.5, floorf(y0) + .5)); m.desert = true; var M := PM.M.new("px_sand"); M.g = o.g
+	M.used.append([32.0, y0, 7.0]); o.g.disc(32, y0, 5.0); m.portal_back = Vector2(29.5, floorf(y0) - .5)
+	var spots := [[74, 44], [112, 156], [150, 42], [188, 156], [226, 44], [262, 150], [258, 98]]; var ds := []
+	for i in 7:
+		var c := Vector2(spots[i][0] + randf_range(-8, 8), spots[i][1] + randf_range(-6, 6)).floor() + Vector2(.5, .5)
+		var tr := 0
+		while tr < 40 and not PM._off_road(path, c, 10.0): c.y += 1.5 if c.y > 98 else -1.5; tr += 1
+		c.y = clampf(c.y, 24, H - 30); o.g.disc(c.x, c.y + 2, 9.0)
+		var d := PM.door(M, "d_king", c.x, c.y); ds.append(d); M.put(c.x - 2.6, c.y + 4.6, "stele%d" % i)      # 문마다 다른 표시를 새긴 비석
+		_trail(o.g, M, path, d + Vector2(0, 5))
+	_wp(o, M, m, 46, path, Vector2(56, y0))
+	PM.land(o, M, path, m.start, m, "kings")
+	for i in 7: _link(m, ds[i].x, ds[i].y, 66 + i)
+	return m
+
+## 뜬 서고(74): 허공에 뜬 네모 바닥들. 가운데에서 네 갈래로 뻗고, 갈래 하나의 끝에 우두머리
+static func gen_library() -> Dictionary:
+	var W := 160; var H := 160; var g: Grid; var rooms := []; var c0 := {}; var best := []
+	for t in 12:                                           # 갈래가 잘 뻗은 판을 고름
+		g = Grid.new(W, H); rooms = []; var plats := []; var brid := []
+		var plat := func(cx: int, cy: int, w: int, h: int) -> Dictionary:
+			var r := {"x": cx - w / 2, "y": cy - h / 2, "w": w, "h": h, "cx": cx, "cy": cy}
+			for y in range(r.y, r.y + h): for x in range(r.x, r.x + w): g.s(x, y, 1)
+			rooms.append(r); plats.append(Rect2i(r.x, r.y, w, h)); return r
+		c0 = plat.call(80, 80, 14, 14)
+		for a in 4:
+			var dir: Vector2i = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)][a]; var cur := Vector2i(80, 80); var from: Rect2i = plats[0]; var n := 0
+			for tries in 80:
+				if n >= 5: break
+				var side := Vector2i(dir.y, dir.x) if randf() < .5 else -Vector2i(dir.y, dir.x)
+				var d := dir if n == 0 or randf() < .45 else side
+				var w := randi_range(9, 13); var h := randi_range(9, 13); var gap := randi_range(8, 11)
+				var nx := cur + d * (gap + (from.size.x if d.x else from.size.y) / 2 + (w if d.x else h) / 2)
+				var rc := Rect2i(nx.x - w / 2, nx.y - h / 2, w, h)
+				if rc.position.x < 6 or rc.position.y < 6 or rc.end.x > W - 6 or rc.end.y > H - 6: continue
+				var ln := Rect2i(cur, Vector2i.ONE).merge(Rect2i(nx, Vector2i.ONE)).grow(1)
+				if plats.any(func(q): return q.grow(5).intersects(rc)) or brid.any(func(q): return q.grow(5).intersects(rc)) or plats.any(func(q): return q != from and q.grow(4).intersects(ln)): continue
+				var p := cur
+				while p != nx:
+					for k in range(-1, 2): g.s(p.x + (k if d.x == 0 else 0), p.y + (k if d.x != 0 else 0), 1)
+					p += d
+				plat.call(nx.x, nx.y, w, h); brid.append(Rect2i(ln)); cur = nx; from = rc; n += 1
+		if best.is_empty() or rooms.size() > best[0].size(): best = [rooms, g, c0]
+		if rooms.size() >= 17: break
+	rooms = best[0]; g = best[1]; c0 = best[2]
+	var res := _finish(g, rooms, c0)
+	res.entr = Vector2(80.5, 80.5); res.start = Vector2(82.5, 82.5); res.zone_id = 74
+	for i in res.t.size(): if res.t[i] == 3: res.t[i] = 1
+	PM.hall(g, res, 74, false); return res
+
+## 잠긴 방(73): 앞방 하나와 왕의 큰 방
+static func gen_kinghall() -> Dictionary:
+	var g := Grid.new(52, 44); var rooms := [{"x": 5, "y": 18, "w": 8, "h": 8, "cx": 9, "cy": 22}, {"x": 22, "y": 9, "w": 24, "h": 24, "cx": 34, "cy": 21}]
+	for r in rooms: for y in range(r.y, r.y + r.h): for x in range(r.x, r.x + r.w): g.s(x, y, 1)
+	for x in range(12, 23): for y in range(20, 24): g.s(x, y, 1)
+	var res := _finish(g, rooms, rooms[0]); res.zone_id = 73; PM.hall(g, res, 73, false); return res
+
 ## 먼 샘터(43) · 모래에 묻힌 도시(44) · 비늘 골짜기(45, 북쪽)
 static func gen_act2b() -> Dictionary:
 	var W := 450; var H := 320

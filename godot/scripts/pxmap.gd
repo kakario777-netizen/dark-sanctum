@@ -122,12 +122,12 @@ const CSC := {
 }
 const CSOFT := ["ember", "ice_b", "rails", "moss", "ritual", "fur", "rock_c", "candles", "mush_b"]
 ## 지역별: 길가에 번갈아 나올 장면 / 길에서 떨어진 볼거리
-const ROADSIDE := {41: ["wagon", "camel", "bound", "nomads", "vultures", "head", "dead", "cactus"], 42: ["bound", "archway", "needles", "dead", "hunters", "camel", "sunken", "vultures"],
+const ROADSIDE := {46: ["thirst", "diggers", "needles", "bound", "head", "thirst"], 41: ["wagon", "camel", "bound", "nomads", "vultures", "head", "dead", "cactus"], 42: ["bound", "archway", "needles", "dead", "hunters", "camel", "sunken", "vultures"],
 	43: ["camel", "palms", "wagon", "wormpit", "vultures", "nomads"], 44: ["street", "court", "head", "tower2", "sunken", "bound", "street"], 45: ["serpents", "bound"],
 	26: ["carts", "queue", "gibbet", "graves", "carts", "cross"], 27: ["fount", "herbyard"],
 	4: ["rockfall", "goats", "dolmen", "gibbet", "crows", "battle", "stones", "cross"], 5: ["glade", "kilns", "gibbet", "webs", "ambush", "graves", "glade", "battle"], 6: ["boats", "bog", "gibbet", "roots", "stilts", "crows", "ambush", "bog"], 7: ["rockfall", "crows", "battle", "gibbet", "stones", "raiders", "cross", "goats"],
 	2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["sledwreck", "bandits", "frozenarmy", "cross", "icepond", "tower", "gibbet", "wolves"]}
-const WILD := {41: ["hunters", "beetles", "vultures", "nomads", "camel", "archway", "cactus", "head", "hunters", "wagon", "beetles", "dead", "cactus", "bound", "nomads", "camel"],
+const WILD := {46: ["thirst", "needles", "beetles", "diggers", "hunters", "archway", "bound", "wormpit", "thirst", "dead", "vultures", "head", "needles", "court"], 41: ["hunters", "beetles", "vultures", "nomads", "camel", "archway", "cactus", "head", "hunters", "wagon", "beetles", "dead", "cactus", "bound", "nomads", "camel"],
 	42: ["archway", "needles", "hunters", "vultures", "sunken", "bound", "beetles", "head", "archway", "wagon", "hunters", "dead", "needles", "camel"],
 	43: ["palms", "wormpit", "beetles", "palms", "camel", "wormpit", "cactus", "vultures", "wormpit", "nomads", "beetles", "palms", "archway", "camel"],
 	44: ["street", "sunken", "court", "tower2", "street", "hunters", "head", "sunken", "bound", "court", "street", "tower2", "needles", "dead", "sunken"], 45: ["serpents", "bound", "serpents", "needles", "court", "dead"],
@@ -399,6 +399,26 @@ const HK := {
 	"nest": {"n": ["webbig", "cocoon", "eggs"], "w": ["webbig", "cocoon"], "c": "eggs", "k": ["webbig", "bonepile"], "s": ["cocoon", "bones", "skeleton"], "f": [1, 3.0]},
 	"pain": {"n": ["bedb", "candles", "bedb"], "w": ["bedb", "bodies"], "c": "ritual", "k": ["sconce", "bodies"], "s": ["corpse", "chains", "bones"], "f": [5, 2.8]},
 	"matron": {"n": ["brazier", "bedb", "glass", "matthrone", "glass", "bedb", "brazier"], "w": ["bedb", "sconce", "bodies"], "k": ["saint", "bodies"], "s": ["corpse", "bones", "candles", "chains", "skulls"], "f": [4, 3.4]},
+	"salon": {"n": ["cushions", "lattice", "gbrazier", "cushions"], "w": ["lattice", "vase", "cushions"], "c": "cushions", "k": ["gbrazier", "harp"], "s": ["corpse", "rugs"], "f": [4, 3.2]},
+	"chamber": {"n": ["silkbed", "vase", "silkbed"], "w": ["lattice", "vase"], "k": ["gbrazier", "vase"], "s": ["corpse", "swords"], "f": [4, 2.8]},
+	"banquet": {"n": ["feast", "gbrazier", "feast"], "w": ["feast", "vase"], "c": "feast", "k": ["harp", "gbrazier"], "s": ["corpse", "bones", "shields"], "f": [5, 2.6]},
+	"holdout": {"n": ["barricade", "armorstand", "barricade"], "w": ["barricade", "crate"], "c": "barricade", "k": ["gbrazier", "armorstand"], "s": ["corpse", "swords", "shields", "skeleton"], "f": [5, 2.8]},
+	"cellar": {"n": ["winerack", "torch", "winerack"], "w": ["winerack", "barrel"], "g": ["barrel", 3.0, 3.0], "k": ["torch", "crate"], "s": ["bones", "corpse"], "f": [1, 3.0]},
+	"armory": {"n": ["armorstand", "crate", "armorstand", "torch"], "w": ["armorstand", "crate"], "g": ["armorstand", 3.4, 3.2], "k": ["torch", "barrel"], "s": ["swords", "shields", "swords~"], "f": [2, 3.0]},
+	"lockup": {"n": ["cage", "shackled", "cage"], "w": ["cage", "shackled"], "k": ["torch", "cage"], "s": ["chains", "skeleton", "bones"], "f": [5, 2.2]},
+	"larder2": {"n": ["sacks", "crate", "barrel", "jars"], "w": ["jars", "sacks"], "c": "crate", "k": ["torch", "barrel"], "s": ["bones", "skulls"]},
+	"gateroom": {"n": ["bookstack", "voidlamp", "brazier", "voidlamp", "bookstack"], "w": ["armorstand", "barricade"], "k": ["voidlamp", "voidlamp"], "s": ["books", "corpse", "books~", "swords"], "f": [1, 4.0]},
+	"jarroom": {"n": ["jarpile", "urns", "jarpile"], "w": ["jarpile", "amphora"], "g": ["amphora", 2.8, 2.8], "k": ["oillamp", "urns"], "s": ["bones", "skeleton"], "f": [1, 3.0]},
+	"basins": {"n": ["mouthstat", "oillamp", "mouthstat"], "w": ["mouthstat", "urns"], "c": "basin", "k": ["oillamp", "jarpile"], "s": ["skeleton", "corpse"], "f": [4, 3.4]},
+	"treasury": {"n": ["goldpile", "goldcof", "goldpile"], "w": ["goldpile", "vase"], "c": "goldpile", "k": ["gbrazier", "goldpile"], "s": ["skeleton", "swords"], "f": [4, 3.0]},
+	"kingend": {"n": ["mouthstat", "gbrazier", "goldcof", "gbrazier", "mouthstat"], "w": ["goldcof", "jarpile"], "k": ["oillamp", "goldpile"], "s": ["bones", "skulls", "bandages"], "f": [4, 3.4]},
+	"kinghall": {"n": ["mouthstat", "gbrazier", "jarpile", "kingthrone", "jarpile", "gbrazier", "mouthstat"], "w": ["mouthstat", "basin"], "k": ["goldpile", "oillamp"], "s": ["skeleton", "bones", "corpse", "skulls", "bones~"], "f": [7, 4.2]},
+	"stacks": {"n": ["bookshelf", "bookshelf", "voidlamp"], "w": ["bookshelf", "bookstack"], "g": ["bookstack", 3.6, 3.4], "k": ["voidlamp", "scrollheap"], "s": ["books", "books~"], "f": [4, 2.4]},
+	"readers": {"n": ["bookshelf", "voidlamp", "bookshelf"], "w": ["stardesk", "bookstack"], "c": "chainbook", "k": ["voidlamp", "globe"], "s": ["skeleton", "books", "books~"], "f": [4, 2.6]},
+	"skyroom": {"n": ["globe", "voidlamp", "orrery"], "w": ["telescope", "bookstack"], "c": "starcircle", "k": ["orrery", "voidlamp"], "s": ["books"], "f": [1, 3.2]},
+	"scrolls": {"n": ["scrollheap", "bookshelf", "scrollheap"], "w": ["scrollheap", "lectern"], "k": ["voidlamp", "bookstack"], "s": ["books", "skulls", "corpse"], "f": [2, 2.8]},
+	"landing": {"n": ["voidlamp", "bookstack", "voidlamp"], "w": ["voidlamp", "bookstack"], "k": ["voidlamp", "bookstack"], "s": ["books", "books~"], "f": [1, 4.6]},
+	"readerend": {"n": ["bookshelf", "voidlamp", "bookshelf", "bookstack"], "w": ["bookshelf", "chainbook"], "k": ["voidlamp", "scrollheap"], "s": ["books", "books~", "skulls", "books"], "f": [4, 3.0]},
 	"wrapping": {"n": ["wraprack", "jarshelf", "wraprack"], "w": ["jarshelf", "saltvat"], "c": "wraptable", "k": ["oillamp", "bodies"], "s": ["bandages", "bandages~", "corpse"], "f": [5, 2.4]},
 	"saltroom": {"n": ["jarshelf", "saltvat", "jarshelf"], "w": ["saltvat", "urns"], "g": ["saltvat", 3.4, 3.2], "k": ["oillamp", "jars"], "s": ["bandages", "bones"], "f": [1, 3.0]},
 	"canal": {"n": ["drain", "torch", "drain"], "w": ["drain", "barrel"], "k": ["sluice", "torch"], "s": ["skeleton", "bones", "bandages"], "f": [7, 3.0]},
@@ -427,13 +447,16 @@ const HK := {
 	"snakeend": {"n": ["snakestat", "brazier", "skinrack", "snakethrone", "skinrack", "brazier", "snakestat"], "w": ["snakepole", "snakejar"], "k": ["snakealtar", "snakeeggs"], "s": ["bones", "skulls", "corpse"], "f": [4, 3.8]},
 }
 ## 층마다: [벽 종류, 바닥, 처음 나올 방, 섞을 방들, 맨 끝 방]
-const HALL := {47: ["sewer", "sewer", ["canal", "smugglers", "saltroom", "sluices", "canal", "wrapping"], "embalmlair"], 55: ["tomb", "tomb", ["coffinhall", "looted", "offerings", "sanded", "coffinhall"], "tombend"], 56: ["lost", "lost", ["seats", "council", "toppled", "smelter", "seats"], "namesend"],
+const HALL := {51: ["palace", "palace", ["salon", "chamber", "banquet", "holdout", "salon"], "banquet"], 52: ["vault", "vault", ["cellar", "armory", "lockup", "larder2", "cellar"], "gateroom"], 66: ["king", "king", ["jarroom", "basins", "treasury", "coffinhall", "jarroom"], "kingend"], 73: ["king", "king", ["jarroom"], "kinghall"], 74: ["void", "void", ["landing", "stacks", "skyroom", "readers", "scrolls", "stacks"], "readerend"],
+	47: ["sewer", "sewer", ["canal", "smugglers", "saltroom", "sluices", "canal", "wrapping"], "embalmlair"], 55: ["tomb", "tomb", ["coffinhall", "looted", "offerings", "sanded", "coffinhall"], "tombend"], 56: ["lost", "lost", ["seats", "council", "toppled", "smelter", "seats"], "namesend"],
 	65: ["road", "road", ["waystop", "cavein", "lostcaravan", "walledup", "waystop"], "elderend"], 58: ["scale", "scale", ["serpentine", "hatchery", "shedding", "offered", "serpentine"], "snakeend"],
 	18: ["crypt", "crypt", ["tombs", "ossuary", "dug", "rites", "tombs"], "grave_end"], 21: ["tower", "tower", ["library", "study", "broken", "observatory", "library"], "library"], 25: ["tower", "tower", ["study", "library", "broken"], "starroom"],
 	28: ["ward", "ward", ["beds", "office", "baths", "surgery", "beds", "stores"], "smithy"], 29: ["cell", "cell", ["cells", "torture", "morgue", "cells", "stores"], "torture"], 32: ["crypt", "crypt", ["court", "herbs", "yardgrave", "herbs"], "court"], 33: ["chapel", "chapel", ["nave", "vestry", "shrine", "nave"], "nave"],
 	34: ["cell", "crypt", ["vats", "pain", "morgue", "nest", "torture"], "pain"], 37: ["chapel", "chapel", ["pain", "shrine", "morgue"], "matron"]}
-static func hall_of(f: int) -> int: return {48: 47, 49: 47, 59: 55, 57: 56, 60: 56, 61: 58, 19: 18, 22: 21, 23: 21, 24: 21, 30: 29, 31: 29, 35: 34, 36: 34}.get(f, f)
-const HSOFT := ["bandages", "candles", "chains", "books", "starcircle", "ritual", "skulls", "bones", "corpse", "skeleton", "swords", "shields", "crow", "grass_a", "fern", "deadbush"]
+static func hall_of(f: int) -> int:
+	if f >= 67 and f <= 72: return 66
+	return {53: 52, 54: 52, 48: 47, 49: 47, 59: 55, 57: 56, 60: 56, 61: 58, 19: 18, 22: 21, 23: 21, 24: 21, 30: 29, 31: 29, 35: 34, 36: 34}.get(f, f)
+const HSOFT := ["rugs", "bandages", "candles", "chains", "books", "starcircle", "ritual", "skulls", "bones", "corpse", "skeleton", "swords", "shields", "crow", "grass_a", "fern", "deadbush"]
 
 ## 막는 물건을 놓아도 길이 끊기지 않을 때만 놓음: 차지할 칸 둘레를 한 바퀴 돌아 트인 칸이 한 줄로 이어지면 안전
 static func safe(m: M, x: float, y: float, n: String, hold := {}) -> bool:
@@ -499,17 +522,18 @@ static func furnish(m: M, r: Dictionary, k: String, hold: Dictionary, lamps: int
 	for q in S.get("s", []):
 		for t in 6: if safe(m, randf_range(r.x + 1.5, r.x + r.w - 1.5), randf_range(r.y + 2.0, r.y + r.h - 1.2), q, hold): break
 
+static func atlas_of(f: int) -> String: return "px_hall" if f < 40 else ("px_king" if f in [51, 52, 53, 54, 73, 74] or (f >= 66 and f <= 72) else "px_deep")
 static func hall(g, res: Dictionary, f: int, down: bool) -> void:
-	var m := M.new("px_hall" if f < 40 else "px_deep"); m.cv = true; g.t = res.t; m.g = g; var W: int = res.W; var T: Array = HALL[hall_of(f)]; var hold := {}
+	var m := M.new(atlas_of(f)); m.cv = true; g.t = res.t; m.g = g; var W: int = res.W; var T: Array = HALL[hall_of(f)]; var hold := {}
 	var s: Vector2 = res.entr; var sx := int(s.x); var sy := int(s.y); var up: bool = g.t[(sy - 1) * W + sx] == 0
 	for k in range(-1, 2): for q in 3: hold[Vector2i(sx + k, sy + q) if up else Vector2i(sx + q, sy + k)] = true
 	var e := s + (Vector2(0, -.6) if up else Vector2(-.6, 0)); var ek := Vector2i(int(e.x), int(e.y))
-	m.px[ek] = [["stairup" if up else "stairup~", e.x, e.y]]
+	if not f in [73, 74]: m.px[ek] = [["stairup" if up else "stairup~", e.x, e.y]]      # 불문으로 들어오는 곳은 계단 없음
 	for k in range(-1, 2): for q in 2: var c := Vector2i(sx + k, sy - 1 - q) if up else Vector2i(sx - 1 - q, sy + k); if g.t[clampi(c.y, 0, res.H - 1) * W + clampi(c.x, 0, W - 1)] == 0: m.clr[c] = true
 	hold[Vector2i(int(res.start.x), int(res.start.y))] = true
 	for q in range(-1, 2): for v in range(-1, 3): hold[Vector2i(int(res.wpPos.x) + q, int(res.wpPos.y) + v)] = true          # 화로 둘레
 	m.yards.append([s.x, s.y, 1.8, 4])
-	if f in [25, 28, 37, 49, 60, 61, 65]:                                     # 우두머리 방: 입구에서 떨어진 가장 넓은 방, 네모반듯하게 넓힘
+	if f in [25, 28, 37, 49, 54, 60, 61, 65, 73]:                                     # 우두머리 방: 입구에서 떨어진 가장 넓은 방, 네모반듯하게 넓힘
 		var ba := -1
 		for r in res.rooms:
 			var ds := Vector2(r.cx, r.cy).distance_to(s)
@@ -517,7 +541,8 @@ static func hall(g, res: Dictionary, f: int, down: bool) -> void:
 		var b: Dictionary = res.far
 		for yy in range(b.y, b.y + b.h): for xx in range(b.x, b.x + b.w): if g.t[yy * W + xx] == 0: g.t[yy * W + xx] = 1
 	var far: Dictionary = res.far; var fk: String = T[3]
-	if f in [47, 48, 55, 56, 57, 58]: fk = T[2][1]          # 내려가는 층의 끝 방은 보통 방
+	if f in [54, 74] or f >= 66: for q in range(-1, 2): for v in range(-1, 3): hold[Vector2i(int(far.cx) + q, int(far.cy) + v)] = true      # 불문·열쇠 자리·우두머리 자리는 비움
+	if f in [47, 48, 51, 52, 53, 55, 56, 57, 58]: fk = T[2][1]          # 내려가는 층의 끝 방은 보통 방
 	if f == 35 or f == 36: fk = ["nest", "vats"][f - 35]
 	if down:                                                 # 내려가는 계단: 맨 끝 방 가운데쯤, 앞 칸이 들어가는 자리
 		var os: Vector2 = res.stairs; g.t[int(os.y) * W + int(os.x)] = 1; var done := false
