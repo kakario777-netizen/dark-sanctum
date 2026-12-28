@@ -1,411 +1,11 @@
 {
-"par": 6,
+"par": 1,
 "tasks": [
 {
-"name": "h2_face_sewer",
+"name": "h2_tablet2",
 "path": "/create-image-pixen",
 "body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, old sewer wall of wet dark greenish sandstone bricks, moss and slime streaks running down, small round drain pipe holes",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 13100
-}
-},
-{
-"name": "h2_face_tomb",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, ancient sandstone tomb wall of large tan blocks, cracks, a few dark square burial slots with clay urns",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 13101
-}
-},
-{
-"name": "h2_face_lost",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, ancient meeting hall wall, tan plaster with rows of scratched out unreadable carvings, chipped, thin half columns",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 13102
-}
-},
-{
-"name": "h2_face_road",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, old mudbrick and sandstone wall, crumbling, wooden beams, sand trickling from the gaps",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 13103
-}
-},
-{
-"name": "h2_face_scale",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, dark green grey temple wall carved with overlapping snake scales pattern and long coiled snake reliefs",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 13104
-}
-},
-{
-"name": "h2_stairup",
-"path": "/create-image-pixen",
-"body": {
-"description": "sandstone archway doorway with stone steps leading up into bright daylight, standing alone, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13200
-}
-},
-{
-"name": "h2_stairdown",
-"path": "/create-image-pixen",
-"body": {
-"description": "rectangular opening in a sandstone floor with steps going down into darkness, low stone rim, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 96,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13201
-}
-},
-{
-"name": "h2_pillar",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall thick round sandstone column with square base, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 44,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13202
-}
-},
-{
-"name": "h2_pillarb",
-"path": "/create-image-pixen",
-"body": {
-"description": "broken stump of a thick sandstone column, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13203
-}
-},
-{
-"name": "h2_sandpile",
-"path": "/create-image-pixen",
-"body": {
-"description": "heap of fallen sand with a few broken bricks, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 48
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13204
-}
-},
-{
-"name": "h2_oillamp",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall bronze oil lamp stand with burning flame, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 36,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13205
-}
-},
-{
-"name": "h2_drain",
-"path": "/create-image-pixen",
-"body": {
-"description": "large round iron grate drain pipe mouth in a stone block with green water flowing out, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 80
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13206
-}
-},
-{
-"name": "h2_wraprack",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden rack with three hanging corpses wrapped in bandages, front view, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 108,
-"height": 92
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13207
-}
-},
-{
-"name": "h2_wraptable",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone embalming table with a half wrapped corpse, bandage rolls and tools, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 96,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13208
-}
-},
-{
-"name": "h2_saltvat",
-"path": "/create-image-pixen",
-"body": {
-"description": "wide stone basin filled with white salt and a wrapped hand sticking out, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13209
-}
-},
-{
-"name": "h2_jarshelf",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden shelf full of sealed clay jars and bandage rolls, front view, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 92
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13210
-}
-},
-{
-"name": "h2_bandages",
-"path": "/create-image-pixen",
-"body": {
-"description": "small pile of dirty bandage rolls, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 44,
-"height": 32
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13211
-}
-},
-{
-"name": "h2_sluice",
-"path": "/create-image-pixen",
-"body": {
-"description": "old wooden sluice gate wheel mechanism on a stone frame, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13212
-}
-},
-{
-"name": "h2_stonecof",
-"path": "/create-image-pixen",
-"body": {
-"description": "closed heavy sandstone sarcophagus with plain carved lid, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 96,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13213
-}
-},
-{
-"name": "h2_stonecofb",
-"path": "/create-image-pixen",
-"body": {
-"description": "open sandstone sarcophagus, lid slid off, bones inside, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13214
-}
-},
-{
-"name": "h2_guardian",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall faceless sandstone guardian statue holding a stone sword, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13215
-}
-},
-{
-"name": "h2_offering",
-"path": "/create-image-pixen",
-"body": {
-"description": "low stone offering table with bowls, dried fruit and a small oil lamp, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 80,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13216
-}
-},
-{
-"name": "h2_urns",
-"path": "/create-image-pixen",
-"body": {
-"description": "group of three tall sealed burial urns, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13217
-}
-},
-{
-"name": "h2_ringtable",
-"path": "/create-image-pixen",
-"body": {
-"description": "large round stone council table with worn unreadable carvings, cracked, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 132,
-"height": 84
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13218
-}
-},
-{
-"name": "h2_stonebench",
-"path": "/create-image-pixen",
-"body": {
-"description": "long curved stone bench, worn, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 48
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13219
-}
-},
-{
-"name": "h2_tablet",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall standing stone tablet with all names scratched out, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "tall standing blank sandstone slab monument, completely smooth surface with rough chisel scratch marks, no letters, no text",
 "image_size": {
 "width": 52,
 "height": 88
@@ -414,254 +14,14 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 13220
+"seed": 14000
 }
 },
 {
-"name": "h2_meltpot",
+"name": "h2_husk2",
 "path": "/create-image-pixen",
 "body": {
-"description": "huge black iron melting cauldron on a stone furnace, glowing molten gold inside, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 100
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13221
-}
-},
-{
-"name": "h2_colfall",
-"path": "/create-image-pixen",
-"body": {
-"description": "toppled broken sandstone column lying on the ground in pieces, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 116,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13222
-}
-},
-{
-"name": "h2_milestone",
-"path": "/create-image-pixen",
-"body": {
-"description": "old short round top stone road marker, worn, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 40,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13223
-}
-},
-{
-"name": "h2_beams",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden support beams frame holding a sagging ceiling, front view, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 108,
-"height": 104
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13224
-}
-},
-{
-"name": "h2_sandfall",
-"path": "/create-image-pixen",
-"body": {
-"description": "column of sand pouring down from above onto a cone of sand, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 64,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13225
-}
-},
-{
-"name": "h2_oldcart",
-"path": "/create-image-pixen",
-"body": {
-"description": "ancient broken two wheeled cart half buried in sand, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 100,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13226
-}
-},
-{
-"name": "h2_snakealtar",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone altar with a coiled stone snake around a bronze bowl of green fire, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 100
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13227
-}
-},
-{
-"name": "h2_shedskin",
-"path": "/create-image-pixen",
-"body": {
-"description": "huge pale dry shed snake skin lying on the ground, coiled, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13228
-}
-},
-{
-"name": "h2_skinrack",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden rack with long pale shed snake skins hanging, front view, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 92
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13229
-}
-},
-{
-"name": "h2_snakeeggs",
-"path": "/create-image-pixen",
-"body": {
-"description": "nest of leathery green snake eggs in straw, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 48
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13230
-}
-},
-{
-"name": "h2_incense",
-"path": "/create-image-pixen",
-"body": {
-"description": "bronze incense burner tripod with thin green smoke, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 44,
-"height": 72
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13231
-}
-},
-{
-"name": "h2_snakethrone",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone throne with a giant cobra hood carved behind it, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13232
-}
-},
-{
-"name": "h2_snakejar",
-"path": "/create-image-pixen",
-"body": {
-"description": "large woven basket with a cobra rising out of it, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13233
-}
-},
-{
-"name": "h2_slimepod",
-"path": "/create-image-pixen",
-"body": {
-"description": "cluster of glowing translucent yellow slime pods, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13234
-}
-},
-{
-"name": "h2_eggwall",
-"path": "/create-image-pixen",
-"body": {
-"description": "large mound of hundreds of pale round insect eggs covered in slime, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 108,
-"height": 72
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13235
-}
-},
-{
-"name": "h2_husk",
-"path": "/create-image-pixen",
-"body": {
-"description": "giant dry empty shed skin of a segmented grub, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "curled dry empty insect larva skin, wrinkled pale brown segments with a split along the back, collapsed on the ground",
 "image_size": {
 "width": 108,
 "height": 60
@@ -670,158 +30,416 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "low top-down",
-"seed": 13236
+"seed": 14000
 }
 },
 {
-"name": "h2_slimecol",
-"path": "/create-image-pixen",
+"name": "tmp_m7_bat_walk",
+"path": "/animate-character",
 "body": {
-"description": "column of hardened yellowish slime strands from floor to ceiling, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 56,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 13237
+"character_id": "3f1a59d0-b368-4e17-bac3-11f6b322a78b",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "flaps its wings flying forward in place. Looping cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "h2_slimecorpse",
-"path": "/create-image-pixen",
+"name": "tmp_m7_bat_attack",
+"path": "/animate-character",
 "body": {
-"description": "human corpse trapped in hardened yellow slime cocoon, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13238
+"character_id": "3f1a59d0-b368-4e17-bac3-11f6b322a78b",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "swipes forward with both clawed hands, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "h2_birthnest",
-"path": "/create-image-pixen",
+"name": "tmp_m7_bat_die",
+"path": "/animate-character",
 "body": {
-"description": "huge ring shaped nest of slime and bones with many pale eggs, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 148,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 13239
+"character_id": "3f1a59d0-b368-4e17-bac3-11f6b322a78b",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "h2_tiles_a",
-"path": "/create-tiles-pro",
+"name": "m7_bat_anim",
+"fetch": "3f1a59d0-b368-4e17-bac3-11f6b322a78b",
+"stage": 2
+},
+{
+"name": "tmp_m7_embalmer_walk",
+"path": "/animate-character",
 "body": {
-"description": "1). worn tan sandstone slab floor 2). cracked sandstone slab floor with sand in the gaps 3). wet dark green slimy stone brick floor 4). shallow murky green sewer water 5). dark green grey tiles with fine snake scale pattern 6). drifts of sand over old stone slabs, muted grim dark fantasy, low contrast",
-"tile_type": "isometric",
-"tile_size": 52,
-"tile_view_angle": 30,
-"tile_depth_ratio": 0.0,
-"outline_mode": "segmentation"
+"character_id": "d0c3e5f7-4670-43a5-907f-3210d0174855",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place, bandages trailing. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "h2_tiles_b",
-"path": "/create-tiles-pro",
+"name": "tmp_m7_embalmer_attack",
+"path": "/animate-character",
 "body": {
-"description": "1). chipped old mosaic floor in dull ochre and blue 2). dark packed earth floor 3). moist brown organic burrow floor with slime trails 4). sticky dull yellow slime puddle 5). faded dark green carpet with thin gold lines 6). sandstone floor stained with dried dark blood, muted grim dark fantasy, low contrast",
-"tile_type": "isometric",
-"tile_size": 52,
-"tile_view_angle": 30,
-"tile_depth_ratio": 0.0,
-"outline_mode": "segmentation"
+"character_id": "d0c3e5f7-4670-43a5-907f-3210d0174855",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "stabs the long hooked needle forward, then returns to the starting pose. No magic effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m7_bat",
-"path": "/create-character-v3",
+"name": "tmp_m7_embalmer_die",
+"path": "/animate-character",
 "body": {
-"description": "pixel art creature, stubby chunky proportions. sand brown humanoid bat demon with large leathery wings and long clawed hands, big ears, fangs, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 72,
-"height": 72
-},
-"view": "low top-down"
+"character_id": "d0c3e5f7-4670-43a5-907f-3210d0174855",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m7_embalmer",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. sinister old embalmer man in a stained leather apron over dark robe, bronze face mask, long hooked needle in one hand, trailing bandages from the other hand, jars on the belt, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 88,
-"height": 88
+"name": "m7_embalmer_anim",
+"fetch": "d0c3e5f7-4670-43a5-907f-3210d0174855",
+"stage": 2
 },
-"view": "low top-down"
+{
+"name": "tmp_m7_darkelder_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "13b1ba3d-0d12-4e05-b0da-cd759d35ec00",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place slowly leaning on the staff. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m7_darkelder",
-"path": "/create-character-v3",
+"name": "tmp_m7_darkelder_attack",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. ancient dried up elder man, skin like cracked clay with sand pouring from his sleeves, tattered dark purple robe, crooked staff with an hourglass, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 76,
-"height": 76
-},
-"view": "low top-down"
+"character_id": "13b1ba3d-0d12-4e05-b0da-cd759d35ec00",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "raises the staff high, then lowers it forward and returns to the starting pose. No magic effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m7_queen",
-"path": "/create-character-v3",
+"name": "tmp_m7_darkelder_die",
+"path": "/animate-character",
 "body": {
-"description": "pixel art creature, stubby chunky proportions. enormous bloated pale maggot queen, huge swollen segmented belly full of glowing eggs, small head with many mandibles, tiny legs, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 112,
-"height": 112
-},
-"view": "low top-down"
+"character_id": "13b1ba3d-0d12-4e05-b0da-cd759d35ec00",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, crumbles and ends as a flat heap of sand and robe on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m7_baboon",
-"path": "/create-character-v3",
-"body": {
-"description": "pixel art creature, stubby chunky proportions. big aggressive baboon with grey brown mane, red face, long fangs, holding a crude bone club, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 72,
-"height": 72
+"name": "m7_darkelder_anim",
+"fetch": "13b1ba3d-0d12-4e05-b0da-cd759d35ec00",
+"stage": 2
 },
-"view": "low top-down"
+{
+"name": "tmp_m7_queen_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "61125a96-a702-49d9-81bc-527cf16f7557",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "wriggles forward in place, belly pulsing. Looping cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m7_brute2",
-"path": "/create-character-v3",
+"name": "tmp_m7_queen_attack",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. huge fat one eyed ogre with tan skin, bronze belly plate, wielding a heavy bronze hammer, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 92,
-"height": 92
-},
-"view": "low top-down"
+"character_id": "61125a96-a702-49d9-81bc-527cf16f7557",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "rears up and lunges its mandibles forward, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
+},
+{
+"name": "tmp_m7_queen_die",
+"path": "/animate-character",
+"body": {
+"character_id": "61125a96-a702-49d9-81bc-527cf16f7557",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, bursts and ends as a flat deflated skin on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "m7_queen_anim",
+"fetch": "61125a96-a702-49d9-81bc-527cf16f7557",
+"stage": 2
+},
+{
+"name": "tmp_m7_baboon_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "26363771-fcea-48bf-8e47-dff056ebe766",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "runs forward in place on its legs. Looping run cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m7_baboon_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "26363771-fcea-48bf-8e47-dff056ebe766",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "smashes the bone club down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m7_baboon_die",
+"path": "/animate-character",
+"body": {
+"character_id": "26363771-fcea-48bf-8e47-dff056ebe766",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "m7_baboon_anim",
+"fetch": "26363771-fcea-48bf-8e47-dff056ebe766",
+"stage": 2
+},
+{
+"name": "tmp_m7_brute2_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "b11ede5c-467d-4e13-a6e1-da3de24aeb15",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place with heavy steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m7_brute2_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "b11ede5c-467d-4e13-a6e1-da3de24aeb15",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "swings the heavy hammer down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m7_brute2_die",
+"path": "/animate-character",
+"body": {
+"character_id": "b11ede5c-467d-4e13-a6e1-da3de24aeb15",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "m7_brute2_anim",
+"fetch": "b11ede5c-467d-4e13-a6e1-da3de24aeb15",
+"stage": 2
 }
 ]
 }
