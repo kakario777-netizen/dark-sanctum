@@ -1,345 +1,65 @@
 {
-"par": 1,
+"par": 4,
 "tasks": [
 {
-"name": "tmp_smith_walk",
-"path": "/animate-character",
+"name": "s1_hearth",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "4dac5984-9903-4d91-b9bf-01976e6cfcc7",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place with very heavy slow iron steps, hammer in hand. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "a colossal ancient stone hearth bowl with a gentle golden fire on top of a snowy mountain, tiny medieval villages with warm windows in the valley below, night sky, detailed pixel art illustration, dark fantasy, wide cinematic scene, muted cold night colors with warm orange ember light, no text, no letters, no frame, no border",
+"image_size": {
+"width": 384,
+"height": 216
+},
+"detail": "highly detailed",
+"no_background": false,
+"view": "side",
+"seed": 8100
 }
 },
 {
-"name": "tmp_smith_attack",
-"path": "/animate-character",
+"name": "s1_fall",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "4dac5984-9903-4d91-b9bf-01976e6cfcc7",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "raises the massive hammer high with both hands and smashes it down in front, then returns to the starting pose. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "the colossal stone hearth bowl on the mountain cracked in half, hundreds of burning embers falling like meteors from the dark night sky over a small medieval village, detailed pixel art illustration, dark fantasy, wide cinematic scene, muted cold night colors with warm orange ember light, no text, no letters, no frame, no border",
+"image_size": {
+"width": 384,
+"height": 216
+},
+"detail": "highly detailed",
+"no_background": false,
+"view": "side",
+"seed": 8101
 }
 },
 {
-"name": "tmp_smith_die",
-"path": "/animate-character",
+"name": "s1_wish",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "4dac5984-9903-4d91-b9bf-01976e6cfcc7",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, the glowing heart goes dark, the iron body collapses into a flat heap of iron plates on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "a kneeling hooded peasant holding a glowing ember in both hands in the dark, orange burning cracks spreading up the arms, huge monstrous shadow rising on the wall behind, detailed pixel art illustration, dark fantasy, wide cinematic scene, muted cold night colors with warm orange ember light, no text, no letters, no frame, no border",
+"image_size": {
+"width": 384,
+"height": 216
+},
+"detail": "highly detailed",
+"no_background": false,
+"view": "side",
+"seed": 8102
 }
 },
 {
-"name": "m4_smith_anim",
-"fetch": "4dac5984-9903-4d91-b9bf-01976e6cfcc7",
-"stage": 2
-},
-{
-"name": "tmp_matron_walk",
-"path": "/animate-character",
+"name": "s1_hero",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "be93523c-b543-40d8-9c62-150499363333",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "glides forward in place, the bandaged hands on the back swaying. Looping cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "back view of a lone broad shouldered bearded warrior with fur and a leather armor walking on a snowy road toward a small camp with a campfire and wooden palisade, faint orange glow in his chest, falling embers in the night sky, detailed pixel art illustration, dark fantasy, wide cinematic scene, muted cold night colors with warm orange ember light, no text, no letters, no frame, no border",
+"image_size": {
+"width": 384,
+"height": 216
+},
+"detail": "highly detailed",
+"no_background": false,
+"view": "side",
+"seed": 8103
 }
-},
-{
-"name": "tmp_matron_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "be93523c-b543-40d8-9c62-150499363333",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "all the bandaged hands reach forward and claw, then returns to the starting pose. No magic effects drawn. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_matron_die",
-"path": "/animate-character",
-"body": {
-"character_id": "be93523c-b543-40d8-9c62-150499363333",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, the hands go limp, collapses and ends lying flat on the ground covered by the habit. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m4_matron_anim",
-"fetch": "be93523c-b543-40d8-9c62-150499363333",
-"stage": 2
-},
-{
-"name": "tmp_vampire_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "28a9b475-61a7-476c-b88c-3889bd098b61",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place, coat swaying. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_vampire_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "28a9b475-61a7-476c-b88c-3889bd098b61",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "slashes with the long claws, then returns to the starting pose. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_vampire_die",
-"path": "/animate-character",
-"body": {
-"character_id": "28a9b475-61a7-476c-b88c-3889bd098b61",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m4_vampire_anim",
-"fetch": "28a9b475-61a7-476c-b88c-3889bd098b61",
-"stage": 2
-},
-{
-"name": "tmp_doll_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "21a8dea3-d658-4ec8-8232-ada73192a6fb",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "scurries forward in place with quick small steps, knife in hand. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_doll_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "21a8dea3-d658-4ec8-8232-ada73192a6fb",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "stabs quickly with the small knife, then returns to the starting pose. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_doll_die",
-"path": "/animate-character",
-"body": {
-"character_id": "21a8dea3-d658-4ec8-8232-ada73192a6fb",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m4_doll_anim",
-"fetch": "21a8dea3-d658-4ec8-8232-ada73192a6fb",
-"stage": 2
-},
-{
-"name": "tmp_arach_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "c4a980a8-8fb5-4bf5-87ac-417596396587",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "crawls forward in place moving all eight legs. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_arach_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "c4a980a8-8fb5-4bf5-87ac-417596396587",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "rears up and bites forward with its fangs, then returns to the starting pose. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_arach_die",
-"path": "/animate-character",
-"body": {
-"character_id": "c4a980a8-8fb5-4bf5-87ac-417596396587",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, curls its legs and ends lying dead on its back on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m4_arach_anim",
-"fetch": "c4a980a8-8fb5-4bf5-87ac-417596396587",
-"stage": 2
 }
 ]
 }
