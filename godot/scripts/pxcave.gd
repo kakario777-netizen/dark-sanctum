@@ -43,11 +43,12 @@ void fragment() {
 }
 """
 const CLOW := ["ember", "ice_b", "rails", "moss", "ritual", "fur", "rock_c", "mush_b", "fern", "bones", "skulls", "corpse", "skeleton", "shields", "wheel", "crow", "stump_seat"]
-const CLIGHT := {"coalcart": [3.4, 26, Color(1, .55, .22)], "kiln": [3.0, 26, Color(1, .52, .22)], "ladder": [4.4, 60, Color(.86, .93, 1)], "icecol": [2.6, 40, Color(.5, .8, 1)], "exit": [6.0, 40, Color(.86, .93, 1)], "mush_a": [3.2, 36, Color(.42, .95, .85)], "mush_c": [2.4, 34, Color(.62, .95, .42)], "brazier": [4.2, 44, Color(1, .55, .22)], "campfire": [5.0, 22, Color(1, .6, .28)],
+const CLIGHT := {"slimepod": [2.6, 20, Color(.95, .9, .4)], "birthnest": [4.4, 40, Color(.9, .9, .5)], "eggwall": [2.4, 26, Color(.85, .95, .75)], "slimecol": [2.0, 50, Color(.9, .85, .4)], "coalcart": [3.4, 26, Color(1, .55, .22)], "kiln": [3.0, 26, Color(1, .52, .22)], "ladder": [4.4, 60, Color(.86, .93, 1)], "icecol": [2.6, 40, Color(.5, .8, 1)], "exit": [6.0, 40, Color(.86, .93, 1)], "mush_a": [3.2, 36, Color(.42, .95, .85)], "mush_c": [2.4, 34, Color(.62, .95, .42)], "brazier": [4.2, 44, Color(1, .55, .22)], "campfire": [5.0, 22, Color(1, .6, .28)],
 	"torch": [3.6, 62, Color(1, .62, .3)], "candles": [1.8, 16, Color(1, .75, .4)], "ritual": [3.2, 4, Color(1, .25, .18)], "idol": [2.0, 60, Color(1, .28, .2)], "tools": [2.4, 24, Color(1, .8, .5)], "lantern": [2.6, 48, Color(1, .8, .5)]}
 
 ## 굴 갈래: 바닥 그림, 바닥 빛깔, 벽 빛깔, 바꿔 놓을 소품, 이끼 있음
-const LOOK := {"den": ["px_cground", Vector3(1, 1, 1), Color.WHITE, {}, true],
+const LOOK := {"worm": ["px_wground", Vector3(1, 1, 1), Color(1.12, .92, .72), {"mush_b": "rock_c", "fern": "rock_c", "mush_a": "slimepod", "mush_c": "slimepod"}, false],
+	"den": ["px_cground", Vector3(1, 1, 1), Color.WHITE, {}, true],
 	"ice": ["px_iground", Vector3(1, 1, 1), Color(.78, .98, 1.32), {"mush_b": "ice_b", "fern": "ice_b", "stal_b": "icicles", "stal_c": "icicles", "spk_c": "icicles", "spk_b": "icecol", "mush_a": "icecol", "mush_c": "icicles"}, true],
 	"char": ["px_cground", Vector3(1.04, .9, .78), Color(1.04, .88, .74), {"mush_b": "rock_c", "fern": "ember", "mush_c": "rock_c"}, false],
 	"well": ["px_cground", Vector3(.8, 1.04, .92), Color(.8, 1.02, .94), {"rock_c": "fern", "stal_b": "mush_b"}, true],

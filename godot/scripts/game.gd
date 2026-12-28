@@ -659,7 +659,7 @@ func _mk_level(a: Dictionary, f: int) -> void:
 		"cave": a.th = "cave"; a.map = MapGen.gen_cave2(140, 110, 9, f)
 		"iron": a.th = "cave"; a.map = MapGen.gen_cave2(140, 110, 9, f); a.sub = "숨은 곳"
 		"cave_s": a.th = "cave"; a.map = MapGen.gen_cave2(66, 56, 3, f)
-		_ when f in range(18, 38): a.th = "crypt"; a.map = MapGen.gen_hall(L.gen != "crypt_s", f, L.has("down"))
+		_ when f in range(18, 38) or f in range(47, 66): a.th = "crypt"; a.map = MapGen.gen_hall(L.gen != "crypt_s", f, L.has("down"))
 		"crypt_s": a.th = "crypt"; a.map = MapGen.gen_dungeon(false)
 		_: a.th = "crypt"; a.map = MapGen.gen_dungeon(true)
 	var m: Dictionary = a.map
@@ -896,9 +896,10 @@ func populate_d2(a: Dictionary) -> void:
 		var sp: Vector2 = spot_of.call()
 		var sz: int = f if not mp.has("zone") else zone_at_a(a, sp.x, sp.y)
 		var g := []
-		if su[1] in ["smith", "mayor"]:                      # 세상에 한 사람뿐인 인물: 닮은 부하 없이 혼자, 곁에는 그 땅의 다른 무리
+		var pal: Dictionary = {"smith": "sk_archer3", "mayor": "skeleton2", "embalmer": "mummy1", "darkelder": "zombie5", "maggotqueen1": "sandmaggot1"}
+		if pal.has(su[1]):                      # 세상에 한 사람뿐인 인물: 닮은 부하 없이 혼자, 곁에는 그 땅의 다른 무리
 			g = [spawn_d2(a, su[1], 2, sp.x, sp.y, GID, sz)]; GID += 1
-			spawn_group(a, "sk_archer3" if su[1] == "smith" else "skeleton2", 0, sp + Vector2(1.5, 1.5), sz)
+			spawn_group(a, pal[su[1]], 0, sp + Vector2(1.5, 1.5), sz)
 		else: g = spawn_group(a, su[1], 2, sp, sz)
 		if g.is_empty(): g = [spawn_d2(a, su[1], 2, sp.x, sp.y, GID, sz)]; GID += 1
 		if g.size(): g[0].name = su[2]; g[0].su = su[0]; g[0].tc = su[3]

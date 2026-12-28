@@ -376,14 +376,14 @@ func s_lands() -> void:
 		for k in (["stony", "wood", "burning", "9", "13", "10", "14", "11", "15", "12", "16"] if only.is_empty() else Array(only)):
 			var bad := 0; var t0 := Time.get_ticks_msec(); var mn := 99999; var nl := 0; var N := int(OS.get_environment("CHK"))
 			for q in N:
-				var id := int(k); var mp: Dictionary = MG.gen_stony() if k == "stony" else MG.gen_act2a() if k == "act2a" else MG.gen_act2b() if k == "act2b" else (MG.gen_wood() if k == "wood" else (MG.gen_burning() if k == "burning" else MG.gen_cloister() if k == "cloister" else MG.gen_hall(not id in [25, 32, 33, 37], id, not id in [18, 19, 25, 37]) if id > 17 and id != 39 else MG.gen_cave2(140 if id < 13 or id == 39 else 66, 110 if id < 13 or id == 39 else 56, 9 if id < 13 or id == 39 else 3, id)))
+				var id := int(k); var mp: Dictionary = MG.gen_stony() if k == "stony" else MG.gen_act2a() if k == "act2a" else MG.gen_act2b() if k == "act2b" else (MG.gen_wood() if k == "wood" else (MG.gen_burning() if k == "burning" else MG.gen_cloister() if k == "cloister" else MG.gen_hall(not id in [25, 32, 33, 37], id, id in [47, 48, 55, 56, 57, 58] if id > 40 else not id in [18, 19, 25, 37]) if id > 17 and id != 39 and not id in [62, 63, 64] else MG.gen_cave2(140 if id < 13 or id >= 39 else 66, 110 if id < 13 or id >= 39 else 56, 9 if id < 13 or id >= 39 else 3, id)))
 				var d: PackedInt32Array = MG.bfs(mp.t, mp.W, mp.H, int(mp.start.x), int(mp.start.y)); var pts := []; var fl := 0
 				for z in mp.t: if z != 0: fl += 1
 				mn = mini(mn, fl)
 				for l in mp.get("links", []): pts.append(Vector2(l.x, l.y))
 				for w in mp.get("wps", {}).values(): pts.append(w + Vector2(0, 1.4))
 				for sp in mp.get("spots", {}).values(): pts.append(sp + Vector2(0, 2))
-				for sp in ["stairs", "entr", "out_at", "portal_back"]: if mp.get(sp) is Vector2 and not (sp == "stairs" and id == 39): pts.append(mp[sp])
+				for sp in ["stairs", "entr", "out_at", "portal_back"]: if mp.get(sp) is Vector2 and not (sp == "stairs" and id in [39, 64]): pts.append(mp[sp])
 				if mp.has("far") and (id < 18 or id == 39): pts.append(Vector2(mp.far.cx, mp.far.cy + 2))
 				var lost := 0; for z in mp.t.size(): if mp.t[z] != 0 and d[z] < 0: lost += 1
 				if lost > 3: pts.append(Vector2(1, 1)); print("UX 닿지 않는 바닥 ", k, " ", lost)
@@ -447,7 +447,7 @@ func s_qspots() -> void:
 	G.safe_gfx = false; G.cfg["safe"] = 0; G.P.q.keeper = 1; G.P.qf = {"scroll": 1, "decoded": 1}
 	var pick := OS.get_environment("LAND")
 	if pick != "":                                          # 우두머리 방
-		for f in [25, 28, 37]:
+		for f in ([49, 60, 61, 64, 65] if pick == "boss2" else [25, 28, 37]):
 			G.travel(f, "start"); var b = G.area.mons.filter(func(m): return m.rank >= 2 and (m.type == "boss" or str(m.get("su", "")) != "")); if b.is_empty(): print("UX 우두머리 없음 ", f); continue
 			b = b[0]; G.P.st.maxLife = 90000; G.P.life = 90000; var p := Vector2(b.x + 1.6, b.y + 1.6)
 			for r in 20: if G.free_at(p.x, p.y, .4): break; p += Vector2(randf_range(-.6, .6), randf_range(-.4, .6))

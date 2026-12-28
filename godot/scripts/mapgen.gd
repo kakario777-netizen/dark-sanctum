@@ -860,8 +860,8 @@ static func gen_cave2(W: int, H: int, nodes: int, zid: int) -> Dictionary:
 	for r in rooms: g.s(r.cx, r.cy, 1)
 	var res := _finish(g, rooms, rooms[0])
 	res.zone_id = zid
-	var th: String = {9: "ice", 13: "ice", 10: "char", 14: "char", 11: "well", 15: "well", 12: "pit", 16: "pit", 39: "iron"}.get(zid, "")
-	if th != "": PM.den(g, res, th, zid < 13, zid == 10)
+	var th: String = {9: "ice", 13: "ice", 10: "char", 14: "char", 11: "well", 15: "well", 12: "pit", 16: "pit", 39: "iron", 62: "worm", 63: "worm", 64: "worm"}.get(zid, "")
+	if th != "": PM.den(g, res, th, zid < 13 or zid == 62 or zid == 63, zid == 10)
 	return res
 
 # ================================================================ 액트 2 (사막)

@@ -70,6 +70,15 @@ const SC4 := {
 }
 ## 동굴 장면 (바닥: 0 축축한 바닥 1 갈라진 바위 2 이끼 3 진흙 4 다져진 길 5 썩은 살 7 물)
 const CSC := {
+	"brood": {"r": 5.4, "g": [[0, 0, 4.6, 5]], "p": [[-1.8, -2.4, "eggwall"], [2.4, -2.6, "eggwall~"], [-3.6, .8, "slimepod"], [3.4, .8, "slimecorpse"], [-1.2, 2.4, "eggs"], [1.4, 1.6, "bones"], [.2, 3.6, "slimepod~"]]},
+	"burrows": {"r": 5.4, "g": [[0, 0, 4.6, 1]], "p": [[-2.4, -2.2, "wormhole"], [2.0, -2.6, "wormhole"], [-.2, 1.2, "wormhole"], [-3.6, 1.4, "husk"], [3.4, .8, "ribs"], [1.8, 3.4, "bones"], [-2.0, 3.6, "skulls"]]},
+	"slimehall": {"r": 5.4, "g": [[0, 0, 4.6, 0], [0, .4, 2.8, 7]], "p": [[-3.4, -2.4, "slimecol"], [0, -3.8, "slimecol~"], [3.4, -2.2, "slimecol"], [-3.8, 1.4, "slimepod"], [3.8, 1.6, "slimepod~"], [-1.6, 3.8, "slimecorpse"], [1.6, 3.8, "bones"]]},
+	"huskyard": {"r": 5.2, "g": [[0, 0, 4.4, 4]], "p": [[-2.2, -2.2, "husk"], [1.8, -2.6, "husk~"], [-3.2, 1.2, "husk~"], [2.6, 1.0, "bonepile"], [0, .6, "skeleton"], [.4, 3.0, "husk"], [-1.4, 3.2, "bones"]]},
+	"pantry": {"r": 5.2, "g": [[0, 0, 4.4, 5]], "p": [[-2.6, -2.6, "slimecorpse"], [0, -3.0, "slimecorpse~"], [2.6, -2.4, "slimecorpse"], [-3.4, .4, "cocoon"], [3.4, .6, "cocoon~"], [0, .4, "bonepile"], [-1.6, 2.8, "swords"], [1.6, 2.6, "shields"], [.2, 3.6, "skulls"]]},
+	"wn1": {"r": 3.2, "g": [[0, 0, 2.4, 5]], "p": [[-.9, -.9, "slimepod"], [1.3, -.4, "eggs"], [-.8, 1.4, "bones"], [1.0, 1.4, "slimecorpse"]]},
+	"wn2": {"r": 3.2, "g": [[0, 0, 2.4, 1]], "p": [[-.4, -.8, "wormhole"], [1.6, .8, "slimepod"], [-1.4, 1.4, "skulls"]]},
+	"wn3": {"r": 3.2, "g": [[0, 0, 2.4, 4]], "p": [[-.6, -.9, "husk"], [1.4, .6, "bonepile"], [-1.2, 1.4, "skeleton"]]},
+	"queennest": {"r": 6.8, "g": [[0, 0, 5.8, 5], [0, .6, 3.4, 0]], "p": [[0, -4.2, "birthnest"], [-4.7, -3.4, "eggwall"], [4.7, -3.4, "eggwall~"], [-5.8, .6, "slimecol"], [5.8, .6, "slimecol~"], [-4.2, 3.0, "slimepod"], [4.2, 3.0, "slimepod~"], [-2.0, 5.4, "husk"], [2.6, 5.6, "slimecorpse"], [.2, 4.4, "bones"]]},
 	"mine": {"r": 5.0, "g": [[0, 0, 4.0, 3]], "p": [[-.4, -3.4, "support"], [-3.6, -.6, "support~"], [1.6, 1.4, "minecart"], [-2.6, -2.8, "rubble"], [2.6, -2.4, "tools"], [-1.4, 2.4, "skeleton"], [3.4, .2, "crate"], [3.4, -.8, "crate"], [.4, 3.2, "rock_c"], [-2.4, 1.0, "rock_c"]]},
 	"impcamp": {"r": 5.6, "g": [[0, 0, 4.6, 3], [0, 0, 1.5, 1]], "p": [[0, 0, "campfire"], [-4.0, .4, "hut~"], [.4, -4.0, "hut"], [-3.4, -3.4, "meatrack"], [3.2, -2.4, "spikes"], [-2.2, 3.6, "spikes~"], [1.9, 1.5, "fur"], [-1.6, 1.8, "bones"], [3.8, 1.0, "cage"], [1.4, 3.6, "skulls"], [2.2, -.9, "bones"]]},
 	"ritual": {"r": 5.4, "g": [[0, 0, 4.4, 1], [0, 0, 1.2, 5]], "p": [[0, 0, "ritual"], [-.1, .1, "corpse"], [0, -3.8, "idol"], [-3.6, -2.0, "brazier"], [2.4, -3.4, "brazier"], [-3.6, 1.6, "candles"], [2.2, 3.0, "candles"], [3.4, .6, "candles"], [-3.9, -.2, "shackled~"], [3.0, 2.0, "skulls"], [-1.6, 3.4, "bones"]]},
@@ -270,6 +279,7 @@ static func door(m: M, k: String, x: float, y: float) -> Vector2:
 
 ## 굴마다 다른 차림새: [큰 장면, 작은 장면, 맨 끝 방]
 const THEME := {
+	"worm": [["brood", "burrows", "slimehall", "huskyard", "pantry", "brood", "burrows", "slimehall"], ["wn1", "wn2", "wn3", "wn1"], "queennest"],
 	"den": [["mine", "impcamp", "grotto", "larder", "ritual", "pool", "prison", "spider", "crypt"], ["nook2", "nook1", "nook4", "nook5", "nook3"], "lair"],
 	"ice": [["icehall", "icearmy", "icebeast", "crypt", "icehall", "prison", "larder", "icearmy"], ["inook1", "inook2", "nook2", "inook1", "nook5"], "icelair"],
 	"char": [["charkiln", "charyard", "mine", "impcamp", "ritual", "charkiln", "prison", "larder"], ["cnook", "nook2", "pnook", "nook5"], "lair"],
@@ -389,13 +399,41 @@ const HK := {
 	"nest": {"n": ["webbig", "cocoon", "eggs"], "w": ["webbig", "cocoon"], "c": "eggs", "k": ["webbig", "bonepile"], "s": ["cocoon", "bones", "skeleton"], "f": [1, 3.0]},
 	"pain": {"n": ["bedb", "candles", "bedb"], "w": ["bedb", "bodies"], "c": "ritual", "k": ["sconce", "bodies"], "s": ["corpse", "chains", "bones"], "f": [5, 2.8]},
 	"matron": {"n": ["brazier", "bedb", "glass", "matthrone", "glass", "bedb", "brazier"], "w": ["bedb", "sconce", "bodies"], "k": ["saint", "bodies"], "s": ["corpse", "bones", "candles", "chains", "skulls"], "f": [4, 3.4]},
+	"wrapping": {"n": ["wraprack", "jarshelf", "wraprack"], "w": ["jarshelf", "saltvat"], "c": "wraptable", "k": ["oillamp", "bodies"], "s": ["bandages", "bandages~", "corpse"], "f": [5, 2.4]},
+	"saltroom": {"n": ["jarshelf", "saltvat", "jarshelf"], "w": ["saltvat", "urns"], "g": ["saltvat", 3.4, 3.2], "k": ["oillamp", "jars"], "s": ["bandages", "bones"], "f": [1, 3.0]},
+	"canal": {"n": ["drain", "torch", "drain"], "w": ["drain", "barrel"], "k": ["sluice", "torch"], "s": ["skeleton", "bones", "bandages"], "f": [7, 3.0]},
+	"sluices": {"n": ["sluice", "crate", "drain", "barrel"], "w": ["sluice", "sacks"], "c": "boat", "k": ["torch", "crate"], "s": ["bones", "skulls"], "f": [7, 2.6]},
+	"smugglers": {"n": ["crate", "crate", "barrel", "sacks"], "w": ["rugs", "crate", "jars"], "g": ["crate", 3.4, 3.4], "k": ["torch", "amphora"], "s": ["corpse", "swords"], "f": [3, 2.8]},
+	"embalmlair": {"n": ["wraprack", "oillamp", "jarshelf", "wraprack", "oillamp", "jarshelf"], "w": ["saltvat", "wraptable", "jarshelf"], "k": ["bodies", "brazier"], "s": ["bandages", "corpse", "bandages~", "bones", "skulls"], "f": [5, 3.6]},
+	"coffinhall": {"n": ["stonecof", "oillamp", "stonecof", "urns"], "w": ["stonecof", "urns"], "g": ["stonecof", 3.8, 3.2], "k": ["guardian", "oillamp"], "s": ["bones", "skulls"]},
+	"looted": {"n": ["stonecofb", "urns", "stonecofb"], "w": ["stonecofb", "sandpile"], "c": "stonecofb", "k": ["torch", "pillarb"], "s": ["skeleton", "bones", "swords", "corpse"], "f": [4, 3.2]},
+	"offerings": {"n": ["guardian", "offering", "guardian"], "w": ["urns", "offering"], "c": "offering", "k": ["oillamp", "urns"], "s": ["candles", "skulls"], "f": [1, 2.8]},
+	"sanded": {"n": ["sandpile", "urns", "pillarb"], "w": ["sandpile", "stonecof"], "c": "sandfall", "k": ["sandpile", "torch"], "s": ["bones", "skeleton"], "f": [4, 4.2]},
+	"tombend": {"n": ["guardian", "brazier", "stonecof", "brazier", "guardian"], "w": ["stonecof", "urns"], "c": "stonecof", "k": ["guardian", "oillamp"], "s": ["skulls", "bandages", "bones"], "f": [1, 3.6]},
+	"council": {"n": ["tablet", "oillamp", "tablet", "tablet"], "w": ["tablet", "stonebench"], "c": "ringtable", "k": ["pillarb", "oillamp"], "s": ["skeleton", "bones"], "f": [1, 4.2]},
+	"seats": {"n": ["tablet", "brazier", "tablet"], "w": ["stonebench", "statue"], "g": ["stonebench", 3.4, 2.8], "k": ["oillamp", "statue"], "s": ["corpse", "candles"], "f": [4, 3.2]},
+	"smelter": {"n": ["brazier", "crate", "brazier"], "w": ["crate", "barrel"], "c": "meltpot", "k": ["oillamp", "bricks"], "s": ["shields", "swords", "chains"], "f": [2, 3.4]},
+	"toppled": {"n": ["colfall", "bricks", "pillarb"], "w": ["colfall", "bricks"], "g": ["pillarb", 3.8, 3.6], "k": ["torch", "bricks"], "s": ["skeleton", "bones", "skulls"], "f": [2, 3.4]},
+	"namesend": {"n": ["tablet", "brazier", "tablet", "meltpot", "tablet", "brazier", "tablet"], "w": ["tablet", "stonebench"], "k": ["statue", "oillamp"], "s": ["corpse", "skulls", "bones"], "f": [1, 4.6]},
+	"waystop": {"n": ["milestone", "crate", "oldcart"], "w": ["jars", "crate"], "c": "oldcart", "k": ["torch", "amphora"], "s": ["skeleton", "bones"], "f": [4, 3.4]},
+	"cavein": {"n": ["beams", "sandpile", "bricks"], "w": ["sandpile", "bricks"], "c": "sandfall", "k": ["torch", "sandpile"], "s": ["skeleton", "corpse", "bones"], "f": [1, 4.0]},
+	"lostcaravan": {"n": ["rugs", "jars", "crate"], "w": ["sacks", "amphora"], "c": "camelbones", "g": ["caravan", 4.6, 4.0], "k": ["lantern", "crate"], "s": ["corpse", "swords", "bones"], "f": [4, 3.0]},
+	"walledup": {"n": ["wrapped", "wrapped", "oillamp", "wrapped"], "w": ["wrapped", "stonecofb"], "c": "ritual", "k": ["torch", "bonepile"], "s": ["bandages", "skulls"], "f": [5, 2.0]},
+	"elderend": {"n": ["sandpile", "oillamp", "guardian", "oillamp", "sandpile"], "w": ["sandpile", "milestone"], "c": "ritual", "k": ["sandfall", "sandfall"], "s": ["skeleton", "bones", "corpse", "skulls"], "f": [4, 4.6]},
+	"serpentine": {"n": ["snakestat", "incense", "snakestat"], "w": ["snakepole", "snakejar"], "c": "snakealtar", "k": ["snakepole", "snakepole"], "s": ["skulls", "bones"], "f": [4, 3.0]},
+	"shedding": {"n": ["skinrack", "incense", "skinrack"], "w": ["skinrack", "snakejar"], "c": "shedskin", "k": ["snakepole", "snakeeggs"], "s": ["bones", "corpse"], "f": [2, 3.2]},
+	"hatchery": {"n": ["snakeeggs", "snakejar", "snakeeggs"], "w": ["snakeeggs", "snakejar"], "g": ["snakeeggs", 3.6, 3.2], "k": ["incense", "snakestat"], "s": ["bones", "skeleton"], "f": [1, 3.2]},
+	"offered": {"n": ["wrapped", "brazier", "wrapped"], "w": ["shackled", "cage"], "c": "altar", "k": ["snakestat", "brazier"], "s": ["corpse", "chains", "bones"], "f": [5, 2.6]},
+	"snakeend": {"n": ["snakestat", "brazier", "skinrack", "snakethrone", "skinrack", "brazier", "snakestat"], "w": ["snakepole", "snakejar"], "k": ["snakealtar", "snakeeggs"], "s": ["bones", "skulls", "corpse"], "f": [4, 3.8]},
 }
 ## 층마다: [벽 종류, 바닥, 처음 나올 방, 섞을 방들, 맨 끝 방]
-const HALL := {18: ["crypt", "crypt", ["tombs", "ossuary", "dug", "rites", "tombs"], "grave_end"], 21: ["tower", "tower", ["library", "study", "broken", "observatory", "library"], "library"], 25: ["tower", "tower", ["study", "library", "broken"], "starroom"],
+const HALL := {47: ["sewer", "sewer", ["canal", "smugglers", "saltroom", "sluices", "canal", "wrapping"], "embalmlair"], 55: ["tomb", "tomb", ["coffinhall", "looted", "offerings", "sanded", "coffinhall"], "tombend"], 56: ["lost", "lost", ["seats", "council", "toppled", "smelter", "seats"], "namesend"],
+	65: ["road", "road", ["waystop", "cavein", "lostcaravan", "walledup", "waystop"], "elderend"], 58: ["scale", "scale", ["serpentine", "hatchery", "shedding", "offered", "serpentine"], "snakeend"],
+	18: ["crypt", "crypt", ["tombs", "ossuary", "dug", "rites", "tombs"], "grave_end"], 21: ["tower", "tower", ["library", "study", "broken", "observatory", "library"], "library"], 25: ["tower", "tower", ["study", "library", "broken"], "starroom"],
 	28: ["ward", "ward", ["beds", "office", "baths", "surgery", "beds", "stores"], "smithy"], 29: ["cell", "cell", ["cells", "torture", "morgue", "cells", "stores"], "torture"], 32: ["crypt", "crypt", ["court", "herbs", "yardgrave", "herbs"], "court"], 33: ["chapel", "chapel", ["nave", "vestry", "shrine", "nave"], "nave"],
 	34: ["cell", "crypt", ["vats", "pain", "morgue", "nest", "torture"], "pain"], 37: ["chapel", "chapel", ["pain", "shrine", "morgue"], "matron"]}
-static func hall_of(f: int) -> int: return {19: 18, 22: 21, 23: 21, 24: 21, 30: 29, 31: 29, 35: 34, 36: 34}.get(f, f)
-const HSOFT := ["candles", "chains", "books", "starcircle", "ritual", "skulls", "bones", "corpse", "skeleton", "swords", "shields", "crow", "grass_a", "fern", "deadbush"]
+static func hall_of(f: int) -> int: return {48: 47, 49: 47, 59: 55, 57: 56, 60: 56, 61: 58, 19: 18, 22: 21, 23: 21, 24: 21, 30: 29, 31: 29, 35: 34, 36: 34}.get(f, f)
+const HSOFT := ["bandages", "candles", "chains", "books", "starcircle", "ritual", "skulls", "bones", "corpse", "skeleton", "swords", "shields", "crow", "grass_a", "fern", "deadbush"]
 
 ## 막는 물건을 놓아도 길이 끊기지 않을 때만 놓음: 차지할 칸 둘레를 한 바퀴 돌아 트인 칸이 한 줄로 이어지면 안전
 static func safe(m: M, x: float, y: float, n: String, hold := {}) -> bool:
@@ -434,7 +472,7 @@ static func furnish(m: M, r: Dictionary, k: String, hold: Dictionary, lamps: int
 		var xx: float = x + f[0] / 2.0
 		for y in range(r.y - 1, r.y + r.h / 2):
 			if m.g.g(int(xx), y) == 1 and m.g.g(int(xx), y - 1) == 0 and not m.pxb.has(Vector2i(int(xx), y - 1)): ok = safe(m, xx, y + f[1] / 2.0 + .12, n, hold); break
-		if ok: i += 1; x += f[0] + (.5 if n in ["shelf", "bars", "glass"] else .9)
+		if ok: i += 1; x += f[0] + (.5 if n in ["shelf", "bars", "glass", "jarshelf"] else .9)
 		else: x += .7
 	i = 0; var y2: float = r.y + 2.4                        # 서쪽 벽
 	while y2 < r.y + r.h - .8:
@@ -462,7 +500,7 @@ static func furnish(m: M, r: Dictionary, k: String, hold: Dictionary, lamps: int
 		for t in 6: if safe(m, randf_range(r.x + 1.5, r.x + r.w - 1.5), randf_range(r.y + 2.0, r.y + r.h - 1.2), q, hold): break
 
 static func hall(g, res: Dictionary, f: int, down: bool) -> void:
-	var m := M.new("px_hall"); m.cv = true; g.t = res.t; m.g = g; var W: int = res.W; var T: Array = HALL[hall_of(f)]; var hold := {}
+	var m := M.new("px_hall" if f < 40 else "px_deep"); m.cv = true; g.t = res.t; m.g = g; var W: int = res.W; var T: Array = HALL[hall_of(f)]; var hold := {}
 	var s: Vector2 = res.entr; var sx := int(s.x); var sy := int(s.y); var up: bool = g.t[(sy - 1) * W + sx] == 0
 	for k in range(-1, 2): for q in 3: hold[Vector2i(sx + k, sy + q) if up else Vector2i(sx + q, sy + k)] = true
 	var e := s + (Vector2(0, -.6) if up else Vector2(-.6, 0)); var ek := Vector2i(int(e.x), int(e.y))
@@ -471,7 +509,7 @@ static func hall(g, res: Dictionary, f: int, down: bool) -> void:
 	hold[Vector2i(int(res.start.x), int(res.start.y))] = true
 	for q in range(-1, 2): for v in range(-1, 3): hold[Vector2i(int(res.wpPos.x) + q, int(res.wpPos.y) + v)] = true          # 화로 둘레
 	m.yards.append([s.x, s.y, 1.8, 4])
-	if f in [25, 28, 37]:                                     # 우두머리 방: 입구에서 떨어진 가장 넓은 방, 네모반듯하게 넓힘
+	if f in [25, 28, 37, 49, 60, 61, 65]:                                     # 우두머리 방: 입구에서 떨어진 가장 넓은 방, 네모반듯하게 넓힘
 		var ba := -1
 		for r in res.rooms:
 			var ds := Vector2(r.cx, r.cy).distance_to(s)
@@ -479,6 +517,7 @@ static func hall(g, res: Dictionary, f: int, down: bool) -> void:
 		var b: Dictionary = res.far
 		for yy in range(b.y, b.y + b.h): for xx in range(b.x, b.x + b.w): if g.t[yy * W + xx] == 0: g.t[yy * W + xx] = 1
 	var far: Dictionary = res.far; var fk: String = T[3]
+	if f in [47, 48, 55, 56, 57, 58]: fk = T[2][1]          # 내려가는 층의 끝 방은 보통 방
 	if f == 35 or f == 36: fk = ["nest", "vats"][f - 35]
 	if down:                                                 # 내려가는 계단: 맨 끝 방 가운데쯤, 앞 칸이 들어가는 자리
 		var os: Vector2 = res.stairs; g.t[int(os.y) * W + int(os.x)] = 1; var done := false

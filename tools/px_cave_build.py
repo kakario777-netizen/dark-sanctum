@@ -57,6 +57,10 @@ for n in E3:
     if n == "swordstuck": yy = np.arange(a.shape[0])[:, None]; a[(yy > a.shape[0] * .72) & ((g_ > r_ + 6) | ((r_ > g_) & (g_ > b_ + 24) & (r_ < 190) & (yy > a.shape[0] * .78)))] = 0      # 같이 나온 풀밭 지움
     i = tone(solid(Image.fromarray(a)), .86, .82); _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT); items += [(v, L(v), bake(v), 1) for v in (n, n + "~")]
 for n in ("anvil", "forge"): items += [(v, L(v), bake(v), 1) for v in (n, n + "~") if v not in {q[0] for q in items}]
+E4 = {"slimepod": (1.3, 1.2), "eggwall": (2.6, 2.4), "husk": (1.8, 1.5), "slimecol": (1.2, 1.2), "slimecorpse": (1.5, 1.2), "birthnest": (3.0, 2.8)}      # 애벌레 굴 (px_deep_build.py 가 다듬은 그림)
+FT.update(E4); BOX |= {"eggwall", "birthnest"}
+for n in E4: i = Image.open(f"{B}/pixellab/pick/worm_{n}.png").convert("RGBA"); _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT); items += [(v, L(v), bake(v), 1) for v in (n, n + "~")]
+SJ = json.load(open(OUTD + "px_sand.json")); r = SJ["wormhole"]["r"]; FT["wormhole"] = (2.0, 2.0); BOX.add("wormhole"); i = tone(Image.open(OUTD + "px_sand.png").convert("RGBA").crop((r[0], r[1], r[0] + r[2], r[1] + r[3])), .85, .8, (1, 1, .85)); _i["wormhole"] = i; _i["wormhole~"] = i; items += [(v, i, bake(v), 1) for v in ("wormhole", "wormhole~")]
 # ---- 바위 벽: 긴 무늬를 칸 너비(25.6도트)로 잘라 칸 방향으로 기울임. ws = 왼쪽 아래를 보는 면, we = 오른쪽 아래를 보는 면, l 이 붙으면 낮은 벽
 WH = 104
 def face(k, y0, m, t): return mulc(Image.open(glob.glob(f"{B}/pixellab/out/c1_face{k}/*.png")[0]).convert("RGB").crop((0, y0, 256, y0 + WH)), m, t)

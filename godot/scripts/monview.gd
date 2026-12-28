@@ -95,7 +95,7 @@ func _draw_art() -> bool:
 
 ## 도트 몬스터(8방향 기본 모습). 걷기 = 통통, 공격 = 앞으로 튀어나감
 const PXM := {"sandleaper": ["px_m_leaper", .92, 1.2, .62], "pantherwoman": ["px_m_panther", 1.0, 1.4, .66], "slinger": ["px_m_slinger", 1.0, 1.4, .66], "scarab": ["px_m_scarab", .94, 1.3, .6], "vulture": ["px_m_vulture", .92, 1.4, .6], "sandraider": ["px_m_raider", 1.06, 1.6, .6],
-	"sandmaggot": ["px_m_maggot", 1.0, 1.4, .6], "maggotqueen": ["px_m_maggot", 1.7, 2.2, .5], "swarm": ["px_m_swarm", 1.0, .1, .7], "clawviper": ["px_m_viper", 1.0, 1.5, .6], "mummy": ["px_m_mummy", 1.0, 1.4, .66], "unraveler": ["px_m_unraveler", 1.08, 1.7, .56],
+	"sandmaggot": ["px_m_maggot", 1.0, 1.4, .6], "maggotqueen": ["px_m_queen", 1.0, 2.2, .5], "batdemon": ["px_m_bat", 1.0, 1.4, .6], "embalmer": ["px_m_embalmer", 1.0, 1.6, .62], "darkelder": ["px_m_darkelder", 1.0, 1.4, .64], "baboon": ["px_m_baboon", 1.0, 1.4, .6], "blunderbore": ["px_m_brute2", 1.08, 1.7, .56], "swarm": ["px_m_swarm", 1.0, .1, .7], "clawviper": ["px_m_viper", 1.0, 1.5, .6], "mummy": ["px_m_mummy", 1.0, 1.4, .66], "unraveler": ["px_m_unraveler", 1.08, 1.7, .56],
 	"zombie": ["px_m_zombie", 1.0, 1.0, .66], "cinder": ["px_m_imp", .86, 1.5, .72], "cindershaman": ["px_m_shaman", 1.0, 1.4, .72], "brute": ["px_m_brute", 1.0, 1.6, .62], "quillrat": ["px_m_quill", .8, 1.2, .6],
 	"corruptrogue": ["px_m_rogue", 1.0, 1.4, .66], "cr_lancer": ["px_m_lancer", 1.0, 1.4, .66], "skeleton": ["px_m_skel", .96, 1.3, .66], "crowbride": ["px_m_raven", 1.0, 1.5, .66],
 	"cr_archer": ["px_m_archer", 1.0, 1.4, .66], "goatman": ["px_m_goat", 1.08, 1.5, .62], "foulcrow": ["px_m_crow", .82, 1.3, .6], "sk_archer": ["px_m_skarcher", .96, 1.3, .66], "bighead": ["px_m_afflicted", 1.0, 1.4, .62], "wraith": ["px_m_wraith", 1.0, 1.2, .6],
@@ -117,7 +117,7 @@ func _draw_px_mon() -> bool:
 	if mid.begins_with("ironpig"): tint = Color(.86, .72, .7)     # 굴속 새끼는 녹물이 들어 칙칙함
 	if m.rank == 1: tint = tint * Color(.75, .85, 1.4)
 	elif mid == "crowbride": tint = Color(1.35, 1.25, 1.4)      # 검은 깃털이 밤 묘역에 묻히지 않게
-	elif mid in ["mayor", "stargazer", "smith", "matron"]: tint = Color(1.12, 1.1, 1.1)
+	elif mid in ["mayor", "stargazer", "smith", "matron", "embalmer", "darkelder"] or mid.begins_with("maggotqueen"): tint = Color(1.12, 1.1, 1.1)
 	elif m.rank >= 2: tint = tint * Color(1.3, 1.05, .7)
 	var gh := mid.begins_with("wraith")                       # 넋: 비쳐 보이고 둥실거림
 	if gh and not m.dead: tint = Color(tint.r * 1.15, tint.g * 1.15, tint.b * 1.2, .74)
