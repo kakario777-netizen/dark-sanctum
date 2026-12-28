@@ -1,139 +1,11 @@
 {
-"par": 6,
+"par": 1,
 "tasks": [
 {
-"name": "k1_face_doll",
+"name": "k1_webwall2",
 "path": "/create-image-pixen",
 "body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, underground wall of rough dark brown mossy stones held by thick twisted tree roots, small carved wooden masks and little skulls stuck between the stones",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 21100
-}
-},
-{
-"name": "k1_face_drain",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, old harbor canal wall of wet blue grey stone bricks, green moss, rusty iron rings, water stains",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 21101
-}
-},
-{
-"name": "k1_face_temple",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, ancient jungle temple wall of dark green grey stone blocks, carved relief of calm faces with closed eyes, moss and thin vines",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 21102
-}
-},
-{
-"name": "k1_face_faith",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, sinister temple wall of polished black stone with dark red cloth strips hanging and thin worn gold lines, rows of small closed eyes carved",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 21103
-}
-},
-{
-"name": "k1_stairup",
-"path": "/create-image-pixen",
-"body": {
-"description": "dark mossy stone archway doorway with stone steps leading up into pale rainy daylight, standing alone, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21200
-}
-},
-{
-"name": "k1_pillar",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall thick square dark green grey stone temple column with a carved closed eye face, square base, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21201
-}
-},
-{
-"name": "k1_pillarb",
-"path": "/create-image-pixen",
-"body": {
-"description": "broken stump of a mossy square stone column, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21202
-}
-},
-{
-"name": "k1_puddrip",
-"path": "/create-image-pixen",
-"body": {
-"description": "small stone bowl catching dripping rain water, moss, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 44
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21203
-}
-},
-{
-"name": "k1_webwall",
-"path": "/create-image-pixen",
-"body": {
-"description": "huge vertical spider web stretched between two rocks with wrapped bodies stuck in it, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "big flat round spider web, only white silk threads, two small wrapped cocoons stuck in it, front view, no rocks, no spider, transparent background, object only, pixel art game prop",
 "image_size": {
 "width": 116,
 "height": 100
@@ -142,718 +14,144 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 21204
+"seed": 22000
 }
 },
 {
-"name": "k1_hangcoc",
-"path": "/create-image-pixen",
+"name": "tmp_m10_council_walk",
+"path": "/animate-character",
 "body": {
-"description": "three human sized white silk cocoons hanging from a rock ledge, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 80,
-"height": 108
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21205
+"character_id": "503e4ae1-bc7f-47d4-b7f9-0463089c97c0",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "k1_eggpile",
-"path": "/create-image-pixen",
+"name": "tmp_m10_council_attack",
+"path": "/animate-character",
 "body": {
-"description": "large pile of white translucent spider eggs with tiny dark spiders inside, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 100,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21206
+"character_id": "503e4ae1-bc7f-47d4-b7f9-0463089c97c0",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "pushes both hands forward casting a spell, then returns to the starting pose. No magic effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "k1_webpillar",
-"path": "/create-image-pixen",
+"name": "tmp_m10_council_die",
+"path": "/animate-character",
 "body": {
-"description": "rock stalagmite column completely wrapped in thick white spider silk, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 116
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21207
+"character_id": "503e4ae1-bc7f-47d4-b7f9-0463089c97c0",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "k1_webchest",
-"path": "/create-image-pixen",
-"body": {
-"description": "old adventurer skeleton sitting wrapped in spider web with a rusty sword, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 68,
-"height": 64
+"name": "m10_council_anim",
+"fetch": "503e4ae1-bc7f-47d4-b7f9-0463089c97c0",
+"stage": 2
 },
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21208
+{
+"name": "tmp_m10_gaon_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "54cbc337-4b83-4b0a-88a6-3795f4094119",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "floats forward in place, robe and arms swaying. Looping cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "k1_motherweb",
-"path": "/create-image-pixen",
+"name": "tmp_m10_gaon_attack",
+"path": "/animate-character",
 "body": {
-"description": "giant spider nest throne, bowl of thick white silk full of bones, eggs and skulls, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 148,
-"height": 108
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21209
+"character_id": "54cbc337-4b83-4b0a-88a6-3795f4094119",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "opens the huge mouth wide and thrusts all four arms forward screaming, then returns to the starting pose. No magic effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "k1_mudpit",
-"path": "/create-image-pixen",
+"name": "tmp_m10_gaon_die",
+"path": "/animate-character",
 "body": {
-"description": "round bubbling dark green mud pool with a stone rim, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21210
+"character_id": "54cbc337-4b83-4b0a-88a6-3795f4094119",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is defeated: arms drop, topples over and crashes down, the final frame is lying flat on the ground motionless. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "k1_rootcol",
-"path": "/create-image-pixen",
-"body": {
-"description": "thick bundle of hanging tree roots reaching from ceiling to floor like a column, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21211
-}
-},
-{
-"name": "k1_sunkbody",
-"path": "/create-image-pixen",
-"body": {
-"description": "human skeleton half sunk in dark mud reaching up with one arm, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 68,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21212
-}
-},
-{
-"name": "k1_glowshroom",
-"path": "/create-image-pixen",
-"body": {
-"description": "cluster of tall pale blue glowing swamp mushrooms, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21213
-}
-},
-{
-"name": "k1_mudjars",
-"path": "/create-image-pixen",
-"body": {
-"description": "group of old clay jars half sunk in mud, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21214
-}
-},
-{
-"name": "k1_bogidol",
-"path": "/create-image-pixen",
-"body": {
-"description": "ancient moss covered stone frog idol with open mouth, squat, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 92,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21215
-}
-},
-{
-"name": "k1_dollbed",
-"path": "/create-image-pixen",
-"body": {
-"description": "row of three tiny straw beds with small animal skins, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 92,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21216
-}
-},
-{
-"name": "k1_maskrack",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden rack with many scary painted wooden tribal masks hanging, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21217
-}
-},
-{
-"name": "k1_spit",
-"path": "/create-image-pixen",
-"body": {
-"description": "small campfire with a big leg bone roasting on a wooden spit, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21218
-}
-},
-{
-"name": "k1_skullpole",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall wooden pole with stacked skulls and feathers, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 36,
-"height": 100
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21219
-}
-},
-{
-"name": "k1_minicage",
-"path": "/create-image-pixen",
-"body": {
-"description": "low bamboo cage with bones inside, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 80,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21220
-}
-},
-{
-"name": "k1_drums",
-"path": "/create-image-pixen",
-"body": {
-"description": "three small tribal drums with skin tops, different sizes, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 80,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21221
-}
-},
-{
-"name": "k1_dollthrone",
-"path": "/create-image-pixen",
-"body": {
-"description": "tiny throne made of a giant animal skull with feathers and torches, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 100
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21222
-}
-},
-{
-"name": "k1_cgate",
-"path": "/create-image-pixen",
-"body": {
-"description": "rusty iron water gate in a mossy stone frame with green water flowing out, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 96
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21223
-}
-},
-{
-"name": "k1_boatwreck",
-"path": "/create-image-pixen",
-"body": {
-"description": "broken small rowing boat on wet stones, planks missing, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 100,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21224
-}
-},
-{
-"name": "k1_lever",
-"path": "/create-image-pixen",
-"body": {
-"description": "rusty iron lever machine on a stone block with a chain wheel, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 72
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21225
-}
-},
-{
-"name": "k1_anchorpile",
-"path": "/create-image-pixen",
-"body": {
-"description": "pile of old rusty anchors, chains and ropes, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21226
-}
-},
-{
-"name": "k1_fishbones",
-"path": "/create-image-pixen",
-"body": {
-"description": "heap of big fish bones and rotten nets, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 80,
-"height": 48
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21227
-}
-},
-{
-"name": "k1_bell",
-"path": "/create-image-pixen",
-"body": {
-"description": "big old cracked bronze temple bell sitting on the ground, tilted, closed eye carved on it, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21228
-}
-},
-{
-"name": "k1_incensetbl",
-"path": "/create-image-pixen",
-"body": {
-"description": "long low stone altar table with many burning incense sticks and candles, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 100,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21229
-}
-},
-{
-"name": "k1_eyestatue",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone statue of a seated calm priest with a cloth tied over the eyes, moss, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 104
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21230
-}
-},
-{
-"name": "k1_prayermats",
-"path": "/create-image-pixen",
-"body": {
-"description": "two rows of small worn red prayer cushions on the floor, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 96,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21231
-}
-},
-{
-"name": "k1_clothheap",
-"path": "/create-image-pixen",
-"body": {
-"description": "heap of white blindfold cloth strips, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 36
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21232
-}
-},
-{
-"name": "k1_offerrack",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden stand with hanging white paper strips and small bells, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 100,
-"height": 84
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21233
-}
-},
-{
-"name": "k1_relicbox",
-"path": "/create-image-pixen",
-"body": {
-"description": "ornate old wooden relic box on a stone pedestal, open, faint green glow inside, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 64,
-"height": 76
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21234
-}
-},
-{
-"name": "k1_kneelers",
-"path": "/create-image-pixen",
-"body": {
-"description": "five blindfolded people in white robes kneeling and bowing in a row, turned to stone, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 116,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21235
-}
-},
-{
-"name": "k1_bloodbasin",
-"path": "/create-image-pixen",
-"body": {
-"description": "wide black stone basin filled with dark red water, gold rim, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21236
-}
-},
-{
-"name": "k1_mouthwall",
-"path": "/create-image-pixen",
-"body": {
-"description": "black stone wall panel with a huge carved open mouth, dark red cloth around it, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 104
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21237
-}
-},
-{
-"name": "k1_goldlamp",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall black and gold standing lamp with a red flame, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 40,
-"height": 100
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21238
-}
-},
-{
-"name": "k1_eyeurn",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall black urn with a closed golden eye, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21239
-}
-},
-{
-"name": "k1_pulpit",
-"path": "/create-image-pixen",
-"body": {
-"description": "high black stone pulpit with stairs and red cloth, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 112
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21240
-}
-},
-{
-"name": "k1_priestseat",
-"path": "/create-image-pixen",
-"body": {
-"description": "massive black and gold throne under a giant closed golden eye, dark red cloth hanging, many candles, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 160,
-"height": 156
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21241
-}
-},
-{
-"name": "k1_hangcloth",
-"path": "/create-image-pixen",
-"body": {
-"description": "row of long dark red cloth banners with a closed eye symbol hanging from a wooden beam, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 100
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21242
-}
-},
-{
-"name": "k1_relicstand",
-"path": "/create-image-pixen",
-"body": {
-"description": "small stone pedestal holding a broken curved piece of a green bronze bell, faint gold glow, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 72
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21243
-}
-},
-{
-"name": "k1_sotdae",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall wooden pole with a simple carved wooden duck bird on top, small white cloth tied, planted in a pile of skulls, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 116
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 21244
-}
-},
-{
-"name": "k1_flutebox",
-"path": "/create-image-pixen",
-"body": {
-"description": "small wooden box on a mossy stone, a bamboo flute lying inside, soft glow, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21245
-}
-},
-{
-"name": "k1_bellframe",
-"path": "/create-image-pixen",
-"body": {
-"description": "dark wooden bell frame gate with an empty hook, standing on stone base, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 112
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 21246
-}
-},
-{
-"name": "k1_tiles_a",
-"path": "/create-tiles-pro",
-"body": {
-"description": "1). polished black stone temple floor slabs with thin dull gold lines 2). dark red worn carpet over black stone 3). dark green grey temple stone floor with small carved closed eye 4). dark brown packed earth with tiny roots and small bones 5). wet blue grey stone brick floor 6). dark soil covered with thin white spider web, muted grim dark fantasy, low contrast",
-"tile_type": "isometric",
-"tile_size": 52,
-"tile_view_angle": 30,
-"tile_depth_ratio": 0.0,
-"outline_mode": "segmentation"
-}
-},
-{
-"name": "m10_council",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. fat old cult priest man in layered white and dark red robes, golden mask with one big closed eye covering the whole face, raised hands glowing with blue light, big prayer beads, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 84,
-"height": 84
-},
-"view": "low top-down"
-}
-},
-{
-"name": "m10_gaon",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. enormous thin old high priest man, long pale body in torn black and gold robes, white cloth tied over the eyes, huge wide screaming mouth, four long arms, tall broken golden crown, floating slightly, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 116,
-"height": 116
-},
-"view": "low top-down"
-}
+"name": "m10_gaon_anim",
+"fetch": "54cbc337-4b83-4b0a-88a6-3795f4094119",
+"stage": 2
 }
 ]
 }
