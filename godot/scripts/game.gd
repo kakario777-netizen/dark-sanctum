@@ -714,7 +714,7 @@ func tomb_id() -> int:
 ## 아직 못 지나가는 문이면 까닭, 지나갈 수 있으면 ""
 func link_lock(l: Dictionary) -> String:
 	if P.get("sandbox", false): return ""
-	if int(l.to) == 51 and int(area.floor) == 40 and int(P.q.get("sun", 0)) < 2: return "왕궁 문이 잠겨 있습니다 · 별자리꾼 마딘이 맡긴 \"낮이 오지 않는 날\"을 먼저 끝내세요"
+	if int(l.to) == 51 and int(area.floor) == 40 and int(P.q.get("sun", 0)) < 2: return "왕궁 문이 잠겨 있습니다 · 마딘의 임무를 먼저 끝내세요"
 	return ""
 func _open_book(a: Dictionary) -> void:
 	if a.map.links.any(func(l): return l.to == 46): return
@@ -1172,11 +1172,11 @@ func kill(m: Dictionary) -> void:
 		"Embalmer":
 			if P.q.get("embalmer", 0) < 2: P.q.embalmer = 2; toast("물길의 염쟁이가 쓰러졌습니다 · 살마에게 돌아가세요"); Sfx.play("lvl")
 		"허물 벗는 사제":
-			if P.q.get("sun", 0) < 2: P.q.sun = 2; toast("\"밤이… 끝나 버렸어…\" 사막에 해가 돌아왔습니다 · 별자리꾼 마딘에게 알려 주세요"); Sfx.play("lvl")
+			if P.q.get("sun", 0) < 2: P.q.sun = 2; toast("\"밤이… 끝나 버렸어…\" 해가 돌아왔습니다 · 마딘에게 알려 주세요"); Sfx.play("lvl")
 		"Summoner":
 			if P.q.get("summoner", 0) < 2: P.q.summoner = 2; toast("\"아직… 한 장이 남았는데…\" · 뒤에 펼쳐진 책을 읽어 보세요"); Sfx.play("lvl")
 		"Maw":
-			if P.q.get("tombs", 0) < 2: P.q.tombs = 2; toast("\"…이제 목마르지 않다.\" 왕이 쓰러지고 물이 도시로 돌아갑니다 · 물 배급관 나딤에게 돌아가세요"); Sfx.play("lvl"); shake = 10
+			if P.q.get("tombs", 0) < 2: P.q.tombs = 2; toast("\"…이제 목마르지 않다.\" 왕이 쓰러졌습니다 · 나딤에게 돌아가세요"); Sfx.play("lvl"); shake = 10
 		"The Stargazer":
 			if P.q.get("tower", 0) < 3: P.q.tower = 3; toast("별 읽는 여자 완료 · \"이제 내일이 안 보여. 다행이다.\""); Sfx.play("lvl")
 		"The Smith":
@@ -1677,11 +1677,11 @@ func use_obj(o: Dictionary) -> void:
 	elif o.k == "qbook":
 		if area.mons.any(func(q): return not q.dead and str(q.get("su", "")) == "Summoner"): o.used = false; toast("유진이 책에서 손을 떼지 않습니다"); return
 		P.qf.book = 1; P.q.summoner = 3; tomb_id(); Sfx.play("lvl"); shake = 4; _open_book(area)
-		toast("서고의 미치광이 완료 · \"왕은 %s에 잠들었다\" · 일곱 문 골짜기로 가는 불문이 열렸습니다" % DB.area_name(tomb_id()))
+		toast("\"왕은 %s에 잠들었다\" · 골짜기로 가는 불문이 열렸습니다" % DB.area_name(tomb_id()))
 		if P.q.get("tombs", 0) == 0: P.q.tombs = 1
 	elif o.k == "keystone":
 		if not int(P.qf.get("staff", 0)) and not P.get("sandbox", false): o.used = false; toast("둥근 구멍에 끼울 열쇠대가 필요합니다 · 유리장이 하산이 만들 수 있습니다"); return
-		P.qf.kopen = 1; Sfx.play("lvl"); shake = 8; spawn_fx("runes_orange", o.x, o.y, {"dur":1.6}); _open_king(area); toast("열쇠대를 꽂자 벽 너머에서 물 넘기는 소리가 들립니다 · 잠긴 방이 열렸습니다")
+		P.qf.kopen = 1; Sfx.play("lvl"); shake = 8; spawn_fx("runes_orange", o.x, o.y, {"dur":1.6}); _open_king(area); toast("벽 너머에서 물 넘기는 소리가 들립니다 · 잠긴 방이 열렸습니다")
 	elif o.k == "hchest":
 		Sfx.play("pick")
 		if not int(P.get("cube", 0)):
@@ -2835,8 +2835,8 @@ func claim_quests(npc: String) -> void:
 		if P.q.get(q.k, 0) == 0: P.q[q.k] = 1
 		if P.q[q.k] == 2: P.q[q.k] = 3; toast(q.n + " 완료 · " + _quest_reward(q.k)); Sfx.play("lvl")
 	if npc == "smith2" and int(P.q.get("hstaff", 0)) < 3 and int(P.qf.get("shaft", 0)) and int(P.qf.get("eye", 0)):
-		if not int(P.get("cube", 0)): toast("유리장이 하산 · \"보통 불로는 안 녹소. 이름 없는 회당 맨 아래 녹임솥이 있어야 하오.\"")
-		else: P.qf.staff = 1; P.q.hstaff = 3; toast("일곱 문의 열쇠대 완료 · 하산이 자루와 눈돌을 솥에 녹여 열쇠대를 만들었습니다"); Sfx.play("lvl")
+		if not int(P.get("cube", 0)): toast("하산 · \"녹임솥이 있어야 하오. 이름 없는 회당 맨 아래요.\"")
+		else: P.qf.staff = 1; P.q.hstaff = 3; toast("하산이 자루와 눈돌을 솥에 녹여 열쇠대를 만들었습니다"); Sfx.play("lvl")
 	if npc == "healer" and int(P.qf.get("scroll", 0)) and int(P.qf.get("decoded", 0)) == 0:
 		P.qf.decoded = 1; toast("나린이 나무패를 읽었습니다 · 돌무더기 언덕의 굴뚝돌 다섯 개를 건드리세요"); Sfx.play("lvl")
 	for q in QUESTS:
