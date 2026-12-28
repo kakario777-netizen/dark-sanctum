@@ -15,3 +15,8 @@ C = {"reader": (HU + "mad old librarian man with wild hair and huge round glasse
 exec(_d[_d.index("D = ["):_d.index("X = {")])
 X = {"reader": ["walks forward in place while reading the book. Looping walk cycle.", "thrusts the glowing quill forward casting, then returns to the starting pose. No magic effects drawn.", "is hit, drops the book, falls and ends lying flat on the ground among paper pages."], "king": ["walks forward in place with very heavy steps, belly swinging. Looping walk cycle.", "lunges forward swinging both clawed hands and biting with the huge mouth, then returns to the starting pose.", "is hit, water bursts out, falls and ends lying flat dried up on the ground."]}
 E_ = _d[_d.index("T = []\nif not"):]; exec(E_.replace("m7_", "m8_").replace("m8_bat/", "m8_reader/").replace("redo.json", "redo3.json").replace("seed\": 14000", "seed\": 16000"))
+
+if os.path.exists(f"{O}/m8_king_anim/info.json"):         # 왕이 서 있는 채로 끝나서 쓰러짐만 다시 (이름 끝 b = 바꿔 끼움)
+    cid = json.load(open(f"{O}/m8_king/info.json"))["id"]; J = json.load(open(f"{O}/m8_king_anim/info.json"))["animations"]
+    if not any(a["display_name"] == "dieb" for a in J):
+        json.dump({"par": 1, "tasks": [{"name": "tmp_m8_king_dieb", "path": "/animate-character", "body": {"character_id": cid, "mode": "pixminimax", "animation_name": "dieb", "frame_count": 8, "directions": D, "action_description": "is defeated: knees buckle, topples over and crashes down, the final frames show the body lying down flat and horizontal on the floor, completely collapsed, not standing. No water, no effects." + K}}, {"name": "m8_king_anim", "fetch": cid, "stage": 2}]}, open(f"{B}/pixellab/job.json", "w"), ensure_ascii=False, indent=0); print("왕 쓰러짐")

@@ -13,14 +13,14 @@ for n, (a, b, c) in H3.items():
         q = np.array(i); r_, g_, b_ = [q[..., k].astype(int) for k in range(3)]; yy = np.arange(q.shape[0])[:, None]; q[(g_ > r_ + 10) & (g_ > b_ + 18) & (yy > q.shape[0] * .62)] = 0
         lb, k_ = ndimage.label(q[..., 3] > 0, np.ones((3, 3))); z = np.bincount(lb.ravel()); z[0] = 0; q[np.isin(lb, np.where(z < 24)[0])] = 0; i = fr(Image.fromarray(q))
     i = tone(i, {"stairup": .74, "pillar": .74, "pillarb": .72, "bigbook": .9, "voidlamp": .95, "mouthstat": .95, "g_king": .82, "stele": .74, "silkbed": .9}.get(n, .84), .8, (1.12, 1, .82) if n in ("mouthstat", "basin", "kingthrone", "keystone") else ((.98, .92, 1.12) if n in ("bookshelf", "bookstack") else (1, 1, 1))); S2[n] = shear(i) if n in SHEAR else i
-SGN = {"sun": lambda x, y: abs(np.hypot(x, y)) < 3.4 or (4.6 < np.hypot(x, y) < 7.4 and abs((np.arctan2(y, x) / (np.pi / 4)) % 1 - .5) > .3), "drop": lambda x, y: np.hypot(x, y - 2) < 4.4 or (y < 2 and y > -7 and abs(x) < (y + 7) * .48), "eye": lambda x, y: (abs(np.hypot(x, y * 1.9) - 7) < 1.1) or np.hypot(x, y) < 2.3, "mouth": lambda x, y: np.hypot(x, y * 1.2) < 6.6 and not (np.hypot(x, y * 1.2) < 5 and abs(y) < 2.6 and int(x + 20) % 4 != 0) ,
+SGN = {"sun": lambda x, y: abs(np.hypot(x, y)) < 3.4 or (4.6 < np.hypot(x, y) < 7.4 and abs((np.arctan2(y, x) / (np.pi / 4)) % 1 - .5) > .3), "drop": lambda x, y: np.hypot(x, y - 2) < 4.4 or (y < 2 and y > -7 and abs(x) < (y + 7) * .48), "eye": lambda x, y: (abs(np.hypot(x, y * 1.9) - 7) < 1.1) or np.hypot(x, y) < 2.3, "mouth": lambda x, y: (abs(np.hypot(x * .8, y * 1.25) - 5.4) < 1.0) or (np.hypot(x * .8, y * 1.25) < 5.4 and 1.2 < abs(y) and int((x + 20) * 1.0) % 4 < 2),
        "hand": lambda x, y: (abs(x) < 4.2 and 0 <= y < 6) or (-7 < y < 0 and abs(x) < 4.6 and int(round(x + 4)) % 3 != 2) or (4 <= x < 6.6 and 0 < y < 3), "star": lambda x, y: abs(x) * abs(y) < 2.6 and np.hypot(x, y) < 7.4, "horn": lambda x, y: (np.hypot(x, y + 2) < 7.4 and np.hypot(x, y + 4.6) > 6.2 and y > -7) or (np.hypot(x, y - 5) < 2.2)}
 def carve(i, f):                                            # 비석 앞면에 표시를 새김(어두운 홈 + 밝은 아랫단)
-    a = np.array(i); h, w = a.shape[:2]; cx, cy = w * .5, h * .42
+    a = np.array(i); h, w = a.shape[:2]; cx, cy = w * .5, h * .44
     for y in range(h):
         for x in range(w):
-            if a[y, x, 3] and f(x - cx, y - cy): a[y, x, :3] = (58, 32, 22)
-            elif a[y, x, 3] and f(x - cx, y - 1 - cy): a[y, x, :3] = np.clip(a[y, x, :3] * 1.35, 0, 255)
+            if a[y, x, 3] and f((x - cx) / 1.75, (y - cy) / 1.75): a[y, x, :3] = (58, 32, 22)
+            elif a[y, x, 3] and f((x - cx) / 1.75, (y - 1 - cy) / 1.75): a[y, x, :3] = np.clip(a[y, x, :3] * 1.35, 0, 255)
     return Image.fromarray(a)
 if os.environ.get("LOOK"):
     x = y = hh = 0; o = Image.new("RGB", (1500, 640), (110, 92, 72))
