@@ -51,6 +51,7 @@ const LOOK := {"den": ["px_cground", Vector3(1, 1, 1), Color.WHITE, {}, true],
 	"ice": ["px_iground", Vector3(1, 1, 1), Color(.78, .98, 1.32), {"mush_b": "ice_b", "fern": "ice_b", "stal_b": "icicles", "stal_c": "icicles", "spk_c": "icicles", "spk_b": "icecol", "mush_a": "icecol", "mush_c": "icicles"}, true],
 	"char": ["px_cground", Vector3(1.04, .9, .78), Color(1.04, .88, .74), {"mush_b": "rock_c", "fern": "ember", "mush_c": "rock_c"}, false],
 	"well": ["px_cground", Vector3(.8, 1.04, .92), Color(.8, 1.02, .94), {"rock_c": "fern", "stal_b": "mush_b"}, true],
+	"iron": ["px_cground", Vector3(1.12, .84, .72), Color(1.12, .82, .7), {"mush_b": "rock_c", "fern": "rock_c", "mush_a": "stal_b", "mush_c": "rock_c"}, false],
 	"pit": ["px_cground", Vector3(.98, .92, .98), Color(.98, .9, .94), {"mush_b": "rock_c", "fern": "rock_c"}, false]}
 var look: Array = LOOK.den
 func _nm(n: String) -> String: var b := n.trim_suffix("~"); return look[3][b] + n.substr(b.length()) if look[3].has(b) else n

@@ -15,8 +15,10 @@ for k in ("zombie", "imp", "quill", "merc", "brute", "shaman"): sheet("m1_" + k,
 for k in ("rogue", "lancer", "skel", "raven"): sheet("m2_" + k, "px_m_" + k)
 for k in ("archer", "goat", "crow", "skarcher", "skmage", "afflicted", "wraith", "mayor", "stargazer"): sheet("m3_" + k, "px_m_" + k)
 for k in ("smith", "matron", "vampire", "doll", "arach"): sheet("m4_" + k, "px_m_" + k)
+for k, d in (("piglet", "pigs"), ("hog", "pigh"), ("ironboar", "pigi"), ("hollow", "hollow")): sheet("m5_" + k, "px_m_" + d)
 def put(n, src, fr=1): i = Image.open(P + src + ".png"); i.save(A + n + ".png"); S[n] = {"kind": "prop", "size": list(i.size), "frames": fr, "native": 1}
 for n, s in {"obj_chest": "chest", "obj_chest_used": "chest_open", "obj_lchest": "chest", "obj_lchest_used": "chest_open", "obj_gchest": "gchest", "obj_gchest_used": "gchest_open", "obj_hchest": "chest", "obj_hchest_used": "chest_open", "obj_crate": "crate", "obj_barrel": "barrel", "obj_barrel_used": "barrel_open", "obj_urn": "urn",
              "obj_shrine": "shrine", "obj_well": "well", "obj_bones": "bones", "obj_cage": "cage", "obj_corpse": "corpse", "obj_stash": "stash", "obj_wp": "wp"}.items(): put(n, s)
 put("obj_bportal", "bportal_anim", 8); put("obj_rportal", "rportal_anim", 8); put("obj_fire", "campfire_anim", 8)
+_b = Image.open(f"{B}/pixellab/out/p1_burrow/image.png").convert("RGBA"); _b = _b.crop(_b.getbbox()); _b.save(A + "obj_burrow.png"); S["obj_burrow"] = {"kind": "prop", "size": list(_b.size), "frames": 1, "native": 1}
 json.dump(S, open(A + "slots.json", "w"), ensure_ascii=False, indent=1)

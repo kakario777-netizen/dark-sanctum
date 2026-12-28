@@ -11,7 +11,16 @@ func _process(_dt: float) -> void:
 	queue_redraw()
 	if light: light.energy = .5 + .06*sin(G.time*7)
 
+const PIGS := ["px_m_pigs", "px_m_pigh", "px_m_pigi"]
 func _draw() -> void:
+	if n.k == "pig":
+		var a: String = PIGS[G.pig_stage()]; var sh: float = [14.0, 20.0, 30.0][G.pig_stage()]; var d := Art.dir8(n.get("fx", 1.0), n.get("fy", 1.0)); texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		draw_set_transform(Vector2(3, -4), 0, Vector2(1, .4)); draw_circle(Vector2.ZERO, sh, Color(0, 0, 0, .42)); draw_set_transform(Vector2.ZERO)
+		var et: float = G.time - float(n.get("eatT", -9.0))
+		if et < .9 and Art.has(a + "_attack"): Art.draw_px(self, a + "_attack", d, mini(Art.frames(a + "_attack") - 1, int(et / .9 * Art.frames(a + "_attack"))), 80.0)
+		elif n.has("mvT") and G.time - n.mvT < .15 and Art.has(a + "_walk"): Art.draw_px(self, a + "_walk", d, int(G.time * (13.0 if n.get("chase", false) else 8.0)), 80.0)
+		else: Art.draw_px_idle(self, a, d, 80.0, Color.WHITE, 2.0, .7)
+		return
 	var pn := "px_npc_" + str(n.k)
 	if int(n.get("act", 1)) == 1 and Art.has(pn):          # 도트 8방향
 		draw_set_transform(Vector2(3, -4), 0, Vector2(1, .36)); draw_circle(Vector2.ZERO, 17, Color(0, 0, 0, .42)); draw_set_transform(Vector2.ZERO)

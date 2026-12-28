@@ -363,7 +363,7 @@ func _draw_world_text() -> void:
 	for n in A.npcs:
 		if n.n == "": continue
 		var p: Vector2 = main.to_screen(n.x, n.y)
-		_str(p + Vector2(0, -(74.0 if Art.has("npc_" + str(n.k)) else 40.0) * sc), n.n, 15, Color("#f4e4c0"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
+		_str(p + Vector2(0, -((74.0 if Art.has("npc_" + str(n.k)) else 40.0) if n.k != "pig" else [58.0, 76.0, 104.0][G.pig_stage()]) * sc), n.n, 15, Color("#f4e4c0"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
 	for f in G.floats:
 		var p: Vector2 = main.to_screen(f.x, f.y)
 		var c: Color = f.col; c = c.lightened(.25); c.a = clampf(1.6 - f.t * 1.6, 0, 1)

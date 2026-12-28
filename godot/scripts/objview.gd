@@ -37,7 +37,7 @@ func _gen(n: String, hgt: float, dim := false) -> void:
 
 ## 2D 그림 자리: obj_<종류> (바닥 기준, 높이 OBJ_H). 열린·쓴 상태는 obj_<종류>_used 가 있으면 그것, 없으면 어둡게
 const OBJ_H := {"chest": 54, "lchest": 54, "gchest": 58, "hchest": 58, "crate": 52, "barrel": 50, "urn": 56, "tree": 160, "bportal": 96, "rportal": 96,
-	"shrine": 90, "well": 70, "wp": 40, "cairn": 70, "bones": 26, "cage": 110, "corpse": 24, "sarco": 50}
+	"shrine": 90, "well": 70, "wp": 40, "cairn": 70, "bones": 26, "cage": 110, "corpse": 24, "sarco": 50, "burrow": 70}
 func _draw_obj_art() -> bool:
 	var k: String = str(o.k)
 	var id := "obj_" + k
@@ -47,8 +47,8 @@ func _draw_obj_art() -> bool:
 	var h: float = OBJ_H.get(k, 70)
 	if Art.slots.get(id, {}).has("native"):           # 도트 그림: 도트 크기 그대로, 발밑 그림자
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; var fr := int(G.time * 9) % Art.frames(id); var t := Art.frame(id, fr); h = t.get_height() * 1.25
-		if k not in ["wp", "bones", "corpse"]: draw_set_transform(Vector2(5, 0), 0, Vector2(1, .38)); draw_circle(Vector2.ZERO, t.get_width() * .56, Color(0, 0, 0, .36)); draw_set_transform(Vector2.ZERO)
-		var dm: bool = o.used and not id.ends_with("_used") and k not in ["rportal", "tree", "wp"]
+		if k not in ["wp", "bones", "corpse", "burrow"]: draw_set_transform(Vector2(5, 0), 0, Vector2(1, .38)); draw_circle(Vector2.ZERO, t.get_width() * .56, Color(0, 0, 0, .36)); draw_set_transform(Vector2.ZERO)
+		var dm: bool = o.used and not id.ends_with("_used") and k not in ["rportal", "tree", "wp", "burrow"]
 		Art.draw_feet(self, id, Vector2(0, 8 if k != "wp" else h * .5), h, Color(.55, .55, .55) if dm else Color.WHITE, fr)
 		if k == "corpse": draw_string(preload("res://fonts/Hahmlet-SemiBold.ttf"), Vector2(-60, -34), "내 시체", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Color("#ff9a8a"))
 		return true

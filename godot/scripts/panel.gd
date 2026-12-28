@@ -14,7 +14,7 @@ var c := 40.0           # inventory cell size
 
 const MORDER := ["allskill","ed","maxd","fdmg","ar","ias","leech","edef","blk","str","dex","vit","life","mana","regen","fr","allres","fres","cres","lres","mf"]
 const TITLES := {"inv":"가방","shop":"재지기 나린","stash":"보관함","smith":"땜장이 마로","merc":"밤파수 도하","char":"능력치","skills":"기술 · 잿불 투사",
-	"quest":"임무","wp":"길목석","cfg":"설정","gamble":"떠돌이 상인 게른","sage":"화로지기 오벤"}
+	"quest":"임무","wp":"길목석","cfg":"설정","gamble":"떠돌이 상인 게른","sage":"화로지기 오벤","pig":"쇠 먹는 돼지"}
 const DOLL := {"helm":[4,1,2,2,"투구"],"amulet":[6,2,1,1,"목"],"weapon":[1,2,2,4,"무기"],"armor":[4,3,2,3,"갑옷"],"shield":[7,2,2,4,"방패"],
 	"ring1":[3,6,1,1,"반지"],"belt":[4,6,2,1,"허리"],"ring2":[6,6,1,1,"반지"],"gloves":[1,6,2,2,"장갑"],"boots":[7,6,2,2,"장화"]}
 
@@ -67,6 +67,7 @@ func _ready() -> void:
 		if not InputMap.action_has_event(a[0], e): InputMap.action_add_event(a[0], e)
 
 func open(k: String) -> void:
+	pig_say = ""
 	page = k; left_tab = "npc"; vtab = "g" if k == "gamble" else "w"; visible = true; G.paused = true; cube_sel.clear(); _close_tip()
 	render()
 
@@ -84,8 +85,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 ## Fixed layout (D2 style): tab strip always in the same place at the top, two equal panes (left | right)
 ## filling the whole frame, content centred vertically inside each pane.
 const TABS := [["inv","가방"],["char","능력치"],["skills","기술"],["quest","임무"],["cfg","설정"]]
-const ITEM_PAGES := ["inv", "shop", "stash", "smith", "merc", "gamble", "sage", "magic"]
-const NPC_TAB := {"magic":"마법상","shop":"상인","stash":"보관함","smith":"땜장이","merc":"길동무","wp":"길목석","gamble":"도박","sage":"화로지기"}
+const ITEM_PAGES := ["inv", "shop", "stash", "smith", "merc", "gamble", "sage", "magic", "pig"]
+const NPC_TAB := {"pig":"돼지","magic":"마법상","shop":"상인","stash":"보관함","smith":"땜장이","merc":"길동무","wp":"길목석","gamble":"도박","sage":"화로지기"}
 var inv_tab := "bag"      # 가방 위 탭: bag 10×8 | charm 10×4 | cube 3×4 (큐브를 주운 뒤에만)
 var paneL := Rect2()
 var paneR := Rect2()
@@ -99,7 +100,7 @@ func _layout() -> void:
 	var top := 64.0; var x0 := 24.0; var inner := size.x - x0 * 2; var ph := size.y - 24 - top
 	if page in ITEM_PAGES:                    # 가방 칸을 화면 높이에 꽉 채우고, 남은 폭을 왼쪽에
 		c = floorf((ph - 48) / G.INV.y)
-		if page in ["shop", "smith", "gamble", "stash", "magic"]: c = minf(c, floorf((inner * .47 - 24) / G.INV.x))
+		if page in ["shop", "smith", "gamble", "stash", "magic", "pig"]: c = minf(c, floorf((inner * .47 - 24) / G.INV.x))
 		var rw: float = c * G.INV.x + 22
 		paneL = Rect2(x0, top, inner - rw - 8, ph); paneR = Rect2(paneL.end.x + 8, top, rw, ph)
 	else:
@@ -284,6 +285,7 @@ func _quick(it: Dictionary, src: String, slot: String) -> void:
 			if page in ["shop", "smith", "gamble"]:
 				if it.get("lock", false): G.toast("잠긴 아이템은 팔지 않습니다"); return
 				G.sell_to(page, it)
+			elif page == "pig": _feed([it])
 			elif page == "stash":
 				if stash_tab in ["gems", "runes", "cons", "mats"]: stash_tab = "p"
 				if G.place(stash_list(), G.STASH.x, G.STASH.y, it): P.inv.erase(it)
@@ -322,7 +324,7 @@ func render() -> void:
 	scrolls.clear()
 	if inv_tab == "cube" and not int(G.P.get("cube", 0)): inv_tab = "bag"
 	match page:
-		"inv", "shop", "stash", "smith", "merc", "gamble", "sage", "magic": _page_items()
+		"inv", "shop", "stash", "smith", "merc", "gamble", "sage", "magic", "pig": _page_items()
 		"char": _page_char()
 		"skills": _page_skills()
 		"quest": _page_quest()
@@ -372,6 +374,7 @@ func _page_items() -> void:
 		"stash": _page_stash()
 		"merc": _merc_info()
 		"sage": _page_sage()
+		"pig": _page_pig()
 		_: _page_vendor()
 
 ## 원칙 상점 탭 (무기 · 방어구 · 기타 [· 도박]) + 10×10 진열대
@@ -942,6 +945,7 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 				else: G.toast("벨트에 자리가 없습니다"))
 		if G.is_charm(it): act.call("부적 주머니에 넣기", func(): _move(it, P.inv, P.charms, G.CHARM, "부적 주머니이 가득 찼습니다"), true)
 		if int(P.get("cube", 0)): act.call("솥에 넣기", func(): _move(it, P.inv, P.cubebox, G.CUBE, "솥이 가득 찼습니다"))
+		if page == "pig" and G.pig_eats(it): act.call("먹이기", func(): _feed([it]), true)
 		if page in ["shop", "smith", "gamble"]: act.call("팔기 %d" % G.item_val(it), func(): G.sell_to(page, it))
 		if page == "merc" and not G.merc.is_empty() and b.get("slot", "") in ["weapon","helm","armor"] and (b.slot != "weapon" or b.get("cat", "") == ("pole" if G.merc.get("melee", false) else "bow") or (G.merc.get("melee", false) and b.get("cat", "") == "spear")):
 			act.call("길동무에게 장착", func():
@@ -1037,7 +1041,7 @@ static func _num(n: int) -> String:
 		o += s[i]
 	return o
 
-func npc_title() -> String: return {"shop": "약방", "smith": "땜질터", "gamble": "떠돌이 상인", "merc": "길동무", "sage": "화로지기", "stash": "보관함", "wp": "화로", "magic": "마법상"}.get(page, "")
+func npc_title() -> String: return {"shop": "약방", "smith": "땜질터", "gamble": "떠돌이 상인", "merc": "길동무", "sage": "화로지기", "stash": "보관함", "wp": "화로", "magic": "마법상", "pig": "돼지"}.get(page, "")
 
 ## r 안에 세로 상자를 놓음 (가운데 정렬 없이 위에서부터)
 
@@ -1140,6 +1144,36 @@ func _buy_tile(icon: String, t: String, sub: String, cb: Callable, on := true) -
 	b.button_down.connect(b.queue_redraw); b.button_up.connect(b.queue_redraw)
 	b.pressed.connect(func(): if not _dragged: Sfx.play("pick"); cb.call(); render())
 	return b
+
+## 돼지: 왼쪽에 큰 그림과 자란 정도, 오른쪽은 가방. 두 번 누르면 먹음
+var pig_say := ""
+func _feed(list: Array, sure := false) -> void:
+	var L := list.filter(func(it): return G.pig_eats(it) and not it.get("lock", false))
+	if L.is_empty(): G.toast("잠긴 물건은 먹이지 않습니다" if not list.is_empty() and list[0].get("lock", false) else "킁킁... 쇠가 아니면 안 먹습니다"); return
+	if not sure and L.any(func(it): return int(it.r) >= 2 or it.has("rw")):
+		_confirm.call_deferred("귀한 물건입니다. 정말 먹일까요?", func(): _feed(L, true)); return
+	var n := L.size(); var got: Array = G.pig_feed(L)
+	pig_say = ("와드득! %d개를 먹었습니다." % n) + ("\n뱉은 것: " + ", ".join(got.slice(0, 4)) + (" 외 %d개" % (got.size() - 4) if got.size() > 4 else "") if not got.is_empty() else "")
+	render()
+func _page_pig() -> void:
+	var st: int = G.pig_stage(); var g: Dictionary = G.pig(); var r := paneL.grow(-10); var ph := r.size.y - 176
+	var f := Control.new(); f.position = r.position; f.size = Vector2(r.size.x, ph); f.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.clip_contents = true; body.add_child(f)
+	f.draw.connect(func():
+		_well(f, Rect2(Vector2.ZERO, f.size)); f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var id: String = ["px_m_pigs", "px_m_pigh", "px_m_pigi"][st]; var t := Art.tex(id); var cc := float(Art.slots[id].cell); var k: float = minf(ph * .9 / cc, r.size.x * .8 / cc) * [.72, .9, 1.0][st]
+		f.draw_set_transform(Vector2(r.size.x / 2, ph * .86), 0, Vector2(1, .3)); f.draw_circle(Vector2.ZERO, cc * k * .4, Color(0, 0, 0, .5)); f.draw_set_transform(Vector2.ZERO)
+		f.draw_texture_rect_region(t, Rect2(r.size.x / 2 - cc * k / 2, ph * .9 - cc * k, cc * k, cc * k), Rect2(0, cc, cc, cc)))
+	var v := _box(Rect2(r.position.x, r.position.y + ph + 6, r.size.x, 170), 6)
+	var lo: int = [0, G.PIG_UP[0], G.PIG_UP[1]][st]; var hi: int = [G.PIG_UP[0], G.PIG_UP[1], G.PIG_UP[1]][st]
+	var bar := Control.new(); bar.custom_minimum_size = Vector2(r.size.x, 26); v.add_child(bar)
+	bar.draw.connect(func():
+		var k := clampf(float(int(g.fed) - lo) / maxf(1, hi - lo), 0, 1) if st < 2 else 1.0
+		bar.draw_rect(Rect2(0, 0, r.size.x, 26), Color("#14100c")); bar.draw_rect(Rect2(2, 2, (r.size.x - 4) * k, 22), Color("#a0522a")); bar.draw_rect(Rect2(2, 2, (r.size.x - 4) * k, 8), Color("#c8743c")); bar.draw_rect(Rect2(0, 0, r.size.x, 26), Color("#5a4630"), false, 1.5)
+		bar.draw_string_outline(font_b, Vector2(0, 19), "%s · %s" % [G.PIG_NAME[st], "다 자람" if st == 2 else "먹은 쇠 %d / %d" % [int(g.fed), hi]], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15, 5, Color.BLACK)
+		bar.draw_string(font_b, Vector2(0, 19), "%s · %s" % [G.PIG_NAME[st], "다 자람" if st == 2 else "먹은 쇠 %d / %d" % [int(g.fed), hi]], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15, Color("#ffe6b8")))
+	var say: String = pig_say if pig_say != "" else ["안 쓰는 장비를 두 번 누르면 먹습니다.\n많이 먹으면 자라고, 가끔 보석이나 룬을 뱉습니다.", "등에 쇠가 돋았습니다. 아직도 배가 고픈 눈치입니다.", "야영지 울타리 밑에 굴을 팠습니다. 먹이면 계속 물건을 뱉습니다."][st]
+	var l := ctext(say, 15, Color("#d8c8a0")); l.custom_minimum_size = Vector2(r.size.x, 48); v.add_child(l)
+	var J := _junk().filter(func(it): return G.pig_eats(it)); var b := btn("잡템 모두 먹이기 (%d개)" % J.size() if not J.is_empty() else "먹일 잡템 없음", func(): _feed(J), not J.is_empty(), 44, r.size.x); b.fsize = 17; b.disabled = J.is_empty(); v.add_child(b)
 
 func _page_vendor() -> void:
 	var P: Dictionary = G.P; var v: VBoxContainer

@@ -566,6 +566,7 @@ const LV := {
 	21: {"gen":"crypt","up":5,"pz":6,"down":22}, 22: {"gen":"crypt","up":21,"down":23}, 23: {"gen":"crypt","up":22,"down":24}, 24: {"gen":"crypt","up":23,"down":25}, 25: {"gen":"crypt_s","up":24},
 	28: {"gen":"crypt","up":27,"pz":27,"down":29}, 29: {"gen":"crypt","up":28,"down":30}, 30: {"gen":"crypt","up":29,"down":31}, 31: {"gen":"crypt","up":30,"down":32},
 	32: {"gen":"crypt_s","up":31,"down":33}, 33: {"gen":"crypt_s","up":32,"down":34},
+	39: {"gen":"iron","up":0,"pz":1},                      # 숨은 곳: 쇠 무덤(쇠 먹는 돼지가 판 굴)
 	# 액트 2
 	40: {"gen":"act2a"}, 43: {"gen":"act2b"},
 	47: {"gen":"crypt","up":40,"pz":40,"down":48}, 48: {"gen":"crypt","up":47,"down":49}, 49: {"gen":"crypt","up":48},
@@ -581,7 +582,7 @@ const TOWN_Z := [1, 40]
 ## 야외끼리 이어지는 출구 이름 (어느 지역으로 나가는지)
 const CZ := {"0>4": 4, "4>0": 3, "5>27": 26, "27>5": 7, "5>21": 20, "40>43": 43, "43>40": 42}
 ## 슈퍼유니크 (superuniques.txt): 지역 → [원칙 이름, monstats id, 엠버폴 이름, 보물 TC]
-const SU := {9: ["고드름 시울", "cr_archer1", "고드름 활 시울", "막 1 이름 A"], 18: ["빗장뼈", "skeleton1", "빗장뼈", "막 1 이름 A"],
+const SU := {39: ["쇠산 어미", "ironboar1", "쇠산 어미", "막 2 이름 A"], 9: ["고드름 시울", "cr_archer1", "고드름 활 시울", "막 1 이름 A"], 18: ["빗장뼈", "skeleton1", "빗장뼈", "막 1 이름 A"],
 	4: ["벼락 숯꼬마", "cinder2", "벼락 맞은 숯꼬마", "막 1 이름 B"], 5: ["등걸머리", "brute2", "등걸머리", "막 1 이름 B"],
 	38: ["Mayor", "mayor", "마을을 태운 이장", "Mayor"], 25: ["The Stargazer", "corruptrogue3", "별 읽는 여자 리안", "Stargazer"],
 	28: ["The Smith", "smith", "쇠가 된 마르", "막 1 이름 B"], 30: ["격리실 문지기", "bighead2", "격리실 문지기", "막 1 이름 B"],
@@ -600,6 +601,7 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 		# 원칙 로그 야영지 역할 그대로: 아카라(치유·물약·마법 지팡이) 찰시(대장장이·수리) 기드(도박) 카샤(용병) 와리브(상단) 화로지기(무료 감정). 자리는 town1.json
 		a.npcs = [{"k":"stash","n":"보관함","x":a.map.stash.x,"y":a.map.stash.y}, {"k":"fire","n":"","x":F.x,"y":F.y}]
 		for q in a.map.npc_at: a.npcs.append({"k": q[0], "n": NPC_NAME[q[0]], "x": q[1], "y": q[2], "fx": {"south": 1.0, "south-east": 1.0, "south-west": 0.0, "west": -1.0}.get(q[3], 1.0), "fy": {"south": 1.0, "south-east": 0.0, "south-west": 1.0, "west": 1.0}.get(q[3], 1.0)})
+		_pig_npc(a, F)
 		if int(P.q.get("keeper", 0)) < 3: a.npcs = a.npcs.filter(func(n): return n.k != "elder")   # 원칙: 화로지기은 구해 온 뒤에 야영지에
 		var m: Dictionary = a.map
 		m.wps = {1: m.town_wp, 3: m.wpPos}; m.links = []; m.spots = {}
@@ -611,6 +613,7 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 			for i in 2: MapGen._link(m, m.crypts[i].x, m.crypts[i].y, [18, 19][i])
 		else:
 			for i in mini(2, bg.size()): MapGen._link(m, bg[i].cx, bg[i].cy, [18, 19][i])
+		if bool(P.get("pig", {}).get("open", false)): _open_burrow(a)
 		for l in m.links: l.z = CZ.get("0>%d" % l.to, l.to)
 		_npc_wps(a)
 		populate_d2(a)
@@ -633,6 +636,7 @@ func _act2_npcs(a: Dictionary) -> void:
 	for k in ["smith", "magic", "potion", "gambler", "captain", "caravan", "dye", "water", "ferry"]:
 		a.npcs.append({"k":k,"n":NPC2[k],"x":NP[k].x,"y":NP[k].y,"act":2})
 	if int(P.q.get("keeper", 0)) >= 3: a.npcs.append({"k":"elder","n":NPC2.elder,"x":NP.elder.x,"y":NP.elder.y,"act":2})
+	_pig_npc(a, NP.fire)
 
 func _npc_wps(a: Dictionary) -> void:
 	for wid in a.map.get("wps", {}):
@@ -654,6 +658,7 @@ func _mk_level(a: Dictionary, f: int) -> void:
 		"act2b": a.th = "field"; a.map = MapGen.gen_act2b(); a.sub = "액트 2"
 		"den": a.th = "cave"; a.map = MapGen.gen_den()
 		"cave": a.th = "cave"; a.map = MapGen.gen_cave2(140, 110, 9, f)
+		"iron": a.th = "cave"; a.map = MapGen.gen_cave2(140, 110, 9, f); a.sub = "숨은 곳"
 		"cave_s": a.th = "cave"; a.map = MapGen.gen_cave2(66, 56, 3, f)
 		_ when f in range(18, 38): a.th = "crypt"; a.map = MapGen.gen_hall(L.gen != "crypt_s", f, L.has("down"))
 		"crypt_s": a.th = "crypt"; a.map = MapGen.gen_dungeon(false)
@@ -726,7 +731,7 @@ func try_move(e: Dictionary, dx: float, dy: float) -> void:
 
 
 ## 원칙 몬스터 생성 (monstats × monlvl, 난이도별). rank: 0 일반 1 챔피언 2 유니크/슈퍼유니크 3 보스
-const VIS := [["cindershaman", "fshaman"], ["cinder", "fallen"], ["zombie1", "zombie"], ["zombie", "zdark"], ["quillrat", "qrat"], ["brute", "brute"],
+const VIS := [["ironpig", "qrat"], ["ironhog", "brute"], ["hollow", "skel"], ["ironboar", "brute"], ["cindershaman", "fshaman"], ["cinder", "fallen"], ["zombie1", "zombie"], ["zombie", "zdark"], ["quillrat", "qrat"], ["brute", "brute"],
 	["corruptrogue", "skel"], ["cr_lancer", "skel"], ["cr_archer", "archer"], ["sk_archer", "archer"], ["skmage", "imp"], ["skeleton", "skel"],
 	["goatman", "goat"], ["bighead", "bat"], ["foulcrow", "bat"], ["crowbride", "archer"], ["smith", "brute"], ["matron", "boss"], ["wraith", "imp"],
 	["doll", "fallen"], ["arach", "qrat"],
@@ -862,6 +867,8 @@ func populate_d2(a: Dictionary) -> void:
 		if uniq_left[z] > 0 and randf() < .12: rank = 2; uniq_left[z] -= 1
 		elif randf() < .04: rank = 1
 		spawn_group(a, id, rank, c, z)
+		if z == 39:                                            # 쇠 무덤: 방마다 떼로 몰려 있음
+			for k in 2: spawn_group(a, list[randi() % list.size()], 0, c, z, 5.0)
 	# 슈퍼유니크·퀘스트 몬스터
 	if a.floor == AREA_OUT:
 		var rv: Vector2 = mp.raven
@@ -1701,6 +1708,7 @@ func interact() -> void:
 			var p = portal; portal = null; enter(p.area, p.x, p.y); toast("불문을 지나 돌아왔습니다")
 		"npc":
 			var k: String = c.n.k
+			if k == "pig": open_panel.emit("pig"); return
 			if c.n.get("act", 1) == 2:
 				match k:
 					"smith": P.life = P.st.maxLife; P.mana = P.st.maxMana; claim_quests("smith2"); open_panel.emit("smith")
@@ -2195,6 +2203,91 @@ func better_than_eq(it: Dictionary) -> bool:
 	if cur == null: return true
 	return item_score(it) > item_score(cur) * 1.05 + .5
 
+## ================= 쇠 먹는 돼지 =================
+## 장비를 먹이면 자라고(새끼 → 쇠등 돼지 → 쇠털 멧돼지), 배가 차면 물건을 뱉는다.
+## 다 자라면 1막 마을 울타리 밑에 굴을 파서 숨은 곳(쇠 무덤, 39)이 열린다. 저장은 P.pig 하나라 난이도·막이 바뀌어도 이어짐
+const PIG_UP := [30, 100]          # 자라는 데 필요한 쇠
+const PIG_FULL := 14               # 이만큼 먹을 때마다 하나 뱉음
+const PIG_NAME := ["새끼 돼지", "쇠등 돼지", "쇠털 멧돼지"]
+func pig() -> Dictionary:
+	if not P.has("pig"): P.pig = {"fed": 0, "belly": 0, "open": false}
+	return P.pig
+func pig_stage() -> int: var f := int(pig().fed); return 0 if f < PIG_UP[0] else (1 if f < PIG_UP[1] else 2)
+func pig_eats(it: Dictionary) -> bool:
+	if not it.has("d2") or is_charm(it) or is_pot(it.d2.code): return false
+	return DB.base_kind(it.d2.code) in ["w", "a"] or DB.is_type(it.d2.code, "ring") or DB.is_type(it.d2.code, "amul")
+func pig_value(it: Dictionary) -> int: return 2 + int(DB.base(it.d2.code).get("level", 1)) / 8 + [0, 2, 5, 10][clampi(int(it.r), 0, 3)]
+func _pig_npc(a: Dictionary, c: Vector2) -> void:
+	var p := c + Vector2(3, 5)
+	for k in 60:
+		var q := c + Vector2(randf_range(-6, 6), randf_range(-6, 6))
+		if q.distance_to(c) > 3.5 and free_at_a(a, q.x, q.y, .5) and a.npcs.all(func(n): return Vector2(n.x, n.y).distance_to(q) > 2.2): p = q; break
+	a.npcs.append({"k": "pig", "n": "쇠 먹는 돼지", "x": p.x, "y": p.y, "act": 1, "fx": 1.0, "fy": 0.0})
+func _update_pig(n: Dictionary, dt: float) -> void:
+	if not n.has("hx"): n.hx = n.x; n.hy = n.y; n.tx = n.x; n.ty = n.y; n.wait = randf_range(1, 4)
+	if n.has("eatT") and time - n.eatT < .9: return
+	var dp := Vector2(pl.x - n.x, pl.y - n.y); var dl := dp.length(); var sp := 1.1
+	if int(pig().fed) > 0 and dl > 2.6 and dl < 13.0:         # 한 번 얻어먹으면 졸졸 따라옴
+		if dl > 3.4 or n.get("chase", false): n.chase = true; n.tx = pl.x; n.ty = pl.y; sp = 3.4
+	elif dl < 2.6 and n.get("chase", false): n.chase = false; n.tx = n.x; n.ty = n.y; n.hx = n.x; n.hy = n.y; n.fx = dp.x; n.fy = dp.y; n.wait = randf_range(2, 5)
+	if dl < 1.7: n.fx = dp.x; n.fy = dp.y; return
+	var to := Vector2(n.tx - n.x, n.ty - n.y)
+	if to.length() < .1:
+		n.wait -= dt
+		if n.wait <= 0:
+			var q := Vector2(n.hx, n.hy) + Vector2.from_angle(randf() * TAU) * randf_range(1, 5)
+			if free_at(q.x, q.y, .45) and _npc_clear(n, q.x, q.y): n.tx = q.x; n.ty = q.y
+			n.wait = randf_range(1.5, 6)
+		return
+	var st := to.normalized() * minf(to.length(), sp * dt); var ox: float = n.x; var oy: float = n.y
+	if free_at(n.x + st.x, n.y, .4) and _npc_clear(n, n.x + st.x, n.y): n.x += st.x
+	if free_at(n.x, n.y + st.y, .4) and _npc_clear(n, n.x, n.y + st.y): n.y += st.y
+	if Vector2(n.x - ox, n.y - oy).length() < sp * dt * .2:
+		if not n.get("chase", false): n.tx = n.x; n.ty = n.y
+		return
+	n.fx = to.x; n.fy = to.y; n.mvT = time
+## 먹이기: 뱉은 물건 이름들을 돌려줌
+func pig_feed(list: Array) -> Array:
+	var g := pig(); var before := pig_stage(); var got := []; var n = null
+	for q in area.npcs: if q.k == "pig": n = q
+	for it in list:
+		if not pig_eats(it): continue
+		var v := pig_value(it); P.inv.erase(it); g.fed = int(g.fed) + v; g.belly = int(g.belly) + v
+	while int(g.belly) >= PIG_FULL: g.belly = int(g.belly) - PIG_FULL; got.append(_pig_gift(n))
+	if n != null: n.eatT = time; burst(n.x, n.y, Color("#c88a5a"), 10, 2.0)
+	Sfx.play("equip")
+	if pig_stage() > before:
+		Sfx.play("lvl"); toast(["", "돼지 등에 쇠가 돋았습니다", "돼지가 온몸에 쇠를 둘렀습니다"][pig_stage()])
+		if n != null: burst(n.x, n.y, Color("#ffb867"), 40, 4.0)
+	if pig_stage() == 2 and not bool(g.open):
+		g.open = true; toast("돼지가 야영지 울타리 밑에 큰 굴을 팠습니다")
+		if areas.has(0) or area.floor == 0:
+			var t := get_area(0); _open_burrow(t)
+			if area == t: area_entered.emit()
+	return got
+func _pig_gift(n) -> String:
+	var L: int = P.lvl; var d := int(P.get("diff", 0)); var r := randf(); var x: float = n.x if n != null else pl.x; var y: float = n.y if n != null else pl.y
+	if r < .15: var amt := randi_range(30, 60) * L; drop(x, y, {"kind": "gold", "amt": amt}); return "금화"
+	var it: Dictionary
+	if r < .60: it = D.d2_item("g" + ["c", "f", "s", "l"][clampi(L / 14 + d, 0, 3)] + D.pick(["v", "y", "b", "g", "r", "w"]), L)
+	elif r < .80: var mx := clampi(L / 5 + d * 5, 2, 24); it = D.mk_rune(mini(randi() % (mx + 1), randi() % (mx + 1)))
+	else: it = D.roll_item(L + 2, 40.0, 1)
+	drop(x, y, {"kind": "item", "it": it}); return str(it.n) if it.has("n") else "물건"
+## 울타리 안쪽 빈 땅에 굴 (숨은 곳으로 가는 문)
+func _open_burrow(a: Dictionary) -> void:
+	if a.map.links.any(func(l): return l.to == 39): return
+	var F := TOWN_FIRE; var best := F + Vector2(-9, 9); var bs := -1e9
+	for y in range(-15, 16):
+		for x in range(-15, 13):
+			var q := Vector2(floorf(F.x) + x + .5, floorf(F.y) + y + .5); var ok := true
+			for yy in range(-3, 3): for xx in range(-2, 3): if tile_at_a(a, q.x + xx, q.y + yy) == 0: ok = false
+			if not ok or a.npcs.any(func(n): return n.k != "pig" and Vector2(n.x, n.y).distance_to(q) < 5.0): continue
+			var sc := q.distance_to(F) - (6.0 if y > 11 or x > 9 else 0.0)      # 모닥불에서 멀고, 앞쪽 울타리에 안 가리는 곳
+			if sc > bs: bs = sc; best = q
+	for c in [Vector2(-1, -1), Vector2(0, -1), Vector2(-1, -2), Vector2(0, -2)]: var p: Vector2 = best + c; a.map.t[int(p.y) * a.map.W + int(p.x)] = 0
+	a.objs.append({"k": "burrow", "x": best.x, "y": best.y - .4, "used": true})
+	a.map.links.append({"x": best.x, "y": best.y + .3, "to": 39, "z": 39}); a.map.burrow = best
+
 ## 마을 NPC: 자기 자리 근처를 천천히 오가다가, 플레이어가 다가오면 멈춰서 바라봄 (원칙)
 const WALKERS := ["healer", "smith", "gambler", "captain", "caravan", "elder", "magic", "potion", "dye", "water"]
 ## 보관함·모닥불·웨이포인트·다른 사람을 뚫고 지나가지 않게
@@ -2204,6 +2297,7 @@ func _npc_clear(n: Dictionary, x: float, y: float) -> bool:
 	return true
 func _update_npcs(dt: float) -> void:
 	for n in area.npcs:
+		if n.k == "pig": _update_pig(n, dt); continue
 		if not str(n.k) in WALKERS: continue
 		if not n.has("hx"): n.hx = n.x; n.hy = n.y; n.tx = n.x; n.ty = n.y; n.wait = randf_range(1, 5); n.fx = n.get("fx", 0.0); n.fy = n.get("fy", 1.0)
 		var dp := Vector2(pl.x - n.x, pl.y - n.y)

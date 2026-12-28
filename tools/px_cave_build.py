@@ -50,6 +50,13 @@ for n in list(E2) + list(W2):
     if n == "icicles": a = np.array(i); r_, g_, b_ = [a[..., k].astype(int) for k in range(3)]; a[(g_ > b_ + 8)] = 0; i = solid(Image.fromarray(a))
     if n not in ("lantern", "sacks"): _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT)
     for v in (n, n + "~"): items.append((v, L(v), None if n in NOSH else bake(v), 1))
+E3 = {"heap_a": (2.6, 1.9), "heap_b": (1.3, 1.1), "heap_c": (1.7, 1.7), "boarbones": (2.8, 1.6), "trough": (1.4, .9), "swordstuck": (1.0, .8), "nestiron": (1.5, 1.4)}      # 쇠 무덤
+FT.update(E3); BOX |= {"heap_a", "heap_c", "boarbones", "trough"}
+for n in E3:
+    a = np.array(solid(Image.open(glob.glob(f"{B}/pixellab/out/p1_{n}/*.png")[0]))); r_, g_, b_ = [a[..., k].astype(int) for k in range(3)]
+    if n == "swordstuck": yy = np.arange(a.shape[0])[:, None]; a[(yy > a.shape[0] * .72) & ((g_ > r_ + 6) | ((r_ > g_) & (g_ > b_ + 24) & (r_ < 190) & (yy > a.shape[0] * .78)))] = 0      # 같이 나온 풀밭 지움
+    i = tone(solid(Image.fromarray(a)), .86, .82); _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT); items += [(v, L(v), bake(v), 1) for v in (n, n + "~")]
+for n in ("anvil", "forge"): items += [(v, L(v), bake(v), 1) for v in (n, n + "~") if v not in {q[0] for q in items}]
 # ---- 바위 벽: 긴 무늬를 칸 너비(25.6도트)로 잘라 칸 방향으로 기울임. ws = 왼쪽 아래를 보는 면, we = 오른쪽 아래를 보는 면, l 이 붙으면 낮은 벽
 WH = 104
 def face(k, y0, m, t): return mulc(Image.open(glob.glob(f"{B}/pixellab/out/c1_face{k}/*.png")[0]).convert("RGB").crop((0, y0, 256, y0 + WH)), m, t)

@@ -10,7 +10,7 @@ func run(m, dir: String, only: String) -> void:
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
 	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
-		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "story": s_story, "title": s_title}
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "pig": s_pig, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "story": s_story, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
 		print("UX STEP ", k); await steps[k].call()
@@ -463,3 +463,38 @@ func s_story() -> void:
 	var st := preload("res://scripts/pxstory.gd").new(); main.hud.visible = false; main.menu.visible = true; main.menu.add_child(st)
 	for k in 4: st.i = k; st.t = 2.4; await secs(.4); await snap("st_%d" % k)
 	st.t = 9.5; var ok := [false]; st.done.connect(func(): ok[0] = true); await secs(.3); print("UX 이야기 끝남 ", ok[0]); st.queue_free()
+
+## 쇠 먹는 돼지: 먹이고 키워서 굴이 열리고, 들어갔다 나오고, 저장·2막까지
+func s_pig() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; G.P.erase("pig"); G.travel(0, "start"); await gsecs(.5); G.travel(8, "start"); G.areas.clear(); G.travel(0, "start"); main.hud.visible = true
+	var pg = func(): return G.area.npcs.filter(func(n): return n.k == "pig")[0]
+	var near = func(): var n = pg.call(); G.pl.x = n.x + 1.0; G.pl.y = n.y + 1.0; G.cam = Vector2(n.x, n.y)
+	near.call(); await gsecs(.8); await snap("p0_새끼"); print("UX 말 걸기 ", G.ctx_act.label if G.ctx_act != null else "없음")
+	G.P.inv.clear(); var fill = func(q: String, n: int):
+		for i in n: var it: Dictionary = G.D_item(q) if G.has_method("D_item") else D.d2_item(["hax", "buc", "cap", "lea", "ssd", "rin", "dgr", "lgl"][i % 8], 12, q); G.place(G.P.inv, G.INV.x, G.INV.y, it)
+	fill.call("normal", 9); G.P.inv.append({}) if false else null
+	main.panel.open("pig"); await secs(.4); await snap("p1_창"); var n0: int = G.P.inv.size(); main.panel._feed(main.panel._junk()); await secs(.3); await snap("p2_먹임"); print("UX 먹기 전 ", n0, " 뒤 ", G.P.inv.size(), " 돼지 ", G.P.pig)
+	G.P.inv.clear(); var rr: Dictionary = D.roll_item(12, 50.0, 2); G.place(G.P.inv, G.INV.x, G.INV.y, rr); print("UX 희귀 r ", rr.r, " ", rr.d2.q); main.panel._feed(G.P.inv.duplicate()); await secs(.3); await snap("p3_귀한물건"); print("UX 희귀는 물어봄(그대로여야) ", G.P.inv.size()); main.panel.close(); await gsecs(.4); await snap("p4_뱉음")
+	for st in [32, 101]:
+		G.P.pig.fed = st - 2; near.call(); G.P.inv.clear(); fill.call("normal", 6); G.pig_feed(G.P.inv.duplicate()); await gsecs(.5); await snap("p5_자람%d" % G.pig_stage())
+		G.pl.x -= 5; G.cam = Vector2(G.pl.x, G.pl.y)
+		for k in 3: await gsecs(.4); G.cam = Vector2(G.pl.x, G.pl.y); await snap("p6_따라옴%d_%d" % [G.pig_stage(), k])
+	main.panel.open("pig"); await secs(.4); await snap("p7_다자람"); main.panel.close()
+	var b: Vector2 = G.area.map.burrow; G.pl.x = b.x + .3; G.pl.y = b.y + 1.6; G.cam = b; await gsecs(1.0); await snap("p8_굴"); print("UX 굴 앞 ", G.ctx_act.label if G.ctx_act != null else "없음", " 자리 ", b - G.TOWN_FIRE)
+	G.use_ctx() if G.has_method("use_ctx") else G.travel(39, "link", 0); await gsecs(1.0); await snap("p9_쇠무덤"); print("UX 지금 ", G.area.name, " / ", G.area.sub, " 몹 ", G.area.mons.size())
+	var c := {}; for m in G.area.mons: c[m.id + ("*" if m.rank == 2 else "")] = int(c.get(m.id + ("*" if m.rank == 2 else ""), 0)) + 1
+	print("UX 몹 ", c); G.P.st.maxLife = 90000; G.P.life = 90000; var i := 0; main.hud.visible = false
+	for u in G.area.map.yards.filter(func(y): return y[2] >= 4.0):
+		i += 1
+		if i > 11: break
+		var p := Vector2(u[0], u[1] + 1.5)
+		for r in 30: if G.free_at(p.x, p.y, .4): break; p += Vector2(randf_range(-.7, .7), randf_range(-.4, .7))
+		G.pl.x = p.x; G.pl.y = p.y; G.cam = p; await gsecs(.6); G.P.life = 90000; await snap("pa_%02d" % i)
+	var ts := 0; for k in 60: var t1 := Time.get_ticks_usec(); G.update(1.0 / 60) if G.has_method("update") else null; ts += Time.get_ticks_usec() - t1
+	print("UX 한 장 계산 ", ts / 60, "us"); var bs = G.area.mons.filter(func(m): return str(m.get("su", "")) == "쇠산 어미")
+	if not bs.is_empty(): G.pl.x = bs[0].x + 1.6; G.pl.y = bs[0].y + 1.6; G.cam = Vector2(G.pl.x, G.pl.y); main.hud.visible = true; await gsecs(.8); G.P.life = 90000; await snap("pb_어미"); print("UX 어미 ", bs[0].name, " ", bs[0].hp, " 레벨 ", bs[0].lvl)
+	G.travel(0, "link", 39); await gsecs(.6); await snap("pc_나옴"); print("UX 나온 곳 ", G.area.name, " 굴까지 ", Vector2(G.pl.x, G.pl.y).distance_to(G.area.map.burrow))
+	G.save_game(); G.areas.clear(); G.travel(0, "start"); print("UX 새 판에도 굴 ", G.area.map.links.any(func(l): return l.to == 39)); G.P.wps.append(40); G.P.act = 2; G.travel(40, "start"); near.call(); await gsecs(.8); await snap("pd_2막"); print("UX 2막 돼지 ", G.area.npcs.filter(func(n): return n.k == "pig").size(), " 굴 ", G.area.map.links.any(func(l): return l.to == 39))
+	# 뱉는 것 통계
+	var tl := {}; for q in 2000: var r: String = G._pig_gift(null); var l: Dictionary = G.area.loot[-1]; var kd: String = "금화" if l.kind == "gold" else ("룬" if D.is_rune(l.it) else ("보석" if DB.is_type(l.it.d2.code, "gem") else ["보통", "마법", "희귀", "고유"][clampi(int(l.it.r), 0, 3)])); tl[kd] = int(tl.get(kd, 0)) + 1
+	G.area.loot.clear(); print("UX 뱉은 것 2000번 ", tl, " 레벨 ", G.P.lvl)
