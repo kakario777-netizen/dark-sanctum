@@ -120,23 +120,23 @@ const THEMES := {
 	"cave": {"dark":.84,"light":10.5},
 	"abyss": {"dark":.87,"light":6.5},
 }
-## 디아2 shrines.txt 22종 (0 = 빈 성소 제외). t = Duration in frames / 25, rar = rarity, lv = LevelMin
+## 원칙 shrines.txt 22종 (0 = 빈 성소 제외). t = Duration in frames / 25, rar = rarity, lv = LevelMin
 const SHRINES := [
 	{"k":1,"n":"되살림의 돌제단","d":"생명력·마나 완전 회복","t":0,"rar":1,"lv":1},
 	{"k":2,"n":"생명의 돌제단","d":"생명력 완전 회복","t":0,"rar":2,"lv":1},
 	{"k":3,"n":"정신의 돌제단","d":"마나 완전 회복","t":0,"rar":2,"lv":1},
 	{"k":4,"n":"피의 교환 돌제단","d":"마나를 바쳐 생명력 완전 회복","t":0,"rar":3,"lv":2},
 	{"k":5,"n":"정신의 교환 돌제단","d":"생명력을 바쳐 마나 완전 회복","t":0,"rar":3,"lv":2},
-	{"k":6,"n":"수호의 돌제단","d":"방어력 +100%","t":96,"rar":2,"lv":5},
-	{"k":7,"n":"전투의 돌제단","d":"피해 +200% · 명중률 +200%","t":96,"rar":2,"lv":8},
-	{"k":8,"n":"불길 막이 돌제단","d":"불 저항 +75%","t":144,"rar":2,"lv":5},
-	{"k":9,"n":"서리 막이 돌제단","d":"추위 저항 +75%","t":144,"rar":2,"lv":26},
-	{"k":10,"n":"벼락 막이 돌제단","d":"번개 저항 +75%","t":144,"rar":2,"lv":32},
-	{"k":11,"n":"독 막이 돌제단","d":"독 저항 +75%","t":144,"rar":2,"lv":21},
-	{"k":12,"n":"기예의 돌제단","d":"모든 기술 레벨 +2","t":96,"rar":2,"lv":1},
-	{"k":13,"n":"샘솟는 정신 돌제단","d":"마나 재생 +400%","t":96,"rar":2,"lv":1},
-	{"k":14,"n":"질주의 돌제단","d":"지구력 소모 없음","t":192,"rar":3,"lv":1},
-	{"k":15,"n":"깨달음의 돌제단","d":"경험치 +50%","t":144,"rar":3,"lv":1},
+	{"k":6,"n":"수호의 돌제단","d":"방어력 +105%","t":100,"rar":2,"lv":5},
+	{"k":7,"n":"전투의 돌제단","d":"피해 +190% · 명중률 +190%","t":100,"rar":2,"lv":8},
+	{"k":8,"n":"불길 막이 돌제단","d":"불 저항 +72%","t":140,"rar":2,"lv":5},
+	{"k":9,"n":"서리 막이 돌제단","d":"추위 저항 +72%","t":140,"rar":2,"lv":26},
+	{"k":10,"n":"벼락 막이 돌제단","d":"번개 저항 +72%","t":140,"rar":2,"lv":32},
+	{"k":11,"n":"독 막이 돌제단","d":"독 저항 +72%","t":140,"rar":2,"lv":21},
+	{"k":12,"n":"기예의 돌제단","d":"모든 기술 레벨 +2","t":100,"rar":2,"lv":1},
+	{"k":13,"n":"샘솟는 정신 돌제단","d":"마나 재생 +380%","t":100,"rar":2,"lv":1},
+	{"k":14,"n":"질주의 돌제단","d":"지구력 소모 없음","t":185,"rar":3,"lv":1},
+	{"k":15,"n":"깨달음의 돌제단","d":"경험치 +48%","t":140,"rar":3,"lv":1},
 	{"k":16,"n":"뒤집힌 돌제단","d":"이름이 거꾸로 보입니다","t":0,"rar":3,"lv":1},
 	{"k":17,"n":"귀로의 돌제단","d":"야영지로 가는 불문이 열립니다","t":0,"rar":2,"lv":3},
 	{"k":18,"n":"보석의 돌제단","d":"가방의 보석 하나가 한 단계 좋아집니다 (없으면 보석 1개)","t":0,"rar":3,"lv":4},
@@ -271,9 +271,9 @@ func rcls(it: Dictionary) -> int: return 3 if it.has("rw") else it.r
 func hit_chance(ar: float, df: float, al: float, dl: float) -> float:
 	return clampf(2*ar/(ar+df)*al/(al+dl), .05, .95)
 
-# ============================================================ 디아2 아이템 ↔ 게임 아이템 (3단계)
-## 게임 안 아이템은 예전 모양({id,b,r,il,m,n,req,def,sk,so})을 유지하고, 디아2 원본은 it.d2 에 그대로 둔다.
-## b = "d2:<코드>" (BASES 에 디아2 베이스를 동적으로 등록)
+# ============================================================ 원칙 아이템 ↔ 게임 아이템 (3단계)
+## 게임 안 아이템은 예전 모양({id,b,r,il,m,n,req,def,sk,so})을 유지하고, 원칙 원본은 it.d2 에 그대로 둔다.
+## b = "d2:<코드>" (BASES 에 원칙 베이스를 동적으로 등록)
 const OLD2D2 := {"dagger":"dgr","sword":"ssd","axe":"hax","broad":"bsd","hammer":"whm","great":"2hs","quilt":"qui","leather":"lea","chain":"chn",
 	"plate":"plt","hood":"cap","helm":"hlm","horn":"fhl","buckler":"buc","round":"sml","tower":"tow","lgloves":"lgl","cgloves":"mgl","lboots":"lbt",
 	"cboots":"mbt","sash":"lbl","hbelt":"tbl","ring":"rin","amulet":"amu"}
@@ -294,7 +294,7 @@ func _d2_cat(code: String) -> String:
 		if ty.has(k[0]): return k[1]
 	return "misc"
 
-## 디아2 베이스 등록 → BASES 키
+## 원칙 베이스 등록 → BASES 키
 func d2key(code: String) -> String:
 	var k := "d2:" + code
 	if BASES.has(k): return k
@@ -316,7 +316,7 @@ func d2key(code: String) -> String:
 		if wty.has("xbow"): b.ranged = "cqv"
 		b.min = nz.call(["2handmindam", "mindam"] if two else ["mindam", "2handmindam"], 1)
 		b.max = nz.call(["2handmaxdam", "maxdam"] if two else ["maxdam", "2handmaxdam"], 2)
-		# 공격 간격(근사): 디아2 바바리안 한손 휘두르기 약 0.64초, 무기 속도(WSM) 1당 약 1.5%
+		# 공격 간격(근사): 원칙 잿불 투사 한손 휘두르기 약 0.64초, 무기 속도(WSM) 1당 약 1.5%
 		b.spd = snappedf(.64 * (100 + float(r.get("speed", 0)) * 1.5) / 100.0 * (1.12 if two else 1.0), .01)
 	elif kind == "a":
 		for t in DB.types_of(code):
@@ -333,7 +333,7 @@ func d2key(code: String) -> String:
 
 const RCOL := {"low": 0, "normal": 0, "superior": 0, "magic": 1, "rare": 2, "unique": 3, "set": 4}
 
-## 디아2 아이템 → 게임 아이템
+## 원칙 아이템 → 게임 아이템
 func from_d2(d: Dictionary) -> Dictionary:
 	UID += 1
 	var it := {"id": UID, "b": d2key(d.code), "d2": d, "il": int(d.ilvl), "m": {}, "n": "", "req": 1}
@@ -346,7 +346,7 @@ func from_d2(d: Dictionary) -> Dictionary:
 	refresh_d2(it)
 	return it
 
-## 이름·색·요구 레벨·능력치(감정된 경우만, 디아2처럼 미확인 아이템은 효과 없음) 다시 계산
+## 이름·색·요구 레벨·능력치(감정된 경우만, 원칙처럼 미확인 아이템은 효과 없음) 다시 계산
 func refresh_d2(it: Dictionary) -> void:
 	var d: Dictionary = it.d2
 	it.r = RCOL.get(d.q, 0)
@@ -360,7 +360,7 @@ func refresh_d2(it: Dictionary) -> void:
 		m = d2_mods(props)
 	it.m = m
 
-## 디아2 능력치 → 게임 능력치 키 (recalc 가 쓰는 것)
+## 원칙 능력치 → 게임 능력치 키 (recalc 가 쓰는 것)
 const STATMAP := {"strength":"str","dexterity":"dex","vitality":"vit","energy":"ene","maxhp":"life","maxmana":"mana","tohit":"ar",
 	"item_fasterattackrate":"ias","fireresist":"fres","coldresist":"cres","lightresist":"lres","poisonresist":"pres","item_magicbonus":"mf",
 	"lifedrainmindam":"leech","hpregen":"regen","item_fastermovevelocity":"fr","toblock":"blk","item_allskills":"allskill",
@@ -380,7 +380,7 @@ func d2_mods(props: Array) -> Dictionary:
 	# 모든 저항이 따로 들어오므로 allres 는 쓰지 않음
 	return m
 
-## 디아2 소켓 아이템(룬·보석·주얼)의 효과: gems.txt (무기 / 투구·갑옷 / 방패)
+## 원칙 소켓 아이템(룬·보석·주얼)의 효과: gems.txt (무기 / 투구·갑옷 / 방패)
 func sock_props(sock: Dictionary, host: Dictionary) -> Array:
 	var cat: String = BASES[host.b].get("slot", "")
 	var g := DB.row("gems", "code", sock.d2.code)
@@ -394,7 +394,7 @@ func sock_props(sock: Dictionary, host: Dictionary) -> Array:
 		out.append_array(DB.roll_prop(str(c), g.get(pre + "Mod%dParam" % i), g.get(pre + "Mod%dMin" % i), g.get(pre + "Mod%dMax" % i)))
 	return out
 
-## 예전 키(시작 장비 등)도 디아2 아이템으로
+## 예전 키(시작 장비 등)도 원칙 아이템으로
 func d2_item(code: String, ilvl: int, q := "normal") -> Dictionary:
 	var d := DB.make_item(code, ilvl, 0, {}, 1)
 	if q == "normal" and d.q != "normal" and DB.base_kind(code) != "m":
@@ -405,7 +405,7 @@ func d2_item(code: String, ilvl: int, q := "normal") -> Dictionary:
 		if b.get("stackable", 0): d.qty = int(b.get("maxstack", 1))
 	return from_d2(d)
 
-## 레벨 L 근처의 장비 하나 (상자·상점·시험용): 디아2 자동 TC(weapN/armoN) + 품질 판정
+## 레벨 L 근처의 장비 하나 (상자·상점·시험용): 원칙 자동 TC(weapN/armoN) + 품질 판정
 func roll_d2(L: int, mf: float, minR := 0) -> Dictionary:
 	var band := clampi(int(ceil(L / 3.0)) * 3, 3, 87)
 	var pool := ["weap%d" % band, "armo%d" % band]

@@ -4,7 +4,7 @@ extends Node2D
 var n: Dictionary
 var light: PointLight2D
 const NPC_DIR := {"merchant":6,"healer":6,"gambler":7,"elder":6,"captain":7,"smith":5,"caravan":5,"wp":0}
-const SPR := {"gambler":"merchant","magic":"elder","potion":"healer","atma":"healer","jerhyn":"captain","meshif":"caravan"}
+const SPR := {"gambler":"merchant","magic":"elder","potion":"healer","dye":"healer","water":"captain","ferry":"caravan"}
 
 func _process(_dt: float) -> void:
 	position = Vector2((n.x - n.y) * D.IW, (n.x + n.y) * D.IH) if n.has("hx") else position

@@ -167,7 +167,7 @@ func kv(a: String, b: String, sz := 14) -> Control:
 	return h
 
 func vbox() -> VBoxContainer: return VBoxContainer.new()
-## 디아2식 작은 탭 줄: 붙어 있는 좁은 탭, 칸이 모자라면 손가락으로 옆으로 밀어 넘김
+## 원칙식 작은 탭 줄: 붙어 있는 좁은 탭, 칸이 모자라면 손가락으로 옆으로 밀어 넘김
 func tabstrip(items: Array, cur: String, cb: Callable, fs := 14) -> Control:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 3); h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for it in items:
@@ -195,7 +195,7 @@ func _pane(r: Rect2) -> VBoxContainer:
 	var sc := ScrollContainer.new()
 	sc.position = r.position + Vector2(14, 10); sc.size = r.size - Vector2(28, 20)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	# 디아2풍 청동 스크롤 바 (얇은 홈 + 금빛 손잡이)
+	# 원칙풍 청동 스크롤 바 (얇은 홈 + 금빛 손잡이)
 	var vs := sc.get_v_scroll_bar()
 	var tr := StyleBoxFlat.new(); tr.bg_color = Color(0, 0, 0, .45); tr.border_color = Color("#3a2c1c"); tr.set_border_width_all(1); tr.set_corner_radius_all(4); tr.content_margin_left = 6; tr.content_margin_right = 6
 	var gr := StyleBoxFlat.new(); gr.bg_color = Color("#8a6a3c"); gr.border_color = Color("#d8b070"); gr.set_border_width_all(1); gr.set_corner_radius_all(4)
@@ -374,7 +374,7 @@ func _page_items() -> void:
 		"sage": _page_sage()
 		_: _page_vendor()
 
-## 디아2 상점 탭 (무기 · 방어구 · 기타 [· 도박]) + 10×10 진열대
+## 원칙 상점 탭 (무기 · 방어구 · 기타 [· 도박]) + 10×10 진열대
 var vtab := "w"
 func _vendor_grid(k: String, gamble := false) -> void:
 	var tabs: Dictionary = G.vendor_tabs(k)
@@ -390,7 +390,7 @@ func _vendor_grid(k: String, gamble := false) -> void:
 	var g := grid(G.stocks.gamble, 10, 10, "gamble", cs) if vtab == "g" else grid(tabs[vtab], G.VTAB.x, G.VTAB.y, "stock", cs)
 	g.position = Vector2(gx, paneL.position.y + 45); g.size = g.custom_minimum_size; body.add_child(g)
 
-## D2R 최신 보관함: 개인 · 공유 1~5 (10×10) · 보석 · 룬 · 소모품 · 재료 (보석·룬·소모품은 99개씩, 계정 공용)
+## 원칙 최신 보관함: 개인 · 공유 1~5 (10×10) · 보석 · 룬 · 소모품 · 재료 (보석·룬·소모품은 99개씩, 계정 공용)
 var stash_tab := "p"
 func stash_list() -> Array:
 	if stash_tab == "p": return G.P.stash
@@ -485,7 +485,7 @@ func _page_test(L: VBoxContainer, R: VBoxContainer) -> void:
 	row.call("몬스터", [["일반 무리", func(): _spawn_test(0), false], ["정예", func(): _spawn_test(1), false], ["유품", func(): _spawn_test(2), false]])
 	# 오른쪽: 보스 소환 + 지역 바로 가기
 	R.add_child(head("보스 소환 (내 옆)"))
-	var bosses := [["까마귀 신부", "bloodraven", 3], ["솥 바닥 긁는 이", "zombie1", 2], ["구휼원 원장", "andariel", 3]]
+	var bosses := [["까마귀 신부", "crowbride", 3], ["솥 바닥 긁는 이", "zombie1", 2], ["구휼원 원장", "matron", 3]]
 	for f in G.SU: bosses.append([G.SU[f][2], G.SU[f][1], 2])
 	var fl := HFlowContainer.new(); fl.alignment = FlowContainer.ALIGNMENT_CENTER; R.add_child(fl)
 	for bo in bosses:
@@ -731,7 +731,7 @@ func _first_in_tab(t: int) -> int:
 		if D.SK[i].tab == t: return i
 	return 0
 
-## 임무: 디아2 액트 1 여섯 개 + 아래 세 칸은 나중에 넣을 긴급·추가·일일 임무 자리
+## 임무: 원칙 액트 1 여섯 개 + 아래 세 칸은 나중에 넣을 긴급·추가·일일 임무 자리
 const EXTRA_Q := [["긴급 임무", "아직 없음 · 나중에 열립니다"], ["추가 임무", "아직 없음 · 나중에 열립니다"], ["일일 임무", "아직 없음 · 나중에 열립니다"]]
 var q_act := 0
 func _page_quest() -> void:
@@ -760,7 +760,7 @@ func _page_quest() -> void:
 	R.add_child(ctext(tags[st2], 15, [Color("#a89878"), Color("#f4ead2"), Color("#ffb867"), Color("#9ac07a")][st2]))
 	var ln := HSeparator.new(); R.add_child(ln)
 	var d := lab(kw(q.d[st2] if q.d[st2] != "" else q.d[1]), 17, Color("#f4ead2")); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; R.add_child(d)
-	if q.k == "cain" and st2 == 1:
+	if q.k == "keeper" and st2 == 1:
 		var f: Dictionary = G.P.get("qf", {})
 		for stp in [["scroll", "그을린 나무에 박힌 나무패"], ["decoded", "나린이 나무패를 읽음"], ["cairn", "굴뚝돌 다섯 개와 붉은 불문"]]:
 			var dn := int(f.get(stp[0], 0)) > 0; R.add_child(lab(("완료  " if dn else "할 일  ") + stp[1], 15, Color("#9ac07a") if dn else Color("#e8dcc0")))
@@ -813,7 +813,7 @@ func _page_cfg() -> void:
 func _close_tip() -> void:
 	if tip: tip.queue_free(); tip = null
 
-## 디아2 아이템 툴팁 (DB.item_lines + 소켓·룬워드)
+## 원칙 아이템 툴팁 (DB.item_lines + 소켓·룬워드)
 func tip_d2(it: Dictionary) -> String:
 	var P: Dictionary = G.P
 	var d: Dictionary = it.d2.duplicate()

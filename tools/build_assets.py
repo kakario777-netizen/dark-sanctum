@@ -116,7 +116,7 @@ MON_ANIMS = ['stance', 'run', 'swing', 'shoot', 'cast', 'hit', 'die']
 A = {'spr': {}, 'hero': {}, 'heroF': {}}
 for key, f in [('zombie', 'zombie'), ('skel', 'skeleton'), ('archer', 'skeleton_archer'), ('imp', 'skeleton_mage'),
                ('bat', 'fire_ant'), ('brute', 'minotaur'), ('boss', 'wyvern_fire'),
-               # 디아2 액트1 대응 (3단계): 폴른=고블린, 폴른 주술사=고블린 정예, 가시쥐=작은 개미귀신, 굶주린 송장=검은 좀비,
+               # 기준 액트1 대응 (3단계): 재꼬마=고블린, 재꼬마 주술사=고블린 정예, 가시쥐=작은 개미귀신, 굶주린 송장=검은 좀비,
                # 달 부족=홉고블린, 해골 병사(약)=약한 해골, 묘비=저주받은 무덤
                ('fallen', 'goblin'), ('fshaman', 'goblin_elite'), ('qrat', 'antlion_small'), ('zdark', 'zombie_dark'),
                ('goat', 'hobgoblin'), ('goatarch', 'hobgoblin_archer'), ('skelw', 'skeleton_weak'), ('grave', 'cursed_grave')]:
@@ -130,7 +130,7 @@ for p in ['head_short', 'default_chest', 'cloth_shirt', 'leather_chest', 'chain_
           'leather_gloves', 'chain_gloves', 'plate_gauntlets', 'leather_hood', 'chain_coif', 'plate_helm', 'dagger', 'shortsword', 'hand_axe',
           'longsword', 'war_hammer', 'greatsword', 'buckler', 'shield', 'kite_shield']:
     A['hero'][p] = sprite('h_' + p, 'animations/avatar/male/%s.txt' % p, HERO_ANIMS)
-# 여성 레이어: 용병 + 디아2 타락한 로그(검은 사냥꾼·창잡이·순찰자, 피의 까마귀)
+# 여성 레이어: 용병 + 기준 타락한 로그(검은 사냥꾼·창잡이·순찰자, 피의 까마귀)
 for p in ['head_long', 'default_chest', 'leather_chest', 'chain_cuirass', 'plate_cuirass', 'leather_pants', 'leather_boots', 'default_hands',
           'shortbow', 'leather_hood', 'chain_coif', 'plate_helm', 'longbow', 'shortsword', 'greatstaff', 'leather_gloves', 'mage_hood', 'mage_vest', 'mage_skirt']:
     A['heroF'][p] = sprite('f_' + p, 'animations/avatar/female/%s.txt' % p, ['stance', 'run', 'shoot', 'swing', 'cast', 'hit', 'die'])

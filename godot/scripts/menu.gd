@@ -1,5 +1,5 @@
 extends Control
-## 시작 화면 흐름 (디아2 순서): 인트로 → 메인 메뉴 → 캐릭터 선택 → (새 캐릭터 생성) → 난이도 → 마을
+## 시작 화면 흐름 (원칙 순서): 인트로 → 메인 메뉴 → 캐릭터 선택 → (새 캐릭터 생성) → 난이도 → 마을
 ## 메인 메뉴: 시작하기 / 옵션 / 테스트용 샌드박스.  배경은 불씨가 날리는 타이틀 화면, BGM은 메뉴 음악.
 
 signal started
@@ -17,9 +17,9 @@ var sel_cls := "bar"
 var sel_diff := 0
 var new_name := ""
 var sbx := {"cls": "bar", "lvl": 1, "diff": 0}
-var sim := {"mon": "fallen1", "diff": 0, "n": 1000, "res": []}
+var sim := {"mon": "cinder1", "diff": 0, "n": 1000, "res": []}
 
-const CLS_ORDER := ["ama", "ass", "nec", "bar", "pal", "sor", "dru", "war"]   # 디아2 모닥불 순서 + 워락
+const CLS_ORDER := ["ama", "ass", "nec", "bar", "pal", "sor", "dru", "war"]   # 원칙 모닥불 순서 + 워락
 const CLS_DESC := {
 	"bar": "가슴에 잿불을 품은 싸움꾼. 두 손에 무기를 쥐고 외침으로 버틴다.",
 	"ama": "창과 활의 사냥꾼. 멀리서 꿰뚫고 가까이서 찌른다.",
@@ -32,7 +32,7 @@ const CLS_DESC := {
 }
 const PLAYABLE := ["bar"]   # 순서대로 추가 (2단계 광전사부터)
 const NAMES := ["카일", "로웬", "브람", "세린", "하둔", "에이라", "토르빈", "미라", "가렌", "엘다", "오른", "시엘"]
-const SIM_MONS := ["fallen1", "zombie1", "quillrat1", "fallenshaman1", "corruptrogue1", "skeleton1", "goatman1", "bloodraven", "smith", "andariel"]
+const SIM_MONS := ["cinder1", "zombie1", "quillrat1", "cindershaman1", "corruptrogue1", "skeleton1", "goatman1", "crowbride", "smith", "matron"]
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -636,7 +636,7 @@ func _p_sandbox() -> void:
 		v2.add_child(b)
 	_focus_first(v)
 
-# ---------- 드랍 시뮬레이터: 디아2 트레저 클래스 그대로 N마리 처치
+# ---------- 드랍 시뮬레이터: 원칙 트레저 클래스 그대로 N마리 처치
 func _p_sim() -> void:
 	var W := size.x; var H := size.y
 	var box := _panel_box(Rect2(14, 10, W * .38, H - 20))

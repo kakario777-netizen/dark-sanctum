@@ -125,7 +125,7 @@ func s_npc(k: String) -> void:
 	main.panel.close()
 func s_field() -> void:
 	await to_field(); await secs(1.0)
-	var ms := near_spawn(["zombie1", "fallen1", "fallen1", "quillrat1"], 2.0)
+	var ms := near_spawn(["zombie1", "cinder1", "cinder1", "quillrat1"], 2.0)
 	for m in ms: m.aggro = false
 	await secs(.3); G.act("atk"); await secs(.2); await snap("30_전투")
 	G.travel(0, "start"); await secs(1.0)
@@ -231,7 +231,7 @@ func s_motion() -> void:
 	await gsecs(.8); G.P.st.maxLife = 9000; G.P.life = 9000; G.merc.hp = 9000
 	print("UX 녹화 싸움 ", Engine.get_process_frames())
 	var k := 0
-	for id in ["zombie1", "fallen1", "quillrat1", "fallen1", "zombie1", "fallen1", "quillrat1"]:
+	for id in ["zombie1", "cinder1", "quillrat1", "cinder1", "zombie1", "cinder1", "quillrat1"]:
 		var a := k * TAU / 7; k += 1
 		var m: Dictionary = G.spawn_d2(G.area, id, 0, q.x + cos(a) * 5.5, q.y + sin(a) * 5.5, 9000, 2); m.aggro = true; m.hp = 26.0; m.maxhp = 26.0
 		if not m in G.area.mons: G.area.mons.append(m)
@@ -244,7 +244,7 @@ func s_fix1() -> void:
 	var mp: Dictionary = G.area.map; var P: Dictionary = G.P
 	var ch := {}; for o in G.area.objs: ch[o.k] = int(ch.get(o.k, 0)) + 1
 	print("UX 물건 수 ", ch)
-	for id in ["zombie1", "fallen1", "quillrat1"]:
+	for id in ["zombie1", "cinder1", "quillrat1"]:
 		var c := {"룬": 0, "물약": 0, "합": 0}
 		for i in 4000:
 			for d in DB.kill_drops(id, 0, 2, 0, 0, 1):

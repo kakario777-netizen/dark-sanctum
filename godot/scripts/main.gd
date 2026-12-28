@@ -84,8 +84,8 @@ func _resize() -> void:
 	phys = Vector2(get_window().size) * rs
 	svp.size = Vector2i(ceili(phys.x / (1.0 - pk)), ceili(phys.y / (1.0 - pk)))
 
-## 화면 배율: 폰 화면에 맞춰 디아블로 이모탈 정도로 가깝게. 설정의 '화면 거리'(0~20)로 미세 조절
-## 0 = 디아2 원본(세로 560 월드 픽셀) … 20 = 가장 가깝게(세로 240)
+## 화면 배율: 폰 화면에 맞춰 요즘 모바일 게임 정도로 가깝게. 설정의 '화면 거리'(0~20)로 미세 조절
+## 0 = 원칙 원본(세로 560 월드 픽셀) … 20 = 가장 가깝게(세로 240)
 func zoom() -> float:
 	var view := 560.0 - float(G.cfg.get("zoom", 11)) * 16.0
 	return clampf(phys.y / view, .6, 10.0)
@@ -93,7 +93,7 @@ func zoom() -> float:
 func _process(dt: float) -> void:
 	hud.poll_input()
 	var _t0 := Time.get_ticks_usec()
-	# 디아2처럼 게임 속도는 화면 프레임과 무관: 느린 순간에는 잘게 나눠 여러 번 계산 (예전엔 20프레임 아래에서 슬로모션이 됐음)
+	# 원칙처럼 게임 속도는 화면 프레임과 무관: 느린 순간에는 잘게 나눠 여러 번 계산 (예전엔 20프레임 아래에서 슬로모션이 됐음)
 	G.tick(dt)
 	_upd_us += Time.get_ticks_usec() - _t0; _upd_n += 1
 	if _shot.has("bot") and _upd_n % 500 == 0: print("update avg us ", _upd_us / _upd_n)
@@ -136,7 +136,7 @@ func _physics_process(_dt: float) -> void:
 		if _shot.has("bigmap"): hud.big_map = true; G.area.exp.fill(1)
 		if _shot.has("fight"):
 			for i in 3:
-				var m = G.spawn_d2(G.area, ["zombie1","fallen1","quillrat1"][i], i % 2, G.pl.x + 1.4 + i*.6, G.pl.y + 1.2 - i*.5, 999, 2)
+				var m = G.spawn_d2(G.area, ["zombie1","cinder1","quillrat1"][i], i % 2, G.pl.x + 1.4 + i*.6, G.pl.y + 1.2 - i*.5, 999, 2)
 				m.aggro = false
 			G.toast("테스트 전투")
 	if _frames == 6 and _shot.has("act"): G.act(int(_shot.act))
@@ -241,31 +241,31 @@ func _menu_shots() -> void:
 	if _ms_i >= steps.size(): get_tree().quit(); return
 	steps[_ms_i][1].call()
 
-## 디아2 데이터 검증: godot --headless -- --d2test
+## 원칙 데이터 검증: godot --headless -- --d2test
 func _d2test() -> void:
 	var t0 := Time.get_ticks_msec()
-	for id in ["zombie1", "fallen1", "quillrat1", "fallenshaman1", "bloodraven", "andariel"]:
+	for id in ["zombie1", "cinder1", "quillrat1", "cindershaman1", "crowbride", "matron"]:
 		for d in 3:
 			var lv := DB.mon_level(id, d, 2)
 			var st := DB.mon_stats(id, d, lv)
 			print("MON %s(%s) %s lv%d hp%s dmg%s xp%d vel%d" % [DB.mon_name(id), id, DB.DIFF_NAME[d], lv, st.hp, st.d1, st.xp, st.vel])
 	print("load ms ", Time.get_ticks_msec() - t0)
-	# 핏빛 황야 폴른 10000마리
+	# 핏빛 황야 재꼬마 10000마리
 	var cnt := {}
 	var n := 10000
 	t0 = Time.get_ticks_msec()
 	for i in n:
-		for it in DB.kill_drops("fallen1", 0, 1):
+		for it in DB.kill_drops("cinder1", 0, 1):
 			var k: String = "gold" if it.code == "gld" else it.q
 			if it.code != "gld" and DB.base_kind(it.code) == "m" and it.q == "normal": k = "misc:" + it.code
 			cnt[k] = cnt.get(k, 0) + 1
-	print("FALLEN x%d (%dms): %s" % [n, Time.get_ticks_msec() - t0, cnt])
-	# 안다리엘 퀘스트 드랍 20회
+	print("Cinder x%d (%dms): %s" % [n, Time.get_ticks_msec() - t0, cnt])
+	# 원장 퀘스트 드랍 20회
 	var qc := {}
 	for i in 20:
-		for it in DB.kill_drops("andariel", 0, 12, 0, 0, 15):
+		for it in DB.kill_drops("matron", 0, 12, 0, 0, 15):
 			qc[it.q] = qc.get(it.q, 0) + 1
-	print("ANDARIEL x20: ", qc)
+	print("Matron x20: ", qc)
 	# 아이템 표시 견본
 	for code in ["hax", "lea", "rin", "amu", "cap", "ssd"]:
 		var it := DB.make_item(code, 30, 300)
@@ -279,7 +279,7 @@ func _d2test() -> void:
 			break
 	print("RUNE ", DB.base_name("r08"))
 	print("EXP lv2 ", DB.exp_for(2), " lv10 ", DB.exp_for(10), " lv99 ", DB.exp_for(99))
-	print("BAR ", DB.char_row("bar").get("str"), " ", DB.class_name_ko("bar"), " ", DB.skill_name("Bash"), " ", DB.area_name(2))
+	print("BAR ", DB.char_row("bar").get("str"), " ", DB.class_name_ko("bar"), " ", DB.skill_name("내려찍기"), " ", DB.area_name(2))
 	# 2단계 검증: 광전사 레벨별 수치 + 스킬 수치
 	G.slot = ""; G.pending = {"name": "검증", "cls": "bar"}; G.start(false)
 	for L in [1, 2, 6, 12]:
@@ -287,7 +287,7 @@ func _d2test() -> void:
 		print("BARB lv%d life %d mana %d sta %d ar %d def %d" % [L, G.P.st.maxLife, G.P.st.maxMana, G.P.st.maxSta, G.P.st.ar, G.P.st.def])
 	G.P.base.vit += 10; G.P.base.ene += 5; G.recalc()
 	print("BARB lv12 +10vit +5ene life %d mana %d sta %d" % [G.P.st.maxLife, G.P.st.maxMana, G.P.st.maxSta])
-	for k in ["Bash", "Double Swing", "Stun", "Leap", "Leap Attack", "Whirlwind", "Berserk", "Frenzy", "Blade Mastery", "Iron Skin", "Increased Speed", "Natural Resistance", "Howl", "Shout", "Battle Orders", "Battle Cry", "War Cry", "Grim Ward", "Find Item"]:
+	for k in ["내려찍기", "두 번 베기", "머리 울리기", "뛰어넘기", "덮쳐 찍기", "불티 맴돌이", "몸 사르기", "잿불 난타", "칼 손버릇", "굳은살", "가벼운 발", "그을린 살갗", "짐승 울음", "버티라는 외침", "모닥불 맹세", "기죽이는 외침", "땅울림 외침", "해골 허수아비", "주머니 뒤지기"]:
 		var i: int = G.sks.idx(k)
 		G.P.sk[i] = 1
 		print("SK %s(%s) L1: %s | L20: %s" % [D.SK[i].n, k, " / ".join(G.sks.desc(i, 1)), " / ".join(G.sks.desc(i, 20))])
@@ -295,7 +295,7 @@ func _d2test() -> void:
 	for i in 300:
 		var x := D.roll_d2(12, 0, 0); cc[x.d2.code] = cc.get(x.d2.code, 0) + 1
 	print("ROLL12 ", cc)
-	# 3단계: 디아2 아이템 — 룬워드 '강철'(티르+엘, 2소켓 검)
+	# 3단계: 원칙 아이템 — 룬워드 '강철'(티르+엘, 2소켓 검)
 	var sw: Dictionary = D.d2_item("ssd", 10); sw.sk = 2; sw.so = []
 	G.P.inv = []; G.place(G.P.inv, G.INV.x, G.INV.y, sw)
 	var tir := D.rune_d2(2); var el := D.rune_d2(0)
@@ -305,8 +305,8 @@ func _d2test() -> void:
 	print("TIP ", panel.tip_d2(sw).replace("\n", " | "))
 	var mi := D.roll_d2(20, 300, 2); print("RARE unid ", mi.n, " m ", mi.m); G.P.scr = {"isc": 1}; G.identify(mi); print("RARE id ", mi.n, " m ", mi.m)
 	G.P.eq.weapon = sw; G.recalc(); print("EQ dmg ", G.P.st.dmin, "-", G.P.st.dmax, " ias ", G.P.st.ias, " ar ", G.P.st.ar)
-	G.P.sk[G.sks.idx("Stun")] = 10
-	print("BASH L1 w/ Stun 10 synergy: ", " / ".join(G.sks.desc(G.sks.idx("Bash"), 1)))
+	G.P.sk[G.sks.idx("머리 울리기")] = 10
+	print("BASH L1 w/ Stun 10 synergy: ", " / ".join(G.sks.desc(G.sks.idx("내려찍기"), 1)))
 	# 3c: 참·큐브·상인·도박·수리·성소
 	var ch := D.from_d2(DB.make_item("cm3", 40, 0, {"Magic": 1024})); ch.d2.id = true; D.refresh_d2(ch)
 	G.recalc(); var l0: int = G.P.st.maxLife
@@ -315,7 +315,7 @@ func _d2test() -> void:
 	G.P.cube = 1; G.P.cubebox = []
 	for i in 3: G.place(G.P.cubebox, G.CUBE.x, G.CUBE.y, D.rune_d2(0))
 	G.cube(G.P.cubebox.duplicate(), G.P.cubebox, G.CUBE.x, G.CUBE.y); print("CUBE box -> ", G.P.cubebox.map(func(i): return i.n))
-	for v in ["Akara", "Charsi", "Gheed"]:
+	for v in ["재", "땜", "떠"]:
 		var vs := DB.vendor_stock(v, 8); var cs := {}
 		for d in vs: cs[d.code + ("*" if d.q == "magic" else "")] = 1
 		print("VENDOR ", v, " ", vs.size(), " ", cs.keys())
@@ -347,30 +347,30 @@ func _d2test() -> void:
 		for lv in [3, 10, 30, 40]:
 			var B: Dictionary = G.merc_base(id, lv); print("MERC id%d lv%d hp %d def %d ar %d dmg %d-%d res %d %s L%d %d%% price %d" % [id, lv, B.hp, B.def, B.ar, B.dmin, B.dmax, B.res, B.skill, B.sk_lv, B.sk_ch, G.merc_price(id, lv)])
 	G.P.gold = 99999; G.refresh_merc_list(); G.hire(G.merc_list[0]); print("HIRED ", G.merc.name, " lvl ", G.merc.lvl, " skill ", G.merc.skill)
-	var mm = G.spawn_d2(G.area, "fallen1", 2, G.pl.x + 3, G.pl.y, 997, 2); print("UNIQUE ", mm.name, " mods ", mm.mods)
-	var mc = G.spawn_d2(G.area, "fallen1", 1, G.pl.x + 3, G.pl.y + 1, 996, 2); print("CHAMP ", mc.name)
+	var mm = G.spawn_d2(G.area, "cinder1", 2, G.pl.x + 3, G.pl.y, 997, 2); print("UNIQUE ", mm.name, " mods ", mm.mods)
+	var mc = G.spawn_d2(G.area, "cinder1", 1, G.pl.x + 3, G.pl.y + 1, 996, 2); print("CHAMP ", mc.name)
 	G.P.gold = 0; G.pick_up({"kind":"gold","amt":999999,"x":G.pl.x,"y":G.pl.y}); print("GOLD cap ", G.P.gold, " = ", G.gold_cap())
 	G.P.scr.tsc = 0; G.area = G.areas.get(0, G.area); G.pl.x += 30; G.town_portal(); print("TP w/o scroll cast ", G.pl.cast)
 	G.P.eq.weapon = D.d2_item("hax", 1); G.recalc(); G.die(); print("DIED corpses ", G.P.corpses.size(), " eq ", G.P.eq.keys(), " objs corpse ", G.area.objs.filter(func(o): return o.k == "corpse").size())
 	var co = G.area.objs.filter(func(o): return o.k == "corpse")[0]; G.pl.dead = false; G.use_obj(co); print("RECOVER eq ", G.P.eq.keys(), " corpses ", G.P.corpses.size())
-	# 액트 1 임무 사슬: 이니퍼스 나무 → 해독 → 돌무덤 → 트리스트럼 → 케일 구출 → 보상
-	G.P.q.cain = 0; G.P.qf = {}
+	# 액트 1 임무 사슬: 그을린 나무 → 해독 → 돌무덤 → 불타는 마을 → 케일 구출 → 보상
+	G.P.q.keeper = 0; G.P.qf = {}
 	G.travel(5, "start"); var tr = G.area.objs.filter(func(o): return o.k == "tree")[0]; G.use_obj(tr)
-	G.claim_quests("healer"); print("CAIN q ", G.P.q.cain, " qf ", G.P.qf)
+	G.claim_quests("healer"); print("Keeper q ", G.P.q.keeper, " qf ", G.P.qf)
 	G.travel(4, "start")
 	for o in G.area.objs.filter(func(o): return o.k == "cairn"): G.use_obj(o)
 	print("CAIRN links ", G.area.map.links.map(func(l): return l.to), " qf ", G.P.qf)
 	G.travel(38, "link", 4); var cg = G.area.objs.filter(func(o): return o.k == "cage")[0]; G.use_obj(cg)
-	G.claim_quests("healer"); print("CAIN done q ", G.P.q.cain, " town elder ", G.get_area(0).npcs.any(func(n): return n.k == "elder"))
-	var gri = G.area.mons.filter(func(m): return m.get("su", "") == "Griswold"); print("GRISWOLD ", gri.size(), " ", gri[0].name if gri.size() else "-")
-	G.travel(25, "start"); var co2 = G.area.mons.filter(func(m): return m.get("su", "") == "The Countess")
-	print("COUNTESS ", co2.size(), " tc ", co2[0].tc if co2.size() else "-")
+	G.claim_quests("healer"); print("Keeper done q ", G.P.q.keeper, " town elder ", G.get_area(0).npcs.any(func(n): return n.k == "elder"))
+	var gri = G.area.mons.filter(func(m): return m.get("su", "") == "Mayor"); print("Mayor ", gri.size(), " ", gri[0].name if gri.size() else "-")
+	G.travel(25, "start"); var co2 = G.area.mons.filter(func(m): return m.get("su", "") == "The Stargazer")
+	print("Stargazer ", co2.size(), " tc ", co2[0].tc if co2.size() else "-")
 	var cd := {}
 	for i in 30:
-		for d in DB.kill_drops("corruptrogue3", 0, 11, 2, 0, 10, "Countess"): cd[d.code] = cd.get(d.code, 0) + 1
-	print("COUNTESS drops x30 ", cd)
+		for d in DB.kill_drops("corruptrogue3", 0, 11, 2, 0, 10, "Stargazer"): cd[d.code] = cd.get(d.code, 0) + 1
+	print("Stargazer drops x30 ", cd)
 	if co2.size(): G.kill(co2[0]); print("TOWER q ", G.P.q.tower)
-	G.travel(37, "start"); var an = G.area.mons.filter(func(m): return m.get("su", "") == "Andariel"); print("ANDARIEL ", an.size(), " hp ", an[0].hp if an.size() else 0)
+	G.travel(37, "start"); var an = G.area.mons.filter(func(m): return m.get("su", "") == "Matron"); print("Matron ", an.size(), " hp ", an[0].hp if an.size() else 0)
 	if an.size(): G.kill(an[0]); G.claim_quests("caravan"); print("BOSS q ", G.P.q.boss)
 	G.P.keys = 1; var lc := {"k":"lchest","x":G.pl.x,"y":G.pl.y,"used":false}; G.use_obj(lc); print("LCHEST used ", lc.used, " keys ", G.P.keys, " loot ", G.area.loot.size())
 	# 큐브 조합 (cubemain.txt)
@@ -393,7 +393,7 @@ func _d2test() -> void:
 		G.cube(box.duplicate(), box, 3, 4)
 		print("CUBE ", t[0], " : ", before, " -> ", box.map(func(i): return i.n + ("[소켓%d]" % i.sk if i.has("sk") else "") + (" 제작" if i.d2.get("crafted", false) else "")))
 	G.P.eq = {}; var tw: Dictionary = mk.call("ssd"); tw.d2.props.append({"s": "item_crushingblow", "v": 100}); tw.d2.props.append({"s": "item_openwounds", "v": 100}); tw.d2.props.append({"s": "item_healafterkill", "v": 7}); D.refresh_d2(tw); G.P.eq.weapon = tw; G.recalc()
-	var tm = G.spawn_d2(G.area, "fallen1", 1, G.pl.x + 1, G.pl.y, 993, 2); tm.def = 0; var hp0: float = tm.hp
+	var tm = G.spawn_d2(G.area, "cinder1", 1, G.pl.x + 1, G.pl.y, 993, 2); tm.def = 0; var hp0: float = tm.hp
 	for i in 5: G.strike(tm, 1)
 	print("STATS cb ", G.P.st.cb, " ow ", G.P.st.ow, " laek ", G.P.st.laek, " mon hp ", hp0, " -> ", tm.hp, " bleed ", tm.has("bleed"))
 	# 액트 2
@@ -403,8 +403,8 @@ func _d2test() -> void:
 	G.P.gold = 99999; var c2 = G.merc_list[0]; G.hire(c2); var d0: int = G.P.st.def; var ar0: int = G.P.st.ar
 	print("HIRED2 ", G.merc.name, " melee ", G.merc.melee, " aura ", G.merc_aura(), " def ", G.P.st.def, " ar ", G.P.st.ar)
 	G.refresh_stock(); print("VEND2 ", G.trade.keys(), " magic ", G.trade.magic.w.size() + G.trade.magic.m.size())
-	G.travel(49, "start"); var ra = G.area.mons.filter(func(m): return m.get("su", "") == "Radament"); print("RADAMENT ", ra.size())
-	if ra.size(): G.kill(ra[0]); G.claim_quests("atma"); print("RAD q ", G.P.q.radament)
+	G.travel(49, "start"); var ra = G.area.mons.filter(func(m): return m.get("su", "") == "Embalmer"); print("Embalmer ", ra.size())
+	if ra.size(): G.kill(ra[0]); G.claim_quests("dye"); print("RAD q ", G.P.q.embalmer)
 	G.P.cube = 0; G.travel(60, "start"); var hc = G.area.objs.filter(func(o): return o.k == "hchest"); print("HCHEST ", hc.size())
 	if hc.size(): G.use_obj(hc[0]); print("cube loot ", G.area.loot.filter(func(l): return l.kind == "item" and G.is_cube(l.it)).size())
 	G.travel(43, "start"); print("A2B links ", G.area.map.links.map(func(l): return l.to), " wps ", G.area.map.wps.keys(), " mons ", G.area.mons.size())
@@ -415,7 +415,7 @@ func _d2test() -> void:
 	G.use_obj(bp[0]); print("IN TOWN ", G.in_town()); var tb = G.get_area(0).objs.filter(func(o): return o.k == "bportal" and not o.used)[0]; G.use_obj(tb); print("BACK zone ", G.zone_now())
 	G.P.eq = {}; G.P.eq.weapon = D.d2_item("sbw", 1); G.equip(D.d2_item("aqv", 1)); G.recalc()
 	print("BOW eq ", G.P.eq.keys(), " rng ", G.P.st.rng, " ammo ", G.ammo_item().d2.qty if G.ammo_item() else -1, " dmg ", G.P.st.dmin, "-", G.P.st.dmax)
-	var mm2 = G.spawn_d2(G.area, "fallen1", 0, G.pl.x + 5, G.pl.y, 994, 4); G.pl.actT = 0; G.act("atk"); print("SHOT proj ", G.area.proj.filter(func(p): return p.get("own") == "pl").size(), " ammo ", G.ammo_item().d2.qty)
+	var mm2 = G.spawn_d2(G.area, "cinder1", 0, G.pl.x + 5, G.pl.y, 994, 4); G.pl.actT = 0; G.act("atk"); print("SHOT proj ", G.area.proj.filter(func(p): return p.get("own") == "pl").size(), " ammo ", G.ammo_item().d2.qty)
 	G.swap_weapons(); print("SWAP set ", G.P.wset, " eq ", G.P.eq.keys(), " eq2 ", G.P.eq2.keys()); G.swap_weapons()
 	G.P.eq = {}; G.P.eq.weapon = D.d2_item("tax", 1); G.recalc(); print("THROW rng ", G.P.st.rng, " qty ", G.P.eq.weapon.d2.get("qty"), " dmg ", G.P.st.dmin, "-", G.P.st.dmax)
 	var si := []
@@ -431,7 +431,7 @@ func _d2test() -> void:
 
 func _smp_zoo() -> void:
 	_to_moor()
-	var ids := ["fallen1", "fallenshaman1", "quillrat1", "corruptrogue1", "cr_archer1", "goatman1", "zombie2", "bloodraven"]
+	var ids := ["cinder1", "cindershaman1", "quillrat1", "corruptrogue1", "cr_archer1", "goatman1", "zombie2", "crowbride"]
 	for i in ids.size():
 		var mm = G.spawn_d2(G.area, ids[i], 0 if i < 7 else 3, G.pl.x + 2.0 + (i % 4) * 1.3, G.pl.y - 1.5 + (i / 4) * 2.2, 998, 2)
 		mm.aggro = false; mm.fx = -1; mm.fy = .3
@@ -461,7 +461,7 @@ func _smp_setup() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var fight := func():
 		for i in 3:
-			var m = G.spawn_d2(G.area, ["zombie1","fallen1","quillrat1"][i], i % 2, G.pl.x + 1.4 + i*.6, G.pl.y + 1.2 - i*.5, 999, 2); m.aggro = false
+			var m = G.spawn_d2(G.area, ["zombie1","cinder1","quillrat1"][i], i % 2, G.pl.x + 1.4 + i*.6, G.pl.y + 1.2 - i*.5, 999, 2); m.aggro = false
 	_smp = [
 		["town", func(): G.travel(0, "start")],
 		["field_fight", func(): _smp_zoo()],
@@ -480,23 +480,23 @@ func _smp_setup() -> void:
 		["panel_gamble", func(): panel.close(); panel.open("gamble")],
 		["panel_sage", func(): panel.close(); panel.open("sage")],
 		["panel_merc", func(): panel.close(); G.merc = {}; G.P.merc = null; G.refresh_merc_list(); panel.open("merc")],
-		["fight_mods", func(): panel.close(); _smp_zoo(); var u = G.spawn_d2(G.area, "fallen1", 2, G.pl.x + 1.5, G.pl.y + 1.0, 995, 2); G.target = u; G.target_t = 9],
+		["fight_mods", func(): panel.close(); _smp_zoo(); var u = G.spawn_d2(G.area, "cinder1", 2, G.pl.x + 1.5, G.pl.y + 1.0, 995, 2); G.target = u; G.target_t = 9],
 		["town_npcs", func(): panel.close(); G.travel(0, "start"); G.pl.x = G.TOWN_FIRE.x; G.pl.y = G.TOWN_FIRE.y + 1.0],
-		["panel_quest", func(): panel.close(); G.P.q.den = 3; G.P.q.raven = 2; G.P.q.cain = 1; G.P.qf = {"scroll": 1}; panel.sel_quest = 2; panel.open("quest")],
+		["panel_quest", func(): panel.close(); G.P.q.den = 3; G.P.q.raven = 2; G.P.q.keeper = 1; G.P.qf = {"scroll": 1}; panel.sel_quest = 2; panel.open("quest")],
 		["panel_stash", func(): panel.close(); G.shared.gems = {"gcv": 3, "gfr": 2, "gsb": 1, "glw": 1, "skc": 5}; G.shared.runes = {"r01": 4, "r02": 2, "r08": 1}; panel.stash_tab = "gems"; panel.open("stash")],
 		["panel_stash_runes", func(): panel.close(); panel.stash_tab = "runes"; panel.open("stash")],
 		["panel_test", func(): panel.close(); G.P.sandbox = true; panel.open("test")],
 		["menu_slide", func(): panel.close(); G.P.sandbox = false; hud.menu_open = true; hud.menu_k = 1.0],
 		["stony_cairn", func(): hud.menu_open = false; G.travel(4, "start"); var c: Vector2 = G.area.map.spots.cairn; G.enter(G.area, c.x + 2, c.y + 4)],
 		["dark_wood", func(): G.travel(5, "start"); var t: Vector2 = G.area.map.spots.tree; G.enter(G.area, t.x + 1, t.y + 3)],
-		["tristram", func(): G.travel(38, "start"); var c: Vector2 = G.area.map.spots.cage; G.enter(G.area, c.x, c.y + 4)],
+		["burning", func(): G.travel(38, "start"); var c: Vector2 = G.area.map.spots.cage; G.enter(G.area, c.x, c.y + 4)],
 		["cloister", func(): G.travel(27, "wp", 27)],
 		["catacombs", func(): G.travel(34, "start")],
 		["act2_town", func(): panel.close(); G.P.act = 2; G.travel(40, "start")],
 		["act2_town2", func(): hud.big_map = true; G.area.exp.fill(1)],
-		["act2_palace", func(): hud.big_map = false; var np: Dictionary = G.area.map.npc_pos; G.enter(G.area, np.jerhyn.x, np.jerhyn.y + 4)],
-		["act2_west", func(): var np: Dictionary = G.area.map.npc_pos; G.enter(G.area, np.atma.x + 3, np.atma.y + 3)],
-		["act2_docks", func(): var np: Dictionary = G.area.map.npc_pos; G.enter(G.area, np.meshif.x - 2, np.meshif.y - 4)],
+		["act2_palace", func(): hud.big_map = false; var np: Dictionary = G.area.map.npc_pos; G.enter(G.area, np.water.x, np.water.y + 4)],
+		["act2_west", func(): var np: Dictionary = G.area.map.npc_pos; G.enter(G.area, np.dye.x + 3, np.dye.y + 3)],
+		["act2_docks", func(): var np: Dictionary = G.area.map.npc_pos; G.enter(G.area, np.ferry.x - 2, np.ferry.y - 4)],
 		["act2_rocky", func(): var r: Array = G.area.map.rooms.filter(func(q): return q.z == 41); G.enter(G.area, r[0].cx + .5, r[0].cy + .5)],
 		["act2_merc", func(): G.merc = {}; G.P.merc = null; G.refresh_merc_list(); panel.open("merc")],
 		["act2_sewer", func(): panel.close(); G.travel(47, "start")],

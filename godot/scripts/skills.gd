@@ -2,22 +2,22 @@ extends RefCounted
 ## 직업 스킬 시스템 — 수치는 전부 skills.txt 계산식(DB.calc) 그대로.
 ## G.sks 로 접근.  D.SK(스킬트리 배치)도 여기서 만든다.
 
-const FPS := 25.0          # 디아2 프레임 → 초
-var YD := 0.5              # 디아2 야드 → 맵 칸 (1칸 = 2야드)
+const FPS := 25.0          # 원칙 프레임 → 초
+var YD := 0.5              # 원칙 야드 → 맵 칸 (1칸 = 2야드)
 var cls := "bar"
 var by_key := {}           # 스킬 키 → 인덱스
 
 ## 스킬 아이콘 (아이콘이 모자라는 동안은 기존 그림 + 색조로 구분)
 ## 스킬 아이콘: game-icons.net (CC-BY 3.0) 실루엣을 트리별 색으로 칠한 그림 (tools/ui_hd/sk_b_*.jpg)
 const ICON := {
-	"Bash": "bash", "Leap": "leap", "Double Swing": "dswing", "Stun": "stun", "Double Throw": "dthrow", "Leap Attack": "leapatk",
-	"Concentrate": "conc", "Frenzy": "frenzy", "Whirlwind": "whirl", "Berserk": "berserk",
-	"Blade Mastery": "mblade", "Axe Mastery": "maxe", "Mace Mastery": "mmace", "Pole Arm Mastery": "mpole", "Throwing Mastery": "mthrow",
-	"Spear Mastery": "mspear", "Increased Stamina": "incsta", "Iron Skin": "iron", "Increased Speed": "incspd", "Natural Resistance": "natres",
-	"Howl": "howl", "Find Potion": "fpot", "Taunt": "taunt", "Shout": "shout", "Find Item": "fitem", "Battle Cry": "bcry",
-	"Battle Orders": "bo", "Grim Ward": "grim", "War Cry": "wcry", "Battle Command": "bcmd",
+	"내려찍기": "bash", "뛰어넘기": "leap", "두 번 베기": "dswing", "머리 울리기": "stun", "두 자루 던지기": "dthrow", "덮쳐 찍기": "leapatk",
+	"한 점 겨누기": "conc", "잿불 난타": "frenzy", "불티 맴돌이": "whirl", "몸 사르기": "berserk",
+	"칼 손버릇": "mblade", "도끼 손버릇": "maxe", "망치 손버릇": "mmace", "긴날 손버릇": "mpole", "던지기 손버릇": "mthrow",
+	"창 손버릇": "mspear", "질긴 숨": "incsta", "굳은살": "iron", "가벼운 발": "incspd", "그을린 살갗": "natres",
+	"짐승 울음": "howl", "병 뒤지기": "fpot", "약 올리기": "taunt", "버티라는 외침": "shout", "주머니 뒤지기": "fitem", "기죽이는 외침": "bcry",
+	"모닥불 맹세": "bo", "해골 허수아비": "grim", "땅울림 외침": "wcry", "앞장서기": "bcmd",
 }
-const MASTERY_OF := {"sword": "Blade Mastery", "dagger": "Blade Mastery", "great": "Blade Mastery", "axe": "Axe Mastery", "hammer": "Mace Mastery"}
+const MASTERY_OF := {"sword": "칼 손버릇", "dagger": "칼 손버릇", "great": "칼 손버릇", "axe": "도끼 손버릇", "hammer": "망치 손버릇"}
 const TABS := {"bar": ["전투 기술", "전투 숙련", "함성"]}
 
 func build(c: String) -> void:
@@ -86,10 +86,10 @@ func passives(weapon_cat: String) -> Dictionary:
 	if mk != "" and lvl(mk) > 0:
 		var l := lvl(mk)
 		o.th = c(mk, "passivecalc1", l); o.ed = c(mk, "passivecalc2", l); o.crit = c(mk, "passivecalc3", l)
-	if lvl("Increased Stamina") > 0: o.sta = c("Increased Stamina", "passivecalc1", lvl("Increased Stamina"))
-	if lvl("Iron Skin") > 0: o.def = c("Iron Skin", "passivecalc1", lvl("Iron Skin"))
-	if lvl("Increased Speed") > 0: o.vel = c("Increased Speed", "passivecalc1", lvl("Increased Speed"))
-	if lvl("Natural Resistance") > 0: o.res = c("Natural Resistance", "passivecalc1", lvl("Natural Resistance"))
+	if lvl("질긴 숨") > 0: o.sta = c("질긴 숨", "passivecalc1", lvl("질긴 숨"))
+	if lvl("굳은살") > 0: o.def = c("굳은살", "passivecalc1", lvl("굳은살"))
+	if lvl("가벼운 발") > 0: o.vel = c("가벼운 발", "passivecalc1", lvl("가벼운 발"))
+	if lvl("그을린 살갗") > 0: o.res = c("그을린 살갗", "passivecalc1", lvl("그을린 살갗"))
 	return o
 
 # ============================================================ 설명
@@ -100,52 +100,52 @@ func desc(i: int, l: int) -> Array:
 	var sec := func(f: float) -> String: return "%.1f초" % frames(f)
 	var yd := func(v: float) -> String: return "%.1f야드" % v
 	match key:
-		"Bash":
+		"내려찍기":
 			out.append("피해 +%d%%" % c(key, "calc1", l)); out.append("피해 +%d" % c(key, "calc2", l)); out.append("명중률 +%d%%" % tohit(key, l)); out.append("적을 밀쳐냄")
-		"Double Swing":
+		"두 번 베기":
 			out.append("두 번 공격 (두 대상)"); out.append("피해 +%d%%" % c(key, "calc1", l)); out.append("명중률 +%d%%" % tohit(key, l))
-		"Stun":
+		"머리 울리기":
 			out.append("기절 %s" % sec.call(float(D.SK[i].data.get("ELen", 0)) + float(D.SK[i].data.get("ELevLen1", 0)) * (l - 1) + c(key, "ELenSymPerCalc", l)))
 			out.append("피해 +%d%%" % c(key, "calc1", l)); out.append("명중률 +%d%%" % tohit(key, l))
-		"Concentrate":
+		"한 점 겨누기":
 			out.append("피해 +%d%%" % c(key, "calc1", l)); out.append("방어 +%d%% (공격 중)" % c(key, "aurastatcalc1", l)); out.append("명중률 +%d%%" % tohit(key, l)); out.append("공격이 끊기지 않음")
-		"Frenzy":
+		"잿불 난타":
 			out.append("두 번 공격, 맞힐 때마다 빨라짐"); out.append("피해 +%d%%" % c(key, "calc1", l)); out.append("이동 속도 최대 +%d%%" % c(key, "aurastatcalc1", l))
 			out.append("공격 속도 최대 +%d%%" % c(key, "aurastatcalc2", l)); out.append("지속 %s" % sec.call(c(key, "auralencalc", l)))
-		"Berserk":
+		"몸 사르기":
 			out.append("마법 피해로 공격"); out.append("피해 +%d%%" % c(key, "calc1", l)); out.append("명중률 +%d%%" % tohit(key, l)); out.append("방어 0 (%s)" % sec.call(c(key, "calc2", l)))
-		"Leap":
+		"뛰어넘기":
 			out.append("도약 거리 %s" % yd.call(leap_range(l))); out.append("착지 시 주변 적을 밀쳐냄")
-		"Leap Attack":
+		"덮쳐 찍기":
 			var fd := flat_dmg(key, l)
 			out.append("피해 +%d%%" % c(key, "calc1", l)); out.append("추가 피해 %d-%d" % [fd.x, fd.y]); out.append("명중률 +%d%%" % tohit(key, l))
-		"Whirlwind":
+		"불티 맴돌이":
 			out.append("회전하며 지나가는 모든 적 공격"); out.append("피해 +%d%%" % c(key, "calc1", l)); out.append("명중률 +%d%%" % tohit(key, l))
-		"Double Throw":
+		"두 자루 던지기":
 			out.append("투척 무기 2개를 던짐 (투척 무기 필요)"); out.append("피해 +%d%%" % c(key, "calc1", l)); out.append("명중률 +%d%%" % tohit(key, l))
-		"Blade Mastery", "Axe Mastery", "Mace Mastery", "Pole Arm Mastery", "Throwing Mastery", "Spear Mastery":
+		"칼 손버릇", "도끼 손버릇", "망치 손버릇", "긴날 손버릇", "던지기 손버릇", "창 손버릇":
 			out.append("피해 +%d%%" % c(key, "passivecalc2", l)); out.append("명중률 +%d%%" % c(key, "passivecalc1", l)); out.append("치명타 확률 %d%%" % c(key, "passivecalc3", l))
-		"Increased Stamina": out.append("지구력 +%d%%" % c(key, "passivecalc1", l))
-		"Iron Skin": out.append("방어 +%d%%" % c(key, "passivecalc1", l))
-		"Increased Speed": out.append("이동 속도 +%d%%" % c(key, "passivecalc1", l))
-		"Natural Resistance": out.append("모든 저항 +%d%%" % c(key, "passivecalc1", l))
-		"Howl":
+		"질긴 숨": out.append("지구력 +%d%%" % c(key, "passivecalc1", l))
+		"굳은살": out.append("방어 +%d%%" % c(key, "passivecalc1", l))
+		"가벼운 발": out.append("이동 속도 +%d%%" % c(key, "passivecalc1", l))
+		"그을린 살갗": out.append("모든 저항 +%d%%" % c(key, "passivecalc1", l))
+		"짐승 울음":
 			out.append("주변 적이 공포에 질려 도망감"); out.append("반경 %s" % yd.call(howl_radius(l))); out.append("지속 %s" % sec.call(c(key, "calc3", l)))
-		"Find Potion": out.append("시체에서 물약 찾기 확률 %d%%" % c(key, "calc1", l))
-		"Taunt":
+		"병 뒤지기": out.append("시체에서 물약 찾기 확률 %d%%" % c(key, "calc1", l))
+		"약 올리기":
 			out.append("대상이 나에게 달려듦"); out.append("대상 피해 %d%%" % c(key, "aurastatcalc2", l)); out.append("대상 명중률 %d%%" % c(key, "aurastatcalc1", l))
-		"Shout": out.append("방어 +%d%%" % c(key, "aurastatcalc1", l)); out.append("지속 %s" % sec.call(c(key, "auralencalc", l)))
-		"Find Item": out.append("시체에서 전리품 찾기 확률 %d%%" % c(key, "calc1", l))
-		"Battle Cry":
+		"버티라는 외침": out.append("방어 +%d%%" % c(key, "aurastatcalc1", l)); out.append("지속 %s" % sec.call(c(key, "auralencalc", l)))
+		"주머니 뒤지기": out.append("시체에서 전리품 찾기 확률 %d%%" % c(key, "calc1", l))
+		"기죽이는 외침":
 			out.append("주변 적 방어 %d%%" % c(key, "aurastatcalc1", l)); out.append("주변 적 피해 %d%%" % c(key, "aurastatcalc2", l)); out.append("지속 %s" % sec.call(c(key, "auralencalc", l)))
-		"Battle Orders":
+		"모닥불 맹세":
 			out.append("최대 생명력·마나·지구력 +%d%%" % c(key, "aurastatcalc1", l)); out.append("지속 %s" % sec.call(c(key, "auralencalc", l)))
-		"Grim Ward":
+		"해골 허수아비":
 			out.append("시체로 토템을 세워 주변 적을 쫓아냄"); out.append("반경 %s" % yd.call(c(key, "calc2", l) * 2 / 3.0)); out.append("지속 %s" % sec.call(c(key, "calc1", l)))
-		"War Cry":
+		"땅울림 외침":
 			var fd := flat_dmg(key, l)
 			out.append("주변 적에게 피해 %d-%d" % [fd.x, fd.y]); out.append("기절 %s" % sec.call(c(key, "calc4", l)))
-		"Battle Command": out.append("모든 기술 +%d" % par(key, 3)); out.append("지속 %s" % sec.call(c(key, "auralencalc", l)))
+		"앞장서기": out.append("모든 기술 +%d" % par(key, 3)); out.append("지속 %s" % sec.call(c(key, "auralencalc", l)))
 	if not D.SK[i].passive: out.append("마나 %s" % _fmt_mana(mana(i, l)))
 	return out
 
@@ -167,6 +167,6 @@ func synergy_text(i: int) -> String:
 			at = q
 	return ("시너지: " + ", ".join(names)) if names.size() else ""
 
-## 디아2 반경·거리 값은 대개 "값 × 2/3 = 야드"
-func leap_range(l: int) -> float: return DB.calc("dm12", ctx("Leap", l)) * 2 / 3.0
-func howl_radius(l: int) -> float: return c("Howl", "calc2", l) * 2 / 3.0
+## 원칙 반경·거리 값은 대개 "값 × 2/3 = 야드"
+func leap_range(l: int) -> float: return DB.calc("dm12", ctx("뛰어넘기", l)) * 2 / 3.0
+func howl_radius(l: int) -> float: return c("짐승 울음", "calc2", l) * 2 / 3.0

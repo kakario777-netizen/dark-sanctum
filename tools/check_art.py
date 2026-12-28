@@ -43,7 +43,7 @@ for fam in set(re.findall(r'": "(\w+)"', art.split("const ITEM_FAM := {")[1].spl
 for c in re.findall(r'"(\w+)"', open(f"{R}/scripts/db.gd").read().split("const CLASSES := [")[1].split("]")[0]):
     for t in range(4):
         for p in ("idle", "swing1", "swing2", "cast"): need(f"cls_{c}_t{t}_{p}" in S, f"cls_{c}_t{t}_{p}: 그림 자리 없음")
-# 아이템 아이콘 칸 크기 = 디아2 인벤 칸
+# 아이템 아이콘 칸 크기 = 기준 인벤 칸
 inv = {}
 for fn in ("weapons", "armor", "misc"):
     p = f"{R}/data/d2/{fn}.json"
@@ -57,5 +57,5 @@ for fam, ss in fam_sz.items():
     v = S.get("item_" + fam)
     if v:
         w, h = v["size"][0] // 128, v["size"][1] // 128      # 섞인 계열은 가장 작은 칸 비율로 그림 → 큰 칸에는 비율 유지로 가운데 놓임
-        need((w, h) == (min(a for a, b in ss), min(b for a, b in ss)), f"item_{fam}: 그림 칸 {w}×{h} ≠ 디아2 최소 칸 {sorted(ss)}")
+        need((w, h) == (min(a for a, b in ss), min(b for a, b in ss)), f"item_{fam}: 그림 칸 {w}×{h} ≠ 기준 최소 칸 {sorted(ss)}")
 print("\n".join(bad)); print(f"문제 {len(bad)}건 · 그림 자리 {len(S)}개")

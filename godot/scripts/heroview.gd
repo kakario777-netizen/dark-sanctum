@@ -79,7 +79,7 @@ func _draw() -> void:
 
 
 # ===================== 2D 그림 자리: cls_<직업>_t<갑옷 단계>_<자세> (4방향 한 장) =====================
-## 갑옷 겉모습 4단계: 0 속옷 · 1 가죽 · 2 경갑 · 3 중갑 (디아2 갑옷 코드 → 단계, 익셉·엘리트 포함)
+## 갑옷 겉모습 4단계: 0 속옷 · 1 가죽 · 2 경갑 · 3 중갑 (원칙 갑옷 코드 → 단계, 익셉·엘리트 포함)
 const T1 := ["qui","lea","hla","stu","xui","xea","xla","xtu","uui","uea","ula","utu"]
 const T3 := ["plt","fld","gth","ful","aar","xlt","xld","xth","xul","xar","ult","uld","uth","uul","uar"]
 static func armor_tier(eq: Dictionary) -> int:

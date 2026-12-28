@@ -239,7 +239,7 @@ static func _room(g: Grid, shape: int, x: int, y: int, w: int, h: int) -> void:
 		8: # 모서리가 계단처럼 깎인 방
 			g.rect(x + 2, y, w - 4, h); g.rect(x, y + 2, w, h - 4); g.rect(x + 1, y + 1, w - 2, h - 2)
 
-## 지은 던전의 불규칙함(디아2식): 벽감·튀어나온 기둥·방 안 기둥 줄·반쯤 막힌 칸막이·무너진 돌무더기
+## 지은 던전의 불규칙함(원칙식): 벽감·튀어나온 기둥·방 안 기둥 줄·반쯤 막힌 칸막이·무너진 돌무더기
 static func _breakup(g: Grid, rooms: Array) -> void:
 	var D4 := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for r in rooms:
@@ -403,8 +403,8 @@ static func gen_town() -> Dictionary:
 	randomize()
 	return {"W":W,"H":H,"t":g.t,"road":g.road,"deco":g.deco,"start":Vector2(19.5, 19.5),"stairs":Vector2(W-1.5, 16.5),"rooms":[]}
 
-# ================================================================ 액트 1 야외 (디아2 실제 크기, 한 장으로 이어진 오픈맵)
-## 1칸 = 디아2 2야드.  levels.txt 크기(타일 = 5야드): 야영지 56×40, 핏빛 황야·서리 평원 80×80, 잊힌 묘역 40×48
+# ================================================================ 액트 1 야외 (원칙 실제 크기, 한 장으로 이어진 오픈맵)
+## 1칸 = 원칙 2야드.  levels.txt 크기(타일 = 5야드): 야영지 56×40, 핏빛 황야·서리 평원 80×80, 잊힌 묘역 40×48
 ## 배치(서→동): 방랑자 야영지 | 핏빛 황야 | 서리 평원(북쪽에 잊힌 묘역).  지역 경계는 숲·바위 띠, 넓은 통로로 연결.
 const PM := preload("res://scripts/pxmap.gd")
 const A1_FIRE := Vector2(60, 218)
@@ -432,12 +432,12 @@ static func gen_act1() -> Dictionary:
 				var ex := minf(x - r.position.x, r.end.x - 1 - x) / 14.0
 				var ey := minf(y - r.position.y, r.end.y - 1 - y) / 14.0
 				var edge := minf(ex, ey) + (n3[i] - .5) * .9
-				# 디아2: 지역 안쪽은 넓게 트인 땅, 숲·바위는 군데군데 덩어리로만
+				# 원칙: 지역 안쪽은 넓게 트인 땅, 숲·바위는 군데군데 덩어리로만
 				var v := n1[i] * .7 + n2[i] * .3
 				var open_k := .22 if z == 1 else (.2 if z == 17 else .24)
 				if edge > .55 and v > open_k: g.t[i] = 1
-				zone[i] = 2 if z == 1 and not A1_TOWN.has_point(Vector2i(x, y)) else z      # 디아2: 야영지 담 밖은 바로 핏빛 황야
-	# 2) 지역 사이 통로 (디아2처럼 넓은 틈)
+				zone[i] = 2 if z == 1 and not A1_TOWN.has_point(Vector2i(x, y)) else z      # 원칙: 야영지 담 밖은 바로 핏빛 황야
+	# 2) 지역 사이 통로 (원칙처럼 넓은 틈)
 	var gate := func(a: Vector2, b: Vector2, r: float) -> void:
 		var d := a.distance_to(b); var k := 0.0
 		while k <= d:
@@ -489,7 +489,7 @@ static func gen_act1() -> Dictionary:
 	for y in range(A1_TOWN.position.y, A1_TOWN.end.y):
 		for x in range(A1_TOWN.position.x, A1_TOWN.end.x): zone[y * W + x] = 1
 	PM.roadside(m, path, zone, W, A1_TOWN)
-	var den: Dictionary = _edge_spot(g, zone, 2, A1_ZONES[2], Vector2(250, 150), m)          # 디아2: 악의 굴은 황야 안쪽 언덕에 뚫린 굴
+	var den: Dictionary = _edge_spot(g, zone, 2, A1_ZONES[2], Vector2(250, 150), m)          # 원칙: 악의 굴은 황야 안쪽 언덕에 뚫린 굴
 	PM.cave(m, Vector2(den.cx + .5, den.cy + .5))
 	var cave1: Dictionary = _edge_spot(g, zone, 3, A1_ZONES[3], Vector2(460, 150), m)
 	PM.cave(m, Vector2(cave1.cx + .5, cave1.cy + .5))
@@ -620,7 +620,7 @@ static func _out_base(W: int, H: int, zones: Dictionary, open_k := .40, dense :=
 				var ey := minf(y - r.position.y, r.end.y - 1 - y) / 14.0
 				var edge := minf(ex, ey) + (n3[i] - .5) * .9
 				var v := n1[i] * .7 + n2[i] * .3
-				if edge > .55 and v > ok * .58: o.g.t[i] = 1      # 디아2: 넓게 트인 땅, 숲·바위는 덩어리로만
+				if edge > .55 and v > ok * .58: o.g.t[i] = 1      # 원칙: 넓게 트인 땅, 숲·바위는 덩어리로만
 				o.zone[i] = z
 	return o
 
@@ -696,7 +696,7 @@ static func _link(m: Dictionary, x: float, y: float, to: int, tile := 4) -> void
 	g_t[int(y) * W + int(x)] = tile
 	m.links.append({"x": int(x) + .5, "y": int(y) + .5, "to": to})
 
-## 돌무덤 들판 (4): 서쪽 = 서리 평원, 동쪽 = 지하 통로, 가운데쯤 돌무덤 다섯 개(트리스트럼 포털), 웨이포인트
+## 돌무덤 들판 (4): 서쪽 = 서리 평원, 동쪽 = 지하 통로, 가운데쯤 돌무덤 다섯 개(불타는 마을 포털), 웨이포인트
 static func gen_stony() -> Dictionary:
 	var W := 230; var H := 220
 	var zones := {4: Rect2i(5, 5, 220, 210)}
@@ -772,8 +772,8 @@ static func gen_cloister() -> Dictionary:
 	_link(m, ex.x, ex.y, 28)
 	return m
 
-## 트리스트럼 (38): 불탄 마을 — 폐허·무덤 사이에 케인의 우리
-static func gen_tristram() -> Dictionary:
+## 불타는 마을 (38): 불탄 마을 — 폐허·무덤 사이에 화로지기의 우리
+static func gen_burning() -> Dictionary:
 	var W := 110; var H := 120
 	var zones := {38: Rect2i(3, 3, 104, 114)}
 	var o := _out_base(W, H, zones, .30)
@@ -826,8 +826,8 @@ static func gen_cave2(W: int, H: int, nodes: int, zid: int) -> Dictionary:
 ## 루트 골레인: 성벽으로 둘러싼 사막 도시 — 북쪽 궁전, 서쪽·동쪽 집들, 남동쪽 부두, 동문 밖은 바위 황무지
 ## 건물은 사암 블록(던전 타일셋 벽 덩어리), 궁전 정면엔 붉은 깃발
 const LG_HOUSES := [[6, 6, 16, 12], [6, 30, 14, 10], [6, 54, 16, 14], [78, 6, 16, 12], [78, 56, 16, 14], [30, 64, 14, 10], [54, 66, 10, 8]]
-const LG_NPC := {"magic": [16, 20], "atma": [23, 35], "smith": [16, 50], "potion": [84, 21], "gambler": [84, 53], "captain": [37, 60], "jerhyn": [50, 27],
-	"meshif": [80, 80], "caravan": [91, 40], "elder": [58, 41], "stash": [44, 44], "wp": [58, 34], "fire": [50, 45], "portal": [44, 50], "start": [50, 49], "sewer": [24, 76]}
+const LG_NPC := {"magic": [16, 20], "dye": [23, 35], "smith": [16, 50], "potion": [84, 21], "gambler": [84, 53], "captain": [37, 60], "water": [50, 27],
+	"ferry": [80, 80], "caravan": [91, 40], "elder": [58, 41], "stash": [44, 44], "wp": [58, 34], "fire": [50, 45], "portal": [44, 50], "start": [50, 49], "sewer": [24, 76]}
 static func _desert_town(g: Grid, ox: int, oy: int, W: int, H: int) -> Dictionary:
 	for y in range(oy, oy + H):
 		for x in range(ox, ox + W):

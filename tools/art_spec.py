@@ -8,7 +8,7 @@ MON_H = {"zombie": 700, "fallen": 430, "shaman": 420, "quillrat": 360, "skeleton
          "swarm": 440, "bat": 320, "fetish": 400,
          "zealot": 720, "thornhulk": 880, "frogdemon": 700, "wisp": 500, "knight": 780, "venomlord": 880, "minion": 880, "mauler": 800,
          "horror": 860, "succubus": 740, "golem": 820, "wolf": 520, "bear": 760, "demon": 700}
-BOSS_H = {"council": 740, "mephisto": 900, "izual": 900, "diablo": 900, "shenk": 760, "nihlathak": 740, "ancient": 900, "baal": 900, "bloodraven": 760, "smith": 900, "countess": 760, "griswold": 880, "andariel": 900, "radament": 860, "summoner": 740, "duriel": 900}
+BOSS_H = {"elders": 740, "grudge": 900, "brokenwing": 900, "dread": 900, "whipper": 760, "traitor": 740, "ancient": 900, "ender": 900, "crowbride": 760, "smith": 900, "stargazer": 760, "mayor": 880, "matron": 900, "embalmer": 860, "summoner": 740, "maw": 900}
 # 무기 쥐는 손(주먹 가운데) 위치: 캔버스 1536×1024 절대 좌표, 순서 남·서·북·동 (heroview.gd HAND 와 같은 값: x-칸가운데)
 HAND = {"idle": [(312, 700), (466, 690), (840, 700), (1454, 690)], "swing1": [(282, 470), (636, 450), (870, 470), (1284, 450)],
         "swing2": [(232, 740), (406, 700), (920, 640), (1514, 700)], "cast": [(322, 560), (416, 560), (830, 560), (1504, 560)]}

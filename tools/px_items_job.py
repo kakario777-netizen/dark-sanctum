@@ -1,4 +1,4 @@
-"""가방 아이템 92계열 + 바바리안 기술 30개 픽셀 아이콘 요청서 만들기. 칸 1개 = 32도트(폰에서 1도트 = 화면 3px)"""
+"""가방 아이템 92계열 + 잿불 투사 기술 30개 픽셀 아이콘 요청서 만들기. 칸 1개 = 32도트(폰에서 1도트 = 화면 3px)"""
 import json, re, os, sys, glob
 B = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 F = json.loads(re.search(r'ITEM_FAM := (\{.*?\})\n', open(f"{B}/godot/scripts/art.gd").read()).group(1))

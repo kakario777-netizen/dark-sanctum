@@ -625,7 +625,7 @@ func poll_input() -> void:
 			if pr.call(JOY_BUTTON_LEFT_SHOULDER): G.town_portal()
 			if pr.call("l2"): big_map = not big_map
 			if pr.call("r2"): G.interact()
-			# 디아2R 컨트롤러: 십자키 = 벨트 (위 1 · 오른쪽 2 · 아래 3 · 왼쪽 4)
+			# 원칙 컨트롤러: 십자키 = 벨트 (위 1 · 오른쪽 2 · 아래 3 · 왼쪽 4)
 			if pr.call(JOY_BUTTON_DPAD_UP): G.use_belt(0)
 			if pr.call(JOY_BUTTON_DPAD_RIGHT): G.use_belt(1)
 			if pr.call(JOY_BUTTON_DPAD_DOWN): G.use_belt(2)

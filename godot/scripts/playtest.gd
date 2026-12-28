@@ -129,7 +129,7 @@ func t_fight() -> void:
 	await to_field()
 	check(not G.in_town(), "필드로 이동")
 	await shot("필드_도착")
-	var ms := near_spawn(["zombie1", "fallen1", "quillrat1"])
+	var ms := near_spawn(["zombie1", "cinder1", "quillrat1"])
 	await secs(.3); await shot("몬스터_등장")
 	var hp0 := 0.0
 	for m in ms: hp0 += float(m.hp)
@@ -154,7 +154,7 @@ func t_skills() -> void:
 	for k in 4:
 		var s: int = G.P.slots[k]
 		if s < 0: continue
-		for m in near_spawn(["fallen1", "fallen1"], 1.4): m.aggro = false
+		for m in near_spawn(["cinder1", "cinder1"], 1.4): m.aggro = false
 		for w in 40:
 			if not G.busy(): break
 			await secs(.05)
@@ -182,7 +182,7 @@ func t_tiers() -> void:
 # ---------- 07 피격·죽음·부활
 func t_death() -> void:
 	await to_field()
-	near_spawn(["fallen1"], 1.6)
+	near_spawn(["cinder1"], 1.6)
 	G.hurt(G.P.st.maxLife * .3, 0); await secs(.1)
 	check(G.P.life < G.P.st.maxLife, "피격 시 생명력 감소")
 	await shot("피격")

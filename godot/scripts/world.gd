@@ -321,7 +321,7 @@ func _wall_id(fs: bool, fe: bool, fse: bool, h: int) -> int:
 		if fe: return 49 if h % 2 else 53
 		if fse: return 56 if h % 2 else 60
 		return 0
-	# 디아2처럼 앞쪽(화면 아래쪽) 벽은 그리지 않는다 — 바닥이 북·서쪽에만 있는 벽 = 앞벽
+	# 원칙처럼 앞쪽(화면 아래쪽) 벽은 그리지 않는다 — 바닥이 북·서쪽에만 있는 벽 = 앞벽
 	if A.th == "cave":
 		if fs and fe: return 73
 		if fs: return [65, 69, 65, 69, 97, 99][(h >> 3) % 6]

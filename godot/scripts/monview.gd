@@ -4,7 +4,7 @@ extends Node2D
 var m: Dictionary
 var world
 var ddir := -1
-## 디아2 크기 균형: 몬스터 종류별 키 (주인공 = 1.0)
+## 원칙 크기 균형: 몬스터 종류별 키 (주인공 = 1.0)
 const SIZE := {"fallen": .82, "fshaman": .8, "qrat": .78, "brute": 1.22, "goat": 1.08, "bat": .9, "imp": .95, "archer": 1.0, "skel": 1.0, "zombie": 1.02, "zdark": 1.05}
 
 func _process(_dt: float) -> void:
@@ -47,16 +47,16 @@ func _draw_rogue() -> void:
 		draw_rect(Rect2(-14, -62, 28 * maxf(0, m.hp/m.maxhp), 3), Color("#b8262c"))
 
 ## 2D 그림 자리: mon_<계열> (4방향 한 장), 인간형은 mon_<계열>_atk1·atk2 (휘두르기/쏘기/시전), 보스는 boss_<이름>
-## 디아2 몬스터 id(숫자 뗀 것) → 계열. 단계(1·2·3…)는 같은 그림을 색만 바꿔 씀
-const FAM := {"zombie": "zombie", "fallen": "fallen", "fallenshaman": "shaman", "quillrat": "quillrat", "skeleton": "skeleton",
+## 원칙 몬스터 id(숫자 뗀 것) → 계열. 단계(1·2·3…)는 같은 그림을 색만 바꿔 씀
+const FAM := {"zombie": "zombie", "cinder": "fallen", "cindershaman": "shaman", "quillrat": "quillrat", "skeleton": "skeleton",
 	"foulcrow": "bird", "brute": "beast", "goatman": "goatman", "wraith": "ghost", "corruptrogue": "rogue_melee", "cr_lancer": "rogue_spear",
 	"cr_archer": "rogue_archer", "sk_archer": "skeleton", "bighead": "bird", "hellbovine": "cow",
 	"skmage_pois": "skeleton_mage", "skmage_fire": "skeleton_mage", "skmage_ltng": "skeleton_mage", "skmage_cold": "skeleton_mage",
 	"sandraider": "sandraider", "pantherwoman": "huntress", "scarab": "scarab", "vulture": "vulture", "mummy": "mummy", "unraveler": "guardian",
 	"clawviper": "viper", "sandmaggot": "maggot", "maggotqueen": "maggot", "sandleaper": "sandleaper", "darkelder": "mummy", "blunderbore": "beast",
-	"swarm": "swarm", "wasp": "swarm", "batdemon": "bat", "fetish": "fetish"}
-const BOSS := ["bloodraven", "smith", "andariel", "griswold", "radament", "summoner", "duriel"]
-const SU_ART := {"The Countess": "boss_countess", "Griswold": "boss_griswold"}
+	"swarm": "swarm", "wasp": "swarm", "batdemon": "bat", "doll": "doll"}
+const BOSS := ["crowbride", "smith", "matron", "mayor", "embalmer", "summoner", "maw"]
+const SU_ART := {"The Stargazer": "boss_stargazer", "Mayor": "boss_mayor"}
 func art_id() -> String:
 	var su := str(m.get("su", ""))
 	if SU_ART.has(su): return SU_ART[su]
@@ -94,8 +94,8 @@ func _draw_art() -> bool:
 	return true
 
 ## 도트 몬스터(8방향 기본 모습). 걷기 = 통통, 공격 = 앞으로 튀어나감
-const PXM := {"zombie": ["px_m_zombie", 1.0, 1.0, .66], "fallen": ["px_m_imp", .86, 1.5, .72], "fallenshaman": ["px_m_shaman", 1.0, 1.4, .72], "brute": ["px_m_brute", 1.0, 1.6, .62], "quillrat": ["px_m_quill", .8, 1.2, .6],
-	"corruptrogue": ["px_m_rogue", 1.0, 1.4, .66], "cr_lancer": ["px_m_lancer", 1.0, 1.4, .66], "skeleton": ["px_m_skel", .96, 1.3, .66], "bloodraven": ["px_m_raven", 1.0, 1.5, .66]}
+const PXM := {"zombie": ["px_m_zombie", 1.0, 1.0, .66], "cinder": ["px_m_imp", .86, 1.5, .72], "cindershaman": ["px_m_shaman", 1.0, 1.4, .72], "brute": ["px_m_brute", 1.0, 1.6, .62], "quillrat": ["px_m_quill", .8, 1.2, .6],
+	"corruptrogue": ["px_m_rogue", 1.0, 1.4, .66], "cr_lancer": ["px_m_lancer", 1.0, 1.4, .66], "skeleton": ["px_m_skel", .96, 1.3, .66], "crowbride": ["px_m_raven", 1.0, 1.5, .66]}
 var _lp := Vector2(-1e6, 0); var _dist := 0.0
 const PXTINT := {1: Color.WHITE, 2: Color(.8, .95, 1.25), 3: Color(1.2, 1.05, .7), 4: Color(1.1, .75, 1.2), 5: Color(.75, 1.15, .8)}
 func _draw_px_mon() -> bool:
@@ -105,7 +105,7 @@ func _draw_px_mon() -> bool:
 	var sc: float = q[1] * (1.3 if m.type == "boss" or m.rank == 3 else (1.12 if m.rank else 1.0)); var dir := Art.dir8(m.fx, m.fy)
 	var tint: Color = PXTINT.get(int(mid.right(1)), Color.WHITE)
 	if m.rank == 1: tint = tint * Color(.75, .85, 1.4)
-	elif mid == "bloodraven": tint = Color(1.35, 1.25, 1.4)      # 검은 깃털이 밤 묘역에 묻히지 않게
+	elif mid == "crowbride": tint = Color(1.35, 1.25, 1.4)      # 검은 깃털이 밤 묘역에 묻히지 않게
 	elif m.rank >= 2: tint = tint * Color(1.3, 1.05, .7)
 	if m.dead:
 		var a := clampf((118 - m.deadT) / 3.0, 0, 1); var dn: String = q[0] + "_die"

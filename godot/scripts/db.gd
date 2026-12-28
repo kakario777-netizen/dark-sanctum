@@ -1,12 +1,12 @@
 extends Node
-## 디아2(D2R) 데이터 엔진 — 오토로드 이름 DB
-## data/d2/*.json (tools/d2_import.py가 만든 원본 테이블)을 그대로 읽어 디아2 규칙대로 계산한다.
+## 원칙(원칙) 데이터 엔진 — 오토로드 이름 DB
+## data/ember/*.json (엠버폴 수치표)을 그대로 읽어 원칙 규칙대로 계산한다.
 ## - 몬스터 수치(monstats × monlvl, 난이도별)
 ## - 트레저 클래스 드랍(picks/nodrop/재귀/자동 weapN·armoN/레벨 업그레이드)
 ## - 품질 판정(itemratio + 매직 찾기 체감), 매직·레어 접사, 유니크·세트 선택, 능력치 굴림
-## - 이름·문구: 엠버폴 이름표(data/names_ember.json, tools/names_build.py)만 씀. 표의 영어 이름은 열쇠일 뿐 화면에 나오지 않음
+## - 이름·문구: 엠버폴 이름표(data/names_ember.json, 직접 고침)만 씀. 표의 영어 이름은 열쇠일 뿐 화면에 나오지 않음
 
-const DIR := "res://data/d2/"
+const DIR := "res://data/ember/"
 var _t := {}
 var _ix := {}
 var SK: Dictionary = {}       # 능력치 문구 (이름표의 str)
@@ -15,7 +15,6 @@ var EM: Dictionary = {}       # 엠버폴 이름표
 const DIFF_SUF := ["", "(N)", "(H)"]
 const DIFF_NAME := ["첫 불씨", "되살아난 불씨", "큰불"]
 const CLASSES := ["bar", "ama", "sor", "nec", "pal", "dru", "ass", "war"]
-const CLASS_ROW := {"bar":"Barbarian","ama":"Amazon","sor":"Sorceress","nec":"Necromancer","pal":"Paladin","dru":"Druid","ass":"Assassin","war":"Warlock"}
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/names_ember.json", FileAccess.READ)
@@ -25,7 +24,7 @@ func _ready() -> void:
 func _json(n: String):
 	var f := FileAccess.open(DIR + n + ".json", FileAccess.READ)
 	if f == null:
-		push_error("D2 데이터 없음: " + n); return []
+		push_error("데이터 없음: " + n); return []
 	return JSON.parse_string(f.get_as_text())
 
 ## 테이블 (행 배열)
@@ -55,6 +54,17 @@ func row(n: String, key: String, v) -> Dictionary:
 func _nk(v):
 	if v is float and v == floorf(v): return int(v)
 	return v
+
+## 예전 저장의 열쇠(해시로만 남김)를 지금 열쇠로
+func newkey(kind: String, v):
+	if not v is String: return v
+	return tab_dict("oldkeys").get(kind, {}).get(v.md5_text().left(10), v)
+func fix_keys(d: Dictionary) -> void:
+	for e in [["uniq", "unique"], ["set_item", "set"], ["set_name", "set"], ["pre", "pre"], ["suf", "suf"]]:
+		if d.has(e[0]): d[e[0]] = newkey(e[1], d[e[0]])
+	if d.has("rn") and d.rn is Array and d.rn.size() == 2: d.rn = [newkey("rarepre", d.rn[0]), newkey("raresuf", d.rn[1])]
+	if d.has("affixes"): d.affixes = d.affixes.map(func(a): var b = newkey("pre", a); return newkey("suf", a) if b == a else b)
+	for p in d.get("props", []): if p.has("p"): p.p = newkey("skill", p.p)
 
 # ============================================================ 문자열·이름
 func s(key) -> String:
@@ -549,7 +559,7 @@ func stat_line(st: Dictionary, clvl: int = 1) -> String:
 	if st.get("perlvl", false):
 		var shown := int(v * clvl / 8)
 		var lab := s(isc.get("descstrpos", sname))
-		return "%s +%d %s" % [lab, shown, s(isc.get("descstr2", "increaseswithplaylevelX"))]
+		return "%s +%d %s" % [lab, shown, s(isc.get("descstr2", "t121"))]
 	match sname:
 		"item_maxdamage_percent": return "피해 +%d%%" % v
 		"item_addskill_tab", "item_skillonhit", "item_skillongethit", "item_skillonattack", "item_skillonkill", "item_skillondeath", "item_skillonlevelup", "item_charged_skill", "item_aura", "item_singleskill", "item_nonclassskill", "item_addclassskills":
@@ -653,10 +663,10 @@ func req_level(it: Dictionary) -> int:
 # ============================================================ 성장
 func exp_for(level: int, cls: String = "bar") -> int:   # 해당 레벨에 도달하는 데 필요한 누적 경험치
 	var e := row("experience", "Level", level - 1)
-	return int(e.get(CLASS_ROW.get(cls, "Barbarian"), 0))
+	return int(e.get(cls, 0))
 
 func char_row(cls: String) -> Dictionary:
-	return row("charstats", "class", CLASS_ROW.get(cls, "Barbarian"))
+	return row("charstats", "class", cls)
 
 # ============================================================ 스킬 계산식 (skills.txt calc 문자열)
 ## 지원: 숫자, + - * / ( ), min/max, lnXY, dmXY, parN, lvl, blvl, skill('이름'.blvl/.lvl), 단항 -
@@ -759,7 +769,7 @@ func class_skills(cls: String) -> Array:
 	return out
 
 # ============================================================ 상인 (weapons/armor/misc.txt 의 <상인>Min/Max·MagicMin/Max 열)
-## 상인 진열품: 노말 Min~Max 개, 매직 MagicMin~MagicMax 개. 아이템 레벨 = 캐릭터 레벨 + 5 (디아2 상점 규칙)
+## 상인 진열품: 노말 Min~Max 개, 매직 MagicMin~MagicMax 개. 아이템 레벨 = 캐릭터 레벨 + 5 (원칙 상점 규칙)
 func vendor_stock(v: String, clvl: int) -> Array:
 	var out := []
 	var il := mini(99, clvl + 5)
@@ -791,7 +801,7 @@ func gamble_list(clvl: int) -> Array:
 	pool.shuffle()
 	return ["rin", "amu", "ci0"] + pool.slice(0, 21)
 
-## 디아2 도박: 아이템 레벨 = 캐릭터 레벨 −5~+4, 대부분 매직 · 레어 약 10% · 세트/유니크 아주 드묾. 감정된 상태로 나옴
+## 원칙 도박: 아이템 레벨 = 캐릭터 레벨 −5~+4, 대부분 매직 · 레어 약 10% · 세트/유니크 아주 드묾. 감정된 상태로 나옴
 func gamble_roll(code: String, clvl: int) -> Dictionary:
 	var il := clampi(clvl + randi_range(-5, 4), 1, 99)
 	var x := randf(); var d: Dictionary
@@ -806,6 +816,6 @@ func gamble_roll(code: String, clvl: int) -> Dictionary:
 
 func gamble_price(code: String, clvl: int) -> int:
 	var b := base(code)
-	var gc := int(b.get("gamble cost", 0))     # 디아2 gamble cost 열 (반지 50000, 모자 3016 …)
+	var gc := int(b.get("gamble cost", 0))     # 원칙 gamble cost 열 (반지 50000, 모자 3016 …)
 	if gc <= 0: gc = int(b.get("cost", 100)) * 8
 	return maxi(100, int(gc * (0.25 + 0.75 * clampf(clvl / 70.0, 0, 1))))

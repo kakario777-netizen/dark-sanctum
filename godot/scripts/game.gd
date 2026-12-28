@@ -156,7 +156,7 @@ func start(cont: bool) -> void:
 		recalc(); P.life = P.st.maxLife; P.mana = P.st.maxMana
 	if not P.has("qf"): P.qf = {}
 	if not P.has("keys"): P.keys = 0
-	for k in ["raven","smith","den","boss","cain","tower","radament","hstaff","sun","arcane","summoner","tombs"]:
+	for k in ["raven","smith","den","boss","keeper","tower","embalmer","hstaff","sun","arcane","summoner","tombs"]:
 		if not P.q.has(k): P.q[k] = 0
 	_fit_skills(); recalc()
 	running = true
@@ -168,7 +168,7 @@ func start(cont: bool) -> void:
 
 func has_save() -> bool: return slot != "" and FileAccess.file_exists(CHAR_DIR + slot + ".json")
 
-# ================= 보관함 (D2R 최신: 개인 10×10 + 공유 5칸 + 보석·룬·소모품·재료 전용 탭, 계정 공용) =================
+# ================= 보관함 (원칙 최신: 개인 10×10 + 공유 5칸 + 보석·룬·소모품·재료 전용 탭, 계정 공용) =================
 const STASH := Vector2i(10, 10)
 const GEM_ROWS := [["자수정", ["gcv", "gfv", "gsv", "glv", "gpv"]], ["황옥", ["gcy", "gfy", "gsy", "gly", "gpy"]], ["사파이어", ["gcb", "gfb", "gsb", "glb", "gpb"]],
 	["에메랄드", ["gcg", "gfg", "gsg", "glg", "gpg"]], ["루비", ["gcr", "gfr", "gsr", "glr", "gpr"]], ["다이아몬드", ["gcw", "gfw", "gsw", "glw", "gpw"]], ["해골", ["skc", "skf", "sku", "skl", "skz"]]]
@@ -247,14 +247,15 @@ func load_game() -> bool:
 	P.sk = P.sk.map(func(v): return int(v))
 	if not P.has("belt") or P.belt.size() != 4: P.belt = [[], [], [], []]
 	P.belt = P.belt.map(func(c): return c.map(func(x): return str(x)))
-	if P.has("pot"):     # 예전 저장(물약 개수) → 디아2 벨트
+	if P.has("pot"):     # 예전 저장(물약 개수) → 원칙 벨트
 		for i in int(P.pot.get("h", 0)): get_pot("hp1", false)
 		for i in int(P.pot.get("m", 0)): get_pot("mp1", false)
 		P.erase("pot")
 	if not P.has("scr"): P.scr = {"tsc": 0, "isc": 0}
 	for k in ["tsc", "isc"]: P.scr[k] = int(P.scr.get(k, 0))
 	P.wps = P.wps.map(func(v): return int(v))
-	for k in P.q: P.q[k] = int(P.q[k])
+	var oq: Dictionary = P.q; P.q = {}
+	for k in oq: P.q[DB.newkey("q", k)] = int(oq[k])
 	for it in P.inv: _fix_item(it)
 	for it in P.stash: _fix_item(it)
 	for k in ["charms", "cubebox"]:
@@ -265,11 +266,12 @@ func load_game() -> bool:
 	for sl in P.eq2: _fix_item(P.eq2[sl])
 	P.wset = int(P.get("wset", 0))
 	for cp in P.corpses:
-		cp.f = 0; cp.town = true; cp.id = int(cp.id)       # 디아2: 새 게임에선 시체가 야영지에
+		cp.f = 0; cp.town = true; cp.id = int(cp.id)       # 원칙: 새 게임에선 시체가 야영지에
 		for sl in cp.eq: _fix_item(cp.eq[sl])
 	P.cube = int(P.get("cube", 0))
 	for s in P.eq: _fix_item(P.eq[s])
 	if P.merc != null:
+		if P.merc.has("skill"): P.merc.skill = DB.newkey("skill", P.merc.skill)
 		if not P.merc.has("eq"): P.merc.eq = {}
 		for s in P.merc.eq: _fix_item(P.merc.eq[s])
 	if P.has("imbue"): P.imbue = int(P.imbue)
@@ -280,7 +282,10 @@ func load_game() -> bool:
 func _fix_item(it: Dictionary) -> void:
 	if it.has("d2"):
 		D.d2key(str(it.d2.code)); it.d2.ilvl = int(it.d2.ilvl)
-		var d: Dictionary = it.d2                          # 이름표가 바뀌어도 예전 저장의 물건이 새 이름으로 보이게
+		var d: Dictionary = it.d2; DB.fix_keys(d)
+		if it.has("rw"): it.rw = DB.newkey("runeword", it.rw)
+		for pr in it.get("sockprops", []): if pr.has("p"): pr.p = DB.newkey("skill", pr.p)
+		# 이름표가 바뀌어도 예전 저장의 물건이 새 이름으로 보이게
 		it.n = DB.nm("runeword", it.rw) if it.has("rw") else (DB.item_name(d) if d.get("id", false) or d.q in ["low", "normal", "superior"] else DB.base_name(d.code))
 	for k in ["id","r","il","req","def","sk","rn","gx","gy"]:
 		if it.has(k): it[k] = int(it[k])
@@ -306,7 +311,7 @@ func recalc() -> void:
 	var st := {}
 	for k in set_mods(): m[k] = m.get(k, 0) + set_mods_cache[k]
 	for e in [[8, "fres"], [9, "cres"], [10, "lres"], [11, "pres"]]:
-		if shr(e[0]): m[e[1]] = m.get(e[1], 0) + 75
+		if shr(e[0]): m[e[1]] = m.get(e[1], 0) + 72
 	st.allskill = m.get("allskill", 0) + (1 if has_buff("bc") else 0) + (2 if shr(12) else 0)
 	P.st = st   # 스킬 레벨 계산에 allskill 이 먼저 필요
 	st.str = P.base.str + m.get("str", 0); st.dex = P.base.dex + m.get("dex", 0); st.vit = P.base.vit + m.get("vit", 0); st.ene = P.base.ene + m.get("ene", 0)
@@ -341,13 +346,13 @@ func recalc() -> void:
 	# 명중률: 민첩×5 − 35 + 직업 보정, 숙련 %
 	st.ar = maxi(1, int((st.dex * 5 - 35 + int(cr.get("ToHitFactor", 0)) + m.get("ar", 0)) * (1 + (pas.th + m.get("arp", 0)) / 100.0)))
 	var aura := merc_aura()
-	if shr(7): st.ar *= 3
-	if aura.k == "Blessed Aim": st.ar = int(st.ar * (1 + (75 + 15 * (aura.lv - 1)) / 100.0))
+	if shr(7): st.ar *= 2.9
+	if aura.k == "겨누는 등불": st.ar = int(st.ar * (1 + (75 + 15 * (aura.lv - 1)) / 100.0))
 	var fz: Dictionary = pl.get("buffs", {}).get("frenzy", {})
 	st.ias = m.get("ias", 0) + int(fz.get("ias", 0))
 	st.aspd = _hero_aspd(float(m.get("ias", 0)), float(fz.get("ias", 0)), spd)
 	# 방어: (방어구 + 민첩/4) × (1 + 강철 피부 + 고함 + 집중)%
-	var defp: float = pas.def + buff_v("shout", "v") + (70 + 10 * (aura.lv - 1) if aura.k == "Defiance" else 0) + (buff_v("conc", "v") if has_buff("conc") else 0.0)
+	var defp: float = pas.def + buff_v("shout", "v") + (70 + 10 * (aura.lv - 1) if aura.k == "버티는 등불" else 0) + (buff_v("conc", "v") if has_buff("conc") else 0.0)
 	st.def = roundi((df + st.dex/4.0) * (1 + defp / 100.0))
 	if has_buff("berserk"): st.def = 0
 	# 막기: (방패 + 직업 보정) × (민첩 − 15) / (레벨 × 2), 최대 75
@@ -360,14 +365,14 @@ func recalc() -> void:
 	var fr: float = m.get("fr", 0)
 	st.fr = int(150 * fr / (150 + fr) + pas.vel + float(fz.get("vel", 0))) if fr + pas.vel + float(fz.get("vel", 0)) != 0 else 0
 	st.mf = m.get("mf", 0) + (int(test.mf) if P.get("sandbox", false) else 0); st.leech = m.get("leech", 0); st.regen = m.get("regen", 0); st.dr = m.get("dr", 0); st.cb = m.get("cb", 0); st.ds = m.get("ds", 0)
-	# 디아2 특수 옵션: 상처 악화·처치 시 회복·가시·피해 감소·골드 발견·마나 흡수
+	# 원칙 특수 옵션: 상처 악화·처치 시 회복·가시·피해 감소·골드 발견·마나 흡수
 	st.ow = m.get("ow", 0); st.laek = m.get("laek", 0); st.maek = m.get("maek", 0); st.thorns = m.get("thorns", 0); st.mdr = m.get("mdr", 0)
 	st.drp = mini(50, m.get("drp", 0)); st.gf = m.get("gf", 0); st.mleech = m.get("mleech", 0); st.fhr = m.get("fhr", 0); st.cbf = m.get("cbf", 0)
 	P.st = st
 	P.life = minf(P.life, st.maxLife); P.mana = minf(P.mana, st.maxMana); P.sta = minf(float(P.get("sta", st.maxSta)), st.maxSta)
 	if P.has("belt") and not pl.is_empty(): fit_belt()
 
-## 디아2 세트 보너스: setitems.txt aprop(같은 세트 n개 이상 착용 시) + sets.txt 부분(PCode)·완성(FCode) 보너스
+## 원칙 세트 보너스: setitems.txt aprop(같은 세트 n개 이상 착용 시) + sets.txt 부분(PCode)·완성(FCode) 보너스
 var set_mods_cache := {}
 var set_info := {}      # 세트 이름 → [착용 수, 전체 수]
 func set_mods() -> Dictionary:
@@ -404,8 +409,8 @@ func set_mods() -> Dictionary:
 	set_mods_cache = D.d2_mods(props)
 	return set_mods_cache
 
-## 디아2 무기 바꾸기 (Ⅰ/Ⅱ): 무기·방패 두 벌
-## 공격 버튼 기술(디아2 왼쪽 클릭 기술) — 무기 세트 Ⅰ·Ⅱ마다 따로 기억. -1 = 기본 공격
+## 원칙 무기 바꾸기 (Ⅰ/Ⅱ): 무기·방패 두 벌
+## 공격 버튼 기술(원칙 왼쪽 클릭 기술) — 무기 세트 Ⅰ·Ⅱ마다 따로 기억. -1 = 기본 공격
 func atk_skill() -> int:
 	var a: Array = P.get("atk_sk", [-1, -1])
 	var i := int(a[clampi(int(P.get("wset", 0)), 0, 1)])
@@ -468,25 +473,25 @@ func buff_v(k: String, f: String) -> float: return float(pl.buffs[k].get(f, 0)) 
 func add_buff(k: String, t: float, o := {}) -> void:
 	if not pl.has("buffs"): pl.buffs = {}
 	o.t = t; pl.buffs[k] = o; recalc()
-func buff_def() -> float: return 2.0 if shr(6) else 1.0      # 수호의 성소 +100%
-func buff_dmg() -> float: return 3.0 if shr(7) else 1.0      # 전투의 성소 +200%
+func buff_def() -> float: return 2.05 if shr(6) else 1.0      # 수호의 성소 +100%
+func buff_dmg() -> float: return 2.9 if shr(7) else 1.0      # 전투의 성소 +200%
 
-## 시험용(자동 플레이)만: 디아2 순서로 스킬 점수를 자동 분배
+## 시험용(자동 플레이)만: 원칙 순서로 스킬 점수를 자동 분배
 func auto_skills() -> void:
-	var order := ["Bash", "Howl", "Leap", "Double Swing", "Stun", "Shout", "Blade Mastery", "Leap Attack", "Concentrate", "Iron Skin", "Battle Cry", "Battle Orders", "Whirlwind", "Natural Resistance"]
+	var order := ["내려찍기", "짐승 울음", "뛰어넘기", "두 번 베기", "머리 울리기", "버티라는 외침", "칼 손버릇", "덮쳐 찍기", "한 점 겨누기", "굳은살", "기죽이는 외침", "모닥불 맹세", "불티 맴돌이", "그을린 살갗"]
 	while P.kp > 0:
 		var best := -1
 		for k in order:
 			var i: int = sks.idx(k)
 			if i >= 0 and P.sk[i] == 0 and can_learn(i)[0]: best = i; break
 		if best < 0:
-			for k in ["Whirlwind", "Bash", "Blade Mastery"]:
+			for k in ["불티 맴돌이", "내려찍기", "칼 손버릇"]:
 				var i: int = sks.idx(k)
 				if i >= 0 and can_learn(i)[0]: best = i; break
 		if best < 0: break
 		P.sk[best] += 1; P.kp -= 1
 	var sl := []
-	for k in ["Bash", "Whirlwind", "Leap Attack", "Shout", "Battle Orders", "Leap", "Howl"]:
+	for k in ["내려찍기", "불티 맴돌이", "덮쳐 찍기", "버티라는 외침", "모닥불 맹세", "뛰어넘기", "짐승 울음"]:
 		if sl.size() < 4 and sks.blvl(k) > 0: sl.append(sks.idx(k))
 	while sl.size() < 4: sl.append(-1)
 	P.slots = sl
@@ -498,10 +503,10 @@ func auto_skills() -> void:
 # ================= grid / inventory =================
 const INV := Vector2i(10, 8)
 const CHARM := Vector2i(10, 4)    # 참 전용 가방 (여기 든 참만 효과)
-const CUBE := Vector2i(3, 4)      # 호라드릭 큐브 내부 (디아2 크기)
+const CUBE := Vector2i(3, 4)      # 녹임솥 내부 (원칙 크기)
 func is_charm(it: Dictionary) -> bool: return it.has("d2") and D._d2_cat(it.d2.code) == "charm"
 func is_cube(it: Dictionary) -> bool: return it.has("d2") and it.d2.code == "box"
-## 내구력 0 = 디아2처럼 효과 없음
+## 내구력 0 = 원칙처럼 효과 없음
 func broken(it: Dictionary) -> bool: return it.has("d2") and it.d2.has("dur") and int(it.d2.dur[0]) <= 0
 func fits(list: Array, gw: int, gh: int, it: Dictionary, x: int, y: int, ign := -1) -> bool:
 	var b: Dictionary = D.BASES[it.b]
@@ -541,17 +546,17 @@ func auto_equip(it: Dictionary) -> void:
 		recalc()
 		toast(it.n + " 장착")
 
-# ================= areas (3단계: 디아2 액트 1 — 야외 오픈맵 + 악의 굴) =================
-## 지역 id = 디아2 levels.txt Id.  area 0 = 액트 1 야외 한 장(야영지 1, 핏빛 황야 2, 서리 평원 3, 잊힌 묘역 17)
-## area 8 = 악의 굴.  1칸 = 디아2 2야드.
+# ================= areas (3단계: 원칙 액트 1 — 야외 오픈맵 + 악의 굴) =================
+## 지역 id = 원칙 levels.txt Id.  area 0 = 액트 1 야외 한 장(야영지 1, 핏빛 황야 2, 서리 평원 3, 잊힌 묘역 17)
+## area 8 = 악의 굴.  1칸 = 원칙 2야드.
 const AREA_OUT := 0
-## 웨이포인트 (디아2 levels.txt Waypoint 순서): 지역 id → 그 웨이포인트가 있는 area 키
+## 웨이포인트 (원칙 levels.txt Waypoint 순서): 지역 id → 그 웨이포인트가 있는 area 키
 const WPS := {1: 0, 3: 0, 4: 4, 5: 5, 6: 5, 27: 27, 29: 29, 32: 32, 35: 35,
 	40: 40, 48: 48, 42: 40, 57: 57, 43: 43, 44: 43}
 const WP_ACT := {1: [1, 3, 4, 5, 6, 27, 29, 32, 35], 2: [40, 48, 42, 57, 43, 44, 52, 74, 46]}
-## 액트 1 지역 연결 (area 키 = 디아2 level id, 야외 묶음은 0·4·5·27).  up = 올라가는 곳, down = 다음 층, out = 다른 출구, pz/oz = 그 출구가 있는 지역 이름
+## 액트 1 지역 연결 (area 키 = 원칙 level id, 야외 묶음은 0·4·5·27).  up = 올라가는 곳, down = 다음 층, out = 다른 출구, pz/oz = 그 출구가 있는 지역 이름
 const LV := {
-	4: {"gen":"stony"}, 5: {"gen":"wood"}, 27: {"gen":"cloister"}, 38: {"gen":"tristram"},
+	4: {"gen":"stony"}, 5: {"gen":"wood"}, 27: {"gen":"cloister"}, 38: {"gen":"burning"},
 	8: {"gen":"den","up":0,"pz":2},
 	9: {"gen":"cave","up":0,"pz":3,"down":13}, 13: {"gen":"cave_s","up":9},
 	10: {"gen":"cave","up":4,"pz":4,"out":5,"oz":5,"down":14}, 14: {"gen":"cave_s","up":10},
@@ -575,16 +580,16 @@ const TOWNS := {1: 0, 2: 40}         # 액트 → 마을이 있는 야외 묶음
 const TOWN_Z := [1, 40]
 ## 야외끼리 이어지는 출구 이름 (어느 지역으로 나가는지)
 const CZ := {"0>4": 4, "4>0": 3, "5>27": 26, "27>5": 7, "5>21": 20, "40>43": 43, "43>40": 42}
-## 슈퍼유니크 (superuniques.txt): 지역 → [디아2 이름, monstats id, 엠버폴 이름, 보물 TC]
-const SU := {9: ["Coldcrow", "cr_archer1", "고드름 활 시울", "Act 1 Super A"], 18: ["Bonebreak", "skeleton1", "빗장뼈", "Act 1 Super A"],
-	4: ["Rakanishu", "fallen2", "벼락 맞은 숯꼬마", "Act 1 Super B"], 5: ["Treehead WoodFist", "brute2", "등걸머리", "Act 1 Super B"],
-	38: ["Griswold", "griswold", "마을을 태운 이장", "Griswold"], 25: ["The Countess", "corruptrogue3", "별 읽는 여자 리안", "Countess"],
-	28: ["The Smith", "smith", "쇠가 된 마르", "Act 1 Super B"], 30: ["Pitspawn Fouldog", "bighead2", "격리실 문지기", "Act 1 Super B"],
-	33: ["Boneash", "skmage_pois3", "녹슨 기도", "Act 1 Super C"],
-	49: ["Radament", "radament", "물길의 염쟁이", "Radament"], 60: ["Bloodwitch the Wild", "pantherwoman1", "붉은 표범", "Act 2 Super A"],
-	64: ["Coldworm the Burrower", "maggotqueen1", "알 품은 어미", "Act 2 Super B"], 61: ["Fangskin", "clawviper3", "허물 벗는 사제", "Act 2 Super B"],
-	65: ["Dark Elder", "darkelder", "모래 밑 노인", "Act 2 Super B"], 43: ["Beetleburst", "scarab2", "불꽃 등딱지", "Act 2 Super B"],
-	59: ["Creeping Feature", "mummy2", "붕대 끄는 이", "Act 2 Super A"]}
+## 슈퍼유니크 (superuniques.txt): 지역 → [원칙 이름, monstats id, 엠버폴 이름, 보물 TC]
+const SU := {9: ["고드름 시울", "cr_archer1", "고드름 활 시울", "막 1 이름 A"], 18: ["빗장뼈", "skeleton1", "빗장뼈", "막 1 이름 A"],
+	4: ["벼락 숯꼬마", "cinder2", "벼락 맞은 숯꼬마", "막 1 이름 B"], 5: ["등걸머리", "brute2", "등걸머리", "막 1 이름 B"],
+	38: ["Mayor", "mayor", "마을을 태운 이장", "Mayor"], 25: ["The Stargazer", "corruptrogue3", "별 읽는 여자 리안", "Stargazer"],
+	28: ["The Smith", "smith", "쇠가 된 마르", "막 1 이름 B"], 30: ["격리실 문지기", "bighead2", "격리실 문지기", "막 1 이름 B"],
+	33: ["녹슨 기도", "skmage_pois3", "녹슨 기도", "막 1 이름 C"],
+	49: ["Embalmer", "embalmer", "물길의 염쟁이", "Embalmer"], 60: ["붉은 표범", "pantherwoman1", "붉은 표범", "막 2 이름 A"],
+	64: ["알 품은 어미", "maggotqueen1", "알 품은 어미", "막 2 이름 B"], 61: ["허물 벗는 사제", "clawviper3", "허물 벗는 사제", "막 2 이름 B"],
+	65: ["모래 밑 노인", "darkelder", "모래 밑 노인", "막 2 이름 B"], 43: ["불꽃 등딱지", "scarab2", "불꽃 등딱지", "막 2 이름 B"],
+	59: ["붕대 끄는 이", "mummy2", "붕대 끄는 이", "막 2 이름 A"]}
 
 func mk_area(kind: String, f := 0) -> Dictionary:
 	var a := {"kind":kind,"floor":f,"mons":[],"loot":[],"proj":[],"npcs":[],"objs":[],"decals":[],"noExit":false,"wp":false}
@@ -592,10 +597,10 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 		a.th = "field"; a.map = MapGen.gen_act1(); a.name = DB.area_name(1); a.sub = "액트 1"
 		TOWN_FIRE = a.map.fire; TOWN_PORTAL = a.map.portal
 		var F := TOWN_FIRE
-		# 디아2 로그 야영지 역할 그대로: 아카라(치유·물약·마법 지팡이) 찰시(대장장이·수리) 기드(도박) 카샤(용병) 와리브(상단) 케인(무료 감정). 자리는 town1.json
+		# 원칙 로그 야영지 역할 그대로: 아카라(치유·물약·마법 지팡이) 찰시(대장장이·수리) 기드(도박) 카샤(용병) 와리브(상단) 화로지기(무료 감정). 자리는 town1.json
 		a.npcs = [{"k":"stash","n":"보관함","x":a.map.stash.x,"y":a.map.stash.y}, {"k":"fire","n":"","x":F.x,"y":F.y}]
 		for q in a.map.npc_at: a.npcs.append({"k": q[0], "n": NPC_NAME[q[0]], "x": q[1], "y": q[2], "fx": {"south": 1.0, "south-east": 1.0, "south-west": 0.0, "west": -1.0}.get(q[3], 1.0), "fy": {"south": 1.0, "south-east": 0.0, "south-west": 1.0, "west": 1.0}.get(q[3], 1.0)})
-		if int(P.q.get("cain", 0)) < 3: a.npcs = a.npcs.filter(func(n): return n.k != "elder")   # 디아2: 케인은 구해 온 뒤에 야영지에
+		if int(P.q.get("keeper", 0)) < 3: a.npcs = a.npcs.filter(func(n): return n.k != "elder")   # 원칙: 화로지기은 구해 온 뒤에 야영지에
 		var m: Dictionary = a.map
 		m.wps = {1: m.town_wp, 3: m.wpPos}; m.links = []; m.spots = {}
 		for cv in m.caves: m.links.append({"x": cv.x, "y": cv.y, "to": cv.to})
@@ -618,16 +623,16 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 	a.exp = PackedByteArray(); a.exp.resize(a.map.W * a.map.H)
 	return a
 
-## 루트 골레인 NPC (디아2 액트 2 역할): 파라(대장장이·치유) 드로그난(마법 물품) 리산더(물약) 엘직(도박) 그레이즈(용병) 와리브(상단) 아트마(라다먼트 임무)
-const NPC2 := {"smith":"유리장이 하산","magic":"별자리꾼 마딘","potion":"향료상 지라","gambler":"찻집 주인 오마르","captain":"창잡이 우두머리 가산","caravan":"소금장수 바릭","atma":"염색집 살마",
-	"jerhyn":"물 배급관 나딤","meshif":"나룻배 주인 카림","elder":"화로지기 오벤"}
+## 루트 골레인 NPC (원칙 액트 2 역할): 파라(대장장이·치유) 드로그난(마법 물품) 리산더(물약) 엘직(도박) 그레이즈(용병) 와리브(상단) 아트마(라다먼트 임무)
+const NPC2 := {"smith":"유리장이 하산","magic":"별자리꾼 마딘","potion":"향료상 지라","gambler":"찻집 주인 오마르","captain":"창잡이 우두머리 가산","caravan":"소금장수 바릭","dye":"염색집 살마",
+	"water":"물 배급관 나딤","ferry":"나룻배 주인 카림","elder":"화로지기 오벤"}
 func _act2_npcs(a: Dictionary) -> void:
 	var NP: Dictionary = a.map.npc_pos
 	a.npcs.append({"k":"fountain","n":"","x":NP.fire.x,"y":NP.fire.y})
 	a.npcs.append({"k":"stash","n":"보관함","x":NP.stash.x,"y":NP.stash.y})
-	for k in ["smith", "magic", "potion", "gambler", "captain", "caravan", "atma", "jerhyn", "meshif"]:
+	for k in ["smith", "magic", "potion", "gambler", "captain", "caravan", "dye", "water", "ferry"]:
 		a.npcs.append({"k":k,"n":NPC2[k],"x":NP[k].x,"y":NP[k].y,"act":2})
-	if int(P.q.get("cain", 0)) >= 3: a.npcs.append({"k":"elder","n":NPC2.elder,"x":NP.elder.x,"y":NP.elder.y,"act":2})
+	if int(P.q.get("keeper", 0)) >= 3: a.npcs.append({"k":"elder","n":NPC2.elder,"x":NP.elder.x,"y":NP.elder.y,"act":2})
 
 func _npc_wps(a: Dictionary) -> void:
 	for wid in a.map.get("wps", {}):
@@ -644,7 +649,7 @@ func _mk_level(a: Dictionary, f: int) -> void:
 		"stony": a.th = "field"; a.map = MapGen.gen_stony()
 		"wood": a.th = "field"; a.map = MapGen.gen_wood()
 		"cloister": a.th = "field"; a.map = MapGen.gen_cloister()
-		"tristram": a.th = "field"; a.map = MapGen.gen_tristram()
+		"burning": a.th = "field"; a.map = MapGen.gen_burning()
 		"act2a": a.th = "field"; a.map = MapGen.gen_act2a(); a.name = DB.area_name(40); a.sub = "액트 2"
 		"act2b": a.th = "field"; a.map = MapGen.gen_act2b(); a.sub = "액트 2"
 		"den": a.th = "cave"; a.map = MapGen.gen_den()
@@ -675,18 +680,18 @@ func _mk_level(a: Dictionary, f: int) -> void:
 	if f == 40: _act2_npcs(a)
 	if f >= 40: a.sub = "액트 2"
 	if f == 60: a.objs.append({"k":"hchest","x":m.far.cx + .5,"y":m.far.cy - 1.5,"used":false})
-	if f == 4 and int(P.get("qf", {}).get("cairn", 0)): _open_tristram(a)
+	if f == 4 and int(P.get("qf", {}).get("cairn", 0)): _open_burning(a)
 	_npc_wps(a)
 	populate_d2(a)
 
-## 돌무덤 다섯 개를 모두 건드리면 붉은 포털(트리스트럼)
-func _open_tristram(a: Dictionary) -> void:
+## 돌무덤 다섯 개를 모두 건드리면 붉은 포털(불타는 마을)
+func _open_burning(a: Dictionary) -> void:
 	var c: Vector2 = a.map.spots.cairn
 	if a.map.links.any(func(l): return l.to == 38): return
 	a.map.links.append({"x": c.x, "y": c.y, "to": 38, "z": 38, "portal": true})
 	a.objs.append({"k":"rportal","x":c.x,"y":c.y,"used":false})
 
-## 지역(디아2 level id)
+## 지역(원칙 level id)
 func zone_at_a(a: Dictionary, x: float, y: float) -> int:
 	var m: Dictionary = a.map
 	if m.has("zone"):
@@ -719,41 +724,41 @@ func try_move(e: Dictionary, dx: float, dy: float) -> void:
 	if free_at(e.x, e.y+dy, e.r): e.y += dy
 
 
-## 디아2 몬스터 생성 (monstats × monlvl, 난이도별). rank: 0 일반 1 챔피언 2 유니크/슈퍼유니크 3 보스
-const VIS := [["fallenshaman", "fshaman"], ["fallen", "fallen"], ["zombie1", "zombie"], ["zombie", "zdark"], ["quillrat", "qrat"], ["brute", "brute"],
+## 원칙 몬스터 생성 (monstats × monlvl, 난이도별). rank: 0 일반 1 챔피언 2 유니크/슈퍼유니크 3 보스
+const VIS := [["cindershaman", "fshaman"], ["cinder", "fallen"], ["zombie1", "zombie"], ["zombie", "zdark"], ["quillrat", "qrat"], ["brute", "brute"],
 	["corruptrogue", "skel"], ["cr_lancer", "skel"], ["cr_archer", "archer"], ["sk_archer", "archer"], ["skmage", "imp"], ["skeleton", "skel"],
-	["goatman", "goat"], ["bighead", "bat"], ["foulcrow", "bat"], ["bloodraven", "archer"], ["smith", "brute"], ["andariel", "boss"], ["wraith", "imp"],
-	["fetish", "fallen"], ["arach", "qrat"],
+	["goatman", "goat"], ["bighead", "bat"], ["foulcrow", "bat"], ["crowbride", "archer"], ["smith", "brute"], ["matron", "boss"], ["wraith", "imp"],
+	["doll", "fallen"], ["arach", "qrat"],
 	# 액트 2 (그림이 없는 사막 몬스터는 비슷한 체형 + 색)
 	["sandleaper", "qrat"], ["pantherwoman", "skel"], ["scarab", "qrat"], ["vulture", "bat"], ["slinger", "fshaman"], ["sandraider", "brute"],
 	["mummy", "zdark"], ["unraveler", "zdark"], ["batdemon", "bat"], ["clawviper", "goat"], ["sandmaggot", "qrat"], ["maggotqueen", "brute"],
-	["swarm", "bat"], ["baboon", "brute"], ["blunderbore", "brute"], ["radament", "zdark"], ["darkelder", "fshaman"], ["griswold", "zdark"]]
-const TINT := {"fallen": Color(1.5, .7, .55), "fallenshaman": Color(1.45, .62, .5), "corruptrogue": Color(.72, .55, .78), "cr_lancer": Color(.7, .62, .9),
+	["swarm", "bat"], ["baboon", "brute"], ["blunderbore", "brute"], ["embalmer", "zdark"], ["darkelder", "fshaman"], ["mayor", "zdark"]]
+const TINT := {"cinder": Color(1.5, .7, .55), "cindershaman": Color(1.45, .62, .5), "corruptrogue": Color(.72, .55, .78), "cr_lancer": Color(.7, .62, .9),
 	"cr_archer": Color(.82, .6, .72), "sandleaper": Color(1.3, 1.05, .6), "pantherwoman": Color(1.1, .85, .55), "scarab": Color(.55, .9, .7),
 	"vulture": Color(.9, .75, .6), "slinger": Color(1.2, 1.0, .7), "sandraider": Color(1.15, .9, .6), "mummy": Color(1.25, 1.15, .8),
 	"unraveler": Color(1.0, .8, 1.1), "batdemon": Color(.8, .5, .9), "clawviper": Color(.6, 1.15, .6), "sandmaggot": Color(1.2, 1.1, .8),
-	"swarm": Color(.7, .7, .5), "radament": Color(1.3, 1.1, .6), "maggotqueen": Color(1.3, 1.2, .8), "darkelder": Color(.7, .5, 1.0), "goatman": Color(.95, .82, .7), "quillrat": Color(1.15, .72, .45), "bloodraven": Color(1.35, .45, .45), "bighead": Color(.7, .85, .6)}
+	"swarm": Color(.7, .7, .5), "embalmer": Color(1.3, 1.1, .6), "maggotqueen": Color(1.3, 1.2, .8), "darkelder": Color(.7, .5, 1.0), "goatman": Color(.95, .82, .7), "quillrat": Color(1.15, .72, .45), "crowbride": Color(1.35, .45, .45), "bighead": Color(.7, .85, .6)}
 ## 타락한 로그(여성 인간형) 레이어 구성
 const ROGUE := {
 	"corruptrogue": {"head":"leather_hood","chest":"leather_chest","legs":"leather_pants","feet":"leather_boots","hands":"leather_gloves","main":"shortsword","off":""},
 	"cr_lancer": {"head":"head_long","chest":"chain_cuirass","legs":"leather_pants","feet":"leather_boots","hands":"leather_gloves","main":"greatstaff","off":""},
 	"cr_archer": {"head":"leather_hood","chest":"leather_chest","legs":"leather_pants","feet":"leather_boots","hands":"default_hands","main":"shortbow","off":""},
-	"bloodraven": {"head":"mage_hood","chest":"mage_vest","legs":"mage_skirt","feet":"leather_boots","hands":"leather_gloves","main":"longbow","off":""},
+	"crowbride": {"head":"mage_hood","chest":"mage_vest","legs":"mage_skirt","feet":"leather_boots","hands":"leather_gloves","main":"longbow","off":""},
 }
 func _vis(id: String) -> String:
 	for v in VIS:
 		if id.begins_with(v[0]): return v[1]
 	return "zombie"
 func _tint(id: String) -> Color:
-	for k in ["fallenshaman", "fallen", "corruptrogue", "cr_lancer", "cr_archer", "goatman", "quillrat", "bloodraven", "bighead",
-			"sandleaper", "pantherwoman", "scarab", "vulture", "slinger", "sandraider", "mummy", "unraveler", "batdemon", "clawviper", "sandmaggot", "swarm", "radament", "maggotqueen", "darkelder"]:
+	for k in ["cindershaman", "cinder", "corruptrogue", "cr_lancer", "cr_archer", "goatman", "quillrat", "crowbride", "bighead",
+			"sandleaper", "pantherwoman", "scarab", "vulture", "slinger", "sandraider", "mummy", "unraveler", "batdemon", "clawviper", "sandmaggot", "swarm", "embalmer", "maggotqueen", "darkelder"]:
 		if id.begins_with(k): return TINT[k]
 	return Color.WHITE
 func _ai_kind(id: String, ai: String) -> String:
-	if ai in ["FallenShaman"] or id.begins_with("skmage") or id.begins_with("darkelder"): return "caster"
-	if ai in ["CorruptArcher", "SkeletonBow", "BloodRaven"] or id.begins_with("sk_archer") or id.begins_with("cr_archer") or id.begins_with("slinger"): return "archer"
+	if ai in ["CinderShaman"] or id.begins_with("skmage") or id.begins_with("darkelder"): return "caster"
+	if ai in ["CorruptArcher", "SkeletonBow", "Crowbride"] or id.begins_with("sk_archer") or id.begins_with("cr_archer") or id.begins_with("slinger"): return "archer"
 	if ai == "QuillRat": return "spitter"
-	if ai in ["Andariel"]: return "boss"
+	if ai in ["Matron"]: return "boss"
 	return "melee"
 
 func spawn_d2(a: Dictionary, id: String, rank: int, x: float, y: float, gid: int, zid: int) -> Dictionary:
@@ -764,7 +769,7 @@ func spawn_d2(a: Dictionary, id: String, rank: int, x: float, y: float, gid: int
 	var kind := _ai_kind(id, str(st.ai))
 	var hpm: float = [1.0, 3.0, 4.0, 1.0][rank]
 	var hp: float = randi_range(st.hp[0], st.hp[1]) * hpm
-	var dm: float = [1.0, 1.5, 1.5, 1.0][rank]     # 디아2: 챔피언·유니크 피해 보정 (근사)
+	var dm: float = [1.0, 1.5, 1.5, 1.0][rank]     # 원칙: 챔피언·유니크 피해 보정 (근사)
 	var r: float = {"brute": .5, "boss": .75, "bat": .3}.get(vis, .36) * (1.1 if rank else 1.0)
 	var t := {"n": DB.mon_name(id), "kind": kind, "r": r, "xp": 1.0}
 	var m := {"type":vis,"id":id,"t":t,"lvl":lvl,"rank":rank,"x":x,"y":y,"r":r,"hp":hp,"maxhp":hp,
@@ -776,7 +781,7 @@ func spawn_d2(a: Dictionary, id: String, rank: int, x: float, y: float, gid: int
 		if id.begins_with(rk): m.rogue = ROGUE[rk]
 	if rank == 2:
 		m.name = D.pick(D.UN1) + " " + D.pick(D.UN2)
-		# 디아2 monumod: 유니크 무작위 속성 노말 1 · 나이트메어 2 · 헬 3개
+		# 원칙 monumod: 유니크 무작위 속성 노말 1 · 나이트메어 2 · 헬 3개
 		var pool: Array = UMOD.keys().filter(func(k): return k != "multishot" or kind == "archer")
 		pool.shuffle()
 		for i in mini(diff + 1, pool.size()): add_mod(m, pool[i])
@@ -792,7 +797,7 @@ func spawn_d2(a: Dictionary, id: String, rank: int, x: float, y: float, gid: int
 	a.mons.append(m)
 	return m
 
-## 디아2 유니크 몬스터 속성 (monumod.txt) — 이름은 엠버폴식
+## 원칙 유니크 몬스터 속성 (monumod.txt) — 이름은 엠버폴식
 const UMOD := {"strong":"강력함","fast":"빠름","curse":"저주","resist":"마법 저항","fire":"불 강화","lightning":"번개 강화","cold":"추위 강화",
 	"manahit":"마나 소진","teleport":"순간이동","spectralhit":"망령의 일격","stoneskin":"돌 피부","multishot":"다중 사격","aura":"등불 강화"}
 const CHAMP := {"champion":"용사","ghostly":"망령","fanatic":"광신자","possessed":"빙의된","berserk":"광분한"}
@@ -859,12 +864,12 @@ func populate_d2(a: Dictionary) -> void:
 	# 슈퍼유니크·퀘스트 몬스터
 	if a.floor == AREA_OUT:
 		var rv: Vector2 = mp.raven
-		var b := spawn_d2(a, "bloodraven", 3, rv.x, rv.y, GID, 17); b.name = DB.mon_name("bloodraven"); GID += 1
+		var b := spawn_d2(a, "crowbride", 3, rv.x, rv.y, GID, 17); b.name = DB.mon_name("crowbride"); GID += 1
 		for i in 5: spawn_group(a, "zombie1", 0, rv + Vector2(randf_range(-4, 4), randf_range(-4, 4)), 17, 1.5)
 		var cp := rooms.filter(func(r): return r.get("z", 0) == 3)
 		if cp.size():
 			var r0: Dictionary = cp[randi() % cp.size()]
-			var g := spawn_group(a, "fallenshaman1", 2, Vector2(r0.cx + .5, r0.cy + .5), 3)
+			var g := spawn_group(a, "cindershaman1", 2, Vector2(r0.cx + .5, r0.cy + .5), 3)
 			if g.size(): g[0].name = "불지기 홍두깨"; g[0].fire = 1
 	var f: int = a.floor
 	var spot_of := func() -> Vector2:
@@ -887,8 +892,8 @@ func populate_d2(a: Dictionary) -> void:
 		if g.size(): g[0].name = su[2]; g[0].su = su[0]; g[0].tc = su[3]
 	if f == 37:
 		var far2: Dictionary = mp.far
-		var an := spawn_d2(a, "andariel", 3, far2.cx + .5, far2.cy + .5, GID, 37); GID += 1
-		an.name = "아픔을 짊어진 원장 이레"; an.su = "Andariel"; an.tc = "Andarielq" if int(P.q.get("boss", 0)) < 2 else "Andariel"
+		var an := spawn_d2(a, "matron", 3, far2.cx + .5, far2.cy + .5, GID, 37); GID += 1
+		an.name = "아픔을 짊어진 원장 이레"; an.su = "Matron"; an.tc = "Matronq" if int(P.q.get("boss", 0)) < 2 else "Matron"
 	# 퀘스트 오브젝트
 	if f == 4:
 		var c: Vector2 = mp.spots.cairn
@@ -896,7 +901,7 @@ func populate_d2(a: Dictionary) -> void:
 			var ang := TAU * i / 5.0 - PI / 2
 			a.objs.append({"k":"cairn","x":c.x + cos(ang) * 4.2,"y":c.y + sin(ang) * 3.2,"used":int(P.get("qf", {}).get("cairn", 0)) == 1})
 	if f == 5: a.objs.append({"k":"tree","x":mp.spots.tree.x,"y":mp.spots.tree.y - 1.0,"used":false})
-	if f == 38 and int(P.q.get("cain", 0)) < 2: a.objs.append({"k":"cage","x":mp.spots.cage.x,"y":mp.spots.cage.y,"used":false})
+	if f == 38 and int(P.q.get("keeper", 0)) < 2: a.objs.append({"k":"cage","x":mp.spots.cage.x,"y":mp.spots.cage.y,"used":false})
 	if f == 38: a.objs.append({"k":"rportal","x":mp.portal_back.x,"y":mp.portal_back.y,"used":false})
 	if a.floor == 8:
 		var far: Dictionary = mp.far
@@ -998,7 +1003,7 @@ func arc_fx(o: Dictionary) -> void:
 	fx.append({"k":"arc","t":0.0,"dur":o.get("dur",.35),"spd":1.0,"follow":true,"x":0.0,"y":0.0,"a0":o.get("a0",0.0),"span":o.get("span",TAU),
 		"turns":o.get("turns",1.0),"r":o.get("r",1.6),"w":o.get("w",10.0),"col":o.get("col",Color8(255,190,110))})
 
-## 근접 타격 (디아2): 무기 피해 × (100 + 힘 + 숙련 + 스킬 %) + 스킬 고정 피해, 치명타 ×2
+## 근접 타격 (원칙): 무기 피해 × (100 + 힘 + 숙련 + 스킬 %) + 스킬 고정 피해, 치명타 ×2
 ## o: ed(스킬 피해%), flat(Vector2), arb(명중 %), kb(밀쳐내기), mag(마법 피해로)
 func strike(m: Dictionary, mult: float, o := {}) -> bool:
 	var st: Dictionary = P.st
@@ -1020,7 +1025,7 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 	m.hp -= di; m.hitT = .15; m.aggro = true
 	hitstop = maxf(hitstop, .05 if crit else .03)
 	if crit: shake = maxf(shake, 2.5)
-	if di >= m.maxhp / 8.0 and m.rank < 2 and m.t.kind != "boss":      # 디아2 GetHit: 최대 생명력 1/8 이상 맞으면 경직, 공격이 끊김
+	if di >= m.maxhp / 8.0 and m.rank < 2 and m.t.kind != "boss":      # 원칙 GetHit: 최대 생명력 1/8 이상 맞으면 경직, 공격이 끊김
 		m.stag = float(m.tm.gh); m.hitT = m.stag; m.swing = 0.0; m.pend = 0.0; m.atkT = maxf(m.atkT, m.stag)
 	if m.get("lightning", 0) and randf() < .35 and _d(m, pl) < 4:     # 번개 강화: 맞으면 전하 화살
 		var ld: float = D.R(1, m.lvl * 2.5) * (1 - P.st.res.l / 100.0); hurt(ld, 0); burst(pl.x, pl.y, Color("#c8d8ff"), 8, 2)
@@ -1033,7 +1038,7 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 	# 강타(크러싱 블로): 현재 생명력의 1/4 (보스·챔피언은 1/8)
 	if st.get("cb", 0) and randf() * 100 < st.cb and m.hp > 0:
 		var cbd: float = m.hp * (.125 if m.rank > 0 else .25); m.hp -= cbd; float_txt(m.x, m.y - .9, "강타 " + str(roundi(cbd)), Color("#ff6a3a"))
-	# 상처 악화: 8초 동안 출혈 (디아2: (9×레벨+31)/256 × 25 초당)
+	# 상처 악화: 8초 동안 출혈 (원칙: (9×레벨+31)/256 × 25 초당)
 	if st.get("ow", 0) and randf() * 100 < st.ow: m.bleed = {"t": 8.0, "dps": (9.0 * P.lvl + 31) / 256.0 * 25.0 * (.5 if m.rank > 0 else 1.0)}
 	decal(m)
 	if randf() < .7: spawn_fx("spark_red", m.x, m.y, {"up":22.0,"sc":.7,"dir":D.RI(0,7)})
@@ -1049,7 +1054,7 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 	return true
 
 func _d(a: Dictionary, b: Dictionary) -> float: return Vector2(a.x-b.x, a.y-b.y).length()
-## 디아2 드랍 하나를 땅에 떨굼: 금화 / 물약(벨트) / 주문서 / 장비·룬·보석
+## 원칙 드랍 하나를 땅에 떨굼: 금화 / 물약(벨트) / 주문서 / 장비·룬·보석
 func drop_d2(x: float, y: float, d: Dictionary) -> void:
 	if d.code == "gld": drop(x, y, {"kind":"gold","amt":int(int(d.gold) * (100 + P.st.get("gf", 0)) / 100.0)}); return
 	var c: String = d.code
@@ -1065,7 +1070,7 @@ func drop(x: float, y: float, l: Dictionary) -> void:
 		if tile_at(nx, ny) != 0: l.x = nx; l.y = ny; area.loot.append(l); return
 	l.x = x; l.y = y; area.loot.append(l)
 
-## 디아2 경험치: 몬스터 경험치 × 레벨 차 보정 × ExpRatio
+## 원칙 경험치: 몬스터 경험치 × 레벨 차 보정 × ExpRatio
 const XP_LOW := [1.0, .81, .62, .43, .24, .05]
 func kill_xp(m: Dictionary) -> int:
 	var xp: float = float(m.get("xp", 1))
@@ -1087,7 +1092,7 @@ func kill(m: Dictionary) -> void:
 			if cold: hurt(D.R(m.d[0], m.d[1]) * (1 - P.st.res.c / 100.0), 0); add_buff("chill", 5.0)
 			else: hurt(0, D.R(m.d[0], m.d[1]) * 1.5)
 	gain_exp(kill_xp(m))
-	# 디아2 트레저 클래스 그대로 (몬스터 TC → 품질 → 옵션)
+	# 원칙 트레저 클래스 그대로 (몬스터 TC → 품질 → 옵션)
 	if m.has("id"):
 		var diff := clampi(int(P.get("diff", 0)), 0, 2)
 		var rolls: Array = []
@@ -1096,42 +1101,42 @@ func kill(m: Dictionary) -> void:
 			drop_d2(m.x, m.y, d)
 	burst(m.x, m.y, Color("#ff8a3c") if m.rank == 3 else Color("#6b1a1c"), 40 if m.rank == 3 else 10, 5 if m.rank == 3 else 3)
 	if m.rank: spawn_fx("blast", m.x, m.y, {"sc":1.4 if m.rank == 3 else .8})
-	# 디아2 폴른: 동료가 죽으면 주변 폴른이 비명을 지르며 흩어짐
-	if str(m.get("id", "")).begins_with("fallen") and not str(m.id).begins_with("fallenshaman"):
+	# 원칙 재꼬마: 동료가 죽으면 주변 재꼬마이 비명을 지르며 흩어짐
+	if str(m.get("id", "")).begins_with("cinder") and not str(m.id).begins_with("cindershaman"):
 		for o in area.mons:
-			if not o.dead and o.gid == m.gid and str(o.get("id", "")).begins_with("fallen") and _d(o, m) < 6 and randf() < .7: o.flee = randf_range(1.5, 3.0)
+			if not o.dead and o.gid == m.gid and str(o.get("id", "")).begins_with("cinder") and _d(o, m) < 6 and randf() < .7: o.flee = randf_range(1.5, 3.0)
 	var a := area
 	if m.rank >= 2 or m.rank == 3: toast(m.name + " 처치!")
 	if false:
-		# 임시: 디아2에선 액트2 망자의 전당. 액트2가 열리기 전까지 피까마귀가 떨어뜨림
+		# 임시: 원칙에선 액트2 망자의 전당. 액트2가 열리기 전까지 피까마귀가 떨어뜨림
 		var cb := D.from_d2(DB.make_item("box", 1)); cb.d2.id = true; D.refresh_d2(cb)
 		drop(m.x, m.y, {"kind":"item","it":cb})
 	match str(m.get("su", "")):
-		"Radament":
-			if P.q.get("radament", 0) < 2: P.q.radament = 2; toast("물길의 염쟁이가 쓰러졌습니다 · 살마에게 돌아가세요"); Sfx.play("lvl")
-		"The Countess":
+		"Embalmer":
+			if P.q.get("embalmer", 0) < 2: P.q.embalmer = 2; toast("물길의 염쟁이가 쓰러졌습니다 · 살마에게 돌아가세요"); Sfx.play("lvl")
+		"The Stargazer":
 			if P.q.get("tower", 0) < 3: P.q.tower = 3; toast("별 읽는 여자 완료 · \"이제 내일이 안 보여. 다행이다.\""); Sfx.play("lvl")
 		"The Smith":
 			if P.q.get("smith", 0) < 2: P.q.smith = 2; toast("마르의 가슴에서 쇠심장 보석을 꺼냈습니다 · 마로에게 돌아가세요"); Sfx.play("lvl")
-		"Andariel":
+		"Matron":
 			if P.q.get("boss", 0) < 2: P.q.boss = 2; toast("\"이제… 다들 아프지 않니?\" 원장이 쓰러졌습니다 · 바릭에게 돌아가세요"); Sfx.play("lvl"); shake = 10
-	if m.get("id", "") == "bloodraven" and P.q.get("raven",0) < 2:
+	if m.get("id", "") == "crowbride" and P.q.get("raven",0) < 2:
 		P.q.raven = 2; toast("까마귀 신부가 쓰러졌습니다 · \"그이는… 왔나요?\" · 도하에게 돌아가세요"); Sfx.play("lvl")
 	if a.floor == 8 and P.q.get("den",0) < 2 and not a.mons.any(func(o): return not o.dead):
 		P.q.den = 2; toast("굴이 조용해졌습니다 · 나린에게 돌아가세요"); burst(pl.x, pl.y, Color("#ffe3a8"), 40, 5); Sfx.play("lvl")
 
 func gain_exp(x: int) -> void:
 	if P.lvl >= 99: return
-	if shr(15): x = roundi(x*1.5)
+	if shr(15): x = roundi(x*1.48)
 	P.exp += x
 	while P.lvl < 99 and P.exp >= DB.exp_for(P.lvl + 1, P.cls):
 		P.lvl += 1; P.sp += 5; P.kp += 1
-		recalc(); merc_sync()     # 디아2: 레벨업해도 생명력·마나는 채워지지 않음
+		recalc(); merc_sync()     # 원칙: 레벨업해도 생명력·마나는 채워지지 않음
 		lvl_fx = time
 		spawn_fx("runes_orange", 0, 0, {"follow":true,"dur":1.6,"sc":1.4}); spawn_fx("heal", 0, 0, {"follow":true,"sc":1.3}); spawn_fx("thunderstrike", pl.x, pl.y, {"al":.7})
 		toast("레벨 " + str(P.lvl) + " 달성! 능력치 +5, 기술 +1"); burst(pl.x, pl.y, Color("#ffb867"), 30, 4); Sfx.play("lvl"); save_game()
 
-## 디아2 시간표 (tools/d2_timing.py): 모든 속도는 초당 25프레임 기준
+## 원칙 시간표 (timing.json): 모든 속도는 초당 25프레임 기준
 func T2() -> Dictionary: return DB.tab_dict("timing")
 ## 공격 한 번에 걸리는 초 = {프레임×256 ÷ [속도×(100+공속−무기속도)%]} − 1 프레임. 공속은 체감, 최대 +75%
 func _hero_aspd(item_ias: float, skill_ias: float, fallback: float) -> float:
@@ -1155,7 +1160,7 @@ func hurt(dmg: float, fire: float) -> void:
 	var fd: float = maxf(0, fire*(1 - P.st.res.f/100.0) - P.st.get("mdr", 0)) if fire > 0 else 0.0
 	var di := maxi(1, roundi(phys + fd))
 	P.life -= di; pl.hitT = .15
-	if di >= P.st.maxLife / 12.0 and pl.leap == null and pl.get("ww") == null:      # 디아2 피격 경직 (생명력 1/12 이상), 빠른 회복(FHR)이 줄임
+	if di >= P.st.maxLife / 12.0 and pl.leap == null and pl.get("ww") == null:      # 원칙 피격 경직 (생명력 1/12 이상), 빠른 회복(FHR)이 줄임
 		pl.stag = _hero_stag(); pl.hitT = pl.stag; pl.swing = 0; pl.actT = 0
 	if randf() < .1:
 		var arm: Array = ["helm", "armor", "shield", "gloves", "boots", "belt"].filter(func(k): return P.eq.has(k))
@@ -1187,7 +1192,7 @@ func mon_attack(m: Dictionary, dr: Array = []) -> void:
 signal died(lost: int)
 func die() -> void:
 	pl.dead = true; pl.deadAt = time; P.life = 0
-	# 디아2: 착용 장비는 시체에 남음 → 시체를 눌러 되찾기 (게임을 다시 켜면 시체는 야영지로)
+	# 원칙: 착용 장비는 시체에 남음 → 시체를 눌러 되찾기 (게임을 다시 켜면 시체는 야영지로)
 	if not P.eq.is_empty():
 		var cp := {"f": area.floor, "x": pl.x, "y": pl.y, "eq": P.eq.duplicate(), "eq2": P.get("eq2", {}).duplicate(), "id": randi()}
 		P.eq2 = {}
@@ -1219,9 +1224,9 @@ func face(m: Dictionary) -> void:
 	var a := atan2(m.y-pl.y, m.x-pl.x); pl.fx = cos(a); pl.fy = sin(a)
 func busy() -> bool: return pl.actT > 0 or pl.leap != null or pl.get("ww") != null or pl.cast != null or pl.dead or paused or pl.get("stag", 0.0) > 0
 
-const MELEE_SK := ["Bash", "Double Swing", "Stun", "Concentrate", "Frenzy", "Berserk"]
-const CRY_SK := ["Howl", "Taunt", "Shout", "Battle Cry", "Battle Orders", "War Cry", "Battle Command"]
-const CORPSE_SK := ["Find Potion", "Find Item", "Grim Ward"]
+const MELEE_SK := ["내려찍기", "두 번 베기", "머리 울리기", "한 점 겨누기", "잿불 난타", "몸 사르기"]
+const CRY_SK := ["짐승 울음", "약 올리기", "버티라는 외침", "기죽이는 외침", "모닥불 맹세", "땅울림 외침", "앞장서기"]
+const CORPSE_SK := ["병 뒤지기", "주머니 뒤지기", "해골 허수아비"]
 
 ## kind: "atk"(기본 공격) 또는 단축 버튼 번호 0~3
 func act(kind) -> void:
@@ -1249,7 +1254,7 @@ func use_skill(i: int) -> void:
 	var l := sk_lv(i)
 	if l == 0: toast(S.n + "을(를) 아직 배우지 않았습니다"); return
 	if S.passive: toast(S.n + "은(는) 지속 효과 기술입니다"); return
-	if in_town() and not key in ["Shout", "Battle Orders", "Battle Command"]: toast("마을에서는 쓸 수 없습니다"); return
+	if in_town() and not key in ["버티라는 외침", "모닥불 맹세", "앞장서기"]: toast("마을에서는 쓸 수 없습니다"); return
 	if P.mana < sks.mana(i, l): toast("마나가 부족합니다"); return
 	if key in MELEE_SK:
 		var m = nearest_mon(8)
@@ -1257,9 +1262,9 @@ func use_skill(i: int) -> void:
 		face(m)
 		if _d(m, pl) > reach(m): pl.chase = m; pl.chaseAct = i; return
 		do_act(i, m)
-	elif key == "Leap" or key == "Leap Attack": leap(i, l)
-	elif key == "Whirlwind": whirl(i, l)
-	elif key == "Double Throw": toast("투척 무기가 필요합니다")
+	elif key == "뛰어넘기" or key == "덮쳐 찍기": leap(i, l)
+	elif key == "불티 맴돌이": whirl(i, l)
+	elif key == "두 자루 던지기": toast("투척 무기가 필요합니다")
 	elif key in CRY_SK: cry(i, l)
 	elif key in CORPSE_SK: corpse_skill(i, l)
 
@@ -1275,27 +1280,27 @@ func do_act(kind, m: Dictionary) -> void:
 	var ar := sks.tohit(key, l)
 	var fa := atan2((pl.fx+pl.fy)*D.IH, (pl.fx-pl.fy)*D.IW*.5)
 	match key:
-		"Bash":
+		"내려찍기":
 			arc_fx({"a0":fa-1.3,"span":2.6,"r":1.3,"w":11.0,"dur":.22})
 			spawn_fx("cleave", pl.x, pl.y, {"dir":D.dir_of(pl.fx, pl.fy),"sc":2.0}); spawn_fx("spark_orange", m.x, m.y, {"up":24.0})
 			strike(m, 1, {"ed": sks.c(key, "calc1", l), "flat": sks.c(key, "calc2", l), "arb": ar, "kb": .7}); burst(m.x, m.y, Color("#ffcf8a"), 8, 3)
-		"Double Swing":
+		"두 번 베기":
 			arc_fx({"a0":fa-1.3,"span":2.6,"r":1.3,"w":9.0,"dur":.18})
 			strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar})
 			var m2 = m
 			for o in area.mons:
 				if not o.dead and o != m and _d(o, pl) < reach(o) + .3: m2 = o; break
 			if not m2.dead: arc_fx({"a0":fa+1.3,"span":-2.6,"r":1.2,"w":9.0,"dur":.18}); strike(m2, 1, {"ed": sks.c(key, "calc1", l), "arb": ar})
-		"Stun":
+		"머리 울리기":
 			spawn_fx("spark_orange", m.x, m.y, {"up":24.0})
 			if strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar}) and not m.dead:
 				var r: Dictionary = D.SK[i].data
 				m.stun = sks.frames(float(r.get("ELen", 0)) + float(r.get("ELevLen1", 0)) * (l - 1) + sks.c(key, "ELenSymPerCalc", l))
 				float_txt(m.x, m.y-1.0, "기절", Color("#a0c8ff"))
-		"Concentrate":
+		"한 점 겨누기":
 			add_buff("conc", 1.0, {"v": sks.c(key, "aurastatcalc1", l)})
 			strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar})
-		"Frenzy":
+		"잿불 난타":
 			var hit1 := strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar})
 			var hit2 := false
 			if not m.dead: hit2 = strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar})
@@ -1303,18 +1308,18 @@ func do_act(kind, m: Dictionary) -> void:
 				var fz: Dictionary = pl.get("buffs", {}).get("frenzy", {"k": 0.0})
 				var k: float = minf(1.0, float(fz.get("k", 0)) + .25)
 				add_buff("frenzy", sks.frames(sks.c(key, "auralencalc", l)), {"k": k, "vel": sks.c(key, "aurastatcalc1", l) * k, "ias": sks.c(key, "aurastatcalc2", l) * k})
-		"Berserk":
+		"몸 사르기":
 			spawn_fx("spark_red", m.x, m.y, {"up":24.0,"sc":1.2})
 			strike(m, 1, {"ed": sks.c(key, "calc1", l), "arb": ar, "mag": true})
 			add_buff("berserk", sks.frames(sks.c(key, "calc2", l)))
 
 func leap(i: int, l: int) -> void:
 	var key: String = D.SK[i].key
-	var m = nearest_mon(8 if key == "Leap Attack" else 6)
+	var m = nearest_mon(8 if key == "덮쳐 찍기" else 6)
 	var tx: float; var ty: float
 	if m != null: tx = m.x; ty = m.y; face(m)
 	else: tx = pl.x + pl.fx*4; ty = pl.y + pl.fy*4
-	var rng: float = sks.leap_range(sks.lvl("Leap") if key == "Leap" else maxi(1, sks.lvl("Leap"))) * sks.YD + 1.5
+	var rng: float = sks.leap_range(sks.lvl("뛰어넘기") if key == "뛰어넘기" else maxi(1, sks.lvl("뛰어넘기"))) * sks.YD + 1.5
 	var d := Vector2(tx-pl.x, ty-pl.y).length(); var mx := minf(rng, d)
 	var ux = (tx-pl.x)/(d if d > 0 else 1.0); var uy = (ty-pl.y)/(d if d > 0 else 1.0)
 	var L := mx
@@ -1328,12 +1333,12 @@ func land_leap(L: Dictionary) -> void:
 	burst(pl.x, pl.y, Color("#c9a463"), 26, 4.5); shake = 6
 	spawn_fx("quake", pl.x, pl.y, {"sc":1.3}); spawn_fx("blast", pl.x, pl.y, {"sc":.9})
 	var l: int = L.lv
-	if L.key == "Leap Attack":
+	if L.key == "덮쳐 찍기":
 		var m = L.m
 		if m != null and not m.dead and _d(m, pl) < reach(m) + .6:
-			strike(m, 1, {"ed": sks.c("Leap Attack", "calc1", l), "flat": sks.flat_dmg("Leap Attack", l), "arb": sks.tohit("Leap Attack", l), "kb": .4})
+			strike(m, 1, {"ed": sks.c("덮쳐 찍기", "calc1", l), "flat": sks.flat_dmg("덮쳐 찍기", l), "arb": sks.tohit("덮쳐 찍기", l), "kb": .4})
 	else:
-		var rad: float = sks.c("Leap", "calc1", l) * 2 / 3.0 * sks.YD
+		var rad: float = sks.c("뛰어넘기", "calc1", l) * 2 / 3.0 * sks.YD
 		for m in area.mons:
 			if not m.dead and _d(m, pl) < rad + m.r:
 				var a := atan2(m.y-pl.y, m.x-pl.x)
@@ -1361,13 +1366,13 @@ func _ww_step(dt: float) -> void:
 	pl.spin = .38 * (1.0 - fmod(W.t * 2.6, 1.0))
 	W.tick -= dt
 	if W.tick <= 0:
-		W.tick = .16    # 디아2: 4프레임마다 타격 판정
+		W.tick = .16    # 원칙: 4프레임마다 타격 판정
 		for m in area.mons.duplicate():
 			if m.dead or _d(m, pl) > 1.6 + m.r: continue
 			if W.hit.get(m.get("uid", m.gid * 1000 + int(m.x * 10)), 0) >= 2: continue
 			var key2 = m.get("uid", m.gid * 1000 + int(m.x * 10))
 			W.hit[key2] = W.hit.get(key2, 0) + 1
-			strike(m, 1, {"ed": sks.c("Whirlwind", "calc1", W.lv), "arb": sks.tohit("Whirlwind", W.lv)})
+			strike(m, 1, {"ed": sks.c("불티 맴돌이", "calc1", W.lv), "arb": sks.tohit("불티 맴돌이", W.lv)})
 	if k >= 1: pl.ww = null
 
 ## 함성 계열
@@ -1380,29 +1385,29 @@ func cry(i: int, l: int) -> void:
 		var a := k/20.0*TAU
 		parts.append({"x":pl.x,"y":pl.y,"vx":cos(a)*5,"vy":sin(a)*5,"t":0.0,"life":.45,"col":Color("#ffb867"),"sz":3.0})
 	Sfx.play("shout")
-	var rad: float = 8.0 * sks.YD    # 함성 기본 반경 근사(디아2 약 8야드)
+	var rad: float = 8.0 * sks.YD    # 함성 기본 반경 근사(원칙 약 8야드)
 	match key:
-		"Howl":
+		"짐승 울음":
 			rad = minf(sks.howl_radius(l), 26.0) * sks.YD
 			for m in area.mons:
 				if not m.dead and _d(m, pl) < rad and m.rank < 3:
 					m.flee = sks.frames(sks.c(key, "calc3", l)); m.aggro = true
-		"Taunt":
+		"약 올리기":
 			var m = nearest_mon(8)
 			if m != null:
 				m.taunt = {"t": 10.0, "ar": sks.c(key, "aurastatcalc1", l), "dmg": sks.c(key, "aurastatcalc2", l)}; m.aggro = true; m.flee = 0.0
 				float_txt(m.x, m.y-1.0, "도발", Color("#ff9090"))
-		"Shout": add_buff("shout", sks.frames(sks.c(key, "auralencalc", l)), {"v": sks.c(key, "aurastatcalc1", l)}); toast(D.SK[i].n)
-		"Battle Orders":
+		"버티라는 외침": add_buff("shout", sks.frames(sks.c(key, "auralencalc", l)), {"v": sks.c(key, "aurastatcalc1", l)}); toast(D.SK[i].n)
+		"모닥불 맹세":
 			var ol: float = P.st.maxLife; var om: float = P.st.maxMana
 			add_buff("bo", sks.frames(sks.c(key, "auralencalc", l)), {"v": sks.c(key, "aurastatcalc1", l)})
 			P.life *= P.st.maxLife / ol; P.mana *= P.st.maxMana / maxf(1, om); toast(D.SK[i].n)
-		"Battle Command": add_buff("bc", sks.frames(sks.c(key, "auralencalc", l))); toast(D.SK[i].n)
-		"Battle Cry":
+		"앞장서기": add_buff("bc", sks.frames(sks.c(key, "auralencalc", l))); toast(D.SK[i].n)
+		"기죽이는 외침":
 			for m in area.mons:
 				if not m.dead and _d(m, pl) < rad:
 					m.bcry = {"t": sks.frames(sks.c(key, "auralencalc", l)), "def": sks.c(key, "aurastatcalc1", l), "dmg": sks.c(key, "aurastatcalc2", l)}; m.aggro = true
-		"War Cry":
+		"땅울림 외침":
 			var fd: Vector2 = sks.flat_dmg(key, l)
 			shake = maxf(shake, 4); spawn_fx("blast", pl.x, pl.y, {"sc":1.3})
 			for m in area.mons.duplicate():
@@ -1423,20 +1428,20 @@ func corpse_skill(i: int, l: int) -> void:
 	best.used = true; pl.actT = .5; pl.castA = .5
 	spawn_fx("sparkle", best.x, best.y, {"sc":1.2})
 	match key:
-		"Find Potion":
+		"병 뒤지기":
 			if randf() * 100 < sks.c(key, "calc1", l): drop(best.x, best.y, {"kind":"pot","code":pot_tier("hp" if randf() < .6 else "mp", best.get("lvl", P.lvl))})
 			else: float_txt(best.x, best.y-.6, "없음", Color("#9d9081"))
-		"Find Item":
+		"주머니 뒤지기":
 			if randf() * 100 < sks.c(key, "calc1", l):
 				if randf() < .5: drop(best.x, best.y, {"kind":"item","it":D.roll_item(best.lvl, P.st.mf, best.rank)})
 				else: drop(best.x, best.y, {"kind":"gold","amt":D.RI(1, 5*best.lvl+6)})
 			else: float_txt(best.x, best.y-.6, "없음", Color("#9d9081"))
-		"Grim Ward":
+		"해골 허수아비":
 			if not area.has("wards"): area.wards = []
 			area.wards.append({"x": best.x, "y": best.y, "t": sks.frames(sks.c(key, "calc1", l)), "r": sks.c(key, "calc2", l) * 2 / 3.0 * sks.YD})
 			float_txt(best.x, best.y-.8, D.SK[i].n, Color("#d0d0d0"))
 
-## 디아2 시작 아이템 (charstats item1~10): 바바리안 = 손도끼·버클러·초급 치유 물약 4·귀환/감정 주문서
+## 원칙 시작 아이템 (charstats item1~10): 잿불 투사 = 손도끼·버클러·초급 치유 물약 4·귀환/감정 주문서
 func start_kit() -> void:
 	var cr := DB.char_row(P.cls)
 	for i in range(1, 11):
@@ -1454,7 +1459,7 @@ func start_kit() -> void:
 			_:
 				for k in n: place(P.inv, INV.x, INV.y, D.d2_item(c, 1))
 
-# ================= 디아2 벨트 (belts.txt: 없음 1줄·띠 2줄·허리띠 3줄·거들 4줄) =================
+# ================= 원칙 벨트 (belts.txt: 없음 1줄·띠 2줄·허리띠 3줄·거들 4줄) =================
 func belt_rows() -> int:
 	if not P.eq.has("belt") or not P.eq.belt.has("d2"): return 1
 	var bi := int(DB.base(P.eq.belt.d2.code).get("belt", 2)); var bt := DB.tab("belts")
@@ -1543,7 +1548,7 @@ func quaff(c: String) -> void:
 	burst(pl.x, pl.y, Color("#d6383e") if k == "h" else Color("#4a6aea"), 12, 2); Sfx.play("drink")
 	spawn_fx("heal" if k == "h" else "sparkle", 0, 0, {"follow":true,"up":4.0,"al":.9})
 
-## 디아2 귀환 포털: 지금 자리에 파란 포털, 야영지에도 짝 포털. 들어가면 오가고, 새로 열면 이전 것은 닫힘
+## 원칙 귀환 포털: 지금 자리에 파란 포털, 야영지에도 짝 포털. 들어가면 오가고, 새로 열면 이전 것은 닫힘
 func open_portal() -> void:
 	if portal != null:
 		for o in portal.area.objs:
@@ -1591,15 +1596,15 @@ func use_obj(o: Dictionary) -> void:
 		if not int(P.qf.get("decoded", 0)): o.used = false; toast("돌이 꿈쩍도 않습니다 · 나린이 읽은 나무패가 필요합니다"); return
 		Sfx.play("lvl"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.2})
 		if area.objs.filter(func(x): return x.k == "cairn" and not x.used).is_empty():
-			P.qf.cairn = 1; _open_tristram(area); toast("붉은 불문이 열렸습니다 · 꺼지지 않는 마을로!"); shake = 6
+			P.qf.cairn = 1; _open_burning(area); toast("붉은 불문이 열렸습니다 · 꺼지지 않는 마을로!"); shake = 6
 	elif o.k == "tree":
 		o.used = false
 		if int(P.qf.get("scroll", 0)): toast("그을린 나무 · 이미 나무패를 뽑았습니다"); return
 		P.qf.scroll = 1
-		if P.q.get("cain", 0) == 0: P.q.cain = 1
+		if P.q.get("keeper", 0) == 0: P.q.keeper = 1
 		Sfx.play("lvl"); toast("그을린 나무패를 뽑았습니다 · 재지기 나린에게 가져가세요")
 	elif o.k == "cage":
-		P.q.cain = 2; Sfx.play("lvl"); burst(o.x, o.y, Color("#ffe3a8"), 30, 4)
+		P.q.keeper = 2; Sfx.play("lvl"); burst(o.x, o.y, Color("#ffe3a8"), 30, 4)
 		toast("화로지기 오벤을 꺼냈습니다 · \"…왜 나를 꺼냈나.\" · 나린에게 알려 주세요")
 	elif o.k == "rportal": o.used = false
 	elif o.k == "hchest":
@@ -1637,7 +1642,7 @@ func use_obj(o: Dictionary) -> void:
 	elif o.k == "well":
 		P.life = P.st.maxLife; P.mana = P.st.maxMana; Sfx.play("drink"); spawn_fx("heal", 0, 0, {"follow":true,"sc":1.2}); toast("우물물을 마셨습니다 · 완전 회복")
 
-## 디아2 성소 22종 효과 (지속형은 하나만 — 새 성소가 이전 것을 덮어씀)
+## 원칙 성소 22종 효과 (지속형은 하나만 — 새 성소가 이전 것을 덮어씀)
 func shrine_fx(o: Dictionary, L: int) -> void:
 	var S := D.shrine(o.sk); var k: int = S.k
 	Sfx.play("lvl"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.5,"sc":1.4})
@@ -1697,10 +1702,10 @@ func interact() -> void:
 					"potion": open_panel.emit("shop")
 					"gambler": open_panel.emit("gamble")
 					"captain": open_panel.emit("merc")
-					"atma": claim_quests("atma"); open_panel.emit("quest")
+					"dye": claim_quests("dye"); open_panel.emit("quest")
 					"caravan": travel(0, "start"); P.act = 1; toast("상단을 타고 재 야영지로")
-					"jerhyn": claim_quests("jerhyn"); toast(NPC2.jerhyn + " · \"물이 줄고 있소. 왕궁 밑에서 누가 마시는 것 같다고들 하오.\"")
-					"meshif": toast(NPC2.meshif + " · \"바다 건너 젖은 나루로 가는 배요. 여기 일이 끝나면 태워 드리지.\" (액트 3는 다음 단계)")
+					"water": claim_quests("water"); toast(NPC2.water + " · \"물이 줄고 있소. 왕궁 밑에서 누가 마시는 것 같다고들 하오.\"")
+					"ferry": toast(NPC2.ferry + " · \"바다 건너 젖은 나루로 가는 배요. 여기 일이 끝나면 태워 드리지.\" (액트 3는 다음 단계)")
 					"elder":
 						claim_quests("elder")
 						var n2 := 0
@@ -1737,7 +1742,7 @@ func interact() -> void:
 signal wp_menu
 signal open_panel(k: String)
 
-## 디아2: 들고 다닐 수 있는 금화 = 레벨 × 10000, 보관함 = 2,500,000 (D2R)
+## 원칙: 들고 다닐 수 있는 금화 = 레벨 × 10000, 보관함 = 2,500,000 (원칙)
 func gold_cap() -> int: return P.lvl * 10000
 const STASH_GOLD := 2500000
 func stash_gold(dep: bool) -> void:
@@ -1786,7 +1791,7 @@ func loot_name(l: Dictionary) -> String:
 		"key": return "열쇠"
 		"scroll": return "감정 주문서" if l.sc == "isc" else "귀환 주문서"
 	return l.it.n
-## 감정: 주문서 1장 (케인은 무료 — NPC 단계)
+## 감정: 주문서 1장 (화로지기은 무료 — NPC 단계)
 func identify(it: Dictionary, free := false) -> bool:
 	if not it.has("d2") or it.d2.id: return false
 	if not free:
@@ -1818,13 +1823,13 @@ func update(dt: float) -> void:
 	if in_town(): _update_npcs(dt)
 	var A := area; var st: Dictionary = P.st
 	if pl.dead: up_parts(dt); return
-	P.mana = minf(st.maxMana, P.mana + st.maxMana/45.0*dt*(5.0 if shr(13) else 1.0))
+	P.mana = minf(st.maxMana, P.mana + st.maxMana/45.0*dt*(4.8 if shr(13) else 1.0))
 	if P.has("shr") and P.shr != null and P.shr.t > 0:
 		P.shr.t -= dt
 		if P.shr.t <= 0: recalc()
 	P.life = minf(st.maxLife, P.life + st.regen*dt)
 	var au := merc_aura()
-	if au.k == "Prayer":      # 기도 오라: 나와 용병의 생명력 회복 (디아2 근사 2+레벨/2초)
+	if au.k == "낫게 하는 등불":      # 기도 오라: 나와 용병의 생명력 회복 (원칙 근사 2+레벨/2초)
 		P.life = minf(st.maxLife, P.life + (2.0 + au.lv) * .5 * dt); merc.hp = minf(merc.maxhp, merc.hp + (2.0 + au.lv) * .5 * dt)
 	if pl.heal:
 		P.life = minf(st.maxLife, P.life + pl.heal.rate*dt); pl.heal.t -= dt
@@ -1867,7 +1872,7 @@ func update(dt: float) -> void:
 			pl.cast.t -= dt; cast_prog = 1 - pl.cast.t/pl.cast.dur
 			if pl.cast.t <= 0:
 				pl.cast = null; open_portal(); return
-	# 디아2: 달리기 9 / 걷기 6 야드/초, 이동 속도% 는 걷기 기준으로 더함
+	# 원칙: 달리기 9 / 걷기 6 야드/초, 이동 속도% 는 걷기 기준으로 더함
 	var base_spd: float = (D.SPD if not P.get("walkmode", false) else D.SPD * 6.0 / 9.0)
 	var speed: float = (base_spd + D.SPD * 6.0 / 9.0 * st.fr / 100.0) * (.55 if tired else 1.0) * (.5 if has_buff("chill") else 1.0) * (float(test.spd) if P.get("sandbox", false) else 1.0)
 	if pl.get("ww") != null:
@@ -1877,7 +1882,7 @@ func update(dt: float) -> void:
 		pl.x = L.sx + (L.tx-L.sx)*k; pl.y = L.sy + (L.ty-L.sy)*k
 		if k >= 1: pl.leap = null; land_leap(L)
 	elif pl.actT > 0 or pl.get("stag", 0.0) > 0:
-		pass      # 디아2: 공격·피격 동작 중에는 제자리 (이동 공격은 돌진류 스킬만)
+		pass      # 원칙: 공격·피격 동작 중에는 제자리 (이동 공격은 돌진류 스킬만)
 	elif mag > .15:
 		pl.chase = null; pl.goto = null
 		var n := minf(1, mag); var ux := mx/mag; var uy := my/mag
@@ -2019,7 +2024,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 		var ux: float = (T.x-m.x)/(d2 if d2 > 0 else 1.0); var uy: float = (T.y-m.y)/(d2 if d2 > 0 else 1.0)
 		m.fx = ux; m.fy = uy
 		var k: String = m.t.kind; var mv := 0
-		if m.pend > 0:                                            # 타격 순간(디아2 액션 프레임)에 맞거나 쏨
+		if m.pend > 0:                                            # 타격 순간(원칙 액션 프레임)에 맞거나 쏨
 			m.pend -= dt
 			if m.pend <= 0: _mon_hit(m, T, tm, d2, ux, uy)
 		if k == "melee" or k == "boss":
@@ -2027,7 +2032,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 				if not tm and k == "melee" and n_eng >= 6 and d < 2.4: m.walk += dt
 				else: mv = 1
 			elif m.atkT <= 0 and m.swing <= 0:
-				# 디아2 AI: 생각할 때마다 pa% 로 공격, 아니면 dl 만큼 쉼. 공격1/공격2 는 w1% 로 고름
+				# 원칙 AI: 생각할 때마다 pa% 로 공격, 아니면 dl 만큼 쉼. 공격1/공격2 는 w1% 로 고름
 				if randf() * 100 < m.tm.pa: _mon_swing(m, "a1" if randf() * 100 < m.tm.w1 or not m.tm.has("a2") else "a2", "mel", tm)
 				else: m.atkT = m.tm.dl / m.asp
 			if m.tm.has("r") and m.tm.r.has("hurt") and m.hp < m.maxhp * m.tm.r.hurt / 100.0 and m.atkT <= 0 and m.swing <= 0 and d2 < m.tm.r.far:
@@ -2041,7 +2046,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 						var a := i/10.0*TAU
 						A.proj.append({"x":m.x,"y":m.y,"vx":cos(a)*4.5,"vy":sin(a)*4.5,"r":.22,"life":3.0,"kind":"fire","d":[m.d[0]*.7, m.d[1]*.7],"src":m})
 		else:
-			# 원거리: 사거리·물러나는 거리·쏠 확률·쉬는 시간 모두 디아2 값
+			# 원거리: 사거리·물러나는 거리·쏠 확률·쉬는 시간 모두 원칙 값
 			var rt: Dictionary = m.tm.get("r", {"a":"a1","p":60,"far":6.0,"near":2.5,"v":5.5,"life":1.6})
 			if d2 > rt.far: mv = 1
 			elif d2 < rt.near: mv = -1 if m.get("away", false) else 0
@@ -2051,25 +2056,25 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 					if randf() * 100 < rt.p: _mon_swing(m, rt.a, "shot", tm)
 					elif k == "spitter" and d2 < m.r + T.r + .5: _mon_swing(m, "a1", "mel", tm)
 					else: m.atkT = m.tm.dl / m.asp
-			# 폴른 주술사: 쓰러진 폴른을 되살림 (디아2 Resurrect)
-			if str(m.get("id", "")).begins_with("fallenshaman"):
+			# 재꼬마 주술사: 쓰러진 재꼬마을 되살림 (원칙 Resurrect)
+			if str(m.get("id", "")).begins_with("cindershaman"):
 				m.bossT -= dt
 				if m.bossT <= 0 and m.swing <= 0:
 					m.bossT = maxf(2.0, (m.tm.cast[0] + m.tm.dl) * 100.0 / maxf(20, m.tm.res[0]))
 					for o in A.mons:
-						if o.dead and o.deadT < 60 and _d(o, m) < 7 and str(o.get("id", "")).begins_with("fallen") and not str(o.id).begins_with("fallenshaman"):
+						if o.dead and o.deadT < 60 and _d(o, m) < 7 and str(o.get("id", "")).begins_with("cinder") and not str(o.id).begins_with("cindershaman"):
 							o.dead = false; o.hp = o.maxhp; o.deadT = 0.0; o.aggro = true; o.flee = 0.0
 							spawn_fx("heal", o.x, o.y, {"sc":.8}); m.swing = m.tm.cast[0]; m.swMax = m.swing; m.atkT = m.swing
 							break
 			# 피의 까마귀: 주변에 좀비를 불러냄
-			if m.get("id", "") == "bloodraven":
+			if m.get("id", "") == "crowbride":
 				m.bossT -= dt
 				if m.bossT <= 0:
 					m.bossT = D.R(6, 9)
 					for i in 2:
 						var z := spawn_d2(A, "zombie1", 0, m.x + D.R(-2, 2), m.y + D.R(-2, 2), m.gid, 17)
 						z.aggro = true; spawn_fx("dark_mist", z.x, z.y, {"sc":.8})
-		if m.swing > 0 and not m.get("mvatk", false): mv = 0      # 공격 동작 중 정지 (디아2)
+		if m.swing > 0 and not m.get("mvatk", false): mv = 0      # 공격 동작 중 정지 (원칙)
 		if mv == 1 and k != "boss" and m.rank != 3:               # 다가가기: ap% 로 걷고, 아니면 dl 만큼 머뭇거림
 			m.apT = m.get("apT", 0.0) - dt
 			if m.apT <= 0:
@@ -2093,9 +2098,9 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 		var dx: float = pl.x-a.x; var dy: float = pl.y-a.y; var dd := Vector2(dx, dy).length(); var mn: float = a.r + pl.r + .28
 		if dd < mn and dd > .001:
 			var p := (mn-dd)/dd; try_move(a, -dx*p, -dy*p)
-	A.mons = A.mons.filter(func(m): return not m.dead or m.deadT < 120)   # 디아2처럼 시체가 남음 (시체 스킬용)
+	A.mons = A.mons.filter(func(m): return not m.dead or m.deadT < 120)   # 원칙처럼 시체가 남음 (시체 스킬용)
 
-## 공격 동작 시작: 길이와 타격 순간은 디아2 동작 프레임 그대로
+## 공격 동작 시작: 길이와 타격 순간은 원칙 동작 프레임 그대로
 func _mon_swing(m: Dictionary, an: String, how: String, tm: bool) -> void:
 	var t: Array = m.tm.get(an, m.tm.get("a1", [.6, .3]))
 	m.swing = t[0] / m.asp; m.swMax = m.swing; m.pend = maxf(.04, t[1] / m.asp); m.hitF = clampf(t[1] / t[0], .1, .9)
@@ -2184,8 +2189,8 @@ func better_than_eq(it: Dictionary) -> bool:
 	if cur == null: return true
 	return item_score(it) > item_score(cur) * 1.05 + .5
 
-## 마을 NPC: 자기 자리 근처를 천천히 오가다가, 플레이어가 다가오면 멈춰서 바라봄 (디아2)
-const WALKERS := ["healer", "smith", "gambler", "captain", "caravan", "elder", "magic", "potion", "atma", "jerhyn"]
+## 마을 NPC: 자기 자리 근처를 천천히 오가다가, 플레이어가 다가오면 멈춰서 바라봄 (원칙)
+const WALKERS := ["healer", "smith", "gambler", "captain", "caravan", "elder", "magic", "potion", "dye", "water"]
 ## 보관함·모닥불·웨이포인트·다른 사람을 뚫고 지나가지 않게
 func _npc_clear(n: Dictionary, x: float, y: float) -> bool:
 	for o in area.npcs:
@@ -2229,7 +2234,7 @@ func equip(it: Dictionary) -> void:
 	P.inv.erase(it)
 	var back := []
 	if P.eq.has(slot): back.append(P.eq[slot])
-	# 디아2: 양손 무기는 방패와 같이 못 들지만 활 + 화살통은 함께
+	# 원칙: 양손 무기는 방패와 같이 못 들지만 활 + 화살통은 함께
 	if b.has("two") and P.eq.has("shield") and not (b.has("ranged") and D.BASES[P.eq.shield.b].has("quiver")): back.append(P.eq.shield)
 	if slot == "shield" and P.eq.has("weapon") and D.BASES[P.eq.weapon.b].has("two") and not (b.has("quiver") and D.BASES[P.eq.weapon.b].has("ranged")): back.append(P.eq.weapon)
 	var tmp: Array = P.inv.duplicate()
@@ -2248,7 +2253,7 @@ func unequip(slot: String) -> void:
 	if not place(P.inv, INV.x, INV.y, it): toast("가방에 자리가 없습니다"); return
 	P.eq.erase(slot); recalc()
 
-## 디아2 내구력: 무기는 타격 시, 방어구는 맞을 때 가끔 1씩 닳음. 0 이 되면 효과 없음 → 대장장이 수리
+## 원칙 내구력: 무기는 타격 시, 방어구는 맞을 때 가끔 1씩 닳음. 0 이 되면 효과 없음 → 대장장이 수리
 func wear(it: Dictionary) -> void:
 	if not it.has("d2") or not it.d2.has("dur") or int(it.d2.dur[0]) <= 0: return
 	it.d2.dur[0] = int(it.d2.dur[0]) - 1
@@ -2273,7 +2278,7 @@ func repair_all() -> void:
 		if it.has("d2") and it.d2.has("dur"): it.d2.dur[0] = it.d2.dur[1]
 	recalc(); Sfx.play("equip"); toast("모두 수리했습니다 · %d 금화" % c)
 
-## 디아2 상점 가격: 베이스 cost × 품질 + 접사 비용(magicprefix/suffix의 multiply/1024 · add), 내구도 반영.
+## 원칙 상점 가격: 베이스 cost × 품질 + 접사 비용(magicprefix/suffix의 multiply/1024 · add), 내구도 반영.
 ## 미감정 아이템은 베이스 값으로만 친다. 판매가 = 구매가의 1/4
 func buy_val(it: Dictionary) -> int:
 	if not it.has("d2"): return item_val(it) * 3
@@ -2308,7 +2313,7 @@ func _add_m(it: Dictionary, m: Dictionary, sg: int) -> void:
 		it.m[k] = it.m.get(k, 0) + sg * m[k]
 		if it.m[k] == 0: it.m.erase(k)
 
-## 디아2 소켓: 룬·보석·주얼 효과(gems.txt), 노말 아이템 + 룬 순서가 맞으면 룬워드(runes.txt)
+## 원칙 소켓: 룬·보석·주얼 효과(gems.txt), 노말 아이템 + 룬 순서가 맞으면 룬워드(runes.txt)
 func insert_sock(sock: Dictionary, it: Dictionary) -> void:
 	P.inv.erase(sock)
 	if not it.has("sockprops"): it.sockprops = []
@@ -2373,7 +2378,7 @@ const RWD := [
 	{"n":"왕의 귀환","r":[10,11,6,0],"sl":"W","m":{"ed":180,"allskill":2,"ias":30,"life":50}},
 ]
 
-## ===== 디아2 호라드릭 큐브: cubemain.txt 조합법 그대로 해석 =====
+## ===== 원칙 녹임솥: cubemain.txt 조합법 그대로 해석 =====
 ## 입력 "종류코드,조건,qty=N" (조건: low nor hiq mag rar set uni crf sock nos eth noe bas exc eli)
 ## 출력 "useitem"(그 아이템을 고침) / "usetype"(같은 베이스 새로) / 아이템 코드 + mag·rar·crf·nor·sock=N·exc·eli·rep·uns 등
 func _cube_spec(v) -> Dictionary:
@@ -2495,7 +2500,7 @@ func _cube_make(r: Dictionary, first: Dictionary, sel: Array, box: Array, bw: in
 func cube(sel: Array, box: Array = [], bw := 0, bh := 0) -> void:
 	if bw == 0: box = P.inv; bw = INV.x; bh = INV.y
 	if cube_d2(sel, box, bw, bh): return
-	# 디아2 호라드릭 큐브 기본 조합: 같은 룬 3개 → 다음 룬 (엘~암), 같은 보석 3개 → 한 단계 위 보석
+	# 원칙 녹임솥 기본 조합: 같은 룬 3개 → 다음 룬 (엘~암), 같은 보석 3개 → 한 단계 위 보석
 	var d2s: Array = sel.filter(func(i): return i.has("d2"))
 	if d2s.size() == 3 and d2s.size() == sel.size() and d2s.all(func(i): return i.d2.code == d2s[0].d2.code):
 		var c: String = d2s[0].d2.code
@@ -2539,21 +2544,21 @@ func vtab_of(it: Dictionary) -> String:
 func vendor_tabs(k: String) -> Dictionary:
 	if trade.is_empty() or not trade.has(k): refresh_stock()
 	return trade[k]
-## 디아2: 상인에게 판 물건은 그 상인 진열대에 올라가 다시 살 수 있음 (마을을 나갔다 오면 사라짐)
+## 원칙: 상인에게 판 물건은 그 상인 진열대에 올라가 다시 살 수 있음 (마을을 나갔다 오면 사라짐)
 func sell_to(k: String, it: Dictionary) -> void:
 	P.gold += item_val(it); P.inv.erase(it); Sfx.play("gold")
-	if it.has("d2"): it.d2.id = true      # 디아2: 상인에게 판 물건은 감정되어 되사기 목록에 오른다
+	if it.has("d2"): it.d2.id = true      # 원칙: 상인에게 판 물건은 감정되어 되사기 목록에 오른다
 	if not trade.has(k): return
 	var tk := vtab_of(it); it.vtab = tk; it.sold = true
 	place(trade[k][tk], VTAB.x, VTAB.y, it)
-## 디아2 상점: 마을에 돌아올 때마다 새로 진열. 상인별 품목은 weapons/armor/misc.txt 의 상인 열 그대로
+## 원칙 상점: 마을에 돌아올 때마다 새로 진열. 상인별 품목은 weapons/armor/misc.txt 의 상인 열 그대로
 func refresh_stock() -> void:
 	var L: int = P.lvl
 	trade = {}
 	for k in VENDOR:
 		var tabs := {"w": [], "a": [], "m": []}
 		var its: Array = DB.vendor_stock(VENDOR[k], L).map(func(d): return D.from_d2(d))
-		# 디아2 상점 창: 무기·방어구·기타 탭 (각 10×10), 큰 물건부터 채움
+		# 원칙 상점 창: 무기·방어구·기타 탭 (각 10×10), 큰 물건부터 채움
 		its.sort_custom(func(a, b): return D.BASES[a.b].w * D.BASES[a.b].h > D.BASES[b.b].w * D.BASES[b.b].h)
 		for it in its:
 			var tk := vtab_of(it); it.vtab = tk
@@ -2587,7 +2592,7 @@ func buy_scroll(k: String) -> void:
 	if int(P.scr.get(k, 0)) >= 50: toast("50장까지 가질 수 있습니다"); return
 	if P.gold < pr: toast("금화가 부족합니다"); return
 	P.gold -= pr; P.scr[k] = int(P.scr.get(k, 0)) + 1; Sfx.play("gold")
-## 레벨에 맞는 물약 단계 (디아2 hpot1~5 TC 근사)
+## 레벨에 맞는 물약 단계 (원칙 hpot1~5 TC 근사)
 func pot_tier(kind: String, lvl: int) -> String: return kind + str(clampi(1 + int(lvl / 12), 1, 5))
 func pot_price(c: String) -> int: return int(DB.base(c).get("cost", 30))      # misc.txt cost
 func buy_pot(c: String) -> void:
@@ -2604,21 +2609,21 @@ func can_learn(i: int) -> Array:
 	return [true, ""]
 
 const NPC_NAME := {"healer":"재지기 나린","smith":"땜장이 마로","gambler":"떠돌이 상인 게른","captain":"밤파수 도하","caravan":"소금장수 바릭","elder":"화로지기 오벤"}
-## 디아2 상인 이름 (vendor 열 이름) ↔ 엠버폴 NPC
-const VENDORS := {1: {"shop":"Akara","smith":"Charsi","gamble":"Gheed"}, 2: {"shop":"Lysander","smith":"Fara","gamble":"Elzix","magic":"Drognan"}}
+## 원칙 상인 이름 (vendor 열 이름) ↔ 엠버폴 NPC
+const VENDORS := {1: {"shop":"재","smith":"땜","gamble":"떠"}, 2: {"shop":"향","smith":"유","gamble":"찻","magic":"별"}}
 var VENDOR: Dictionary:
 	get: return VENDORS.get(int(P.get("act", 1)), VENDORS[1])
-## 디아2 액트 1 임무 6개 (순서·의뢰인·보상 그대로, 이름만 엠버폴식)
+## 원칙 액트 1 임무 6개 (순서·의뢰인·보상 그대로, 이름만 엠버폴식)
 const QUESTS := [
 	{"k":"den","n":"빈 솥","npc":"healer","giver":"재지기 나린","d":["저 굴에 한 마을이 통째로 들어가 살아요. 흉년에 \"배불리 먹게 해 달라\"고 빌었대요. 소원은 이루어졌죠. 아직도 먹고 있으니까. …이제 그만 쉬게 해 주세요.","붉은 들의 빈 솥 굴에 있는 괴물을 모두 처치하세요.","굴이 조용해졌습니다. 나린에게 돌아가세요.","완료 · 보상: 기술 점수 +1"]},
 	{"k":"raven","n":"까마귀 신부","npc":"captain","giver":"밤파수 도하","d":["혼례 날 신랑이 죽었어. 신부는 돌려 달라고 빌었고, 묘역의 모두가 일어났지. 신랑만 빼고. …그 신랑이 내 동생이야. 올케를 이제 재워 줘.","서리 벌판 북쪽 까마귀 묘역에서 까마귀 신부를 쓰러뜨리세요.","신부가 쓰러졌습니다. 도하에게 돌아가세요.","완료 · 보상: 길동무 한 명이 거저 따라나섬"]},
-	{"k":"cain","n":"꺼지지 않는 마을","npc":"healer","giver":"재지기 나린","d":["몇 해째 불타는 마을이 있어요. 그 불 속에 화로지기 한 사람이 갇혀 있대요. 왜 가뒀는지는 아무도 말을 안 해요. 그을린 숲의 나무에 박힌 나무패를 뽑아 오세요. 길이 새겨져 있을 거예요.","그을린 나무의 나무패 → 나린이 읽음 → 돌무더기 언덕의 굴뚝돌 다섯 개 → 붉은 불문 → 꺼지지 않는 마을에서 오벤을 꺼내기","오벤을 꺼냈습니다. 나린에게 알려 주세요.","완료 · 보상: 오벤의 무료 감정, 목걸이"]},
+	{"k":"keeper","n":"꺼지지 않는 마을","npc":"healer","giver":"재지기 나린","d":["몇 해째 불타는 마을이 있어요. 그 불 속에 화로지기 한 사람이 갇혀 있대요. 왜 가뒀는지는 아무도 말을 안 해요. 그을린 숲의 나무에 박힌 나무패를 뽑아 오세요. 길이 새겨져 있을 거예요.","그을린 나무의 나무패 → 나린이 읽음 → 돌무더기 언덕의 굴뚝돌 다섯 개 → 붉은 불문 → 꺼지지 않는 마을에서 오벤을 꺼내기","오벤을 꺼냈습니다. 나린에게 알려 주세요.","완료 · 보상: 오벤의 무료 감정, 목걸이"]},
 	{"k":"tower","n":"별 읽는 여자","npc":"","giver":"탑 앞에 떨어진 별자리 쪽지","d":["\"내일을 보게 해 주세요.\" 그 뒤로 보이는 건 내가 죽는 날뿐이다. 하늘이 안 보이는 데까지 파 내려가면 괜찮을까.","거꾸로 선 탑의 맨 아래, 별 읽는 방에서 리안을 쓰러뜨리세요.","","완료 · 보상: 별을 새긴 돌 (룬)"]},
 	{"k":"smith","n":"쇠심장","npc":"smith","giver":"땜장이 마로","d":["우리 오빠는 다치지 않는 몸을 빌었어. 온몸이 쇠가 됐지. 이젠 나도 못 알아보고 병동에 서 있어. 가슴에 박힌 붉은 보석만 빼 줘. 그게 오빠를 붙들고 있어.","구휼원 버려진 병동에서 쇠가 된 마르를 쓰러뜨리고 쇠심장 보석을 꺼내세요.","쇠심장 보석을 꺼냈습니다. 마로에게 돌아가세요.","완료 · 보상: 보석 조각을 박아 일반 장비 1개를 희귀 장비로"]},
 	{"k":"boss","act":1,"n":"아픔을 짊어진 원장","npc":"caravan","giver":"소금장수 바릭","d":["고개 너머 구휼원 원장은 내가 아는 가장 착한 사람이었소. 병자들 아픔을 대신 지겠다고 빌었다지. 몇천 명 몫을 혼자 지고 지하실에 앉아 있소. 그 비명 때문에 아무도 고개를 못 넘소.","구휼원 지하 맨 아래, 원장의 방에서 원장 이레를 쓰러뜨리세요.","원장이 쓰러졌습니다. 바릭에게 돌아가세요.","완료 · 보상: 고갯길(2막)이 열림"]},
 ]
 const QUESTS2 := [
-	{"k":"radament","n":"물길의 염쟁이","npc":"atma","giver":"염색집 살마","d":["도시 밑 물길에서 죽은 사람을 감아 모으는 자가 있어요. 우리 식구도 거기 있어요. 데려와 달라곤 안 해요. 그 손만 멈춰 주세요.","모래항구 사하르의 도시 밑 물길 3층에서 염쟁이를 쓰러뜨리세요.","염쟁이가 쓰러졌습니다. 살마에게 돌아가세요.","완료 · 보상: 기술 점수 +1"]},
+	{"k":"embalmer","n":"물길의 염쟁이","npc":"dye","giver":"염색집 살마","d":["도시 밑 물길에서 죽은 사람을 감아 모으는 자가 있어요. 우리 식구도 거기 있어요. 데려와 달라곤 안 해요. 그 손만 멈춰 주세요.","모래항구 사하르의 도시 밑 물길 3층에서 염쟁이를 쓰러뜨리세요.","염쟁이가 쓰러졌습니다. 살마에게 돌아가세요.","완료 · 보상: 기술 점수 +1"]},
 	{"k":"hstaff","n":"일곱 문의 열쇠대","npc":"","giver":"화로지기 오벤","d":["잠든 왕의 문은 열쇠대 없이는 안 열리네. 세 조각으로 나뉘어 있지.","이름 없는 회당의 녹임솥, 애벌레 굴의 열쇠대 자루, 비늘 신전의 비늘 목걸이가 필요합니다.","","다음 단계에서 이어집니다"]},
 	{"k":"sun","n":"낮이 오지 않는 날","npc":"","giver":"별자리꾼 마딘","d":["해가 안 떴다... 비늘 신전에서 누가 밤을 빌었다.","모래에 묻힌 도시 북쪽 비늘 골짜기, 비늘 신전 2층","","다음 단계에서 이어집니다"]},
 	{"k":"arcane","n":"뜬 서고","npc":"","giver":"별자리꾼 마딘","d":["왕궁 밑에 땅에 닿지 않는 서고로 가는 문이 있소.","왕궁 밑 3층 (다음 단계)","","다음 단계에서 이어집니다"]},
@@ -2630,7 +2635,7 @@ func act_quests(act: int) -> Array: return QUESTS if act == 1 else QUESTS2
 func _quest_reward(k: String) -> String:
 	match k:
 		"den": P.kp += 1; return "기술 점수 +1"
-		"cain":
+		"keeper":
 			var rg := D.from_d2(DB.make_item("amu", P.lvl, 0, {"Magic": 1024}, P.lvl)); rg.d2.id = true; D.refresh_d2(rg)
 			if not place(P.inv, INV.x, INV.y, rg): drop(pl.x, pl.y, {"kind":"item","it":rg})
 			var t := get_area(AREA_OUT); var F := TOWN_FIRE
@@ -2644,7 +2649,7 @@ func _quest_reward(k: String) -> String:
 			return "길동무 회복"
 		"smith": P.imbue = 1; return "보석 박기 1회 (땜장이 창에서 사용)"
 		"boss": return "고갯길이 열렸습니다 · 소금장수 바릭과 이야기하면 모래항구 사하르로"
-		"radament": P.kp += 1; return "기술 점수 +1"
+		"embalmer": P.kp += 1; return "기술 점수 +1"
 	return ""
 func claim_quests(npc: String) -> void:
 	for q in QUESTS2:
@@ -2661,7 +2666,7 @@ func claim_quests(npc: String) -> void:
 	save_game()
 
 func imbue(o: Dictionary) -> void:
-	# 디아2 찰시 임뷰: 같은 베이스를 레어로 (아이템 레벨 = 캐릭터 레벨 + 4)
+	# 원칙 찰시 임뷰: 같은 베이스를 레어로 (아이템 레벨 = 캐릭터 레벨 + 4)
 	var n: Dictionary
 	if o.has("d2"):
 		var d := DB.make_item(o.d2.code, maxi(P.lvl + 4, o.il), 0, {"Rare": 1024}, P.lvl)
@@ -2674,7 +2679,7 @@ func imbue(o: Dictionary) -> void:
 # ================= mercenary (D2 rogue-style archer) =================
 signal merc_changed
 var merc: Dictionary = {}
-## 디아2 hireling.txt (D2R Version 100): 로그 정찰병 — 불화살형(Id 0) · 얼음 화살형(Id 1)
+## 원칙 hireling.txt (원칙 Version 100): 로그 정찰병 — 불화살형(Id 0) · 얼음 화살형(Id 1)
 ## 능력치 = 기준값 + 레벨당 값 × (레벨 − 구간 시작 레벨). 피해/레벨은 1/8 단위, 저항/레벨은 1/4 단위
 const MERC_NAMES := ["세린", "하나", "도란", "미르", "아린", "리라", "소야", "단비", "가람", "누리", "보라", "새봄", "이슬", "하람", "다온", "나래"]
 ## 액트별 용병: 액트 1 로그 정찰병(불화살·얼음 화살), 액트 2 사막 용병(기도·저항·축복받은 조준 오라)
@@ -2702,19 +2707,19 @@ func merc_types(act: int) -> int:
 	for r in DB.tab("hireling"):
 		if int(r.get("Version", 0)) == 100 and int(r.get("Act", 0)) == act and int(r.get("Difficulty", 0)) == diff: ids[int(r.Id)] = 1
 	return maxi(1, ids.size())
-const MERC_SK := {"Fire Arrow": "불깃 화살", "Cold Arrow": "서리깃 화살", "Prayer": "낫게 하는 등불", "Defiance": "버티는 등불", "Blessed Aim": "겨누는 등불",
-	"Thorns": "가시 등불", "Holy Freeze": "시린 등불", "Might": "힘 북돋는 등불"}
+const MERC_SK := {"불깃 화살": "불깃 화살", "서리깃 화살": "서리깃 화살", "낫게 하는 등불": "낫게 하는 등불", "버티는 등불": "버티는 등불", "겨누는 등불": "겨누는 등불",
+	"가시 등불": "가시 등불", "시린 등불": "시린 등불", "힘 북돋는 등불": "힘 북돋는 등불"}
 func merc_base(id: int, lvl: int, act := 0) -> Dictionary:
 	var r := hire_row(id, lvl, act); var dl: int = maxi(0, lvl - int(r.Level))
 	var sk_lv: int = int(r.get("Level2", 1)) + dl / maxi(1, int(r.get("LvlPerLvl2", 10)))
 	return {"hp": int(r.HP) + int(r["HP/Lvl"]) * dl, "def": int(r.Defense) + int(r["Def/Lvl"]) * dl, "ar": int(r.AR) + int(r["AR/Lvl"]) * dl,
 		"dmin": int(r["Dmg-Min"]) + int(r["Dmg/Lvl"]) * dl / 8, "dmax": int(r["Dmg-Max"]) + int(r["Dmg/Lvl"]) * dl / 8,
-		"res": mini(75, int(r.get("ResistFire", 0)) + int(r.get("ResistFire/Lvl", 0)) * dl / 4), "skill": str(r.get("Skill2", "Fire Arrow")), "sk_lv": sk_lv,
+		"res": mini(75, int(r.get("ResistFire", 0)) + int(r.get("ResistFire/Lvl", 0)) * dl / 4), "skill": str(r.get("Skill2", "불깃 화살")), "sk_lv": sk_lv,
 		"sk_ch": mini(100, int(r.get("Chance2", 25)) + int(r.get("ChancePerLvl2", 0)) * dl), "gold": int(r.Gold), "xpl": int(r["Exp/Lvl"]),
 		"melee": int(r.get("Act", 1)) == 2 or int(r.get("Act", 1)) == 5, "act": int(r.get("Act", 1))}
-## 디아2 용병 경험치: Exp/Lvl × L² × (L+1)
+## 원칙 용병 경험치: Exp/Lvl × L² × (L+1)
 func merc_exp_for(lvl: int) -> int: return int(merc_base(int(P.merc.get("id", 0)), lvl).xpl) * lvl * lvl * (lvl + 1)
-## 고용 가격 (디아2 근사: 기준 금화 × 레벨에 따라 증가)
+## 고용 가격 (원칙 근사: 기준 금화 × 레벨에 따라 증가)
 func merc_price(id: int, lvl: int, act := 0) -> int: return int(merc_base(id, 1, act).gold * (1.0 + lvl * lvl / 16.0))
 func merc_cost() -> int: return merc_price(0, P.lvl)
 func merc_revive_cost() -> int: return mini(50000, int(merc_price(int(P.merc.get("id", 0)) if P.merc != null else 0, int(P.merc.get("lvl", P.lvl)) if P.merc != null else P.lvl) * 15 / 2 / 10))
@@ -2804,7 +2809,7 @@ func up_merc(dt: float) -> void:
 		elif M.atkT <= 0:
 			M.atkT = M.aspd; M.swing = .45
 			var sk: bool = randf() * 100 < M.get("sk_ch", 0)
-			A.proj.append({"x":M.x,"y":M.y-.1,"vx":M.fx*T2().arrow,"vy":M.fy*T2().arrow,"r":.12,"life":T2().arrow_life,"kind":("fire" if M.skill == "Fire Arrow" else "cold") if sk else "arrow","own":"merc","sk":sk})
+			A.proj.append({"x":M.x,"y":M.y-.1,"vx":M.fx*T2().arrow,"vy":M.fy*T2().arrow,"r":.12,"life":T2().arrow_life,"kind":("fire" if M.skill == "불깃 화살" else "cold") if sk else "arrow","own":"merc","sk":sk})
 	var mv := 0.0; var ux := 0.0; var uy := 0.0
 	if dp > 2.6: ux = (pl.x-M.x)/dp; uy = (pl.y-M.y)/dp; mv = 1
 	elif tg != null and M.get("melee", false) and bd > M.r + tg.r + .4: ux = (tg.x-M.x)/bd; uy = (tg.y-M.y)/bd; mv = 1.0
@@ -2818,10 +2823,10 @@ func merc_hit(m: Dictionary, sk := false) -> void:
 	m.aggro = true
 	if randf() > D.hit_chance(M.ar * (1.0 + (.1 * M.sk_lv if sk else 0.0)), m.def, M.lvl, m.lvl): float_txt(m.x, m.y-.6, "빗나감", Color("#9d9081")); return
 	var di := maxi(1, roundi(D.R(M.d[0], M.d[1])))
-	if sk:   # 불화살: 화염 피해 추가 · 얼음 화살: 냉기 피해 + 느려짐 (스킬 레벨 비례, 디아2 근사)
+	if sk:   # 불화살: 화염 피해 추가 · 얼음 화살: 냉기 피해 + 느려짐 (스킬 레벨 비례, 원칙 근사)
 		var el: float = D.R(1 + M.sk_lv, 4 + M.sk_lv * 2) * (1 - m.get("mres", 0) / 100.0)
 		di += roundi(el)
-		if M.skill == "Cold Arrow":
+		if M.skill == "서리깃 화살":
 			if not m.has("spd0"): m.spd0 = m.spd; m.spd *= .5
 			m.chillT = 3.0; burst(m.x, m.y, Color("#9ad0ff"), 6, 2)
 		else: burst(m.x, m.y, Color("#ff8a3a"), 6, 2)
