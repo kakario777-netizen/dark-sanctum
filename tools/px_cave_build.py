@@ -45,7 +45,9 @@ for n in list(E2) + list(W2):
     f = sorted(glob.glob(f"{B}/pixellab/out/{'e1_' if n in E2 else 'w1_'}{n}/*.png"))
     if n in ("lantern", "sacks"): pass
     elif not f: print("없음", n); continue
-    else: i = tone(solid(Image.open(f[0])), .84, .7 if n in W2 or n in ("icecol", "icicles") else .85); _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT)
+    else: i = tone(solid(Image.open(f[0])), .84, .7 if n in W2 or n in ("icecol", "icicles") else .85); 
+    if n == "icicles": a = np.array(i); r_, g_, b_ = [a[..., k].astype(int) for k in range(3)]; a[(g_ > b_ + 8)] = 0; i = solid(Image.fromarray(a))
+    if n not in ("lantern", "sacks"): _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT)
     for v in (n, n + "~"): items.append((v, L(v), None if n in NOSH else bake(v), 1))
 # ---- 바위 벽: 긴 무늬를 칸 너비(25.6도트)로 잘라 칸 방향으로 기울임. ws = 왼쪽 아래를 보는 면, we = 오른쪽 아래를 보는 면, l 이 붙으면 낮은 벽
 WH = 104

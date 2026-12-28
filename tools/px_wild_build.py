@@ -26,8 +26,19 @@ def wob(i, F=4):                                          # 불꽃 도트만 줄
         z[hot, :3] = np.clip(z[hot, :3] * (1 + .07 * np.sin(f * 1.6 + 1)), 0, 255); o.paste(Image.fromarray(z), (f * w, 0))
     return o
 items = []
+def deslab(i, n):                                         # 같이 나온 바닥판 지우기
+    a = np.array(i); h, w = a.shape[:2]; r, g, b = [a[..., k].astype(int) for k in range(3)]; yy = np.arange(h)[:, None]
+    if n == "boulder_c": a[(yy > h * .45) & (np.minimum(r, g) > b + 14)] = 0; a[(yy > h * .8) & (r + g + b < 60) & (np.roll(a[..., 3], 1, 0) == 0)] = 0
+    if n == "mangrove_b":
+        for x in range(w):
+            q = np.where(a[:, x, 3])[0]
+            if len(q) and q[-1] > h * .7: a[q[-1] - 9:, x] = 0
+    if n == "reed_b": a[h - 9:] = 0
+    return solid(Image.fromarray(a))
+ALT["e1_boulder_c"] = "e1_boulder_a"; ORG = png
+def png(n): return ORG("e1_boulder_a" if n == "e1_boulder_c" else n)
 for n in E1:
-    i = solid(png("e1_" + n))
+    i = deslab(solid(png("e1_" + n)), n)
     if n == "invtower":                                    # 뒤집어 박힌 탑: 지붕 끝이 땅에 박히고 넓은 밑동이 하늘로
         i = i.transpose(Image.FLIP_TOP_BOTTOM); i = tone(i.crop((0, 0, i.width, i.height - 52)), 1.45, .8, (1, 1, 1.06)); i = i.crop(i.getbbox())
     elif n in ("burnt_a", "burnt_b", "burnt_c", "burnt_l", "ruin_a", "webtree", "crownest", "coalpile", "ashbush"): i = tone(i, 1.12, .9)

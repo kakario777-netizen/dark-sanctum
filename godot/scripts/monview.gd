@@ -95,18 +95,24 @@ func _draw_art() -> bool:
 
 ## 도트 몬스터(8방향 기본 모습). 걷기 = 통통, 공격 = 앞으로 튀어나감
 const PXM := {"zombie": ["px_m_zombie", 1.0, 1.0, .66], "cinder": ["px_m_imp", .86, 1.5, .72], "cindershaman": ["px_m_shaman", 1.0, 1.4, .72], "brute": ["px_m_brute", 1.0, 1.6, .62], "quillrat": ["px_m_quill", .8, 1.2, .6],
-	"corruptrogue": ["px_m_rogue", 1.0, 1.4, .66], "cr_lancer": ["px_m_lancer", 1.0, 1.4, .66], "skeleton": ["px_m_skel", .96, 1.3, .66], "crowbride": ["px_m_raven", 1.0, 1.5, .66]}
+	"corruptrogue": ["px_m_rogue", 1.0, 1.4, .66], "cr_lancer": ["px_m_lancer", 1.0, 1.4, .66], "skeleton": ["px_m_skel", .96, 1.3, .66], "crowbride": ["px_m_raven", 1.0, 1.5, .66],
+	"cr_archer": ["px_m_archer", 1.0, 1.4, .66], "goatman": ["px_m_goat", 1.08, 1.5, .62], "foulcrow": ["px_m_crow", .82, 1.3, .6], "sk_archer": ["px_m_skarcher", .96, 1.3, .66], "bighead": ["px_m_afflicted", 1.0, 1.4, .62], "wraith": ["px_m_wraith", 1.0, 1.2, .6],
+	"skmage_fire": ["px_m_skmage", 1.0, 1.3, .66], "skmage_pois": ["px_m_skmage", 1.0, 1.3, .66], "skmage_ltng": ["px_m_skmage", 1.0, 1.3, .66], "skmage_cold": ["px_m_skmage", 1.0, 1.3, .66], "mayor": ["px_m_mayor", 1.0, 1.5, .62], "stargazer": ["px_m_stargazer", 1.0, 1.4, .66]}
 var _lp := Vector2(-1e6, 0); var _dist := 0.0
 const PXTINT := {1: Color.WHITE, 2: Color(.8, .95, 1.25), 3: Color(1.2, 1.05, .7), 4: Color(1.1, .75, 1.2), 5: Color(.75, 1.15, .8)}
 func _draw_px_mon() -> bool:
 	var mid := str(m.get("id", "")); var q = PXM.get(mid.rstrip("0123456789"))
+	if str(m.get("su", "")) == "The Stargazer": q = PXM.stargazer; mid = "stargazer"
 	if q == null or not Art.has(q[0]): return false
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var sc: float = q[1] * (1.3 if m.type == "boss" or m.rank == 3 else (1.12 if m.rank else 1.0)); var dir := Art.dir8(m.fx, m.fy)
 	var tint: Color = PXTINT.get(int(mid.right(1)), Color.WHITE)
 	if m.rank == 1: tint = tint * Color(.75, .85, 1.4)
 	elif mid == "crowbride": tint = Color(1.35, 1.25, 1.4)      # 검은 깃털이 밤 묘역에 묻히지 않게
+	elif mid in ["mayor", "stargazer"]: tint = Color(1.12, 1.1, 1.1)
 	elif m.rank >= 2: tint = tint * Color(1.3, 1.05, .7)
+	var gh := mid.begins_with("wraith")                       # 넋: 비쳐 보이고 둥실거림
+	if gh and not m.dead: tint = Color(tint.r * 1.15, tint.g * 1.15, tint.b * 1.2, .74)
 	if m.dead:
 		var a := clampf((118 - m.deadT) / 3.0, 0, 1); var dn: String = q[0] + "_die"
 		if Art.has(dn):                                     # 쓰러지는 그림: 마지막 장면이 시체로 남음
@@ -118,7 +124,7 @@ func _draw_px_mon() -> bool:
 	draw_set_transform(Vector2(3, -4 * sc), 0, Vector2(1, .36)); draw_circle(Vector2.ZERO, 17 * sc, Color(0, 0, 0, .42))
 	if m.rank: draw_arc(Vector2.ZERO, 23 * sc, 0, TAU, 28, [Color.WHITE, Color(.45, .6, 1, .7), Color(1, .8, .4, .7), Color(1, .45, .2, .8)][m.rank], 2.5)
 	draw_set_transform(Vector2.ZERO)
-	var off := Vector2.ZERO
+	var off := Vector2.ZERO if not gh else Vector2(0, -6 + sin(G.time * 3 + m.hx * 5) * 4)
 	if m.hitT > 0: tint = Color(2.2, 1.6, 1.6); off += Vector2(randf_range(-1.5, 1.5), 0)
 	# 걸은 거리만큼 걷기 그림을 넘김 → 발이 미끄러지지 않음
 	var p := Vector2(m.x, m.y)
