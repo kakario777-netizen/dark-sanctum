@@ -31,7 +31,7 @@ func _draw() -> void:
 	var tx: Texture2D = Art.tex(P[i][0]); var a := clampf(t / .9, 0, 1)
 	if tx != null:                                          # 가로를 채우고 천천히 위로 흐름
 		var w := size.x; var h := w * tx.get_height() / tx.get_width(); var room := maxf(0, h - size.y); draw_texture_rect(tx, Rect2(0, -room * (.85 - .5 * smoothstep(0, 9, t)), w, h), false, Color(a, a, a))
-	for k in 24: draw_rect(Rect2(0, size.y - 190 + k * 8, size.x, 8.5), Color(0, 0, 0, k / 24.0 * .9))
+	for k in 24: draw_rect(Rect2(0, roundf(size.y) - 192 + k * 8, size.x, 8), Color(0, 0, 0, k / 24.0 * .9))
 	for k in 40:                                            # 불티
 		var x := fposmod(sin(k * 91.7) * 4000 + t * (8 + k % 7), size.x); var y := size.y - fposmod(k * 71.0 + (Time.get_ticks_msec() / 1000.0) * (26 + k % 5 * 9), size.y); draw_rect(Rect2(Vector2(x, y).round(), Vector2(3, 3)), Color(1, .55 + .3 * sin(k), .2, .6 * a))
 	var f := preload("res://fonts/Hahmlet-SemiBold.ttf"); var L: PackedStringArray = P[i][1].split("\n"); var b := clampf((t - .6) / .9, 0, 1)

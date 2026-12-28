@@ -108,6 +108,7 @@ func _draw_px_mon() -> bool:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var sc: float = q[1] * (1.3 if m.type == "boss" or m.rank == 3 else (1.12 if m.rank else 1.0)); var dir := Art.dir8(m.fx, m.fy)
 	var tint: Color = PXTINT.get(int(mid.right(1)), Color.WHITE)
+	if mid.begins_with("vampire"): tint = Color.WHITE
 	if m.rank == 1: tint = tint * Color(.75, .85, 1.4)
 	elif mid == "crowbride": tint = Color(1.35, 1.25, 1.4)      # 검은 깃털이 밤 묘역에 묻히지 않게
 	elif mid in ["mayor", "stargazer", "smith", "matron"]: tint = Color(1.12, 1.1, 1.1)

@@ -889,7 +889,11 @@ func populate_d2(a: Dictionary) -> void:
 		var su: Array = SU[f]
 		var sp: Vector2 = spot_of.call()
 		var sz: int = f if not mp.has("zone") else zone_at_a(a, sp.x, sp.y)
-		var g := spawn_group(a, su[1], 2, sp, sz)
+		var g := []
+		if su[1] in ["smith", "mayor"]:                      # 세상에 한 사람뿐인 인물: 닮은 부하 없이 혼자, 곁에는 그 땅의 다른 무리
+			g = [spawn_d2(a, su[1], 2, sp.x, sp.y, GID, sz)]; GID += 1
+			spawn_group(a, "sk_archer3" if su[1] == "smith" else "skeleton2", 0, sp + Vector2(1.5, 1.5), sz)
+		else: g = spawn_group(a, su[1], 2, sp, sz)
 		if g.is_empty(): g = [spawn_d2(a, su[1], 2, sp.x, sp.y, GID, sz)]; GID += 1
 		if g.size(): g[0].name = su[2]; g[0].su = su[0]; g[0].tc = su[3]
 	if f == 37:

@@ -10,7 +10,7 @@ func run(m, dir: String, only: String) -> void:
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
 	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
-		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "title": s_title}
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "story": s_story, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
 		print("UX STEP ", k); await steps[k].call()
@@ -420,7 +420,7 @@ func s_lands() -> void:
 ## 새 몬스터 줄 세우기(네 방향) + 싸움
 func s_mobs() -> void:
 	G.safe_gfx = false; G.cfg["safe"] = 0; var i := 0
-	for set_ in [[4, ["cr_archer1", "goatman1", "foulcrow1", "skeleton1"]], [5, ["sk_archer1", "goatman2", "cr_archer2", "skmage_fire1"]], [38, ["mayor", "bighead3", "wraith1", "goatman3"]]]:
+	for set_ in [[4, ["cr_archer1", "goatman1", "foulcrow1", "skeleton1"]], [5, ["sk_archer1", "goatman2", "cr_archer2", "skmage_fire1"]], [38, ["mayor", "bighead3", "wraith1", "goatman3"]], [27, ["vampire5", "doll1", "arach1", "zombie3"]]]:
 		G.travel(set_[0], "start"); main.hud.visible = false; var mp: Dictionary = G.area.map; var p: Vector2 = mp.path[mini(30, mp.path.size() - 1)]; G.area.mons.clear(); G.pl.x = p.x; G.pl.y = p.y; G.cam = p; await gsecs(.6)
 		G.P.st.maxLife = 9000; G.P.life = 9000; var L := []; i = 0
 		for id in set_[1]:
@@ -458,3 +458,8 @@ func s_qspots() -> void:
 		G.travel(f, "start")
 		for l in G.area.map.links:
 			G.travel(f, "link", l.to); G.area.mons.clear(); G.cam = Vector2(G.pl.x, G.pl.y); await gsecs(1.2); await snap("q_문_%d_%d" % [f, l.to]); print("UX 문 앞 거리 ", f, ">", l.to, " ", snappedf(Vector2(l.x - G.pl.x, l.y - G.pl.y).length(), .1))
+
+func s_story() -> void:
+	var st := preload("res://scripts/pxstory.gd").new(); main.hud.visible = false; main.menu.visible = true; main.menu.add_child(st)
+	for k in 4: st.i = k; st.t = 2.4; await secs(.4); await snap("st_%d" % k)
+	st.t = 9.5; var ok := [false]; st.done.connect(func(): ok[0] = true); await secs(.3); print("UX 이야기 끝남 ", ok[0]); st.queue_free()

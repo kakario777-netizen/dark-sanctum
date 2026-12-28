@@ -426,7 +426,8 @@ func _create() -> void:
 	if n == "": n = NAMES[randi() % NAMES.size()]
 	if G.name_taken(n): n = n + str(randi() % 90 + 10)
 	sel_diff = 0
-	_launch(func(): G.start_new(n, sel_cls, 0, false, 1))
+	var st := preload("res://scripts/pxstory.gd").new(); add_child(st)          # 시작 이야기 → 게임
+	st.done.connect(func(): st.queue_free(); _launch(func(): G.start_new(n, sel_cls, 0, false, 1)))
 
 # ---------- 난이도 (캐릭터 선택 화면 위에 뜨는 창)
 func _p_diff() -> void:

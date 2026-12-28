@@ -453,7 +453,14 @@ static func hall(g, res: Dictionary, f: int, down: bool) -> void:
 	for k in range(-1, 2): for q in 2: var c := Vector2i(sx + k, sy - 1 - q) if up else Vector2i(sx - 1 - q, sy + k); if g.t[clampi(c.y, 0, res.H - 1) * W + clampi(c.x, 0, W - 1)] == 0: m.clr[c] = true
 	hold[Vector2i(int(res.start.x), int(res.start.y))] = true
 	for q in range(-1, 2): for v in range(-1, 3): hold[Vector2i(int(res.wpPos.x) + q, int(res.wpPos.y) + v)] = true          # 화로 둘레
-	 m.yards.append([s.x, s.y, 1.8, 4])
+	m.yards.append([s.x, s.y, 1.8, 4])
+	if f in [25, 28, 37]:                                     # 우두머리 방: 입구에서 떨어진 가장 넓은 방, 네모반듯하게 넓힘
+		var ba := -1
+		for r in res.rooms:
+			var ds := Vector2(r.cx, r.cy).distance_to(s)
+			if ds > W * .35 and r.w * r.h > ba: ba = r.w * r.h; res.far = r
+		var b: Dictionary = res.far
+		for yy in range(b.y, b.y + b.h): for xx in range(b.x, b.x + b.w): if g.t[yy * W + xx] == 0: g.t[yy * W + xx] = 1
 	var far: Dictionary = res.far; var fk: String = T[3]
 	if f == 35 or f == 36: fk = ["nest", "vats"][f - 35]
 	if down:                                                 # 내려가는 계단: 맨 끝 방 가운데쯤, 앞 칸이 들어가는 자리
