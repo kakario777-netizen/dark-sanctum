@@ -1,64 +1,184 @@
 {
-"par": 4,
+"par": 6,
 "tasks": [
 {
-"name": "s1_hearth",
-"path": "/create-image-pixen",
+"name": "m5_piglet",
+"path": "/create-character-v3",
 "body": {
-"description": "a colossal ancient stone hearth bowl with a gentle golden fire on top of a snowy mountain, tiny medieval villages with warm windows in the valley below, night sky, detailed pixel art illustration, dark fantasy, wide cinematic scene, muted cold night colors with warm orange ember light, no text, no letters, no frame, no border",
+"description": "pixel art creature on four legs, stubby chunky proportions, big head. cute small dusty pink piglet with a few rusty nails stuck in its bristles, iron grey snout, round belly, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
 "image_size": {
-"width": 384,
-"height": 216
+"width": 48,
+"height": 48
 },
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 8100
+"view": "low top-down"
 }
 },
 {
-"name": "s1_fall",
-"path": "/create-image-pixen",
+"name": "m5_hog",
+"path": "/create-character-v3",
 "body": {
-"description": "the colossal stone hearth bowl on the mountain cracked in half, hundreds of burning embers falling like meteors from the dark night sky over a small medieval village, detailed pixel art illustration, dark fantasy, wide cinematic scene, muted cold night colors with warm orange ember light, no text, no letters, no frame, no border",
+"description": "pixel art creature on four legs, stubby chunky proportions, big head. fat dark pink hog, patches of rusty iron plates grown on its back, iron grey snout and hooves, small iron tusks, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
 "image_size": {
-"width": 384,
-"height": 216
+"width": 68,
+"height": 68
 },
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 8101
+"view": "low top-down"
 }
 },
 {
-"name": "s1_wish",
-"path": "/create-image-pixen",
+"name": "m5_ironboar",
+"path": "/create-character-v3",
 "body": {
-"description": "a kneeling hooded peasant holding a glowing ember in both hands in the dark, orange burning cracks spreading up the arms, huge monstrous shadow rising on the wall behind, detailed pixel art illustration, dark fantasy, wide cinematic scene, muted cold night colors with warm orange ember light, no text, no letters, no frame, no border",
+"description": "pixel art creature on four legs, stubby chunky proportions, big head. huge heavy boar whose whole hide is dark iron plates and sword blade bristles along the spine, big iron tusks, small glowing orange eyes, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
 "image_size": {
-"width": 384,
-"height": 216
+"width": 100,
+"height": 100
 },
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 8102
+"view": "low top-down"
 }
 },
 {
-"name": "s1_hero",
+"name": "m5_hollow",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. empty walking suit of rusty broken plate armor, no body inside, darkness inside the helmet with two dim orange lights, holding a rusty notched sword, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 68,
+"height": 68
+},
+"view": "low top-down"
+}
+},
+{
+"name": "p1_heap_a",
 "path": "/create-image-pixen",
 "body": {
-"description": "back view of a lone broad shouldered bearded warrior with fur and a leather armor walking on a snowy road toward a small camp with a campfire and wooden palisade, faint orange glow in his chest, falling embers in the night sky, detailed pixel art illustration, dark fantasy, wide cinematic scene, muted cold night colors with warm orange ember light, no text, no letters, no frame, no border",
+"description": "big heap of rusty swords, shields, helmets and broken armor, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
-"width": 384,
-"height": 216
+"width": 128,
+"height": 92
 },
+"outline": "single color black outline",
 "detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 8103
+"no_background": true,
+"view": "low top-down",
+"seed": 9100
+}
+},
+{
+"name": "p1_heap_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "small pile of rusty blades and helmets, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 72,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 9101
+}
+},
+{
+"name": "p1_heap_c",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall pile of rusty scrap iron, chains, wheels and spears sticking out, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 100,
+"height": 124
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 9102
+}
+},
+{
+"name": "p1_burrow",
+"path": "/create-image-pixen",
+"body": {
+"description": "large burrow hole dug in dirt under a mound, dark opening, scattered soil and bent nails around, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 92,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 9103
+}
+},
+{
+"name": "p1_boarbones",
+"path": "/create-image-pixen",
+"body": {
+"description": "skeleton of a gigantic boar made of rusty iron ribs and a big tusked skull, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 148,
+"height": 92
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 9104
+}
+},
+{
+"name": "p1_trough",
+"path": "/create-image-pixen",
+"body": {
+"description": "wooden feeding trough full of rusty nails and broken blades, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 72,
+"height": 48
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 9105
+}
+},
+{
+"name": "p1_swordstuck",
+"path": "/create-image-pixen",
+"body": {
+"description": "three rusty greatswords stuck upright in the ground, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 56,
+"height": 84
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 9106
+}
+},
+{
+"name": "p1_nestiron",
+"path": "/create-image-pixen",
+"body": {
+"description": "round nest made of bent swords and chains with iron grey eggs, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 88,
+"height": 60
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 9107
 }
 }
 ]
