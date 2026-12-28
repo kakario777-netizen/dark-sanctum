@@ -3,7 +3,8 @@ extends Node2D
 var world
 var base := Color.WHITE       # 원래 지역 빛
 ## 지역: [빛 곱하기, 날림(1 눈 2 재 3 불티 4 흙바람), 안개 색]
-const Z := {46: [Color(1.38, 1.24, 1.3), 4, Color(.66, .42, .3, .026)], 40: [Color(1.16, 1.16, 1.24), 0, null], 41: [Color(1.4, 1.36, 1.4), 4, null], 42: [Color(1.42, 1.34, 1.36), 4, null], 43: [Color(1.36, 1.36, 1.44), 4, null], 44: [Color(1.3, 1.26, 1.36), 4, Color(.7, .56, .38, .03)], 45: [Color(1.22, 1.16, 1.36), 0, Color(.5, .5, .38, .03)],
+const Z := {75: [Color(1.04, 1.14, 1.3), 5, null], 76: [Color(1.08, 1.24, 1.22), 5, Color(.5, .64, .58, .028)], 77: [Color(1.06, 1.2, 1.24), 5, Color(.5, .62, .6, .036)], 78: [Color(1.12, 1.26, 1.18), 5, Color(.5, .64, .54, .024)], 79: [Color(1.08, 1.2, 1.32), 5, null], 80: [Color(1.1, 1.2, 1.32), 5, null], 81: [Color(1.08, 1.18, 1.34), 5, null], 82: [Color(1.06, 1.18, 1.38), 5, Color(.55, .64, .72, .03)], 83: [Color(1.0, 1.12, 1.36), 5, Color(.5, .56, .7, .034)],
+	46: [Color(1.38, 1.24, 1.3), 4, Color(.66, .42, .3, .026)], 40: [Color(1.16, 1.16, 1.24), 0, null], 41: [Color(1.4, 1.36, 1.4), 4, null], 42: [Color(1.42, 1.34, 1.36), 4, null], 43: [Color(1.36, 1.36, 1.44), 4, null], 44: [Color(1.3, 1.26, 1.36), 4, Color(.7, .56, .38, .03)], 45: [Color(1.22, 1.16, 1.36), 0, Color(.5, .5, .38, .03)],
 	26: [Color(1.2, 1.22, 1.28), 0, Color(.6, .64, .7, .03)], 27: [Color(1.24, 1.28, 1.4), 0, Color(.6, .66, .74, .034)], 32: [Color(1.02, 1.1, 1.26), 0, null], 3: [Color(.98, 1.06, 1.2), 1, null], 17: [Color(.78, .78, 1.0), 0, Color(.62, .6, .78, .028)], 4: [Color(1.14, 1.14, 1.1), 4, null], 5: [Color(1.14, 1.1, 1.16), 2, null], 6: [Color(1.06, 1.2, 1.1), 0, Color(.5, .66, .52, .034)],
 	7: [Color(1.12, 1.14, 1.18), 4, null], 38: [Color(1.2, 1.0, .88), 3, Color(.5, .3, .24, .022)], 9: [Color(.86, .98, 1.18), 0, null], 13: [Color(.86, .98, 1.18), 0, null]}
 var k := {}
@@ -40,6 +41,14 @@ func _draw() -> void:
 				for r in 3: draw_set_transform(p, 0, Vector2(1, .16)); draw_circle(Vector2.ZERO, r0 * (.5 - r * .12), Color(fog, fog.a * w))
 			draw_set_transform(Vector2.ZERO)
 		if kind == 0: continue
+		if kind == 5:                                         # 비: 비스듬한 빗줄기와 바닥에 튀는 물
+			for i in 110:
+				var q: Vector3 = P[i]; var v := Vector2(-150, 620) * (.7 + .5 * q.z); var p := Vector2(q.x * s.x, q.y * s.y) + v * t - inv.position
+				p = inv.position + Vector2(fposmod(p.x, s.x), fposmod(p.y, s.y)); draw_line(p, p + v.normalized() * (12 + 12 * q.z), Color(.72, .84, 1.0, .4 * q.z * w), 1.4)
+				if i < 46:
+					var u := fposmod(t * 1.7 + q.x * 7.0, 1.0); var c0 := floorf(t * 1.7 + q.x * 7.0); var e := Vector2(fposmod(sin(c0 * 12.9 + i * 78.2) * 43758.5, 1.0), fposmod(sin(c0 * 39.3 + i * 11.1) * 24634.6, 1.0)) * s + inv.position
+					if u < .4: draw_set_transform(e, 0, Vector2(1, .5)); draw_arc(Vector2.ZERO, 2 + u * 14, 0, TAU, 8, Color(.7, .85, 1, .42 * (1 - u / .4) * w), 1.25); draw_set_transform(Vector2.ZERO)
+			continue
 		for i in [0, 110, 70, 64, 26][kind]:                   # 세계에 붙어 움직여 걸을 때 자연스럽게 흐름
 			var q: Vector3 = P[i]; var v: Vector2 = [Vector2.ZERO, Vector2(-26 - 18 * q.z, 46 + 40 * q.z), Vector2(-14, 16 + 16 * q.z), Vector2(10 * q.z, -34 - 46 * q.z), Vector2(-90 - 70 * q.z, 10)][kind]
 			var p := Vector2(q.x * s.x, q.y * s.y) + v * t + Vector2(sin(t * 1.3 + i) * (9 if kind != 3 else 16), 0) - inv.position * (.75 + .25 * q.z)

@@ -417,6 +417,7 @@ static func gen_town() -> Dictionary:
 ## 1칸 = 원칙 2야드.  levels.txt 크기(타일 = 5야드): 야영지 56×40, 핏빛 황야·서리 평원 80×80, 잊힌 묘역 40×48
 ## 배치(서→동): 방랑자 야영지 | 핏빛 황야 | 서리 평원(북쪽에 잊힌 묘역).  지역 경계는 숲·바위 띠, 넓은 통로로 연결.
 const PM := preload("res://scripts/pxmap.gd")
+const PXW := preload("res://scripts/pxwet.gd")
 const PXS := preload("res://scripts/pxsand.gd")
 const A1_FIRE := Vector2(60, 218)
 const A1_TOWN := Rect2i(42, 200, 36, 36)     # 야영지 자리(담 안쪽만 안전 지대)
@@ -979,4 +980,80 @@ static func gen_act2b() -> Dictionary:
 	_wp(o, M, m, 43, path, Vector2(70, y0)); _wp(o, M, m, 44, path, Vector2(250, ya))
 	PM.land(o, M, all, m.start, m, "dune")
 	_link(m, 24, y0, 40, 2); _link(m, dw.x, dw.y, 62); _link(m, dc.x, dc.y, 65); _link(m, ds.x, ds.y, 58)
+	return m
+
+# ================================================================ 액트 3 (비 오는 밀림과 나루)
+
+## 젖은 나루(75) · 거미줄 숲(76) · 큰 진창(77)
+static func gen_act3a() -> Dictionary:
+	var W := 560; var H := 230
+	var zones := {75: Rect2i(18, 50, 100, 100), 76: Rect2i(118, 10, 212, 205), 77: Rect2i(330, 10, 212, 205)}
+	var o := _out_base(W, H, zones, .42, {75: .99, 76: .49, 77: .39})
+	var F := Vector2(74, 112); var M := PM.M.new("px_wet"); M.g = o.g
+	var yA := randf_range(55, 165); var yB := randf_range(50, 150); var ye := randf_range(60, 160)
+	_gate(o.g, Vector2(100, 112), Vector2(140, 112), 6.0); _gate(o.g, Vector2(312, yA), Vector2(350, yA + randf_range(-8, 8)), 7.5)
+	var path := _road(o.g, [Vector2(102, 112.5), Vector2(220, yB), Vector2(330, yA), Vector2(430, randf_range(50, 165)), Vector2(536, ye)], 4.2)
+	_out_rooms(o, zones, {76: 38, 77: 42})
+	var t := PXW.harbor(M, o, F)
+	var dist := _out_finish(o, int(t.start.x), int(t.start.y))
+	var m := _out_dict(o, dist, t.start); m.fire = t.fire; m.portal = t.portal; m.npc_pos = t; m.sea = t.sea
+	M.used.append([536.0, ye, 6.0])
+	var a := _site(o, M, 76, Vector2(200, 20), 7.0, path); var da := PM.door(M, "d_web", a.x, a.y)
+	var b := _site(o, M, 76, Vector2(280, 200), 7.8, path); var db := PM.door(M, "d_queen3", b.x, b.y)
+	var c := _site(o, M, 77, Vector2(450, 20), 6.4, path); var dc := PM.door(M, "d_bog", c.x, c.y)
+	for q in [da, db, dc]: _trail(o.g, M, path, q + Vector2(0, 3))
+	_wp(o, M, m, 76, path, Vector2(180, yB)); _wp(o, M, m, 77, path, Vector2(370, yA)); m.wps[75] = t.town_wp
+	PM.land(o, M, path, t.start, m, "wet1")
+	_link(m, da.x, da.y, 84); _link(m, db.x, db.y, 85); _link(m, dc.x, dc.y, 86); _link(m, 536, ye, 78, 2)
+	return m
+
+## 난쟁이 밀림(78) · 아랫나루(79) · 나루 장터(80)
+static func gen_act3b() -> Dictionary:
+	var W := 660; var H := 220
+	var zones := {78: Rect2i(18, 5, 212, 210), 79: Rect2i(230, 5, 200, 210), 80: Rect2i(430, 5, 212, 210)}
+	var o := _out_base(W, H, zones, .40, {78: .48, 79: .34, 80: .33})
+	var y0 := randf_range(80, 140); var ya := randf_range(55, 165); var yb := randf_range(55, 165); var ye := randf_range(70, 150)
+	_gate(o.g, Vector2(212, ya), Vector2(250, ya + randf_range(-8, 8)), 7.5); _gate(o.g, Vector2(412, yb), Vector2(450, yb + randf_range(-8, 8)), 8.0)
+	var path := _road(o.g, [Vector2(24, y0), Vector2(120, randf_range(50, 170)), Vector2(230, ya), Vector2(330, randf_range(50, 170)), Vector2(430, yb), Vector2(530, randf_range(50, 170)), Vector2(636, ye)], 4.4)
+	_out_rooms(o, zones, {78: 40, 79: 44, 80: 44})
+	var dist := _out_finish(o, 28, int(y0))
+	var m := _out_dict(o, dist, Vector2(28.5, floorf(y0) + .5)); var M := PM.M.new("px_wet"); M.g = o.g
+	M.used.append([24.0, y0, 6.0]); M.used.append([636.0, ye, 6.0])
+	var ds := []
+	for q in [[78, 120, 20, 7.0, "d_doll", 88], [80, 480, 200, 6.4, "d_drain", 92], [80, 500, 20, 7.2, "d_temple", 94], [80, 600, 190, 7.2, "d_temple", 95]]:
+		var c := _site(o, M, q[0], Vector2(q[1], q[2]), q[3], path); var d := PM.door(M, q[4], c.x, c.y); ds.append([d, q[5]]); _trail(o.g, M, path, d + Vector2(0, 3))
+	_wp(o, M, m, 78, path, Vector2(70, y0)); _wp(o, M, m, 79, path, Vector2(270, ya)); _wp(o, M, m, 80, path, Vector2(470, yb))
+	PM.land(o, M, path, m.start, m, "wet2")
+	_link(m, 24, y0, 75, 2); for q in ds: _link(m, q[0].x, q[0].y, q[1])
+	_link(m, 636, ye, 81, 2); return m
+
+## 윗나루(81) · 나루 둑길(82, 양옆이 바다인 좁은 둑) · 닫힌 사당(83)
+static func gen_act3c() -> Dictionary:
+	var W := 480; var H := 210
+	var zones := {81: Rect2i(18, 5, 192, 200), 82: Rect2i(210, 66, 130, 76), 83: Rect2i(340, 45, 122, 120)}
+	var o := _out_base(W, H, zones, .34, {82: .20, 83: .26})
+	var y0 := randf_range(80, 130)
+	_gate(o.g, Vector2(192, 104), Vector2(230, 104), 8.0); _gate(o.g, Vector2(322, 104), Vector2(360, 104), 8.0)
+	var path := _road(o.g, [Vector2(24, y0), Vector2(110, randf_range(60, 150)), Vector2(210, 104), Vector2(275, 104), Vector2(340, 104), Vector2(404, 110)], 4.6)
+	_out_rooms(o, zones, {81: 44, 82: 12, 83: 16})
+	var edge := func(x: int) -> Vector2i:                   # 둑의 위·아래 물가 (절이 선 곳만 물 쪽으로 불룩)
+		var w := sin(x * .17) * 2.0 + sin(x * .05 + 1.0) * 3.0; var fade := maxi(0, maxi(214 - x, x - 336)) * 5
+		return Vector2i(int(87 - w - 20 * exp(-pow((x - 252) / 13.0, 2))) - fade, int(121 + w + 20 * exp(-pow((x - 300) / 13.0, 2))) + fade)
+	for x in range(212, 338): 
+		var e: Vector2i = edge.call(x)
+		for y in range(e.x + 3, e.y - 2): o.g.s(x, y, 1)
+	var dist := _out_finish(o, 28, int(y0))
+	var m := _out_dict(o, dist, Vector2(28.5, floorf(y0) + .5)); var M := PM.M.new("px_wet"); M.g = o.g
+	var sea := []                                           # 둑 위아래 바다: [x, 시작 y, 끝 y]
+	for x in range(206, 346):
+		var e: Vector2i = edge.call(x); sea.append([x, 0, maxi(0, e.x)]); sea.append([x, mini(H, e.y), H])
+		for y in H: if y < e.x or y >= e.y: var k := Vector2i(x, y); o.g.s(x, y, 0); M.pxb[k] = true; M.clr[k] = true
+	m.sea = sea
+	M.used.append([24.0, y0, 6.0]); var ds := []
+	var sh := PM.door(M, "d_shrine", 420.5, 92.5); o.g.disc(420, 102, 9.0); ds.append([sh, 100]); _trail(o.g, M, path, sh + Vector2(0, 5))
+	for q in [[81, 90, 20, "d_temple", 96], [81, 150, 190, "d_temple", 97], [82, 252.5, 78.5, "d_temple", 98], [82, 300.5, 128.5, "d_temple", 99]]:
+		var c: Vector2 = _site(o, M, q[0], Vector2(q[1], q[2]), 7.2, path) if q[0] == 81 else Vector2(q[1], q[2]); var d := PM.door(M, q[3], c.x, c.y); ds.append([d, q[4]]); _trail(o.g, M, path, d + Vector2(0, 3))
+	_wp(o, M, m, 81, path, Vector2(70, y0)); _wp(o, M, m, 83, path, Vector2(366, 104))
+	PM.land(o, M, path, m.start, m, "wet3")
+	_link(m, 24, y0, 78, 2); for q in ds: _link(m, q[0].x, q[0].y, q[1])
 	return m

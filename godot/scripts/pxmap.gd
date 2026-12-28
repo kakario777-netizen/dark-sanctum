@@ -122,12 +122,15 @@ const CSC := {
 }
 const CSOFT := ["ember", "ice_b", "rails", "moss", "ritual", "fur", "rock_c", "candles", "mush_b"]
 ## 지역별: 길가에 번갈아 나올 장면 / 길에서 떨어진 볼거리
-const ROADSIDE := {46: ["thirst", "diggers", "needles", "bound", "head", "thirst"], 41: ["wagon", "camel", "bound", "nomads", "vultures", "head", "dead", "cactus"], 42: ["bound", "archway", "needles", "dead", "hunters", "camel", "sunken", "vultures"],
+const ROADSIDE := {76: ["wreck3", "webs3", "glade3", "pitchers", "gallows3", "webs3"], 77: ["bogpool", "rotten", "frogbog", "wreck3", "bogpool", "pitchers"], 78: ["totems", "glade3", "dollcamp", "head3", "pitchers", "gallows3"],
+	79: ["drowned", "prayers", "rotten", "wreck3", "gallows3", "drowned"], 80: ["bazaar", "prayers", "drowned", "bazaar", "gallows3", "stupas"], 81: ["prayers", "stupas", "bazaar", "head3", "drowned"], 82: ["prayers", "wreck3", "gallows3"], 83: ["prayers", "stupas"], 46: ["thirst", "diggers", "needles", "bound", "head", "thirst"], 41: ["wagon", "camel", "bound", "nomads", "vultures", "head", "dead", "cactus"], 42: ["bound", "archway", "needles", "dead", "hunters", "camel", "sunken", "vultures"],
 	43: ["camel", "palms", "wagon", "wormpit", "vultures", "nomads"], 44: ["street", "court", "head", "tower2", "sunken", "bound", "street"], 45: ["serpents", "bound"],
 	26: ["carts", "queue", "gibbet", "graves", "carts", "cross"], 27: ["fount", "herbyard"],
 	4: ["rockfall", "goats", "dolmen", "gibbet", "crows", "battle", "stones", "cross"], 5: ["glade", "kilns", "gibbet", "webs", "ambush", "graves", "glade", "battle"], 6: ["boats", "bog", "gibbet", "roots", "stilts", "crows", "ambush", "bog"], 7: ["rockfall", "crows", "battle", "gibbet", "stones", "raiders", "cross", "goats"],
 	2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["sledwreck", "bandits", "frozenarmy", "cross", "icepond", "tower", "gibbet", "wolves"]}
-const WILD := {46: ["thirst", "needles", "beetles", "diggers", "hunters", "archway", "bound", "wormpit", "thirst", "dead", "vultures", "head", "needles", "court"], 41: ["hunters", "beetles", "vultures", "nomads", "camel", "archway", "cactus", "head", "hunters", "wagon", "beetles", "dead", "cactus", "bound", "nomads", "camel"],
+const WILD := {76: ["webs3", "glade3", "pitchers", "webs3", "wreck3", "glade3", "head3", "webs3", "pitchers", "glade3", "gallows3", "webs3", "wreck3", "pitchers"], 77: ["bogpool", "frogbog", "bogpool", "rotten", "frogbog", "bogpool", "pitchers", "wreck3", "bogpool", "frogbog", "rotten", "head3", "bogpool", "frogbog"],
+	78: ["dollcamp", "totems", "glade3", "dollcamp", "pitchers", "head3", "dollcamp", "totems", "glade3", "dollcamp", "gallows3", "pitchers", "dollcamp", "webs3"], 79: ["drowned", "rotten", "prayers", "drowned", "wreck3", "stupas", "gallows3", "drowned", "rotten", "prayers"],
+	80: ["bazaar", "prayers", "bazaar", "stupas", "drowned", "bazaar", "gallows3", "prayers", "bazaar", "drowned", "head3"], 81: ["stupas", "prayers", "bazaar", "drowned", "stupas", "prayers", "head3", "gallows3", "bazaar"], 82: ["prayers", "wreck3", "stupas"], 83: ["stupas", "prayers", "head3", "prayers"], 46: ["thirst", "needles", "beetles", "diggers", "hunters", "archway", "bound", "wormpit", "thirst", "dead", "vultures", "head", "needles", "court"], 41: ["hunters", "beetles", "vultures", "nomads", "camel", "archway", "cactus", "head", "hunters", "wagon", "beetles", "dead", "cactus", "bound", "nomads", "camel"],
 	42: ["archway", "needles", "hunters", "vultures", "sunken", "bound", "beetles", "head", "archway", "wagon", "hunters", "dead", "needles", "camel"],
 	43: ["palms", "wormpit", "beetles", "palms", "camel", "wormpit", "cactus", "vultures", "wormpit", "nomads", "beetles", "palms", "archway", "camel"],
 	44: ["street", "sunken", "court", "tower2", "street", "hunters", "head", "sunken", "bound", "court", "street", "tower2", "needles", "dead", "sunken"], 45: ["serpents", "bound", "serpents", "needles", "court", "dead"],
@@ -135,10 +138,11 @@ const WILD := {46: ["thirst", "needles", "beetles", "diggers", "hunters", "archw
 	4: ["goats", "stones", "crows", "rockfall", "goats", "dolmen", "crows", "ruins", "goats", "stones", "rockfall", "graves", "crows", "dolmen"], 5: ["webs", "kilns", "glade", "imps", "webs", "lumber", "glade", "raiders", "graves", "webs", "imps", "kilns", "glade", "ruins"], 6: ["bog", "stilts", "goats", "roots", "boats", "crows", "bog", "stilts", "graves", "roots", "boats", "bog", "imps", "crows"], 7: ["raiders", "rockfall", "stones", "goats", "crows", "battle", "ruins", "raiders", "dolmen", "rockfall", "crows", "imps"],
 	2: ["farm", "swamp", "imps", "ruins", "redtree", "nest", "imps", "battle", "graves", "farm", "swamp", "lumber", "nest", "gibbet"], 3: ["bandits", "icepond", "imps", "bigbeast", "tower", "frozenarmy", "wolves", "bandits", "ruins", "icepond", "sledwreck", "imps", "bigbeast", "grove"], 17: ["rows", "open", "rows", "graves", "rows"]}
 ## 밟고 지나갈 수 있는 것
-const SOFT := ["dryshrub", "cactus_b", "sandrock_b", "amphora", "thorn", "ashbush", "ember", "reed_b", "reedbed", "ice_b", "wreath", "bones", "corpse", "skulls", "skeleton", "shields", "swords", "crow", "wheel", "wheat", "reeds", "grass_a", "grass_b", "heath_a", "fern", "shroom", "stump_seat", "bush_b", "deadbush"]
+const SOFT := ["lily", "orchid", "jfern", "mossrock_b", "candles", "dryshrub", "cactus_b", "sandrock_b", "amphora", "thorn", "ashbush", "ember", "reed_b", "reedbed", "ice_b", "wreath", "bones", "corpse", "skulls", "skeleton", "shields", "swords", "crow", "wheel", "wheat", "reeds", "grass_a", "grass_b", "heath_a", "fern", "shroom", "stump_seat", "bush_b", "deadbush"]
 
 const S5 := preload("res://scripts/pxsand.gd").SC
-static func of(k: String) -> Dictionary: return S5[k] if S5.has(k) else SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])
+const S6 := preload("res://scripts/pxwet.gd").SC
+static func of(k: String) -> Dictionary: return S6[k] if S6.has(k) else S5[k] if S5.has(k) else SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])
 
 class M:
 	var g
@@ -162,7 +166,7 @@ class M:
 				if ov >= .38 or (xx == k.x and yy == k.y): g.s(xx, yy, 0); pxb[Vector2i(xx, yy)] = true; clr[Vector2i(xx, yy)] = true
 	func vacant(x: float, y: float, r: float) -> bool: return used.all(func(u): return Vector2(u[0] - x, u[1] - y).length() > u[2] + r + 1.5)
 	func scene(k: String, x: float, y: float) -> void:
-		var S: Dictionary = (S5[k] if S5.has(k) else SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])) if not cv else CSC[k]; used.append([x, y, S.r])
+		var S: Dictionary = (S6[k] if S6.has(k) else S5[k] if S5.has(k) else SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])) if not cv else CSC[k]; used.append([x, y, S.r])
 		for yy in range(int(y - S.r) - 1, int(y + S.r) + 2):
 			for xx in range(int(x - S.r) - 1, int(x + S.r) + 2):
 				if Vector2(xx + .5 - x, yy + .5 - y).length() <= S.r + .4 and not pxb.has(Vector2i(xx, yy)): g.s(xx, yy, 1); clr[Vector2i(xx, yy)] = true
@@ -337,8 +341,23 @@ static func den(g, res: Dictionary, th := "den", down := false, out := false) ->
 
 
 ## 야외 한 판에 도트 장면 입히기. 문·특별한 자리를 먼저 놓고, 길가 → 들판 순서. 끝나면 길이 이어졌는지 다시 막음
+## 우거진 땅: 빈터마다 나무 무더기 (구역 → [무더기 이름들, 몇 번 시도, 길에서 띄울 칸])
+const GROVE := {76: [["grove_a", "grove_b", "grove_c"], 420, 8.0], 77: [["grove_d", "grove_d", "grove_b"], 200, 8.5], 78: [["grove_a", "grove_b", "grove_c"], 420, 8.0], 79: [["grove_b", "grove_c"], 60, 9.0], 81: [["grove_a", "grove_c"], 50, 9.0]}
+static func groves(o, m: M, path: Array) -> void:
+	var box := {}
+	for y in range(0, o.H, 4): for x in range(0, o.W, 4): var zz := int(o.zone[y * o.W + x]); if GROVE.has(zz): box[zz] = (box[zz] as Rect2).expand(Vector2(x, y)) if box.has(zz) else Rect2(x, y, 0, 0)
+	for z in box:
+		var R: Rect2 = box[z]; var i := randi() % 3
+		for q in int(GROVE[z][1]):
+			var x := randf_range(R.position.x + 6, R.end.x - 6); var y := randf_range(R.position.y + 6, R.end.y - 6)
+			if int(o.zone[int(y) * o.W + int(x)]) != z or o.g.g(int(x), int(y)) == 0 or not m.vacant(x, y, 4.6): continue
+			var near := false
+			for p in path: if absf(p.x - x) + absf(p.y - y) < GROVE[z][2]: near = true; break
+			if near: continue
+			m.scene(GROVE[z][0][i % GROVE[z][0].size()], x, y); i += 1
+
 static func land(o, m: M, path: Array, start: Vector2, res: Dictionary, set_: String) -> void:
-	roadside(m, path, o.zone, o.W, Rect2i(-99, -99, 1, 1)); wild(m, o.rooms, path)
+	roadside(m, path, o.zone, o.W, Rect2i(-99, -99, 1, 1)); wild(m, o.rooms, path); groves(o, m, path)
 	var G_ = load("res://scripts/mapgen.gd"); var d: PackedInt32Array = G_.bfs(o.g.t, o.W, o.H, int(start.x), int(start.y))
 	for i in o.g.t.size(): if o.g.t[i] != 0 and d[i] < 0: o.g.t[i] = 0
 	o.rooms = o.rooms.filter(func(r): return d[r.cy * o.W + r.cx] >= 0)

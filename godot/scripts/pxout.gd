@@ -56,12 +56,12 @@ void fragment() {
 """
 var atlas := "px_props"
 ## 야외 묶음마다: 소품 묶음, 바닥(바탕 / 두 번째 지역 / 세 번째 지역)
-const SETS := {"kings": ["px_sand", "px_gnd_rock", "", 0, "", 0], "port": ["px_sand", "px_gnd_port", "px_gnd_dry", 41, "px_gnd_rock", 42], "dune": ["px_sand", "px_gnd_dune", "px_gnd_buried", 44, "px_gnd_scale", 45], "act1": ["px_props", "px_ground", "px_ground2", 3, "px_ground2", 17], "hill": ["px_wild", "px_gnd_hill", "", 0, "", 0], "wood": ["px_wild", "px_gnd_burn", "px_gnd_marsh", 6, "px_gnd_hill", 7], "fire": ["px_wild", "px_gnd_fire", "", 0, "", 0], "abbey": ["px_wild", "px_gnd_hill", "px_hg_yard", 27, "", 0]}
+const SETS := {"wet1": ["px_wet", "px_gnd_harbor", "px_gnd_jungle", 76, "px_gnd_bog", 77], "wet2": ["px_wet", "px_gnd_ruin", "px_gnd_jungle", 78, "", 0], "wet3": ["px_wet", "px_gnd_ruin", "px_gnd_holy", 83, "", 0], "kings": ["px_sand", "px_gnd_rock", "", 0, "", 0], "port": ["px_sand", "px_gnd_port", "px_gnd_dry", 41, "px_gnd_rock", 42], "dune": ["px_sand", "px_gnd_dune", "px_gnd_buried", 44, "px_gnd_scale", 45], "act1": ["px_props", "px_ground", "px_ground2", 3, "px_ground2", 17], "hill": ["px_wild", "px_gnd_hill", "", 0, "", 0], "wood": ["px_wild", "px_gnd_burn", "px_gnd_marsh", 6, "px_gnd_hill", 7], "fire": ["px_wild", "px_gnd_fire", "", 0, "", 0], "abbey": ["px_wild", "px_gnd_hill", "px_hg_yard", 27, "", 0]}
 var out1 := true               # 첫 야외 묶음(마을·붉은 들·서리·묘역)
 var frost := false            # 서리 평원(3)에서는 눈 덮인 그림(z_…)으로
 var col := Color.WHITE       # 다음에 놓을 것의 빛깔(굴 갈래마다 바위 색)
 var lowset: Array = LOW
-var lights := {"glasskiln": [4.2, 34, Color(1, .55, .22)], "teahouse": [3.4, 60, Color(1, .78, .45)], "fire_a": [6.5, 90, Color(1, .55, .22)], "fire_b": [4.5, 60, Color(1, .6, .28)], "fire_c": [6.5, 80, Color(1, .52, .2)], "fire_cart": [4.6, 40, Color(1, .55, .22)], "fire_s": [3.6, 24, Color(1, .58, .25)], "burnt_s": [1.8, 26, Color(1, .5, .2)], "kiln": [3.0, 26, Color(1, .52, .22)], "swamptotem": [2.8, 48, Color(.8, 1, .6)], "tunnel_b": [3.0, 50, Color(1, .75, .42)], "chimney": [1.8, 70, Color(1, .5, .22)], "torch": [3.4, 62, Color(1, .62, .3)], "campfire": [5.0, 22, Color(1, .6, .28)], "lantern": [2.6, 48, Color(1, .8, .5)], "forge": [3.0, 34, Color(1, .5, .22)], "altar": [2.0, 24, Color(1, .4, .3)], "glamp": [3.2, 64, Color(1, .8, .5)], "ravenaltar": [2.8, 34, Color(.75, .45, 1)]}
+var lights := {"lanterntree": [8.0, 70, Color(1, .74, .38)], "lampost": [3.6, 52, Color(1, .74, .4)], "lighthouse": [7.0, 180, Color(1, .84, .5)], "anchorforge": [3.6, 26, Color(1, .52, .22)], "offerbowl": [3.4, 40, Color(1, .6, .28)], "dollpot": [3.0, 20, Color(1, .56, .24)], "g_temple": [4.0, 24, Color(1, .6, .28)], "glasskiln": [4.2, 34, Color(1, .55, .22)], "teahouse": [3.4, 60, Color(1, .78, .45)], "fire_a": [6.5, 90, Color(1, .55, .22)], "fire_b": [4.5, 60, Color(1, .6, .28)], "fire_c": [6.5, 80, Color(1, .52, .2)], "fire_cart": [4.6, 40, Color(1, .55, .22)], "fire_s": [3.6, 24, Color(1, .58, .25)], "burnt_s": [1.8, 26, Color(1, .5, .2)], "kiln": [3.0, 26, Color(1, .52, .22)], "swamptotem": [2.8, 48, Color(.8, 1, .6)], "tunnel_b": [3.0, 50, Color(1, .75, .42)], "chimney": [1.8, 70, Color(1, .5, .22)], "torch": [3.4, 62, Color(1, .62, .3)], "campfire": [5.0, 22, Color(1, .6, .28)], "lantern": [2.6, 48, Color(1, .8, .5)], "forge": [3.0, 34, Color(1, .5, .22)], "altar": [2.0, 24, Color(1, .4, .3)], "glamp": [3.2, 64, Color(1, .8, .5)], "ravenaltar": [2.8, 34, Color(.75, .45, 1)]}
 var W := 0
 var H := 0
 var mp: Dictionary
@@ -87,7 +87,7 @@ func setup(w, map: Dictionary) -> void:
 		elif heath[i] > (.5 if z == 3 else (.56 if z != 17 else .6)): a[i * 4 + 3] = 255
 		if z == 38 and t[i] != 0 and kind[i] > .6 and not road[i]: b[i * 4 + 1] = 255        # 아직 불씨가 남은 땅
 	for k in pxb: if zone[k.y * W + k.x] != 1: a[(k.y * W + k.x) * 4 + 1] = 0
-	for q in mp.get("sea", []): for y in range(q[1], H): b[(y * W + q[0]) * 4 + 2] = 255
+	for q in mp.get("sea", []): for y in range(q[1], q[2] if q.size() > 2 else H): b[(y * W + q[0]) * 4 + 2] = 255
 	for q in mp.yards:
 		var r: float = q[2]; var ch := int(q[3])
 		for y in range(maxi(0, int(q[1] - r) - 1), mini(H, int(q[1] + r) + 2)):
@@ -107,7 +107,7 @@ func setup(w, map: Dictionary) -> void:
 		if S[3] and zone[i] == S[3]: z3[i * 2] = 255
 		elif S[5] and zone[i] == S[5]: z3[i * 2 + 1] = 255
 	mat = ShaderMaterial.new(); var sh := Shader.new(); sh.code = SHADER; mat.shader = sh
-	if S[3]: mat.set_shader_parameter("ground2", Art.tex(S[2])); mat.set_shader_parameter("ground3", Art.tex(S[4]))
+	if S[3]: mat.set_shader_parameter("ground2", Art.tex(S[2])); mat.set_shader_parameter("ground3", Art.tex(S[4] if S[4] != "" else S[2]))
 	mat.set_shader_parameter("off3", 2 if out1 else 0); mat.set_shader_parameter("ice", out1); mat.set_shader_parameter("m3", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RG8, z3)))
 	mat.set_shader_parameter("ground", Art.tex(S[1])); mat.set_shader_parameter("noise", Art.tex("px_noise")); mat.set_shader_parameter("msize", Vector2(W, H))
 	mat.set_shader_parameter("m1", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, a))); mat.set_shader_parameter("m2", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, b)))
@@ -123,6 +123,15 @@ const ICE := ["spire", "rock_a", "ice_a", "pine_b", "spire", "rock_d", "dead_a"]
 const TOMB := ["dead_a", "tree_crow", "dead_b", "tree_hang", "dead_a", "tree_crow", "dead_a"]
 ## 지역별 [숲 종류 넓게, 숲 종류 섞임, 가장자리, 낮은 것(뒤에 땅이 있을 때)]
 const FAR := {
+	75: [["jtree_a", "banyan", "jtree_b", "bamboo", "jtree_a", "jpalm", "banyan"], ["jtree_b", "bamboo", "jpalm", "jtree_a", "bamboo", "jtree_b", "banyan"], ["jbush", "jfern", "bigleaf", "jbush", "mossrock_b", "jfern"], ["jfern", "bigleaf", "jbush", "mossrock_b", "jfern", "jroots", "jbush", "bush_b"]],
+	76: [["banyan", "jtree_a", "jtree_b", "banyan", "jtree_a", "webtree2", "jtree_b"], ["jtree_b", "webtree2", "jtree_a", "banyan", "webtree2", "jtree_a", "bamboo"], ["jbush", "bigleaf", "jfern", "jroots", "jbush", "mossrock"], ["jfern", "bigleaf", "jbush", "mossrock_b", "jfern", "jroots", "jbush", "bush_b"]],
+	77: [["mangrove_b", "jtree_b", "mangrove_b", "banyan", "mangrove_b", "jtree_b", "mangrove_b"], ["mangrove_b", "jtree_b", "mangrove_b", "jpalm", "mangrove_b", "banyan", "jtree_b"], ["reedbed", "jroots", "reedbed", "bigleaf", "reeds", "jfern"], ["reedbed", "jfern", "reeds", "jroots", "mossrock_b", "reedbed", "bigleaf", "reeds"]],
+	78: [["bamboo", "jtree_a", "banyan", "bamboo", "jtree_b", "bamboo", "jtree_a"], ["banyan", "bamboo", "jtree_a", "tikipole", "bamboo", "jtree_b", "banyan"], ["bigleaf", "jbush", "jfern", "jbush", "jroots", "bigleaf"], ["jfern", "bigleaf", "jbush", "mossrock_b", "jfern", "jroots", "jbush", "bush_b"]],
+	79: [["jpalm", "rottenhut", "jtree_a", "wetpillar", "jpalm", "jtree_b", "stupa"], ["jtree_b", "jpalm", "wetpillar", "rottenhut", "jtree_a", "jpalm", "bamboo"], ["jbush", "plankheap", "jfern", "mossrock", "wetruin", "bigleaf"], ["jfern", "mossrock_b", "jbush", "plankheap", "jfern", "jroots", "mossrock_b", "jbush"]],
+	80: [["stilthut_c", "jpalm", "rottenhut", "wetpillar", "stupa", "jtree_a", "rottenhut"], ["jtree_b", "wetpillar", "jpalm", "rottenhut", "stupa", "jtree_a", "wetpillar"], ["jbush", "plankheap", "wetruin", "mossrock", "jfern", "crate"], ["jfern", "mossrock_b", "plankheap", "jbush", "jfern", "mossrock_b", "plankheap", "jbush"]],
+	81: [["stupa", "jtree_a", "wetpillar", "banyan", "stupa", "jpalm", "wetpillar"], ["wetpillar", "stupa", "jtree_b", "jpalm", "wetpillar", "jtree_a", "stupa"], ["wetruin", "mossrock", "jbush", "jfern", "wetruin", "bigleaf"], ["jfern", "mossrock_b", "jbush", "mossrock_b", "jfern", "jbush", "mossrock_b", "jroots"]],
+	82: [["jpalm", "wetpillar", "jtree_b", "jpalm", "mossrock", "wetpillar", "jpalm"], ["wetpillar", "jpalm", "mossrock", "jtree_b", "jpalm", "wetpillar", "mossrock"], ["jbush", "mossrock", "reedbed", "jfern", "plankheap", "reedbed"], ["jfern", "mossrock_b", "reedbed", "jbush", "mossrock_b", "reeds", "jfern", "reedbed"]],
+	83: [["stupa", "wetpillar", "banyan", "stupa", "wetpillar", "jtree_a", "stonehead"], ["wetpillar", "stupa", "banyan", "wetpillar", "stupa", "jtree_b", "wetpillar"], ["wetruin", "mossrock", "jbush", "wetruin", "jfern", "mossrock"], ["mossrock_b", "jfern", "mossrock_b", "jbush", "mossrock_b", "jfern", "mossrock_b", "jbush"]],
 	40: [["sandrock_a", "palm_a", "mesa", "sandrock_a", "cactus_a", "palm_b", "sandrock_a"], ["palm_a", "sandrock_a", "cactus_a", "palmdead", "sandrock_a", "mesa", "palm_b"], ["sandrock_b", "cactus_b", "grass_b", "cactus_a", "deadbush", "dryshrub"], ["grass_b", "sandrock_b", "dryshrub", "grass_a", "cactus_b", "rock_c", "grass_b", "deadbush"]],
 	41: [["sandrock_a", "mesa", "cactus_a", "sandrock_a", "cactus_a", "sandrock_a", "palmdead"], ["mesa", "sandrock_a", "palmdead", "cactus_a", "sandrock_a", "mesa", "sandrock_a"], ["sandrock_b", "grass_b", "deadbush", "cactus_a", "bramble", "cactus_b"], ["sandrock_b", "grass_b", "cactus_b", "deadbush", "rock_c", "grass_a", "dryshrub", "grass_b"]],
 	42: [["mesa", "sandrock_a", "mesa", "mesa", "sandrock_a", "palmdead", "mesa"], ["sandrock_a", "mesa", "vulttree", "mesa", "sandrock_a", "palmdead", "rockarch"], ["sandrock_b", "rock_c", "deadbush", "sandrock_a", "rock_c", "grass_b"], ["rock_c", "sandrock_b", "grass_b", "deadbush", "rock_c", "sandrock_b", "deadbush", "bramble"]],
@@ -137,7 +146,7 @@ const FAR := {
 	6: [["mangrove_b", "willow", "mangrove_b", "dead_a", "mangrove_b", "willow", "reedbed"], ["dead_a", "mangrove_b", "dead_b", "tree_hang", "mangrove_b", "tree_crow", "dead_a"], ["reedbed", "reedbed", "bush_a", "reedbed", "stump", "deadbush"], ["reedbed", "bush_a", "reedbed", "stump", "reedbed", "rock_b", "bramble", "reedbed"]],
 	7: [["crag", "pine_a", "crag", "cliff_a", "boulder_c", "windtree", "spire"], ["windtree", "dead_a", "windtree", "crag", "pine_c", "windtree", "dead_b"], ["thorn", "boulder_b", "thorn", "boulder_c", "rock_c", "deadbush"], ["boulder_c", "thorn", "boulder_b", "rock_b", "thorn", "deadbush", "rock_a", "thorn"]],
 	38: [["burnt_a", "burnt_b", "ruin_a", "burnt_b", "burnt_c", "burnt_b", "burnt_a"], ["burnt_b", "burnt_c", "burnt_a", "burnt_b", "dead_a", "burnt_c", "burnt_b"], ["ashbush", "burnt_c", "ember", "ashbush", "burnt_s", "rock_b"], ["ashbush", "burnt_s", "burnt_l", "ashbush", "rock_b", "stump", "ashbush", "ember"]]}
-const TUFT := {46: ["deadbush", "grass_b", "rock_c", "sandrock_b", "bones", "dryshrub"], 41: ["grass_b", "grass_a", "grass_b", "deadbush", "rock_c", "cactus_b"], 42: ["deadbush", "grass_b", "rock_c", "sandrock_b", "bones", "dryshrub"], 43: ["grass_a", "reedbed", "grass_b", "dryshrub", "cactus_b", "grass_a"], 44: ["grass_b", "rock_c", "deadbush", "skulls", "sandrock_b", "dryshrub"], 45: ["rock_c", "deadbush", "rock_c", "bones", "skulls", "sandrock_b"], 40: ["grass_b", "dryshrub", "grass_a", "rock_c", "cactus_b", "deadbush"], 26: ["grass_b", "thorn", "deadbush", "rock_c", "grass_b", "bones"], 27: ["fern", "grass_b", "deadbush", "fern", "rock_c", "grass_a"], 4: ["grass_a", "thorn", "grass_b", "rock_c", "grass_b", "heath_a"], 5: ["ashbush", "burnt_c", "ashbush", "ember", "rock_c", "deadbush"], 6: ["reedbed", "reed_b", "grass_b", "reed_b", "fern", "reed_b"], 7: ["thorn", "grass_b", "heath_a", "rock_c", "grass_b", "thorn"], 38: ["ashbush", "ashbush", "ember", "burnt_c", "bones", "rock_c"]}
+const TUFT := {75: ["grass_b", "fern", "grass_a", "orchid", "jfern", "bush_b"], 76: ["fern", "grass_b", "jfern", "shroom", "orchid", "fern"], 77: ["reeds", "grass_b", "reeds", "fern", "jfern", "shroom"], 78: ["fern", "grass_a", "jfern", "orchid", "grass_b", "shroom"], 79: ["grass_b", "fern", "mossrock_b", "bones", "grass_a", "skulls"], 80: ["grass_b", "mossrock_b", "fern", "bones", "skulls", "grass_a"], 81: ["grass_b", "mossrock_b", "fern", "orchid", "bones", "grass_a"], 82: ["grass_b", "reeds", "mossrock_b", "bones", "fern", "grass_a"], 83: ["mossrock_b", "grass_b", "fern", "bones", "skulls", "grass_b"], 46: ["deadbush", "grass_b", "rock_c", "sandrock_b", "bones", "dryshrub"], 41: ["grass_b", "grass_a", "grass_b", "deadbush", "rock_c", "cactus_b"], 42: ["deadbush", "grass_b", "rock_c", "sandrock_b", "bones", "dryshrub"], 43: ["grass_a", "reedbed", "grass_b", "dryshrub", "cactus_b", "grass_a"], 44: ["grass_b", "rock_c", "deadbush", "skulls", "sandrock_b", "dryshrub"], 45: ["rock_c", "deadbush", "rock_c", "bones", "skulls", "sandrock_b"], 40: ["grass_b", "dryshrub", "grass_a", "rock_c", "cactus_b", "deadbush"], 26: ["grass_b", "thorn", "deadbush", "rock_c", "grass_b", "bones"], 27: ["fern", "grass_b", "deadbush", "fern", "rock_c", "grass_a"], 4: ["grass_a", "thorn", "grass_b", "rock_c", "grass_b", "heath_a"], 5: ["ashbush", "burnt_c", "ashbush", "ember", "rock_c", "deadbush"], 6: ["reedbed", "reed_b", "grass_b", "reed_b", "fern", "reed_b"], 7: ["thorn", "grass_b", "heath_a", "rock_c", "grass_b", "thorn"], 38: ["ashbush", "ashbush", "ember", "burnt_c", "bones", "rock_c"]}
 const EDGE := {"COLD": ["bush_a", "rock_b", "pine_c", "bush_a", "rock_a", "dead_b"], "ICE": ["rock_b", "ice_b", "rock_a", "ice_a", "rock_c", "bush_a"], "TOMB": ["deadbush", "bramble", "stump", "grave_e", "rock_c", "deadbush"], "PINE": ["bush_a", "bush_b", "fern", "rock_c", "bush_a", "pine_c"], "DEAD": ["deadbush", "bramble", "stump", "rock_c", "deadbush", "log"], "RED": ["bush_b", "bramble", "deadbush", "rock_b", "bush_a", "heath_a"], "ROCK": ["rock_c", "rock_b", "rock_a", "bush_b", "rock_d", "deadbush"]}
 
 ## 막힌 칸에 나무·바위: 3칸 묶음마다 하나(가장자리는 덤불로 메움). 숲 종류는 넓은 덩어리로 바뀜
@@ -154,7 +163,7 @@ func _tree(x: int, y: int, adj: bool, h: int) -> String:
 			if mp.t[maxi(0, y - o) * W + maxi(0, x - o)] != 0: return ["bush_a", "rock_a", "bramble" if z != 3 else "rock_b", "rock_b", "stump", "bush_a", "rocks", "deadbush"][(bh >> 8) % 8]
 		if not fz.is_empty(): return fz[0 if k < .55 else 1][(bh >> 8) % 7]
 		var L: Array = {"PINE": PINE, "RED": RED, "DEAD": DEAD, "ROCK": ROCK, "COLD": COLD, "ICE": ICE, "TOMB": TOMB}[fam]; return L[(bh >> 8) % L.size()]
-	if not fz.is_empty(): return fz[2][(h >> 7) % 6] if adj and h % 100 < (62 if z < 40 else 40) else ("")
+	if not fz.is_empty(): return fz[2][(h >> 7) % 6] if adj and h % 100 < (62 if z < 40 or z >= 75 else 40) else ("")
 	if adj and h % 100 < 62: var E: Array = EDGE[fam]; return E[(h >> 7) % E.size()]
 	if z == 3 or z == 17: return ""
 	if not adj and h % 100 < 16: return ["fern", "bush_b", "shroom", "bush_a"][(h >> 7) % 4]
@@ -169,8 +178,8 @@ func _tuft(x: int, y: int, h: int, near: bool) -> String:
 	var z: int = mp.zone[i]; var c3 := kind[(y * 3 % H) * W + x * 3 % W]
 	if TUFT.has(z):                                         # 지역 풀: 무리로만, 숲 가까이는 조금 더
 		var T: Array = TUFT[z]
-		if near and r < (30 if z < 40 else 14): return T[(h >> 7) % 6]
-		return T[(h >> 7) % 3] if c3 > .62 and r < (34 if z == 6 else (12 if z == 38 or z >= 40 else 22)) else (T[(h >> 7) % 6] if r < 1 or (r < 6 and c3 > .54) else "")
+		if near and r < (30 if z < 40 or z >= 75 else 14): return T[(h >> 7) % 6]
+		return T[(h >> 7) % 3] if c3 > .62 and r < (34 if z == 6 else (24 if z in [76, 77, 78] else 12 if z == 38 or z >= 40 else 22)) else (T[(h >> 7) % 6] if r < 1 or (r < 6 and c3 > .54) else "")
 	if z == 3:                                              # 눈밭은 비우고, 서리 풀은 무리로만
 		if near and r < 20: return ["grass_b", "bush_a", "rock_c", "deadbush", "grass_a"][(h >> 7) % 5]
 		if heath[i] > .5: return ["grass_b", "ice_b", "rock_c"][(h >> 7) % 3] if r < 2 else ""
@@ -184,7 +193,7 @@ func _tuft(x: int, y: int, h: int, near: bool) -> String:
 	if cl > .6 and r < 34: return ["grass_a", "grass_b", "grass_b", "fern"][(h >> 7) % 4]
 	if r < 2: return ["rock_c", "shroom", "rock_c", "grass_a", "bones", "stump_seat" if h % 3 == 0 else "grass_b"][(h >> 7) % 6]
 	return ""
-const LOW := ["pier", "pier_s", "quay", "dryshrub", "cactus_b", "thorn", "ashbush", "ember", "reed_b", "ice_b", "wreath", "heath_a", "grass_a", "grass_b", "fern", "shroom", "bones", "skulls", "corpse", "skeleton", "wheel", "stump_seat", "rock_c", "shields", "crow"]
+const LOW := ["deck", "deckw", "lily", "orchid", "jfern", "mossrock_b", "candles", "pier", "pier_s", "quay", "dryshrub", "cactus_b", "thorn", "ashbush", "ember", "reed_b", "ice_b", "wreath", "heath_a", "grass_a", "grass_b", "fern", "shroom", "bones", "skulls", "corpse", "skeleton", "wheel", "stump_seat", "rock_c", "shields", "crow"]
 
 class Flat extends Node2D:          # 낮은 것·그림자를 한 번에 그리는 판
 	var L: Array = []
@@ -234,7 +243,7 @@ func _put(n: String, p: Vector2, x: int, y: int, info: Dictionary, sh: Flat, low
 	if e.has("s"): sh.L.append([Rect2(p + Vector2(e.o[0], e.o[1] + fd - 3) * PX, Vector2(e.s[2], e.s[3]) * PX), Rect2(e.s[0], e.s[1], e.s[2], e.s[3])])
 	var off := Vector2(-floorf(r.size.x / 2), -r.size.y + fd); var base := n.trim_suffix("~").trim_prefix("z_")
 	if base in lowset:
-		lows.append([Rect2(p + off * PX, r.size * PX), r, p.y, col])
+		lows.append([Rect2(p + off * PX, r.size * PX), r, p.y - (9999.0 if base.begins_with("deck") else 0.0), col])
 		if lights.has(base): _light(base, p, x, y, info)
 		return
 	var s := PropS.new(); s.texture = at; s.region_enabled = true; s.region_rect = r; s.centered = false; s.offset = off; s.scale = Vector2(PX, PX); s.position = p; s.tx = x; s.ty = y

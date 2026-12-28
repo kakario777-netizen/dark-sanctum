@@ -551,9 +551,9 @@ func auto_equip(it: Dictionary) -> void:
 ## area 8 = 악의 굴.  1칸 = 원칙 2야드.
 const AREA_OUT := 0
 ## 웨이포인트 (원칙 levels.txt Waypoint 순서): 지역 id → 그 웨이포인트가 있는 area 키
-const WPS := {52: 52, 74: 74, 46: 46, 1: 0, 3: 0, 4: 4, 5: 5, 6: 5, 27: 27, 29: 29, 32: 32, 35: 35,
+const WPS := {75: 75, 76: 75, 77: 75, 78: 78, 79: 78, 80: 78, 81: 81, 83: 81, 52: 52, 74: 74, 46: 46, 1: 0, 3: 0, 4: 4, 5: 5, 6: 5, 27: 27, 29: 29, 32: 32, 35: 35,
 	40: 40, 48: 48, 42: 40, 57: 57, 43: 43, 44: 43}
-const WP_ACT := {1: [1, 3, 4, 5, 6, 27, 29, 32, 35], 2: [40, 48, 42, 57, 43, 44, 52, 74, 46]}
+const WP_ACT := {1: [1, 3, 4, 5, 6, 27, 29, 32, 35], 2: [40, 48, 42, 57, 43, 44, 52, 74, 46], 3: [75, 76, 77, 78, 79, 80, 81, 83]}
 ## 액트 1 지역 연결 (area 키 = 원칙 level id, 야외 묶음은 0·4·5·27).  up = 올라가는 곳, down = 다음 층, out = 다른 출구, pz/oz = 그 출구가 있는 지역 이름
 const LV := {
 	4: {"gen":"stony"}, 5: {"gen":"wood"}, 27: {"gen":"cloister"}, 38: {"gen":"burning"},
@@ -568,6 +568,7 @@ const LV := {
 	32: {"gen":"crypt_s","up":31,"down":33}, 33: {"gen":"crypt_s","up":32,"down":34},
 	39: {"gen":"iron","up":0,"pz":1},                      # 숨은 곳: 쇠 무덤(쇠 먹는 돼지가 판 굴)
 	# 액트 2
+	75: {"gen":"act3a"}, 78: {"gen":"act3b"}, 81: {"gen":"act3c"},
 	40: {"gen":"act2a"}, 43: {"gen":"act2b"},
 	47: {"gen":"crypt","up":40,"pz":40,"down":48}, 48: {"gen":"crypt","up":47,"down":49}, 49: {"gen":"crypt","up":48},
 	55: {"gen":"crypt","up":40,"pz":41,"down":59}, 59: {"gen":"crypt","up":55},
@@ -578,11 +579,11 @@ const LV := {
 	66: {"gen":"crypt_s","up":46,"pz":46}, 67: {"gen":"crypt_s","up":46,"pz":46}, 68: {"gen":"crypt_s","up":46,"pz":46}, 69: {"gen":"crypt_s","up":46,"pz":46}, 70: {"gen":"crypt_s","up":46,"pz":46}, 71: {"gen":"crypt_s","up":46,"pz":46}, 72: {"gen":"crypt_s","up":46,"pz":46}, 73: {"gen":"kinghall","up":66},
 	34: {"gen":"crypt","up":33,"down":35}, 35: {"gen":"crypt","up":34,"down":36}, 36: {"gen":"crypt","up":35,"down":37}, 37: {"gen":"crypt_s","up":36},
 }
-const OUTDOOR := [0, 4, 5, 27, 38, 40, 43, 46]
-const TOWNS := {1: 0, 2: 40}         # 액트 → 마을이 있는 야외 묶음
-const TOWN_Z := [1, 40]
+const OUTDOOR := [0, 4, 5, 27, 38, 40, 43, 46, 75, 78, 81]
+const TOWNS := {1: 0, 2: 40, 3: 75}         # 액트 → 마을이 있는 야외 묶음
+const TOWN_Z := [1, 40, 75]
 ## 야외끼리 이어지는 출구 이름 (어느 지역으로 나가는지)
-const CZ := {"0>4": 4, "4>0": 3, "5>27": 26, "27>5": 7, "5>21": 20, "40>43": 43, "43>40": 42}
+const CZ := {"75>78": 78, "78>75": 77, "78>81": 81, "81>78": 80, "0>4": 4, "4>0": 3, "5>27": 26, "27>5": 7, "5>21": 20, "40>43": 43, "43>40": 42}
 ## 슈퍼유니크 (superuniques.txt): 지역 → [원칙 이름, monstats id, 엠버폴 이름, 보물 TC]
 const SU := {74: ["Summoner", "summoner", "서고의 미치광이 유진", "서고"], 39: ["쇠산 어미", "ironboar1", "쇠산 어미", "막 2 이름 A"], 9: ["고드름 시울", "cr_archer1", "고드름 활 시울", "막 1 이름 A"], 18: ["빗장뼈", "skeleton1", "빗장뼈", "막 1 이름 A"],
 	4: ["벼락 숯꼬마", "cinder2", "벼락 맞은 숯꼬마", "막 1 이름 B"], 5: ["등걸머리", "brute2", "등걸머리", "막 1 이름 B"],
@@ -631,6 +632,15 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 ## 루트 골레인 NPC (원칙 액트 2 역할): 파라(대장장이·치유) 드로그난(마법 물품) 리산더(물약) 엘직(도박) 그레이즈(용병) 와리브(상단) 아트마(라다먼트 임무)
 const NPC2 := {"smith":"유리장이 하산","magic":"별자리꾼 마딘","potion":"향료상 지라","gambler":"찻집 주인 오마르","captain":"창잡이 우두머리 가산","caravan":"소금장수 바릭","dye":"염색집 살마",
 	"water":"물 배급관 나딤","ferry":"나룻배 주인 카림","elder":"화로지기 오벤"}
+const NPC3 := {"smith":"닻장이 보라","potion":"이끼약사 노야","gambler":"앵무 장수 페페","captain":"둑지기 자하","magic":"등대지기 루마","chief":"나루 촌장 온다","netgran":"그물 깁는 소리 할멈","ferry":"나룻배 주인 카림","elder":"화로지기 오벤"}
+const NPCS := {2: NPC2, 3: NPC3}
+func _act3_npcs(a: Dictionary) -> void:
+	var NP: Dictionary = a.map.npc_pos
+	a.npcs.append({"k":"stash","n":"보관함","x":NP.stash.x,"y":NP.stash.y})
+	for k in ["smith", "potion", "gambler", "captain", "magic", "chief", "netgran", "ferry"]:
+		a.npcs.append({"k":k,"n":NPC3[k],"x":NP[k].x,"y":NP[k].y,"act":3 if k != "ferry" else 2,"home":3,"fx":MapGen.PXW.FACE[k].x,"fy":MapGen.PXW.FACE[k].y})
+	if int(P.q.get("keeper", 0)) >= 3: a.npcs.append({"k":"elder","n":NPC3.elder,"x":NP.elder.x,"y":NP.elder.y,"act":1,"fx":.4,"fy":1.0})
+	_pig_npc(a, NP.fire)
 func _act2_npcs(a: Dictionary) -> void:
 	var NP: Dictionary = a.map.npc_pos
 	a.npcs.append({"k":"stash","n":"보관함","x":NP.stash.x,"y":NP.stash.y})
@@ -656,6 +666,9 @@ func _mk_level(a: Dictionary, f: int) -> void:
 		"cloister": a.th = "field"; a.map = MapGen.gen_cloister()
 		"burning": a.th = "field"; a.map = MapGen.gen_burning()
 		"act2a": a.th = "field"; a.map = MapGen.gen_act2a(); a.name = DB.area_name(40); a.sub = "액트 2"
+		"act3a": a.th = "field"; a.map = MapGen.gen_act3a(); a.name = DB.area_name(75)
+		"act3b": a.th = "field"; a.map = MapGen.gen_act3b()
+		"act3c": a.th = "field"; a.map = MapGen.gen_act3c()
 		"act2c": a.th = "field"; a.map = MapGen.gen_act2c()
 		"library": a.th = "crypt"; a.map = MapGen.gen_library()
 		"kinghall": a.th = "crypt"; a.map = MapGen.gen_kinghall()
@@ -678,6 +691,7 @@ func _mk_level(a: Dictionary, f: int) -> void:
 			var mid: Dictionary = m.rooms[m.rooms.size() / 2]; var oa: Vector2 = m.get("out_at", Vector2(mid.cx, mid.cy))
 			MapGen._link(m, oa.x, oa.y, int(L.out))
 		if WPS.has(f): m.wps[f] = m.wpPos
+	m.links = m.links.filter(func(l): return LV.has(int(l.to)) or int(l.to) == 0)      # 아직 없는 곳으로 가는 문은 닫힘
 	# 링크 이름(어느 지역으로 가는지)
 	for l in m.links:
 		var to: int = l.to
@@ -693,7 +707,8 @@ func _mk_level(a: Dictionary, f: int) -> void:
 	if f == 46: m.links.append({"x": m.portal_back.x, "y": m.portal_back.y, "to": 74, "z": 74, "portal": true})
 	if f == 54: m.links.append({"x": m.far.cx + .5, "y": m.far.cy + .5, "to": 74, "z": 74, "portal": true})
 	if f == 40: _act2_npcs(a)
-	if f >= 40: a.sub = "액트 2"
+	if f == 75: _act3_npcs(a)
+	if f >= 40: a.sub = "액트 2" if f < 75 else "액트 3"
 	if f == 60: a.objs.append({"k":"hchest","x":m.far.cx + .5,"y":m.far.cy - 1.5,"used":false})
 	if f == 4 and int(P.get("qf", {}).get("cairn", 0)): _open_burning(a)
 	_npc_wps(a)
@@ -763,7 +778,7 @@ const VIS := [["ironpig", "qrat"], ["ironhog", "brute"], ["hollow", "skel"], ["i
 	["doll", "fallen"], ["arach", "qrat"],
 	# 액트 2 (그림이 없는 사막 몬스터는 비슷한 체형 + 색)
 	["sandleaper", "qrat"], ["pantherwoman", "skel"], ["scarab", "qrat"], ["vulture", "bat"], ["slinger", "fshaman"], ["sandraider", "brute"],
-	["mummy", "zdark"], ["unraveler", "zdark"], ["batdemon", "bat"], ["clawviper", "goat"], ["sandmaggot", "qrat"], ["maggotqueen", "brute"], ["maw", "boss"], ["summoner", "fshaman"],
+	["mummy", "zdark"], ["unraveler", "zdark"], ["batdemon", "bat"], ["clawviper", "goat"], ["sandmaggot", "qrat"], ["maggotqueen", "brute"], ["maw", "boss"], ["mosquito", "bat"], ["thornhulk", "brute"], ["dollshaman", "fshaman"], ["dollblow", "archer"], ["bonedoll", "skel"], ["frogdemon", "brute"], ["zealot", "brute"], ["cantor", "fshaman"], ["willowisp", "imp"], ["summoner", "fshaman"],
 	["swarm", "bat"], ["baboon", "brute"], ["blunderbore", "brute"], ["embalmer", "zdark"], ["darkelder", "fshaman"], ["mayor", "zdark"]]
 const TINT := {"cinder": Color(1.5, .7, .55), "cindershaman": Color(1.45, .62, .5), "corruptrogue": Color(.72, .55, .78), "cr_lancer": Color(.7, .62, .9),
 	"cr_archer": Color(.82, .6, .72), "sandleaper": Color(1.3, 1.05, .6), "pantherwoman": Color(1.1, .85, .55), "scarab": Color(.55, .9, .7),
@@ -787,8 +802,8 @@ func _tint(id: String) -> Color:
 		if id.begins_with(k): return TINT[k]
 	return Color.WHITE
 func _ai_kind(id: String, ai: String) -> String:
-	if ai in ["CinderShaman"] or id.begins_with("skmage") or id.begins_with("darkelder") or id == "summoner": return "caster"
-	if ai in ["CorruptArcher", "SkeletonBow", "Crowbride"] or id.begins_with("sk_archer") or id.begins_with("cr_archer") or id.begins_with("slinger"): return "archer"
+	if ai in ["CinderShaman", "DollShaman", "ZakarumPriest", "WillOWisp"] or id.begins_with("skmage") or id.begins_with("darkelder") or id == "summoner": return "caster"
+	if ai in ["DollBlowgun", "CorruptArcher", "SkeletonBow", "Crowbride"] or id.begins_with("sk_archer") or id.begins_with("cr_archer") or id.begins_with("slinger"): return "archer"
 	if ai == "QuillRat": return "spitter"
 	if ai in ["Matron", "Maw"]: return "boss"
 	return "melee"
@@ -1774,6 +1789,17 @@ func interact() -> void:
 		"npc":
 			var k: String = c.n.k
 			if k == "pig": open_panel.emit("pig"); return
+			if c.n.get("home", 0) == 3:
+				match k:
+					"smith": P.life = P.st.maxLife; P.mana = P.st.maxMana; open_panel.emit("smith")
+					"magic": open_panel.emit("magic")
+					"potion": open_panel.emit("shop")
+					"gambler": open_panel.emit("gamble")
+					"captain": open_panel.emit("merc")
+					"chief": toast("온다 · \"비가 석 달째요. 사당 쪽에서 북소리가 나고 나서부터지.\"")
+					"netgran": toast("소리 할멈 · \"우리 손주도 눈을 가리고 저쪽으로 갔어. 제 발로.\"")
+					"ferry": travel(40, "start"); toast("배를 타고 모래항구 사하르로")
+				return
 			if c.n.get("act", 1) == 2:
 				match k:
 					"smith": P.life = P.st.maxLife; P.mana = P.st.maxMana; claim_quests("smith2"); open_panel.emit("smith")
@@ -1784,7 +1810,10 @@ func interact() -> void:
 					"dye": claim_quests("dye"); open_panel.emit("quest")
 					"caravan": travel(0, "start"); P.act = 1; toast("상단을 타고 재 야영지로")
 					"water": claim_quests("water"); open_panel.emit("quest")
-					"ferry": toast(NPC2.ferry + " · \"바다 건너 젖은 나루로 가는 배요. 여기 일이 끝나면 태워 드리지.\" (3막은 준비 중)" if int(P.q.get("tombs", 0)) < 3 else NPC2.ferry + " · \"물이 돌아왔으니 배도 뜨겠군. 짐을 싸 두시오.\" (3막은 준비 중)")
+					"ferry" when int(P.q.get("tombs", 0)) >= 3 or P.get("sandbox", false):
+						if not P.wps.has(75): P.wps.append(75)
+						travel(75, "start"); toast("배를 타고 젖은 나루로")
+					"ferry": toast(NPC2.ferry + " · \"바다 건너 젖은 나루로 가는 배요. 여기 일이 끝나면 태워 드리지.\"")
 					"elder":
 						claim_quests("elder")
 						var n2 := 0
@@ -2362,7 +2391,7 @@ func _open_burrow(a: Dictionary) -> void:
 	a.map.links.append({"x": best.x, "y": best.y + .3, "to": 39, "z": 39}); a.map.burrow = best
 
 ## 마을 NPC: 자기 자리 근처를 천천히 오가다가, 플레이어가 다가오면 멈춰서 바라봄 (원칙)
-const WALKERS := ["healer", "smith", "gambler", "captain", "caravan", "elder", "magic", "potion", "dye", "water"]
+const WALKERS := ["chief", "netgran", "healer", "smith", "gambler", "captain", "caravan", "elder", "magic", "potion", "dye", "water"]
 ## 보관함·모닥불·웨이포인트·다른 사람을 뚫고 지나가지 않게
 func _npc_clear(n: Dictionary, x: float, y: float) -> bool:
 	for o in area.npcs:
@@ -2783,7 +2812,7 @@ func can_learn(i: int) -> Array:
 
 const NPC_NAME := {"healer":"재지기 나린","smith":"땜장이 마로","gambler":"떠돌이 상인 게른","captain":"밤파수 도하","caravan":"소금장수 바릭","elder":"화로지기 오벤"}
 ## 원칙 상인 이름 (vendor 열 이름) ↔ 엠버폴 NPC
-const VENDORS := {1: {"shop":"재","smith":"땜","gamble":"떠"}, 2: {"shop":"향","smith":"유","gamble":"찻","magic":"별"}}
+const VENDORS := {1: {"shop":"재","smith":"땜","gamble":"떠"}, 2: {"shop":"향","smith":"유","gamble":"찻","magic":"별"}, 3: {"shop":"재","smith":"유","gamble":"찻","magic":"별"}}
 var VENDOR: Dictionary:
 	get: return VENDORS.get(int(P.get("act", 1)), VENDORS[1])
 ## 원칙 액트 1 임무 6개 (순서·의뢰인·보상 그대로, 이름만 엠버폴식)
@@ -2801,9 +2830,9 @@ const QUESTS2 := [
 	{"k":"sun","n":"낮이 오지 않는 날","npc":"magic","giver":"별자리꾼 마딘","d":["북쪽 골짜기에 뱀을 모시는 사제가 있소. 늙는 게 무서워 허물을 벗게 해 달라고 빌었지. 허물은 밤에만 벗을 수 있다오. 언젠가 낮을 없애 버릴 거요.","해가 꺼졌습니다. 비늘 골짜기의 비늘 신전 2층에서 허물 벗는 사제를 쓰러뜨리세요.","해가 돌아왔습니다. 마딘에게 알려 주세요.","완료 · 보상: 별빛이 든 보석, 왕궁 문이 열림"]},
 	{"k":"arcane","n":"뜬 서고","npc":"water","need":"sun","giver":"물 배급관 나딤","d":["우물이 하루에 한 뼘씩 줄고 있소. 왕궁 밑에서 물 넘기는 소리가 난다는데, 내려간 사람은 안 돌아오오. 까닭을 적은 책이 땅에 닿지 않는 서고에 있다 하오.","모래항구 사하르의 왕궁으로 들어가 왕궁 밑 3층의 붉은 불문을 찾으세요.","","완료 · 보상: 뜬 서고로 가는 길"]},
 	{"k":"summoner","n":"서고의 미치광이","npc":"","giver":"뜬 서고 벽에 적힌 글","d":["\"세상의 책을 모두 읽게 해 주세요.\" 유진은 소원대로 읽기 시작했다. 다 읽어 갈 때마다 책이 늘어난다. 다 읽기 전에는 죽을 수도 없다.","뜬 서고의 네 갈래 길 가운데 하나의 끝에서 유진을 쓰러뜨리고, 펼쳐진 책을 읽으세요.","유진 뒤에 펼쳐진 책을 읽으세요.","완료 · 보상: 왕이 잠든 무덤의 이름, 일곱 문 골짜기로 가는 불문"]},
-	{"k":"tombs","n":"물을 다 마신 왕","npc":"water","need":"summoner","giver":"물 배급관 나딤","d":["이 도시 이름이 왜 사하르인 줄 아오? 사막에 우물을 판 첫 왕 이름이오.","사하르 왕은 다시는 목마르지 않게 해 달라고 빌었습니다. 그래서 지금도 마시고 있습니다. 일곱 문 골짜기에서 진짜 무덤을 찾아 열쇠대로 잠긴 방을 여세요.","왕이 쓰러지고 물이 돌아옵니다. 나딤에게 돌아가세요.","완료 · 보상: 희귀 목걸이, 젖은 나루로 가는 뱃길 (3막은 준비 중)"]},
+	{"k":"tombs","n":"물을 다 마신 왕","npc":"water","need":"summoner","giver":"물 배급관 나딤","d":["이 도시 이름이 왜 사하르인 줄 아오? 사막에 우물을 판 첫 왕 이름이오.","사하르 왕은 다시는 목마르지 않게 해 달라고 빌었습니다. 그래서 지금도 마시고 있습니다. 일곱 문 골짜기에서 진짜 무덤을 찾아 열쇠대로 잠긴 방을 여세요.","왕이 쓰러지고 물이 돌아옵니다. 나딤에게 돌아가세요.","완료 · 보상: 희귀 목걸이, 젖은 나루로 가는 뱃길"]},
 ]
-func act_quests(act: int) -> Array: return QUESTS if act == 1 else QUESTS2
+func act_quests(act: int) -> Array: return [QUESTS, QUESTS2, []][clampi(act - 1, 0, 2)]
 
 func _quest_reward(k: String) -> String:
 	match k:

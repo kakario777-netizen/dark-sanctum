@@ -530,7 +530,7 @@ func _cube_back() -> void:
 
 ## 지금 액트의 NPC 이름 (액트 1 야영지 / 액트 2 모래항구)
 func npc_n(k: String) -> String:
-	if int(G.P.get("act", 1)) == 2: return G.NPC2.get({"healer": "potion", "elder": "magic"}.get(k, k), G.NPC_NAME.get(k, k))
+	if G.NPCS.has(int(G.P.get("act", 1))): return G.NPCS[int(G.P.act)].get({"healer": "potion", "elder": "magic"}.get(k, k), G.NPC_NAME.get(k, k))
 	return G.NPC_NAME.get(k, k)
 func act2() -> bool: return int(G.P.get("act", 1)) == 2
 
@@ -560,7 +560,7 @@ func _merc_info() -> void:
 		if not M.is_empty():
 			v.add_child(ctext("\"%s, 쓰러졌더군. 다시 일으켜 세울까?\"" % M.name, 14, Color("#d8c8a0")))
 			var rb := btn("되살리기 %s" % _num(G.merc_revive_cost()), func(): G.revive_merc(); render(), true, 42, SIDE_W); rb.fsize = 15; rb.disabled = G.P.gold < G.merc_revive_cost(); v.add_child(rb)
-		else: v.add_child(ctext("\"사막에서 잔뼈가 굵은 창잡이들이다. 골라 봐.\"" if act2() else "\"활 좀 쏘는 애들이야. 마음에 드는 애를 골라.\"", 14, Color("#d8c8a0")))
+		else: v.add_child(ctext("\"사막에서 잔뼈가 굵은 창잡이들이다. 골라 봐.\"" if act2() else "\"둑을 지키던 녀석들이오. 비에는 이골이 났지.\"" if int(G.P.act) == 3 else "\"활 좀 쏘는 애들이야. 마음에 드는 애를 골라.\"", 14, Color("#d8c8a0")))
 		var sc := ScrollContainer.new(); sc.position = r.position; sc.size = r.size; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scrolls.append(sc); body.add_child(sc)
 		var lv := vbox(); lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(lv)
 		for m in G.merc_list:
@@ -739,7 +739,7 @@ const EXTRA_Q := [["긴급 임무", "아직 없음 · 나중에 열립니다"], 
 var q_act := 0
 func _page_quest() -> void:
 	if q_act == 0: q_act = int(G.P.get("act", 1))
-	var ts := tabstrip([["1", "1막"], ["2", "2막", G.P.wps.has(40)], ["3", "3막", false], ["4", "4막", false], ["5", "5막", false]], str(q_act), func(k: String): q_act = int(k); sel_quest = 0; render(), 15)
+	var ts := tabstrip([["1", "1막"], ["2", "2막", G.P.wps.has(40)], ["3", "3막", G.P.wps.has(75)], ["4", "4막", false], ["5", "5막", false]], str(q_act), func(k: String): q_act = int(k); sel_quest = 0; render(), 15)
 	ts.position = paneL.position + Vector2(8, 8); ts.size = Vector2(paneL.size.x - 16, 34); body.add_child(ts)
 	var QL: Array = G.act_quests(q_act); var tags := ["시작 전", "진행 중", "보고하세요", "완료"]
 	var gw := (paneL.size.x - 16 - 12) / 3.0; var gy := paneL.position.y + 50; var gh := (paneL.end.y - gy - 8 - 12) / 2.72
@@ -778,7 +778,7 @@ func _page_quest() -> void:
 var wp_act := 0
 func _page_wp() -> void:
 	if wp_act == 0: wp_act = int(G.P.get("act", 1))
-	var ts := tabstrip([["1", "1막"], ["2", "2막", G.P.wps.has(40)], ["3", "3막", false], ["4", "4막", false], ["5", "5막", false]], str(wp_act), func(k: String): wp_act = int(k); render(), 15)
+	var ts := tabstrip([["1", "1막"], ["2", "2막", G.P.wps.has(40)], ["3", "3막", G.P.wps.has(75)], ["4", "4막", false], ["5", "5막", false]], str(wp_act), func(k: String): wp_act = int(k); render(), 15)
 	ts.position = paneL.position + Vector2(8, 8); ts.size = Vector2(paneL.size.x - 16, 34); body.add_child(ts)
 	var cur: int = G.zone_now(); var ids: Array = G.WP_ACT[wp_act]
 	var gw := (paneL.size.x - 22) / 2.0; var gy := paneL.position.y + 50; var rows := ceili(ids.size() / 2.0); var gh := minf(58, (paneL.end.y - gy - 8) / rows - 6)
@@ -1128,8 +1128,12 @@ func _npc_side(art: String, nm: String, say: String) -> VBoxContainer:
 	var f := Control.new(); f.position = r.position; f.size = Vector2(SIDE_W, 84); f.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.clip_contents = true
 	f.draw.connect(func():
 		_well(f, Rect2(Vector2.ZERO, f.size))
-		var t := Art.tex(art)
-		if t: var k := Art.ps(5); f.draw_texture_rect(t, Rect2(SIDE_W / 2 - t.get_width() * k / 2, 4 - 6 * k, t.get_width() * k, t.get_height() * k), false)
+		var pn := "px_npc%d_%s" % [int(G.P.act), {"npc_healer": "potion", "npc_elder": "magic"}.get(art, art.trim_prefix("npc_"))]; var t := Art.tex(art)
+		if int(G.P.act) > 1 and page != "sage" and Art.has(pn):      # 2막부터는 마을에 서 있는 그 사람 그림으로 상반신
+			t = Art.tex(pn); var c := int(t.get_height() / 8.0); var im := t.get_image(); if im.is_compressed(): im.decompress()
+			var u := im.get_region(Rect2i(0, Art.dir8(1, 1) * c, c, c)).get_used_rect(); f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; var k := 2.0; var hh := minf(u.size.y, 40)
+			f.draw_texture_rect_region(t, Rect2(SIDE_W / 2 - u.size.x * k / 2, 4, u.size.x * k, hh * k), Rect2(u.position.x, Art.dir8(1, 1) * c + u.position.y, u.size.x, hh))
+		elif t: var k := Art.ps(5); f.draw_texture_rect(t, Rect2(SIDE_W / 2 - t.get_width() * k / 2, 4 - 6 * k, t.get_width() * k, t.get_height() * k), false)
 		f.draw_rect(Rect2(0, 60, SIDE_W, 24), Color(0, 0, 0, .72))
 		f.draw_string(font_b, Vector2(0, 77), nm, HORIZONTAL_ALIGNMENT_CENTER, SIDE_W, 14, Color("#f0c27a")))
 	body.add_child(f)
@@ -1203,7 +1207,7 @@ func _page_vendor() -> void:
 			v = _npc_side("npc_gambler", npc_n("gambler").get_slice(" ", 2) if npc_n("gambler").get_slice_count(" ") > 2 else npc_n("gambler"), "\"운을 시험해 보겠소? 사 보기 전엔 뭐가 나올지 아무도 모르지.\"")
 			v.add_child(cdim("무엇이 나올지 모릅니다. 가끔 희귀 장비가, 아주 드물게 고유 장비가 나옵니다."))
 		_:
-			v = _npc_side("npc_elder", str(G.NPC2.magic), "\"별이 이상하게 움직이고 있소. 골라 보시오.\"")
+			v = _npc_side("npc_elder", npc_n("elder") if int(G.P.act) != 1 else "", "\"별이 이상하게 움직이고 있소. 골라 보시오.\"" if act2() else "\"등대에 떠밀려 온 것들이에요. 골라 보세요.\"")
 	_vendor_grid(page, page == "gamble")
 
 func _page_sage() -> void:
@@ -1211,7 +1215,7 @@ func _page_sage() -> void:
 	var un: int = G.P.inv.filter(func(i): return i.has("d2") and not i.d2.id).size()
 	var ib := btn("모두 감정 (%d개)" % un if un else "감정할 것 없음", _sage_id, un > 0, 44, SIDE_W); ib.fsize = 15; ib.disabled = un == 0; v.add_child(ib)
 	var q := _box(Rect2(paneL.position.x + SIDE_W + 24, paneL.position.y + 14, paneL.size.x - SIDE_W - 40, paneL.size.y - 28), 9)
-	q.add_child(head("야영지 소식"))
+	q.add_child(head("야영지 소식" if int(G.P.act) == 1 else "마을 소식"))
 	for e in G.act_quests(int(G.P.get("act", 1))):
 		var st: int = G.P.q.get(e.k, 0)
 		var r := kv(e.n, ["아직 모름", "진행 중", "보고하세요", "완료"][st], 15); (r.get_child(1) as Label).add_theme_color_override("font_color", [Color("#7a6c58"), Color("#f4ead2"), Color("#ffb867"), Color("#9ac07a")][st]); q.add_child(r)

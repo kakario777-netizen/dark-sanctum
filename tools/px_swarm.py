@@ -28,4 +28,22 @@ for n, F in (("", 1), ("_walk", 8), ("_attack", 8), ("_die", 8)):
         z = frame(n[1:], f if n != "_die" else f + 1, 8)
         for d in range(8): o.paste(z, (f * C, d * C))
     k = "px_m_swarm" + n; o.save(A + k + ".png"); S[k] = {"kind": "sheet" if n == "" else "px", "size": list(o.size), "frames": F, "cell": C, "base": 64, "foot": 58}
+# 도깨비불: 푸른 불덩이 (어른거림 8장, 때릴 때 부풀고, 죽을 때 꺼짐)
+def wisp(kind, f, F=8):
+    a = np.zeros((C, C, 4), np.uint8); t = f / F; yy, xx = np.mgrid[0:C, 0:C]; r = 11.0 + 1.2 * np.sin(2 * np.pi * t); cy = 34 + 1.6 * np.sin(2 * np.pi * t)
+    if kind == "attack": r *= 1 + .45 * np.sin(np.pi * t)
+    if kind == "die": r *= max(0, 1 - t * 1.05); cy += 14 * t
+    if r < 1.5: return Image.fromarray(a)
+    d = np.hypot(xx - 30, (yy - cy)); up = np.clip((cy - yy) / 22, 0, 1); w = r * (1 - up) * (.9 + .16 * np.sin(yy * .7 + 2 * np.pi * t)); fl = (np.abs(xx - 30 - 2.4 * up * np.sin(yy * .35 - 2 * np.pi * t)) < w * .8) & (yy < cy) & (yy > cy - 26 * r / 11)
+    for lim, c in ((1.0, (28, 60, 120)), (.82, (52, 120, 200)), (.58, (120, 200, 240)), (.32, (232, 250, 255))):
+        a[(d < r * lim) | (fl & (np.abs(xx - 30) < w * lim * .8) & (yy > cy - 26 * r / 11 * lim))] = (*c, 255)
+    if kind != "die":
+        for e in (-4, 4): a[int(cy) - 1:int(cy) + 2, 30 + e:32 + e] = (18, 30, 70, 255)
+    return Image.fromarray(a)
+for n, F in (("", 1), ("_walk", 8), ("_attack", 8), ("_die", 8)):
+    o = Image.new("RGBA", (C * F, C * 8))
+    for f in range(F):
+        z = wisp(n[1:], f if n != "_die" else f + 1)
+        for d in range(8): o.paste(z, (f * C, d * C))
+    k = "px_m_wisp" + n; o.save(A + k + ".png"); S[k] = {"kind": "sheet" if n == "" else "px", "size": list(o.size), "frames": F, "cell": C, "base": 64, "foot": 58}
 json.dump(S, open(A + "slots.json", "w"), ensure_ascii=False, indent=1)
