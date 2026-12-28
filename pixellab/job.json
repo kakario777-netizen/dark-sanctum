@@ -1,185 +1,277 @@
 {
-"par": 6,
+"par": 1,
 "tasks": [
 {
-"name": "m5_piglet",
-"path": "/create-character-v3",
+"name": "tmp_piglet_walk",
+"path": "/animate-character",
 "body": {
-"description": "pixel art creature on four legs, stubby chunky proportions, big head. cute small dusty pink piglet with a few rusty nails stuck in its bristles, iron grey snout, round belly, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 48,
-"height": 48
-},
-"view": "low top-down"
+"character_id": "6d1a5ca9-8a5b-4235-8be8-b5c599a2e71d",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "trots forward in place with quick little steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m5_hog",
-"path": "/create-character-v3",
+"name": "tmp_piglet_attack",
+"path": "/animate-character",
 "body": {
-"description": "pixel art creature on four legs, stubby chunky proportions, big head. fat dark pink hog, patches of rusty iron plates grown on its back, iron grey snout and hooves, small iron tusks, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 68,
-"height": 68
-},
-"view": "low top-down"
+"character_id": "6d1a5ca9-8a5b-4235-8be8-b5c599a2e71d",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "lowers its head, bites and chews something on the ground, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m5_ironboar",
-"path": "/create-character-v3",
+"name": "tmp_piglet_die",
+"path": "/animate-character",
 "body": {
-"description": "pixel art creature on four legs, stubby chunky proportions, big head. huge heavy boar whose whole hide is dark iron plates and sword blade bristles along the spine, big iron tusks, small glowing orange eyes, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 100,
-"height": 100
-},
-"view": "low top-down"
+"character_id": "6d1a5ca9-8a5b-4235-8be8-b5c599a2e71d",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, tumbles over and ends lying on its side on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m5_hollow",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. empty walking suit of rusty broken plate armor, no body inside, darkness inside the helmet with two dim orange lights, holding a rusty notched sword, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 68,
-"height": 68
+"name": "m5_piglet_anim",
+"fetch": "6d1a5ca9-8a5b-4235-8be8-b5c599a2e71d",
+"stage": 2
 },
-"view": "low top-down"
+{
+"name": "tmp_hog_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "1fe56837-8a02-410c-b91a-d147845a8c95",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "waddles forward in place. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "p1_heap_a",
-"path": "/create-image-pixen",
+"name": "tmp_hog_attack",
+"path": "/animate-character",
 "body": {
-"description": "big heap of rusty swords, shields, helmets and broken armor, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 128,
-"height": 92
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 9100
+"character_id": "1fe56837-8a02-410c-b91a-d147845a8c95",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "lowers its head and bites forward with a strong jerk, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "p1_heap_b",
-"path": "/create-image-pixen",
+"name": "tmp_hog_die",
+"path": "/animate-character",
 "body": {
-"description": "small pile of rusty blades and helmets, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 9101
+"character_id": "1fe56837-8a02-410c-b91a-d147845a8c95",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, tumbles over and ends lying on its side on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "p1_heap_c",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall pile of rusty scrap iron, chains, wheels and spears sticking out, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 100,
-"height": 124
+"name": "m5_hog_anim",
+"fetch": "1fe56837-8a02-410c-b91a-d147845a8c95",
+"stage": 2
 },
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 9102
+{
+"name": "tmp_ironboar_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "76d180d4-0252-4d02-a987-e79a24c270b7",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "stomps forward in place heavily. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "p1_burrow",
-"path": "/create-image-pixen",
+"name": "tmp_ironboar_attack",
+"path": "/animate-character",
 "body": {
-"description": "large burrow hole dug in dirt under a mound, dark opening, scattered soil and bent nails around, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 92,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 9103
+"character_id": "76d180d4-0252-4d02-a987-e79a24c270b7",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "swings its big tusks up in a violent gore, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "p1_boarbones",
-"path": "/create-image-pixen",
+"name": "tmp_ironboar_die",
+"path": "/animate-character",
 "body": {
-"description": "skeleton of a gigantic boar made of rusty iron ribs and a big tusked skull, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 148,
-"height": 92
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 9104
+"character_id": "76d180d4-0252-4d02-a987-e79a24c270b7",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, collapses heavily and ends lying on its side on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "p1_trough",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden feeding trough full of rusty nails and broken blades, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 48
+"name": "m5_ironboar_anim",
+"fetch": "76d180d4-0252-4d02-a987-e79a24c270b7",
+"stage": 2
 },
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 9105
+{
+"name": "tmp_hollow_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "98f17b6a-cc83-411e-b50c-06e01fba4a80",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place with clanking stiff steps, sword in hand. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "p1_swordstuck",
-"path": "/create-image-pixen",
+"name": "tmp_hollow_attack",
+"path": "/animate-character",
 "body": {
-"description": "three rusty greatswords stuck upright in the ground, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 56,
-"height": 84
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 9106
+"character_id": "98f17b6a-cc83-411e-b50c-06e01fba4a80",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "slashes the rusty sword down in front, then returns to the starting pose. No effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "p1_nestiron",
-"path": "/create-image-pixen",
+"name": "tmp_hollow_die",
+"path": "/animate-character",
 "body": {
-"description": "round nest made of bent swords and chains with iron grey eggs, object only, no ground tile, no base plate, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 9107
+"character_id": "98f17b6a-cc83-411e-b50c-06e01fba4a80",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "falls apart and collapses into a flat pile of empty armor pieces on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
+},
+{
+"name": "m5_hollow_anim",
+"fetch": "98f17b6a-cc83-411e-b50c-06e01fba4a80",
+"stage": 2
 }
 ]
 }
