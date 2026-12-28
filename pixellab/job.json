@@ -1,629 +1,277 @@
 {
-"par": 6,
+"par": 1,
 "tasks": [
 {
-"name": "w1_pine_a",
-"path": "/create-image-pixen",
+"name": "tmp_rogue_walk",
+"path": "/animate-character",
 "body": {
-"description": "tall gnarled dark pine tree with heavy snow on the branches, icicles, dark trunk, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 164
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3100
+"character_id": "6d73a9b1-a0d2-4a68-bcd9-5f978a656a8c",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place with a low prowling step, sword ready. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_pine_b",
-"path": "/create-image-pixen",
+"name": "tmp_rogue_attack",
+"path": "/animate-character",
 "body": {
-"description": "very tall narrow dark fir tree covered with frost and snow, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 176
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3101
+"character_id": "6d73a9b1-a0d2-4a68-bcd9-5f978a656a8c",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "swings the short sword in one fast slash in front, then returns to the starting pose. No magic effects drawn. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_pine_c",
-"path": "/create-image-pixen",
+"name": "tmp_rogue_die",
+"path": "/animate-character",
 "body": {
-"description": "small young fir tree with snow on it, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3102
+"character_id": "6d73a9b1-a0d2-4a68-bcd9-5f978a656a8c",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_dead_a",
-"path": "/create-image-pixen",
-"body": {
-"description": "huge leafless dead tree, black twisted branches covered with frost and thin snow, icicles, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 144,
-"height": 168
+"name": "m2_rogue_anim",
+"fetch": "6d73a9b1-a0d2-4a68-bcd9-5f978a656a8c",
+"stage": 2
 },
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3103
+{
+"name": "tmp_lancer_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "e18223c1-6075-4191-988a-fff2f48d66f8",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place, holding the spear with both hands. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_dead_b",
-"path": "/create-image-pixen",
+"name": "tmp_lancer_attack",
+"path": "/animate-character",
 "body": {
-"description": "broken frozen tree stump with splintered top, snow and ice on it, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 52,
-"height": 72
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3104
+"character_id": "e18223c1-6075-4191-988a-fff2f48d66f8",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "thrusts the long spear straight forward with both hands, then pulls it back to the starting pose. No magic effects drawn. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_bush_a",
-"path": "/create-image-pixen",
+"name": "tmp_lancer_die",
+"path": "/animate-character",
 "body": {
-"description": "leafless bush covered with white frost and snow, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 36
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3105
+"character_id": "e18223c1-6075-4191-988a-fff2f48d66f8",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_grass_a",
-"path": "/create-image-pixen",
-"body": {
-"description": "small tuft of frozen pale dry grass with frost, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 32,
-"height": 32
+"name": "m2_lancer_anim",
+"fetch": "e18223c1-6075-4191-988a-fff2f48d66f8",
+"stage": 2
 },
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3106
+{
+"name": "tmp_skel_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "54e45a3a-f680-4276-af81-53b9e005c7b0",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place with stiff rattling skeleton steps, shield up. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_grass_b",
-"path": "/create-image-pixen",
+"name": "tmp_skel_attack",
+"path": "/animate-character",
 "body": {
-"description": "tuft of tall frozen straw colored grass bent by wind, snow at its base, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 36,
-"height": 32
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3107
+"character_id": "54e45a3a-f680-4276-af81-53b9e005c7b0",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "chops down with the rusty sword in front, then returns to the starting pose. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_rock_a",
-"path": "/create-image-pixen",
+"name": "tmp_skel_die",
+"path": "/animate-character",
 "body": {
-"description": "large dark grey boulder with thick snow on top, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 80,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3108
+"character_id": "54e45a3a-f680-4276-af81-53b9e005c7b0",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, falls apart and collapses into a flat pile of bones on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_rock_b",
-"path": "/create-image-pixen",
-"body": {
-"description": "two dark grey rocks with snow on top, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 44
+"name": "m2_skel_anim",
+"fetch": "54e45a3a-f680-4276-af81-53b9e005c7b0",
+"stage": 2
 },
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3109
+{
+"name": "tmp_raven_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "2007d7a9-0286-4b69-8602-5ca8e23c3f60",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place, cloak swaying, bow in hand. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_spire",
-"path": "/create-image-pixen",
+"name": "tmp_raven_attack",
+"path": "/animate-character",
 "body": {
-"description": "tall jagged dark rock spire with snow ledges and icicles, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 116
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3110
+"character_id": "2007d7a9-0286-4b69-8602-5ca8e23c3f60",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "raises the black longbow, draws the string, shoots, then returns to the starting pose. No arrow in flight, no magic effects drawn. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_ice_a",
-"path": "/create-image-pixen",
+"name": "tmp_raven_die",
+"path": "/animate-character",
 "body": {
-"description": "cluster of sharp pale blue ice spikes growing from the ground, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 64,
-"height": 72
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3111
+"character_id": "2007d7a9-0286-4b69-8602-5ca8e23c3f60",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "w1_ice_b",
-"path": "/create-image-pixen",
-"body": {
-"description": "small sharp pale blue ice shards, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 40,
-"height": 32
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3112
-}
-},
-{
-"name": "w1_drift",
-"path": "/create-image-pixen",
-"body": {
-"description": "low snow drift mound, wide and flat, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 36
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3113
-}
-},
-{
-"name": "w1_frozen",
-"path": "/create-image-pixen",
-"body": {
-"description": "dead armored soldier frozen standing inside a block of pale blue ice, only visible as a dark shape, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 52,
-"height": 84
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3114
-}
-},
-{
-"name": "w1_ribs",
-"path": "/create-image-pixen",
-"body": {
-"description": "giant beast ribcage and skull half buried in snow, huge curved bones, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 132,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3115
-}
-},
-{
-"name": "w1_tent",
-"path": "/create-image-pixen",
-"body": {
-"description": "torn dark leather tent of outlaws, patched, snow on the roof, dark opening in front, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 108,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3116
-}
-},
-{
-"name": "w1_target",
-"path": "/create-image-pixen",
-"body": {
-"description": "round straw archery target on a wooden stand with several arrows in it, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3117
-}
-},
-{
-"name": "w1_bowrack",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden weapon rack with longbows, spears and a quiver of arrows, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 76,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3118
-}
-},
-{
-"name": "w1_rbanner",
-"path": "/create-image-pixen",
-"body": {
-"description": "tilted dark violet torn banner with a pale eye symbol on a wooden pole, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 100
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3119
-}
-},
-{
-"name": "w1_tower",
-"path": "/create-image-pixen",
-"body": {
-"description": "ruined round stone watchtower, broken top, snow on the ledges, dark doorway in front, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 140,
-"height": 184
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3120
-}
-},
-{
-"name": "w1_sled",
-"path": "/create-image-pixen",
-"body": {
-"description": "broken wooden sled with scattered cargo crates and rope, snow on it, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 96,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3121
-}
-},
-{
-"name": "w1_wolfden",
-"path": "/create-image-pixen",
-"body": {
-"description": "low rocky den with a small dark hole, gnawed bones in front, snow on top, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 116,
-"height": 76
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3122
-}
-},
-{
-"name": "w1_tomb",
-"path": "/create-image-pixen",
-"body": {
-"description": "gothic stone mausoleum building, pointed roof, iron door half open with darkness inside, two pillars, cracked, dead vines, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 156,
-"height": 172
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3123
-}
-},
-{
-"name": "w1_crypt",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone crypt stairs entrance going down into darkness, low stone walls around it, skull carving on the arch, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 132,
-"height": 116
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3124
-}
-},
-{
-"name": "w1_fence",
-"path": "/create-image-pixen",
-"body": {
-"description": "wrought iron cemetery fence segment with spear points, rusty black, two stone posts at the ends, straight front view, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 108,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3125
-}
-},
-{
-"name": "w1_angel",
-"path": "/create-image-pixen",
-"body": {
-"description": "weathered stone weeping angel statue with broken wing on a pedestal, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 64,
-"height": 108
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3126
-}
-},
-{
-"name": "w1_sarco",
-"path": "/create-image-pixen",
-"body": {
-"description": "closed stone sarcophagus with a carved knight on the lid, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3127
-}
-},
-{
-"name": "w1_open",
-"path": "/create-image-pixen",
-"body": {
-"description": "freshly dug open grave hole with a dirt mound and a shovel, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3128
-}
-},
-{
-"name": "w1_grave_d",
-"path": "/create-image-pixen",
-"body": {
-"description": "big ornate gothic tombstone with a cross on top, cracked, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 44,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3129
-}
-},
-{
-"name": "w1_grave_e",
-"path": "/create-image-pixen",
-"body": {
-"description": "two crooked small old tombstones leaning on each other, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 52,
-"height": 44
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3130
-}
-},
-{
-"name": "w1_tree_crow",
-"path": "/create-image-pixen",
-"body": {
-"description": "huge twisted black leafless tree with many crows sitting on the branches, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 164,
-"height": 180
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3131
-}
-},
-{
-"name": "w1_glamp",
-"path": "/create-image-pixen",
-"body": {
-"description": "old iron graveyard lamp post with a burning pale candle lantern, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 36,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 3132
-}
-},
-{
-"name": "w1_ravenaltar",
-"path": "/create-image-pixen",
-"body": {
-"description": "dark stone altar with black raven feathers, purple candles and a raven skull, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3133
-}
-},
-{
-"name": "w1_wreath",
-"path": "/create-image-pixen",
-"body": {
-"description": "dead flowers and melted small candles on the ground, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted cold desaturated colors, gritty shading",
-"image_size": {
-"width": 40,
-"height": 32
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 3134
-}
-},
-{
-"name": "w1_tiles",
-"path": "/create-tiles-pro",
-"body": {
-"description": "1). frozen pale grey green frosty grass ground 2). thin trampled dirty snow ground 3). dark frozen soil with frost and little snow 4). cracked dark blue ice of a frozen pond 5). dark grave soil with dead leaves, grey violet 6). old cracked dark flagstone paving, muted grim dark fantasy, low contrast",
-"tile_type": "isometric",
-"tile_size": 52,
-"tile_view_angle": 30,
-"tile_depth_ratio": 0.0,
-"outline_mode": "segmentation"
-}
-},
-{
-"name": "m2_rogue",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. corrupted adult outlaw warrior woman, dark violet leather hood and full leather armor, ash grey skin, glowing violet eyes, holding a single jagged short sword, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 64,
-"height": 64
-},
-"view": "low top-down"
-}
-},
-{
-"name": "m2_lancer",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. corrupted adult outlaw spear warrior woman, long grey hair, dark blue steel full armor, ash grey skin, glowing violet eyes, holding a long steel spear, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 72,
-"height": 72
-},
-"view": "low top-down"
-}
-},
-{
-"name": "m2_skel",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. undead skeleton warrior, bare yellowish bones, rusty dented helmet, torn chain rags, holding a rusty short sword and a small round broken wooden shield, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 64,
-"height": 64
-},
-"view": "low top-down"
-}
-},
-{
-"name": "m2_raven",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. undead huntress queen, adult woman in full black feathered armor and long black cloak made of raven feathers, raven skull crown, pale grey skin, glowing red eyes, holding a big black longbow, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 72,
-"height": 72
-},
-"view": "low top-down"
-}
+"name": "m2_raven_anim",
+"fetch": "2007d7a9-0286-4b69-8602-5ca8e23c3f60",
+"stage": 2
 }
 ]
 }
