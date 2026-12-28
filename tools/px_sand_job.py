@@ -29,7 +29,9 @@ if not os.path.exists(f"{O}/m6_leaper/info.json"):
     T += [ch("n2_" + n, HU + d, 64) for n, d in N.items()] + [ch("m6_" + n, d, s) for n, (d, s) in C.items()]
     par = 6
 else:
-    par = 1; J = [("m6_" + m, dict(zip(("walk", "attack", "die"), q))) for m, q in X.items()] + [("n2_" + n, {"walk": "walks forward in place calmly. Looping walk cycle."}) for n in N]
+    par = 1; R = [("walltower2", "square tan orange sandstone city wall tower with battlements, mudbrick, front view", 84, 148, 0), ("mesa2", "natural tall orange sandstone rock pillar, wind eroded, irregular layered cliff, not a building", 104, 148, 1), ("minaret2", "ruined leaning round mudbrick tower with broken top and small windows", 84, 172, 1), ("palmdead2", "dead bare dry tree trunk with a few broken branches, no leaves", 56, 104, 1), ("sandrock_b2", "low cluster of small orange brown sandstone rocks", 60, 40, 1), ("g_snake2", "stone temple gate shaped like a giant cobra head with open mouth, solid black darkness inside the mouth", 160, 152, 0), ("scarabnest2", "heap of large black beetle shells and dirt balls", 64, 44, 0)]
+    T = [{"name": "d1_" + n, "path": "/create-image-pixen", "body": {"description": d + ", dusty sandstone desert style" + NB + ST, "image_size": {"width": w, "height": h}, "outline": "single color black outline", "detail": "highly detailed", "no_background": True, "view": "side" if v else "low top-down", "seed": 12000 + i}} for i, (n, d, w, h, v) in enumerate(R) if not os.path.exists(f"{O}/d1_{n}/image.png")]
+    J = [("m6_" + m, dict(zip(("walk", "attack", "die"), q))) for m, q in X.items() if m != "swarm"] + [("n2_" + n, {"walk": "walks forward in place calmly. Looping walk cycle."}) for n in N]
     for nm, q in J:
         cid = json.load(open(f"{O}/{nm}/info.json"))["id"]; f = f"{O}/{nm}_anim/info.json"; have = {}
         if os.path.exists(f): have = {a["display_name"]: (a["animation_group_id"], {z["direction"] for z in a["directions"]}) for a in json.load(open(f))["animations"]}
