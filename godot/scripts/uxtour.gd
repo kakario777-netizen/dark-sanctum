@@ -403,7 +403,8 @@ func s_lands() -> void:
 		print("UX 땅 ", f, " ", mp.W, "x", mp.H, " 몹 ", c, " 문 ", mp.links.map(func(l): return [l.to, int(l.x), int(l.y)]))
 		var L: Array = mp.get("scenes", []).duplicate(); var i := 0
 		if L.is_empty(): for q in mp.yards: if q[2] >= 2.4 and L.all(func(o): return Vector2(o[0], o[1]).distance_to(Vector2(q[0], q[1])) > 5): L.append([q[0], q[1], q[2]])
-		if mp.has("path"): for k in range(12, mp.path.size() - 6, maxi(20, mp.path.size() / 7)): L.push_front([mp.path[k].x, mp.path[k].y, 0.0])
+		if OS.get_environment("DOOR") != "": L = mp.links.map(func(l): return [l.x + 1.5, l.y + 2.0, 0.0])
+		elif mp.has("path"): for k in range(12, mp.path.size() - 6, maxi(20, mp.path.size() / 7)): L.push_front([mp.path[k].x, mp.path[k].y, 0.0])
 		var L2 := []
 		for k in mini(24, L.size()): L2.append(L[k * L.size() / mini(24, L.size())])
 		L = L2; main.hud.visible = false
@@ -430,16 +431,16 @@ func s_port() -> void:
 ## 새 몬스터 줄 세우기(네 방향) + 싸움
 func s_mobs() -> void:
 	G.safe_gfx = false; G.cfg["safe"] = 0; var i := 0
-	for set_ in [[4, ["cr_archer1", "goatman1", "foulcrow1", "skeleton1"]], [5, ["sk_archer1", "goatman2", "cr_archer2", "skmage_fire1"]], [38, ["mayor", "bighead3", "wraith1", "goatman3"]], [27, ["vampire5", "doll1", "arach1", "zombie3"]]]:
+	for set_ in [[40, ["sandleaper1", "pantherwoman1", "slinger5", "vulture2"]], [43, ["sandmaggot1", "swarm1", "scarab2", "sandraider2"]], [43, ["clawviper2", "clawviper3", "mummy3", "unraveler2"]]] if OS.get_environment("LAND") == "act2" else [[4, ["cr_archer1", "goatman1", "foulcrow1", "skeleton1"]], [5, ["sk_archer1", "goatman2", "cr_archer2", "skmage_fire1"]], [38, ["mayor", "bighead3", "wraith1", "goatman3"]], [27, ["vampire5", "doll1", "arach1", "zombie3"]]]:
 		G.travel(set_[0], "start"); main.hud.visible = false; var mp: Dictionary = G.area.map; var p: Vector2 = mp.path[mini(30, mp.path.size() - 1)]; G.area.mons.clear(); G.pl.x = p.x; G.pl.y = p.y; G.cam = p; await gsecs(.6)
 		G.P.st.maxLife = 9000; G.P.life = 9000; var L := []; i = 0
 		for id in set_[1]:
 			for k in 4:
 				var o := Vector2(-3.6 + i * 1.9, 3.6 - i * 1.9) + Vector2(-2.2 + k * 1.3, -2.2 + k * 1.3) - Vector2(1.2, 1.2); var m: Dictionary = G.spawn_d2(G.area, id, 0, p.x + o.x, p.y + o.y, 9000 + i, 4); m.fx = [0, -1, 0, 1][k]; m.fy = [1, 0, -1, 0][k]; L.append(m); G.area.mons.append(m) if not m in G.area.mons else null
 			i += 1
-		await gsecs(.05); await snap("m%02d_줄" % set_[0])
+		await gsecs(.05); await snap("m%02d%s_줄" % [set_[0], set_[1][0]])
 		for m in L: m.aggro = true
-		for q in 5: await gsecs(.5); G.P.life = 9000; await snap("m%02d_싸움%d" % [set_[0], q])
+		for q in 5: await gsecs(.5); G.P.life = 9000; await snap("m%02d%s_싸움%d" % [set_[0], set_[1][0], q])
 
 ## 퀘스트 자리와 문 앞: 실제로 눌러서 되는지까지
 func s_qspots() -> void:

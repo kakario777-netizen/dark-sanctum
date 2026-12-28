@@ -22,7 +22,7 @@ const SC := {
 	"tower2": {"r": 5.6, "g": [[0, 0, 4.4, 5]], "p": [[-.6, -1.4, "minaret~"], [3.2, -2.2, "ruinwall"], [-3.4, 1.8, "sandrock_b"], [1.8, 1.4, "bonepile"], [-.6, 2.6, "skeleton"], [3.4, 1.8, "crate"], [3.8, 2.8, "barrel"]]},
 	"serpents": {"r": 6.0, "g": [[0, 0, 5.0, 5]], "p": [[-3.6, -3.6, "snakepole"], [0, -4.2, "snakestat"], [3.6, -3.6, "snakepole~"], [-4.2, 0, "snakestat~"], [4.0, .4, "snakepole"], [0, 0, "altar"], [1.2, 1.6, "skulls"], [-1.6, 1.8, "wrapped"], [-3.0, 3.6, "snakepole"], [2.8, 3.4, "bones"]]},
 	"d_tomb": {"r": 6.4, "door": [0, 2.6], "g": [[0, 2.4, 3.6, 5], [0, 5.0, 1.8, 4]], "p": [[0, -.2, "g_tomb"], [-3.4, 1.4, "torch"], [3.4, 2.0, "torch"], [-3.6, -2.4, "sandrock_a"], [3.6, -2.4, "sandrock_a~"], [2.4, 4.2, "skeleton"], [-2.4, 4.0, "jars"], [-4.4, 3.0, "wrapped"], [4.6, 3.6, "bones"]]},
-	"d_hall": {"r": 7.6, "door": [0, 3.0], "g": [[0, 2.6, 4.6, 5], [0, 5.8, 2.0, 4]], "p": [[0, -.4, "g_hall"], [-4.0, 2.2, "torch"], [4.2, 2.6, "torch"], [-4.6, -3.0, "pillar_b"], [4.8, -3.0, "pillar_b"], [-3.4, 5.0, "needle"], [3.2, 5.2, "needle~"], [1.6, 4.6, "corpse"], [-1.8, 5.4, "skulls"], [5.6, .2, "wrapped"]]},
+	"d_hall": {"r": 7.6, "door": [0, 3.0], "g": [[0, 2.6, 4.6, 5], [0, 5.8, 2.0, 4]], "p": [[0, -.4, "g_hall"], [-4.0, 2.2, "torch"], [4.2, 2.6, "torch"], [-4.6, -3.0, "pillar_b"], [4.8, -3.0, "pillar_b"], [-3.4, 5.0, "needle"], [5.4, 4.8, "needle~"], [1.6, 4.6, "corpse"], [-1.8, 5.4, "skulls"], [5.6, .2, "wrapped"]]},
 	"d_worm": {"r": 6.6, "door": [0, 2.4], "g": [[0, 1.4, 4.8, 3]], "p": [[0, -.4, "g_worm"], [-3.2, 1.6, "eggs"], [3.0, 2.0, "eggs~"], [-3.4, -2.2, "sandrock_a"], [3.4, -2.6, "sandrock_a~"], [2.2, 4.0, "bonepile"], [-2.2, 4.4, "ribs"], [4.8, .4, "wormhole"], [-.6, 5.4, "corpse"]]},
 	"d_cellar": {"r": 6.0, "door": [0, 1.8], "g": [[0, .6, 4.8, 5]], "p": [[0, -.2, "g_cellar"], [-3.0, -3.0, "ruinwall"], [2.4, -3.4, "ruinwall"], [-4.2, .4, "ruinwall~"], [3.6, .4, "pillar_b"], [-2.6, 2.6, "jars"], [2.4, 1.4, "torch"], [-2.2, .4, "torch"], [1.8, 3.6, "skeleton"], [4.0, 3.4, "sandrock_b"]]},
 	"d_snake": {"r": 8.0, "door": [2.6, 2.6], "g": [[2.0, 2.0, 5.4, 5], [5.0, 5.0, 2.0, 4]], "p": [[0, 0, "g_snake"], [4.6, -.6, "snakestat~"], [-.6, 4.6, "snakestat"], [5.8, 1.6, "torch"], [1.6, 5.8, "torch"], [-3.6, 2.4, "snakepole"], [2.4, -3.6, "snakepole~"], [4.6, 5.8, "skulls"], [6.6, 3.8, "wrapped"], [3.4, 6.8, "bones"]]}}
@@ -77,7 +77,7 @@ static func port(m, o, F: Vector2) -> Dictionary:
 	m.put(F.x + 8, F.y + 29.5, "pier", false); m.put(F.x - 1.5, F.y + 27.5, "pier_s", false)
 	for q in [[7, 8, 33], [-2, -1, 29]]:
 		for y in range(R, q[2] + 1): for x in range(q[0], q[1] + 1): var k := Vector2i(fx + x, fy + y); g.s(k.x, k.y, 1); m.pxb.erase(k)
-	for q in [[3.4, 32.0, "ship~"], [15.4, 33.0, "ship~"], [-4.6, 28.0, "boat~"], [10.8, 27.0, "raft~"], [-13.0, 29.0, "boat"], [-17.0, 27.6, "raft"]]: m.put(F.x + q[0], F.y + q[1], q[2], false)
+	for q in [[3.4, 32.0, "ship~"], [15.4, 33.0, "ship~"], [-4.6, 28.0, "boat~"], [-13.0, 29.0, "boat"], [-17.0, 27.6, "raft"]]: m.put(F.x + q[0], F.y + q[1], q[2], false)
 	for q in ITEMS: m.put(F.x + q[0], F.y + q[1], q[2])
 	for q in [[26.6, -2.4, "torch"], [26.6, 3.4, "torch"], [27.4, -5.0, "palm_a"], [28.0, 6.0, "palm_b"], [29.6, -7.0, "nomadtent"], [31.0, 6.6, "rugs"]]: m.put(F.x + q[0], F.y + q[1], q[2])
 	# 바닥: 분수 둘레 무늬돌, 궁·성문·부두·장터로 가는 돌길, 나머지는 다져진 모래

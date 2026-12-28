@@ -6,9 +6,9 @@ from collections import deque
 # 이름: (발자리, 아래에서 깎을 도트, 판 색 허용폭, 기울임)
 D1 = {"house_a": ((4.4, 4.4), 11, 46), "house_b": ((4.4, 4.2), 13, 46), "house_c": ((3.4, 3.2), 13, 90), "teahouse": ((4.4, 4.4), 9, 50), "stall_a": ((2.6, 2.2), 0, 0), "stall_b": ((2.4, 2.0), 9, 50), "glasskiln": ((2.4, 2.0), 11, 50), "dyevats": ((2.6, 1.6), 10, 50), "clothline": ((2.8, .4), 0, 0, 1),
       "fountain": ((3.6, 3.6), 14, 95), "jars": ((1.5, 1.3), 8, 1), "rugs": ((1.4, 1.0), 7, 60), "amphora": ((.6, .6), 0, 0), "ship": ((8, 2.4), 0, 0, 1), "crane": ((2, 1.6), 0, 0), "nets": ((1.4, 1.0), 6, 50), "wallseg": ((5, .8), 6, 0, 1), "walltower": ((2.6, 2.6), 0, 0), "citygate": ((7.4, 1.4), 0, 0, 1), "palace": ((5.6, 5.6), 0, 0),
-      "palm_a": ((.6, .6), 5, 60), "palm_b": ((.6, .6), 5, 60), "palmdead": ((.5, .5), 4, 60), "cactus_a": ((.6, .6), 9, 60), "cactus_b": ((.7, .7), 0, 0), "dryshrub": ((.4, .4), 0, 0), "sandrock_a": ((2.2, 2.0), 8, 40), "sandrock_b": ((1.1, .9), 0, 0), "mesa": ((2.0, 2.0), 0, 0), "rockarch": ((4.2, 1.2), 0, 0), "camelbones": ((2.6, 1.2), 9, 60),
+      "palm_a": ((.6, .6), 5, 60), "palm_b": ((.6, .6), 5, 60), "palmdead": ((.5, .5), 4, 60), "cactus_a": ((.6, .6), 9, 60), "cactus_b": ((.7, .7), 0, 0), "dryshrub": ((.4, .4), 0, 0), "sandrock_a": ((2.2, 2.0), 8, 40), "sandrock_b": ((1.1, .9), 7, 50), "mesa": ((2.0, 2.0), 5, 34), "rockarch": ((4.2, 1.2), 0, 0), "camelbones": ((2.6, 1.2), 9, 60),
       "nomadtent": ((3.0, 2.4), 10, 60), "buriedhead": ((3.0, 2.8), 0, 0), "needle": ((1.2, 1.2), 0, 0), "ruinwall": ((3.8, .6), 0, 0, 1), "ruindome": ((3.0, 2.8), 14, 90), "caravan": ((2.4, 1.6), 9, 60), "wrapped": ((.5, .5), 5, 60), "wormhole": ((2.0, 2.0), 0, 0), "vulttree": ((1.4, 1.4), 14, 60), "snakepole": ((.9, .9), 0, 0), "snakestat": ((1.4, 1.4), 0, 0),
-      "minaret": ((2.2, 2.2), 0, 0), "scarabnest": ((1.4, 1.2), 7, 60), "g_tomb": ((3.6, 3.4), 11, 46), "g_hall": ((4.4, 4.0), 0, 0), "g_worm": ((3.2, 3.0), 12, 60), "g_snake": ((3.6, 3.0), 0, 0), "g_cellar": ((2.2, 1.8), 9, 60), "g_sewer": ((2.4, 2.2), 8, 40)}
+      "minaret": ((2.2, 2.2), 5, 40), "scarabnest": ((1.4, 1.2), 7, 60), "g_tomb": ((3.6, 3.4), 11, 46), "g_hall": ((4.4, 4.0), 0, 0), "g_worm": ((3.2, 3.0), 12, 60), "g_snake": ((3.6, 3.0), 0, 0), "g_cellar": ((2.2, 1.8), 9, 60), "g_sewer": ((2.4, 2.2), 8, 40)}
 SRC = {k: k + "2" for k in ("walltower", "mesa", "minaret", "palmdead", "sandrock_b", "g_snake", "scarabnest")}
 def unslab(i, k, tol):
     a = np.array(i); h, w = a.shape[:2]; al = a[..., 3] > 0; low = np.full(w, -1)
@@ -57,6 +57,7 @@ def slices(n, i, parts, dep):                               # 긴 벽은 두 칸
 WARM = (1.0, .97, .9)
 for n, i in R.items():
     m, s = (.80, .78) if n not in ("palm_a", "palm_b", "cactus_a", "cactus_b") else (.80, .66)
+    if n in ("mesa", "sandrock_a", "sandrock_b", "walltower", "rockarch"): m, s = (.74 if n != "walltower" else .84), .56
     if n in ("walltower", "palace") and SRC.get(n, n) == n: i = tone(i, 1.12, .8, (1.16, .98, .74))
     i = tone(i, m, s, WARM)
     if n == "g_snake":                                       # 뚫린 입 안은 까맣게
