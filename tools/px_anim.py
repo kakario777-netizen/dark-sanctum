@@ -5,7 +5,7 @@ from scipy import ndimage
 from PIL import Image
 B = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); A = f"{B}/godot/art/"
 D = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
-SRC = {f"m_{k}": f"m1_{k}_anim" for k in ("zombie", "imp", "quill", "merc", "brute", "shaman")} | {f"npc_{k}": f"npc1_{k}_{v}_anim" for k, v in json.load(open(f"{B}/pixellab/npc1_pick.json")).items()}
+SRC = {f"m_{k}": f"m1_{k}_anim" for k in ("zombie", "imp", "quill", "merc", "brute", "shaman")} | {f"m_{k}": f"m2_{k}_anim" for k in ("rogue", "lancer", "skel", "raven")} | {f"npc_{k}": f"npc1_{k}_{v}_anim" for k, v in json.load(open(f"{B}/pixellab/npc1_pick.json")).items()}
 def ember(o):                                             # 붉은 악마: 잿빛 살 → 검붉은 재 빛 (px_actors.py 와 같은 값)
     a = np.array(o).astype(float); r = a[..., :3]; g = (r.max(-1) - r.min(-1) < 26) & (r.max(-1) > 40) & (r.max(-1) < 185); a[g, :3] = r[g] * (.98, .66, .60)
     return Image.fromarray(a.clip(0, 255).astype("uint8"))

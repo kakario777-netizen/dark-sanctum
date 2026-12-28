@@ -493,6 +493,7 @@ static func gen_act1() -> Dictionary:
 	PM.cave(m, Vector2(den.cx + .5, den.cy + .5))
 	var cave1: Dictionary = _edge_spot(g, zone, 3, A1_ZONES[3], Vector2(460, 150), m)
 	PM.cave(m, Vector2(cave1.cx + .5, cave1.cy + .5))
+	var crypts := PM.graveyard(m, rooms)
 	PM.wild(m, rooms, path)
 	# 6) 굴 앞에서 가장 가까운 길까지 트기
 	for c in [den, cave1]:
@@ -532,6 +533,7 @@ static func gen_act1() -> Dictionary:
 		"px": m.px, "pxb": m.pxb, "clr": m.clr, "yards": m.yards, "scenes": m.used,
 		"town_wp": F + Vector2(6.3, 5.6), "stairs": Vector2(ex.x + .5, ex.y + .5), "entr": Vector2(sx + .5, sy + .5),
 		"wpPos": Vector2(wp3.cx + .5, wp3.cy + .5), "far": bg, "dist": dist,
+		"crypts": crypts.filter(func(c): return dist[c.y * W + c.x] >= 0),
 		"caves": [{"x": den.cx + .5, "y": den.cy + .5, "to": 8}, {"x": cave1.cx + .5, "y": cave1.cy + .5, "to": 9}],
 		"raven": Vector2(bg.cx + .5, bg.cy + .5) if not bg.is_empty() else Vector2(440, 60)}
 

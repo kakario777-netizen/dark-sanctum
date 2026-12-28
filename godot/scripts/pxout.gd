@@ -10,9 +10,12 @@ uniform sampler2D ground : filter_nearest, repeat_disable;
 uniform sampler2D noise : filter_nearest, repeat_enable;
 uniform sampler2D m1 : filter_linear, repeat_disable;   // r 길, g 숲, b 진흙, a 붉은 풀
 uniform sampler2D m2 : filter_linear, repeat_disable;   // r 돌, g 재, b 물, a 갈라진 정도
+uniform sampler2D ground2 : filter_nearest, repeat_disable;   // 왼쪽 서리 평원 8종, 오른쪽 묘역 8종
+uniform sampler2D m3 : filter_linear, repeat_disable;   // r 서리, g 묘역
 uniform vec2 msize;
 varying vec2 wp;
 void vertex() { wp = VERTEX; }
+vec3 lay2(int k, ivec2 p, int s) { ivec2 q = ivec2(((p.x % 832) + 832) % 832, ((p.y % 416) + 416) % 416); return texelFetch(ground2, q + ivec2((k % 2 + s * 2) * 832, (k / 2) * 416), 0).rgb; }
 vec3 lay(int k, ivec2 p) { ivec2 q = ivec2(((p.x % 832) + 832) % 832, ((p.y % 416) + 416) % 416); return texelFetch(ground, q + ivec2((k % 2) * 832, (k / 2) * 416), 0).rgb; }
 void fragment() {
 	ivec2 p = ivec2(floor(wp / 1.25));
@@ -24,6 +27,8 @@ void fragment() {
 	vec4 x = texture(m1, (t + j) / msize);
 	vec4 y = texture(m2, (t + j * 0.8) / msize);
 	float n = a.g * 0.5 + a.b * 0.35;
+	vec2 zz = texture(m3, (t + j * 1.6) / msize).rg + n * 0.5;
+	int st = zz.g > 0.5 ? 1 : (zz.r > 0.5 ? 0 : -1);
 	// 어느 바닥인지 먼저 정하고 그림은 한 번만 읽음 (픽셀당 읽기 12 → 7번)
 	int k = 0; float mu = 1.0;
 	if (x.a + n > 0.5) k = 1;
@@ -35,10 +40,10 @@ void fragment() {
 	if (y.g + n * 0.7 > 0.5) { k = 6; mu = 1.0; }
 	if (y.r + n * 0.5 > 0.5) { k = 5; mu = 1.0; }
 	float wa = texture(m2, (t + j * 0.35) / msize).b;
-	if (wa > 0.30) { k = 3; mu = 0.62; }
+	if (wa > 0.30) { k = st == 0 ? 1 : 3; mu = st == 0 ? 0.9 : 0.62; }
 	if (wa > 0.46) { k = 7; mu = 1.0; }
-	vec3 c = lay(k, p) * mu;
-	if (wa > 0.46) {
+	vec3 c = (st < 0 ? lay(k, p) : lay2(k, p, st)) * mu;
+	if (wa > 0.46 && st != 0) {
 		c += vec3(0.02, 0.05, 0.06);
 		float s = sin(w.y * 0.35 + w.x * 0.06 + TIME * 0.8 + a.r * 9.0);
 		if (s > 0.93 && a.g > 0.05) c += vec3(0.10, 0.15, 0.16);
@@ -47,8 +52,9 @@ void fragment() {
 }
 """
 var atlas := "px_props"
+var frost := false            # 서리 평원(3)에서는 눈 덮인 그림(z_…)으로
 var lowset: Array = LOW
-var lights := {"torch": [3.4, 62, Color(1, .62, .3)], "campfire": [5.0, 22, Color(1, .6, .28)], "lantern": [2.6, 48, Color(1, .8, .5)], "forge": [3.0, 34, Color(1, .5, .22)], "altar": [2.0, 24, Color(1, .4, .3)]}
+var lights := {"torch": [3.4, 62, Color(1, .62, .3)], "campfire": [5.0, 22, Color(1, .6, .28)], "lantern": [2.6, 48, Color(1, .8, .5)], "forge": [3.0, 34, Color(1, .5, .22)], "altar": [2.0, 24, Color(1, .4, .3)], "glamp": [3.2, 64, Color(1, .8, .5)], "ravenaltar": [2.8, 34, Color(.75, .45, 1)]}
 var W := 0
 var H := 0
 var mp: Dictionary
@@ -60,7 +66,7 @@ var heath: PackedFloat32Array
 var kind: PackedFloat32Array
 
 func setup(w, map: Dictionary) -> void:
-	world = w; mp = map; W = mp.W; H = mp.H
+	world = w; mp = map; W = mp.W; H = mp.H; frost = true
 	at = Art.tex("px_props"); J = JSON.parse_string(FileAccess.get_file_as_string("res://art/px_props.json"))
 	heath = MapGen.vnoise(W, H, 17, 771); kind = MapGen.vnoise(W, H, 29, 3391)
 	var a := PackedByteArray(); a.resize(W * H * 4); var b := PackedByteArray(); b.resize(W * H * 4)
@@ -71,7 +77,7 @@ func setup(w, map: Dictionary) -> void:
 		if z == 1: a[i * 4 + 2] = 255
 		elif t[i] == 0: a[i * 4 + 1] = 255
 		elif z == 2 or z == 0: a[i * 4 + 3] = 255 if heath[i] > .53 else 0
-		elif heath[i] > .66: a[i * 4 + 3] = 255
+		elif heath[i] > (.5 if z == 3 else .6): a[i * 4 + 3] = 255
 	for k in pxb: if zone[k.y * W + k.x] != 1: a[(k.y * W + k.x) * 4 + 1] = 0
 	for q in mp.yards:
 		var r: float = q[2]; var ch := int(q[3])
@@ -86,8 +92,13 @@ func setup(w, map: Dictionary) -> void:
 					4: a[i] = 255
 					5: b[i] = 255
 					6: b[i + 1] = 255
-					7: b[i + 2] = 255
+					7, 8: b[i + 2] = 255
+	var z3 := PackedByteArray(); z3.resize(W * H * 2)
+	for i in W * H:
+		if zone[i] == 3: z3[i * 2] = 255
+		elif zone[i] == 17: z3[i * 2 + 1] = 255
 	mat = ShaderMaterial.new(); var sh := Shader.new(); sh.code = SHADER; mat.shader = sh
+	mat.set_shader_parameter("ground2", Art.tex("px_ground2")); mat.set_shader_parameter("m3", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RG8, z3)))
 	mat.set_shader_parameter("ground", Art.tex("px_ground")); mat.set_shader_parameter("noise", Art.tex("px_noise")); mat.set_shader_parameter("msize", Vector2(W, H))
 	mat.set_shader_parameter("m1", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, a))); mat.set_shader_parameter("m2", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, b)))
 
@@ -97,18 +108,24 @@ const PINE := ["pine_a", "pine_b", "pine_c", "pine_a", "pine_b", "pine_c", "oak_
 const DEAD := ["dead_a", "tree_hang", "dead_b", "dead_a", "stump", "pine_c", "dead_b"]
 const RED := ["tree_red", "oak_a", "tree_red", "dead_a", "bush_a", "pine_b", "tree_red"]
 const ROCK := ["rocks", "rock_a", "cliff_a", "rock_d", "spire", "pine_c", "rock_b"]
-const EDGE := {"PINE": ["bush_a", "bush_b", "fern", "rock_c", "bush_a", "pine_c"], "DEAD": ["deadbush", "bramble", "stump", "rock_c", "deadbush", "log"], "RED": ["bush_b", "bramble", "deadbush", "rock_b", "bush_a", "heath_a"], "ROCK": ["rock_c", "rock_b", "rock_a", "bush_b", "rock_d", "deadbush"]}
+const COLD := ["pine_a", "pine_b", "pine_c", "pine_a", "pine_b", "pine_c", "dead_a"]
+const ICE := ["spire", "rock_a", "ice_a", "pine_b", "spire", "rock_d", "dead_a"]
+const TOMB := ["dead_a", "tree_crow", "dead_b", "tree_hang", "dead_a", "tree_crow", "dead_a"]
+const EDGE := {"COLD": ["bush_a", "rock_b", "pine_c", "bush_a", "rock_a", "dead_b"], "ICE": ["rock_b", "ice_b", "rock_a", "ice_a", "rock_c", "bush_a"], "TOMB": ["deadbush", "bramble", "stump", "grave_e", "rock_c", "deadbush"], "PINE": ["bush_a", "bush_b", "fern", "rock_c", "bush_a", "pine_c"], "DEAD": ["deadbush", "bramble", "stump", "rock_c", "deadbush", "log"], "RED": ["bush_b", "bramble", "deadbush", "rock_b", "bush_a", "heath_a"], "ROCK": ["rock_c", "rock_b", "rock_a", "bush_b", "rock_d", "deadbush"]}
 
 ## 막힌 칸에 나무·바위: 3칸 묶음마다 하나(가장자리는 덤불로 메움). 숲 종류는 넓은 덩어리로 바뀜
 func _tree(x: int, y: int, adj: bool, h: int) -> String:
-	var k := kind[y * W + x]; var fam := "PINE" if k < .42 else ("RED" if k < .54 else ("DEAD" if k < .66 else "ROCK"))
+	var k := kind[y * W + x]; var fam := "PINE" if k < .42 else ("RED" if k < .54 else ("DEAD" if k < .66 else "ROCK")); var z: int = mp.zone[y * W + x]
+	if z == 3: fam = "COLD" if k < .56 else "ICE"
+	elif z == 17: fam = "TOMB"
 	var bx := x / 3; var by := y / 3; var bh := world.hsh(bx * 3 + 1, by * 7 + 2) as int
 	if x % 3 == (bh >> 2) % 3 and y % 3 == (bh >> 5) % 3:
 		# 바로 뒤(화면 위)에 걸을 땅이 있으면 큰 나무 대신 낮은 것 → 주인공·몬스터를 가리지 않게
 		for o in [1, 2, 3]:
-			if mp.t[maxi(0, y - o) * W + maxi(0, x - o)] != 0: return ["bush_a", "rock_a", "bramble", "rock_b", "stump", "bush_a", "rocks", "deadbush"][(bh >> 8) % 8]
-		var L: Array = {"PINE": PINE, "RED": RED, "DEAD": DEAD, "ROCK": ROCK}[fam]; return L[(bh >> 8) % L.size()]
+			if mp.t[maxi(0, y - o) * W + maxi(0, x - o)] != 0: return ["bush_a", "rock_a", "bramble" if z != 3 else "rock_b", "rock_b", "stump", "bush_a", "rocks", "deadbush"][(bh >> 8) % 8]
+		var L: Array = {"PINE": PINE, "RED": RED, "DEAD": DEAD, "ROCK": ROCK, "COLD": COLD, "ICE": ICE, "TOMB": TOMB}[fam]; return L[(bh >> 8) % L.size()]
 	if adj and h % 100 < 62: var E: Array = EDGE[fam]; return E[(h >> 7) % E.size()]
+	if z == 3 or z == 17: return ""
 	if not adj and h % 100 < 16: return ["fern", "bush_b", "shroom", "bush_a"][(h >> 7) % 4]
 	return ""
 
@@ -118,13 +135,21 @@ func _tuft(x: int, y: int, h: int, near: bool) -> String:
 	if mp.road[i] or mp.zone[i] == 1 or mp.clr.has(Vector2i(x, y)): return ""
 	var r := h % 100; var red: bool = heath[i] > (.53 if mp.zone[i] == 2 else .66)
 	var cr := kind[(y * 5 % H) * W + x * 5 % W]             # 붉은 풀도 무더기로: 짙은 곳과 빈 곳
+	var z: int = mp.zone[i]; var c3 := kind[(y * 3 % H) * W + x * 3 % W]
+	if z == 3:                                              # 눈밭은 비우고, 서리 풀은 무리로만
+		if near and r < 20: return ["grass_b", "bush_a", "rock_c", "deadbush", "grass_a"][(h >> 7) % 5]
+		if heath[i] > .5: return ["grass_b", "ice_b", "rock_c"][(h >> 7) % 3] if r < 2 else ""
+		return ["grass_b", "grass_a", "grass_a", "deadbush", "grass_b", "bush_a"][(h >> 7) % 6] if c3 > .6 and r < 24 else ""
+	if z == 17:
+		if near and r < 24: return ["deadbush", "grass_b", "grave_e", "rock_c", "deadbush"][(h >> 7) % 5]
+		return ["grass_b", "deadbush", "grass_b", "bones"][(h >> 7) % 4] if c3 > .56 and r < 20 else ("wreath" if r == 1 and h % 3 == 0 else "")
 	if red: return "" if r > (64 if cr > .56 else (14 if cr > .42 else 3)) else ("heath_a" if r % 9 < 7 else ("grass_b" if r % 9 < 8 else "deadbush"))
 	if near and r < 40: return ["grass_a", "fern", "grass_b", "bush_b", "grass_a"][(h >> 7) % 5]
 	var cl := kind[(y * 3 % H) * W + x * 3 % W]             # 작은 무리
 	if cl > .6 and r < 34: return ["grass_a", "grass_b", "grass_b", "fern"][(h >> 7) % 4]
 	if r < 2: return ["rock_c", "shroom", "rock_c", "grass_a", "bones", "stump_seat" if h % 3 == 0 else "grass_b"][(h >> 7) % 6]
 	return ""
-const LOW := ["heath_a", "grass_a", "grass_b", "fern", "shroom", "bones", "skulls", "corpse", "skeleton", "wheel", "stump_seat", "rock_c", "shields", "crow"]
+const LOW := ["ice_b", "wreath", "heath_a", "grass_a", "grass_b", "fern", "shroom", "bones", "skulls", "corpse", "skeleton", "wheel", "stump_seat", "rock_c", "shields", "crow"]
 
 class Flat extends Node2D:          # 낮은 것·그림자를 한 번에 그리는 판
 	var L: Array = []
@@ -166,12 +191,13 @@ func chunk(c: Vector2i, floor_p: Node2D, sh_p: Node2D, low_p: Node2D, ys: Node2D
 func _wall_at(_x: int, _y: int, _h: int, _info: Dictionary, _sh: Flat, _lows: Array) -> void: pass
 
 func _put(n: String, p: Vector2, x: int, y: int, info: Dictionary, sh: Flat, lows: Array) -> void:
+	if frost and int(mp.zone[y * W + x]) == 3 and J.has("z_" + n): n = "z_" + n
 	var e = J.get(n)
 	if e == null: return
 	p = (p / PX).round() * PX
 	var r := Rect2(e.r[0], e.r[1], float(e.r[2]) / int(e.n), e.r[3]); var fd := roundf((float(e.f[0]) + float(e.f[1])) * IH * .5 / PX)      # 자리 가운데 → 그림 밑변
 	if e.has("s"): sh.L.append([Rect2(p + Vector2(e.o[0], e.o[1] + fd - 3) * PX, Vector2(e.s[2], e.s[3]) * PX), Rect2(e.s[0], e.s[1], e.s[2], e.s[3])])
-	var off := Vector2(-floorf(r.size.x / 2), -r.size.y + fd); var base := n.trim_suffix("~")
+	var off := Vector2(-floorf(r.size.x / 2), -r.size.y + fd); var base := n.trim_suffix("~").trim_prefix("z_")
 	if base in lowset:
 		lows.append([Rect2(p + off * PX, r.size * PX), r, p.y])
 		if lights.has(base): _light(base, p, x, y, info)

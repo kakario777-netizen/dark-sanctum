@@ -10,7 +10,7 @@ func run(m, dir: String, only: String) -> void:
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
 	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
-		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "title": s_title}
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
 		print("UX STEP ", k); await steps[k].call()
@@ -174,6 +174,40 @@ func s_walk() -> void:
 	for u in mp.scenes:
 		if int(mp.zone[int(u[1]) * mp.W + int(u[0])]) != 2: continue
 		i += 1; G.P.life = G.P.st.maxLife; await at.call(Vector2(u[0] + u[2] * .6, u[1] + u[2] * .6)); await snap("62_장면%02d" % i)
+
+## 서리 평원·잊힌 묘역: 길과 장면마다
+func s_cold() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; G.travel(8, "start"); await gsecs(.3); G.travel(0, "start"); await gsecs(.5)      # 밝기·조명을 폰과 같게 다시 만듦
+	var mp: Dictionary = G.area.map; var i := 0; var at := func(p: Vector2) -> void:
+		var q := p
+		for r in range(0, 7):
+			var ok := false
+			for a in 12:
+				var c := p + Vector2(cos(a * TAU / 12), sin(a * TAU / 12)) * r
+				if G.free_at(c.x, c.y, .4): q = c; ok = true; break
+			if ok: break
+		G.pl.x = q.x; G.pl.y = q.y; G.cam = q; G.P.life = G.P.st.maxLife; await gsecs(.6); G.P.life = G.P.st.maxLife
+	var MG = load("res://scripts/mapgen.gd"); var bad := 0
+	for q in 12:
+		var c: Array = MG.gen_act1().crypts; if c.size() < 2: bad += 1
+	print("UX 납골당 못 놓은 판 ", bad, "/12 · 이번 판 ", mp.crypts)
+	var cnt := {}
+	for m in G.area.mons: var z := int(mp.zone[int(m.y) * mp.W + int(m.x)]); cnt[[z, m.id]] = cnt.get([z, m.id], 0) + 1
+	print("UX 몹 ", cnt)
+	var ps := range(0, mp.path.size()).filter(func(k): return int(mp.zone[int(mp.path[k].y) * mp.W + int(mp.path[k].x)]) == 3); print("UX 서리길 ", ps.size())
+	for k in range(0, ps.size(), maxi(1, ps.size() / 8)): i += 1; await at.call(mp.path[ps[k]]); await snap("65_길%02d" % i)
+	for z in [3, 17]:
+		i = 0
+		for u in mp.scenes:
+			if int(mp.zone[int(u[1]) * mp.W + int(u[0])]) != z: continue
+			i += 1; await at.call(Vector2(u[0] + u[2] * .6, u[1] + u[2] * .6)); await snap("%s%02d" % ["66_장면" if z == 3 else "67_묘역", i])
+	for sp in [[mp.path[ps[ps.size() / 2]], ["corruptrogue1", "cr_lancer1", "corruptrogue1", "cr_lancer1", "brute1"]], [mp.raven + Vector2(1, 2), ["skeleton1", "skeleton1", "zombie2", "skeleton1"]]]:
+		await at.call(sp[0]); G.P.st.maxLife = 9000; G.P.life = 9000; i = 0
+		for id in sp[1]:
+			var a: float = i * TAU / sp[1].size() + .4; i += 1; var m: Dictionary = G.spawn_d2(G.area, id, 0, G.pl.x + cos(a) * 2.6, G.pl.y + sin(a) * 2.6, 9000, 3); m.aggro = true
+			if not m in G.area.mons: G.area.mons.append(m)
+		for q in 4: await gsecs(.45); G.P.life = 9000; await snap("69_싸움%d_%d" % [int(sp[0].x), q])
+	for c in mp.crypts: await at.call(Vector2(c.x + .5, c.y + 2.5)); await snap("68_문%d" % c.x)
 
 ## 움직임 녹화용(--write-movie 와 같이): 마을에서 사람들이 걷는 모습 → 길에서 몬스터와 싸우는 모습
 func s_motion() -> void:

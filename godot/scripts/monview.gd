@@ -94,7 +94,8 @@ func _draw_art() -> bool:
 	return true
 
 ## 도트 몬스터(8방향 기본 모습). 걷기 = 통통, 공격 = 앞으로 튀어나감
-const PXM := {"zombie": ["px_m_zombie", 1.0, 1.0, .66], "fallen": ["px_m_imp", .86, 1.5, .72], "fallenshaman": ["px_m_shaman", 1.0, 1.4, .72], "brute": ["px_m_brute", 1.0, 1.6, .62], "quillrat": ["px_m_quill", .8, 1.2, .6]}
+const PXM := {"zombie": ["px_m_zombie", 1.0, 1.0, .66], "fallen": ["px_m_imp", .86, 1.5, .72], "fallenshaman": ["px_m_shaman", 1.0, 1.4, .72], "brute": ["px_m_brute", 1.0, 1.6, .62], "quillrat": ["px_m_quill", .8, 1.2, .6],
+	"corruptrogue": ["px_m_rogue", 1.0, 1.4, .66], "cr_lancer": ["px_m_lancer", 1.0, 1.4, .66], "skeleton": ["px_m_skel", .96, 1.3, .66], "bloodraven": ["px_m_raven", 1.0, 1.5, .66]}
 var _lp := Vector2(-1e6, 0); var _dist := 0.0
 const PXTINT := {1: Color.WHITE, 2: Color(.8, .95, 1.25), 3: Color(1.2, 1.05, .7), 4: Color(1.1, .75, 1.2), 5: Color(.75, 1.15, .8)}
 func _draw_px_mon() -> bool:
@@ -104,6 +105,7 @@ func _draw_px_mon() -> bool:
 	var sc: float = q[1] * (1.3 if m.type == "boss" or m.rank == 3 else (1.12 if m.rank else 1.0)); var dir := Art.dir8(m.fx, m.fy)
 	var tint: Color = PXTINT.get(int(mid.right(1)), Color.WHITE)
 	if m.rank == 1: tint = tint * Color(.75, .85, 1.4)
+	elif mid == "bloodraven": tint = Color(1.35, 1.25, 1.4)      # 검은 깃털이 밤 묘역에 묻히지 않게
 	elif m.rank >= 2: tint = tint * Color(1.3, 1.05, .7)
 	if m.dead:
 		var a := clampf((118 - m.deadT) / 3.0, 0, 1); var dn: String = q[0] + "_die"

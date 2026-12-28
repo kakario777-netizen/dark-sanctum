@@ -600,7 +600,10 @@ func mk_area(kind: String, f := 0) -> Dictionary:
 		m.links.append({"x": m.stairs.x, "y": m.stairs.y, "to": 4})
 		var bg: Array = m.rooms.filter(func(r): return r.z == 17 and Vector2(r.cx, r.cy).distance_to(m.raven) > 12)
 		bg.shuffle()
-		for i in mini(2, bg.size()): MapGen._link(m, bg[i].cx, bg[i].cy, [18, 19][i])
+		if m.get("crypts", []).size() == 2:                     # 납골당·묘실 문 앞
+			for i in 2: MapGen._link(m, m.crypts[i].x, m.crypts[i].y, [18, 19][i])
+		else:
+			for i in mini(2, bg.size()): MapGen._link(m, bg[i].cx, bg[i].cy, [18, 19][i])
 		for l in m.links: l.z = CZ.get("0>%d" % l.to, l.to)
 		_npc_wps(a)
 		populate_d2(a)

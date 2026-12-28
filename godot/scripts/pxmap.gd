@@ -21,6 +21,22 @@ const SC := {
 	"cross": {"r": 3.2, "g": [[0, .4, 2.0, 3]], "p": [[0, 0, "signold"], [-2.6, .6, "rocks"], [1.5, .9, "stump_seat"], [-.9, 1.3, "grass_a"], [1.1, -.9, "bush_b"]]},
 	"grove": {"r": 4.2, "g": [[0, 0, 3.4, 5]], "p": [[0, 0, "statue"], [-2.4, 0, "pillar_b"], [2.4, 0, "pillar_b"], [0, -2.6, "altar"], [1.2, 1.6, "shroom"], [-1.6, 1.9, "fern"], [2.8, 2.6, "bush_a"]]},
 }
+## 서리 평원·잊힌 묘역 장면 (바닥: 1 눈 3 언 흙 5 돌 8 언 못 — 못은 밟을 수 있음)
+const SC3 := {
+	"bandits": {"r": 6.0, "g": [[0, 0, 5.0, 3], [0, 0, 1.6, 6]], "p": [[0, 0, "campfire"], [-.4, -4.2, "wtent"], [-4.4, -.4, "wtent~"], [-3.6, -3.8, "rbanner"], [3.8, -3.0, "target"], [4.4, -.6, "target"], [-1.0, 4.2, "bowrack"], [2.4, 1.4, "bench"], [1.0, 2.6, "bench~"], [-4.2, 2.6, "crate"], [-4.2, 3.6, "barrel"], [3.0, 3.4, "corpse"], [2.6, -4.6, "cage"], [-1.8, 1.4, "sacks"]]},
+	"tower": {"r": 6.4, "g": [[0, -.6, 4.6, 5], [0, 4.0, 2.2, 3]], "p": [[0, -2.0, "tower"], [-3.4, 1.0, "rbanner"], [3.0, .8, "bowrack~"], [-2.4, 2.4, "skeleton"], [1.6, 2.8, "crate"], [2.6, 2.8, "crate"], [-4.6, -1.6, "rock_b"], [4.4, -2.6, "rocks"], [-1.0, 3.8, "swords"], [3.8, 4.0, "gibbet"], [-4.0, 3.8, "skulls"]]},
+	"icepond": {"r": 6.2, "g": [[0, 0, 5.4, 1], [-.4, 0, 3.6, 8], [1.8, 1.4, 2.6, 8]], "p": [[-1.2, -1.0, "frozen"], [1.6, .4, "frozen~"], [-4.4, -1.0, "ice_a"], [-3.4, -3.2, "ice_a~"], [4.6, -.6, "ice_a"], [3.0, -2.8, "ice_b"], [.6, 1.8, "ice_b"], [-3.2, 3.2, "ice_b~"], [-.4, -4.6, "rock_a"], [4.0, 4.2, "rock_b"], [-1.0, 1.4, "skeleton"], [-4.8, 1.6, "grass_b"]]},
+	"frozenarmy": {"r": 5.4, "g": [[0, 0, 4.6, 1]], "p": [[-2.4, -2.0, "frozen"], [0, -2.6, "frozen"], [2.4, -1.8, "frozen~"], [-2.8, .8, "frozen"], [2.8, 1.0, "frozen~"], [0, 0, "banner"], [-1.2, 1.4, "swords"], [1.4, 2.4, "shields"], [-.4, 3.4, "skeleton"], [3.8, -3.4, "ice_a"], [-4.0, 2.8, "ice_b"], [1.2, -.8, "corpse"], [-1.4, -.8, "ice_b"]]},
+	"bigbeast": {"r": 5.0, "g": [[0, 0, 4.2, 1]], "p": [[0, -.8, "bigskull"], [-2.8, 1.0, "bones"], [2.6, 1.0, "bones"], [1.0, 2.2, "skulls"], [-3.4, -2.2, "ice_a"], [3.4, -2.6, "rock_a"], [-1.4, 2.8, "skeleton"], [3.4, 2.6, "ice_b"], [-1.0, 1.0, "crow"], [1.8, -2.8, "swords"]]},
+	"wolves": {"r": 4.8, "g": [[0, 0, 3.8, 3]], "p": [[-1.0, -1.8, "wolfden"], [2.2, -1.6, "wolfden~"], [.2, .8, "corpse"], [-1.8, 1.8, "bones"], [1.8, 1.8, "bones"], [-3.4, -.4, "rock_b"], [.4, 2.8, "skeleton"], [3.4, 1.0, "skulls"], [-3.0, 3.0, "bush_a"]]},
+	"sledwreck": {"r": 4.8, "g": [[0, 0, 4.0, 1]], "p": [[0, 0, "sled"], [-2.8, -1.8, "sled~"], [1.8, -1.6, "crate"], [2.6, .4, "sacks"], [-1.8, 1.4, "corpse"], [1.0, 2.2, "corpse"], [-.4, 3.0, "crow"], [2.4, 2.4, "barrel"], [-3.2, .8, "crow~"], [.4, -3.0, "rbanner"], [-.8, -2.6, "swords"]]},
+	"tomb": {"r": 6.0, "g": [[0, .6, 4.2, 5]], "p": [[0, -1.6, "tomb"], [-2.8, 1.2, "glamp"], [2.8, 1.2, "glamp"], [-3.8, -1.6, "angel"], [3.6, -1.8, "angel~"], [-3.4, 3.6, "fence"], [3.4, 3.6, "fence"], [-1.6, 2.6, "wreath"], [2.2, 2.8, "bones"], [4.4, .6, "grave_d"]]},
+	"crypt": {"r": 5.6, "g": [[0, .8, 3.8, 5]], "p": [[0, -1.2, "crypt"], [-2.6, 1.4, "glamp"], [2.8, 1.4, "sarco"], [-3.2, -1.6, "grave_d"], [3.2, -1.8, "grave_d"], [-4.2, .6, "grave_e"], [-1.6, 2.8, "skulls"], [1.2, 3.2, "skeleton"], [-3.2, 3.6, "fence"], [4.2, 3.4, "dead_b"]]},
+	"rows": {"r": 6.4, "g": [[0, 0, 5.4, 1], [0, 0, 1.0, 4]], "p": [[-3.4, -3.2, "grave_d"], [-1.2, -3.2, "grave_a"], [1.2, -3.2, "grave_b"], [3.4, -3.2, "grave_d"], [-3.4, -.4, "grave_e"], [-1.4, -.6, "open"], [3.4, -.4, "grave_a"], [1.4, -.4, "angel"], [-3.4, 2.2, "grave_b"], [-1.2, 2.2, "grave_d"], [1.2, 2.2, "grave_c"], [3.4, 2.2, "grave_a"],
+		[-1.2, 3.1, "wreath"], [-2.4, -5.2, "fence"], [2.0, -5.2, "fence"], [-5.2, -2.6, "fence~"], [-5.2, 1.8, "fence~"], [5.0, 4.4, "glamp"], [-2.6, 4.9, "fence"]]},
+	"open": {"r": 5.0, "g": [[0, 0, 4.2, 1]], "p": [[-1.8, -1.6, "open"], [1.8, -1.4, "open"], [-1.6, 1.6, "open"], [1.8, 1.8, "coffin"], [0, -3.4, "tree_crow"], [-3.4, .2, "glamp"], [3.4, .4, "skeleton"], [.2, 3.2, "corpse"], [-3.0, 3.0, "grave_e"], [.2, .2, "crow"], [3.0, -3.0, "firewood"]]},
+	"ravenlair": {"r": 7.0, "g": [[0, 0, 5.8, 1], [0, -.6, 3.4, 5]], "p": [[0, -4.0, "ravenaltar"], [-3.4, -4.4, "tree_crow"], [4.0, -4.4, "tree_crow~"], [-2.4, -2.4, "sarco"], [2.4, -2.4, "sarco"], [-3.8, .4, "angel"], [3.8, .4, "angel~"], [-2.4, 2.4, "sarco"], [2.4, 2.4, "sarco"], [-4.6, 3.6, "glamp"], [4.6, 3.6, "glamp"], [-1.2, -1.4, "crow"], [1.0, 1.2, "crow~"], [-.6, 3.6, "skulls"], [1.6, 4.4, "skeleton"], [0, 5.0, "bones"]]},
+}
 ## 동굴 장면 (바닥: 0 축축한 바닥 1 갈라진 바위 2 이끼 3 진흙 4 다져진 길 5 썩은 살 7 물)
 const CSC := {
 	"mine": {"r": 5.0, "g": [[0, 0, 4.0, 3]], "p": [[-.4, -3.4, "support"], [-3.6, -.6, "support~"], [1.6, 1.4, "minecart"], [-2.6, -2.8, "rubble"], [2.6, -2.4, "tools"], [-1.4, 2.4, "skeleton"], [3.4, .2, "crate"], [3.4, -.8, "crate"], [.4, 3.2, "rock_c"], [-2.4, 1.0, "rock_c"]]},
@@ -41,10 +57,12 @@ const CSC := {
 }
 const CSOFT := ["moss", "ritual", "fur", "rock_c", "candles", "mush_b"]
 ## 지역별: 길가에 번갈아 나올 장면 / 길에서 떨어진 볼거리
-const ROADSIDE := {2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["cross", "ruins", "ambush", "camp", "gibbet", "battle", "grove"]}
-const WILD := {2: ["farm", "swamp", "imps", "ruins", "redtree", "nest", "imps", "battle", "graves", "farm", "swamp", "lumber", "nest", "gibbet"], 3: ["ruins", "imps", "farm", "swamp", "grove", "battle", "imps", "nest", "graves", "lumber"], 17: ["graves", "graves", "redtree", "graves", "ruins", "graves"]}
+const ROADSIDE := {2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["sledwreck", "bandits", "frozenarmy", "cross", "icepond", "tower", "gibbet", "wolves"]}
+const WILD := {2: ["farm", "swamp", "imps", "ruins", "redtree", "nest", "imps", "battle", "graves", "farm", "swamp", "lumber", "nest", "gibbet"], 3: ["bandits", "icepond", "imps", "bigbeast", "tower", "frozenarmy", "wolves", "bandits", "ruins", "icepond", "sledwreck", "imps", "bigbeast", "grove"], 17: ["rows", "open", "rows", "graves", "rows"]}
 ## 밟고 지나갈 수 있는 것
-const SOFT := ["bones", "corpse", "skulls", "skeleton", "shields", "swords", "crow", "wheel", "wheat", "reeds", "grass_a", "grass_b", "heath_a", "fern", "shroom", "stump_seat", "bush_b", "deadbush"]
+const SOFT := ["ice_b", "wreath", "bones", "corpse", "skulls", "skeleton", "shields", "swords", "crow", "wheel", "wheat", "reeds", "grass_a", "grass_b", "heath_a", "fern", "shroom", "stump_seat", "bush_b", "deadbush"]
+
+static func of(k: String) -> Dictionary: return SC3[k] if SC3.has(k) else SC[k]
 
 class M:
 	var g
@@ -68,7 +86,7 @@ class M:
 				if ov >= .38 or (xx == k.x and yy == k.y): g.s(xx, yy, 0); pxb[Vector2i(xx, yy)] = true; clr[Vector2i(xx, yy)] = true
 	func vacant(x: float, y: float, r: float) -> bool: return used.all(func(u): return Vector2(u[0] - x, u[1] - y).length() > u[2] + r + 1.5)
 	func scene(k: String, x: float, y: float) -> void:
-		var S: Dictionary = SC[k] if not cv else CSC[k]; used.append([x, y, S.r])
+		var S: Dictionary = (SC3[k] if SC3.has(k) else SC[k]) if not cv else CSC[k]; used.append([x, y, S.r])
 		for yy in range(int(y - S.r) - 1, int(y + S.r) + 2):
 			for xx in range(int(x - S.r) - 1, int(x + S.r) + 2):
 				if Vector2(xx + .5 - x, yy + .5 - y).length() <= S.r + .4 and not pxb.has(Vector2i(xx, yy)): g.s(xx, yy, 1); clr[Vector2i(xx, yy)] = true
@@ -119,7 +137,7 @@ static func roadside(m: M, path: Array, zone: PackedByteArray, W: int, town_r: R
 		var d: Vector2 = (path[mini(path.size() - 1, i + 5)] - path[maxi(0, i - 5)]).normalized(); var nn := Vector2(-d.y, d.x) * side
 		if walk >= next:
 			if not bag.has(z) or bag[z].is_empty(): bag[z] = ROADSIDE[z].duplicate(); if walk > 200: bag[z].shuffle()
-			var k: String = bag[z][0]; var r: float = SC[k].r; var c := p + nn * (r + 2.4)
+			var k: String = bag[z][0]; var r: float = of(k).r; var c := p + nn * (r + 2.4)
 			if m.vacant(c.x, c.y, r) and _off_road(path, c, r + 1.0) and not town_r.grow(int(r) + 3).has_point(Vector2i(c)):
 				bag[z].pop_front(); m.scene(k, c.x, c.y); side = -side; next = walk + randf_range(15, 21); wnext = walk + 7
 			elif walk > next + 6: side = -side; next = walk + 2
@@ -141,12 +159,25 @@ static func wild(m: M, rooms: Array, path: Array) -> void:
 		if not WILD.has(r.z): continue
 		var L: Array = WILD[r.z]; var i: int = idx.get(r.z, 0)
 		if i >= L.size() * (2 if r.z == 17 else 1): continue
-		var k: String = L[i % L.size()]; var c := Vector2(r.cx + .5, r.cy + .5); var rr: float = SC[k].r
+		var k: String = L[i % L.size()]; var c := Vector2(r.cx + .5, r.cy + .5); var rr: float = of(k).r
 		if not m.vacant(c.x, c.y, rr + 3) or not _off_road(path, c, rr + 2.5): continue
 		m.scene(k, c.x, c.y); idx[r.z] = i + 1
 		if m.g.g(r.cx, r.cy) == 0:              # 무리 자리 가운데를 물건이 막으면 옆 빈 칸으로
 			for o in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(2, 2), Vector2i(-2, 2), Vector2i(2, -2), Vector2i(4, 4), Vector2i(5, -5)]:
 				if m.g.g(r.cx + o.x, r.cy + o.y) != 0: r.cx += o.x; r.cy += o.y; break
+
+## 잊힌 묘역: 북쪽 끝에 피까마귀 자리, 떨어진 두 자리에 납골당·지하 묘실(내려가는 곳)
+static func graveyard(m: M, rooms: Array) -> Array:
+	var L := rooms.filter(func(r): return r.z == 17); var o := Vector2(440, 50); var out := []
+	L.sort_custom(func(a, b): return Vector2(a.cx, a.cy).distance_to(o) < Vector2(b.cx, b.cy).distance_to(o))
+	if L.is_empty(): return out
+	m.scene("ravenlair", L[0].cx + .5, L[0].cy + .5)
+	for k in ["tomb", "crypt"]:
+		for i in range(L.size() - 1, 0, -1):
+			var r: Dictionary = L[i]
+			if not m.vacant(r.cx + .5, r.cy + .5, of(k).r): continue
+			m.scene(k, r.cx + .5, r.cy + .5); r.cy += 3; out.append(Vector2i(r.cx, r.cy - 2)); break
+	return out
 
 ## 굴 입구: 바위 언덕 그림이 뒤 칸을 막고, 앞마당에 뼈와 횃불
 static func cave(m: M, c: Vector2) -> void:
