@@ -46,7 +46,7 @@ for c in re.findall(r'"(\w+)"', open(f"{R}/scripts/db.gd").read().split("const C
 # 아이템 아이콘 칸 크기 = 기준 인벤 칸
 inv = {}
 for fn in ("weapons", "armor", "misc"):
-    p = f"{R}/data/d2/{fn}.json"
+    p = f"{R}/data/ember/{fn}.json"
     if os.path.exists(p):
         for row in json.load(open(p)):
             if isinstance(row, dict) and row.get("code"): inv[row["code"]] = (int(row.get("invwidth") or 1), int(row.get("invheight") or 1))
