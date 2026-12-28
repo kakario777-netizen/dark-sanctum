@@ -1,445 +1,587 @@
 {
-"par": 1,
+"par": 6,
 "tasks": [
 {
-"name": "h2_tablet2",
+"name": "h3_face_palace",
 "path": "/create-image-pixen",
 "body": {
-"description": "tall standing blank sandstone slab monument, completely smooth surface with rough chisel scratch marks, no letters, no text",
+"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, luxurious desert palace wall, dark red and cream painted plaster with carved arabesque arches and gold trim, faded, some blood stains",
 "image_size": {
-"width": 52,
-"height": 88
+"width": 256,
+"height": 128
+},
+"outline": "lineless",
+"detail": "highly detailed",
+"no_background": false,
+"view": "side",
+"seed": 15100
+}
+},
+{
+"name": "h3_face_vault",
+"path": "/create-image-pixen",
+"body": {
+"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, palace cellar wall of dark brown grey stone blocks with thick arches and iron torch rings",
+"image_size": {
+"width": 256,
+"height": 128
+},
+"outline": "lineless",
+"detail": "highly detailed",
+"no_background": false,
+"view": "side",
+"seed": 15101
+}
+},
+{
+"name": "h3_face_king",
+"path": "/create-image-pixen",
+"body": {
+"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, royal tomb wall of dark sandstone with rows of carved kneeling people carrying water jars, faded blue and gold paint",
+"image_size": {
+"width": 256,
+"height": 128
+},
+"outline": "lineless",
+"detail": "highly detailed",
+"no_background": false,
+"view": "side",
+"seed": 15102
+}
+},
+{
+"name": "h3_face_void",
+"path": "/create-image-pixen",
+"body": {
+"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, rough floating rock cliff side, purple grey stone, with old books and roots stuck in it, crumbling downward",
+"image_size": {
+"width": 256,
+"height": 128
+},
+"outline": "lineless",
+"detail": "highly detailed",
+"no_background": false,
+"view": "side",
+"seed": 15103
+}
+},
+{
+"name": "h3_stairup",
+"path": "/create-image-pixen",
+"body": {
+"description": "ornate cream marble archway doorway with steps leading up into warm light, standing alone, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 112,
+"height": 124
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15200
+}
+},
+{
+"name": "h3_pillar",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall slender cream marble palace column with gold rings and square base, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 44,
+"height": 124
 },
 "outline": "single color black outline",
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 14000
+"seed": 15201
 }
 },
 {
-"name": "h2_husk2",
+"name": "h3_pillarb",
 "path": "/create-image-pixen",
 "body": {
-"description": "curled dry empty insect larva skin, wrinkled pale brown segments with a split along the back, collapsed on the ground",
+"description": "broken stump of a cream marble column with gold ring, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
-"width": 108,
+"width": 48,
+"height": 60
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15202
+}
+},
+{
+"name": "h3_silkbed",
+"path": "/create-image-pixen",
+"body": {
+"description": "canopy bed with torn dark red silk curtains and gold posts, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 124,
+"height": 112
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15203
+}
+},
+{
+"name": "h3_cushions",
+"path": "/create-image-pixen",
+"body": {
+"description": "pile of silk cushions around a small low round table with a tea pot, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 88,
 "height": 60
 },
 "outline": "single color black outline",
 "detail": "highly detailed",
 "no_background": true,
 "view": "low top-down",
-"seed": 14000
+"seed": 15204
 }
 },
 {
-"name": "tmp_m7_bat_walk",
-"path": "/animate-character",
+"name": "h3_lattice",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "3f1a59d0-b368-4e17-bac3-11f6b322a78b",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "flaps its wings flying forward in place. Looping cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "carved dark wooden lattice folding screen, front view, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 84,
+"height": 84
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15205
 }
 },
 {
-"name": "tmp_m7_bat_attack",
-"path": "/animate-character",
+"name": "h3_gbrazier",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "3f1a59d0-b368-4e17-bac3-11f6b322a78b",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "swipes forward with both clawed hands, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "ornate golden brazier bowl on three legs with burning coals, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 48,
+"height": 68
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15206
 }
 },
 {
-"name": "tmp_m7_bat_die",
-"path": "/animate-character",
+"name": "h3_vase",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "3f1a59d0-b368-4e17-bac3-11f6b322a78b",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "tall ornamental blue and gold vase, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 36,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15207
 }
 },
 {
-"name": "m7_bat_anim",
-"fetch": "3f1a59d0-b368-4e17-bac3-11f6b322a78b",
-"stage": 2
-},
-{
-"name": "tmp_m7_embalmer_walk",
-"path": "/animate-character",
+"name": "h3_harp",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "d0c3e5f7-4670-43a5-907f-3210d0174855",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place, bandages trailing. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "golden standing harp with broken strings, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 56,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15208
 }
 },
 {
-"name": "tmp_m7_embalmer_attack",
-"path": "/animate-character",
+"name": "h3_feast",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "d0c3e5f7-4670-43a5-907f-3210d0174855",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "stabs the long hooked needle forward, then returns to the starting pose. No magic effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "overturned long banquet table with spilled plates and fruit, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 108,
+"height": 68
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15209
 }
 },
 {
-"name": "tmp_m7_embalmer_die",
-"path": "/animate-character",
+"name": "h3_barricade",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "d0c3e5f7-4670-43a5-907f-3210d0174855",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "barricade made of piled broken furniture and chairs, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 112,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15210
 }
 },
 {
-"name": "m7_embalmer_anim",
-"fetch": "d0c3e5f7-4670-43a5-907f-3210d0174855",
-"stage": 2
-},
-{
-"name": "tmp_m7_darkelder_walk",
-"path": "/animate-character",
+"name": "h3_armorstand",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "13b1ba3d-0d12-4e05-b0da-cd759d35ec00",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place slowly leaning on the staff. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "wooden stand holding bronze scale armor and helmet, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 48,
+"height": 80
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15211
 }
 },
 {
-"name": "tmp_m7_darkelder_attack",
-"path": "/animate-character",
+"name": "h3_winerack",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "13b1ba3d-0d12-4e05-b0da-cd759d35ec00",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "raises the staff high, then lowers it forward and returns to the starting pose. No magic effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "large wooden rack filled with wine jugs, front view, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 92,
+"height": 88
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15212
 }
 },
 {
-"name": "tmp_m7_darkelder_die",
-"path": "/animate-character",
+"name": "h3_goldcof",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "13b1ba3d-0d12-4e05-b0da-cd759d35ec00",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, crumbles and ends as a flat heap of sand and robe on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "huge ornate golden royal sarcophagus with blue stripes, closed, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 116,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15213
 }
 },
 {
-"name": "m7_darkelder_anim",
-"fetch": "13b1ba3d-0d12-4e05-b0da-cd759d35ec00",
-"stage": 2
-},
-{
-"name": "tmp_m7_queen_walk",
-"path": "/animate-character",
+"name": "h3_basin",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "61125a96-a702-49d9-81bc-527cf16f7557",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "wriggles forward in place, belly pulsing. Looping cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "wide round dry empty stone water basin, cracked bottom, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 124,
+"height": 72
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15214
 }
 },
 {
-"name": "tmp_m7_queen_attack",
-"path": "/animate-character",
+"name": "h3_mouthstat",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "61125a96-a702-49d9-81bc-527cf16f7557",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "rears up and lunges its mandibles forward, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "stone statue of a crowned king with a huge wide open mouth, thirsty, hands holding an empty bowl, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 72,
+"height": 128
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15215
 }
 },
 {
-"name": "tmp_m7_queen_die",
-"path": "/animate-character",
+"name": "h3_jarpile",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "61125a96-a702-49d9-81bc-527cf16f7557",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, bursts and ends as a flat deflated skin on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "big mountain of empty broken clay water jars, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 116,
+"height": 84
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15216
 }
 },
 {
-"name": "m7_queen_anim",
-"fetch": "61125a96-a702-49d9-81bc-527cf16f7557",
-"stage": 2
-},
-{
-"name": "tmp_m7_baboon_walk",
-"path": "/animate-character",
+"name": "h3_goldpile",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "26363771-fcea-48bf-8e47-dff056ebe766",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "runs forward in place on its legs. Looping run cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "heap of gold coins, cups and treasures, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 88,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15217
 }
 },
 {
-"name": "tmp_m7_baboon_attack",
-"path": "/animate-character",
+"name": "h3_keystone",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "26363771-fcea-48bf-8e47-dff056ebe766",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "smashes the bone club down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "low round stone pedestal with a round socket hole in the middle, thin glowing orange lines, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 84,
+"height": 72
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15218
 }
 },
 {
-"name": "tmp_m7_baboon_die",
-"path": "/animate-character",
+"name": "h3_stele",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "26363771-fcea-48bf-8e47-dff056ebe766",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "short stone stele with an empty round disk on top, blank smooth disk, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 52,
+"height": 80
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15219
 }
 },
 {
-"name": "m7_baboon_anim",
-"fetch": "26363771-fcea-48bf-8e47-dff056ebe766",
-"stage": 2
-},
-{
-"name": "tmp_m7_brute2_walk",
-"path": "/animate-character",
+"name": "h3_kingthrone",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "b11ede5c-467d-4e13-a6e1-da3de24aeb15",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place with heavy steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "gigantic stone throne with a dry fountain spout above it and water channels carved on the sides, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 148,
+"height": 160
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15220
 }
 },
 {
-"name": "tmp_m7_brute2_attack",
-"path": "/animate-character",
+"name": "h3_voidlamp",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "b11ede5c-467d-4e13-a6e1-da3de24aeb15",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "swings the heavy hammer down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "floating pale blue crystal shard above a small brass stand, glowing, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 40,
+"height": 84
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15221
 }
 },
 {
-"name": "tmp_m7_brute2_die",
-"path": "/animate-character",
+"name": "h3_bookstack",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "b11ede5c-467d-4e13-a6e1-da3de24aeb15",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "tall leaning tower of stacked old books, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 56,
+"height": 112
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15222
 }
 },
 {
-"name": "m7_brute2_anim",
-"fetch": "b11ede5c-467d-4e13-a6e1-da3de24aeb15",
-"stage": 2
+"name": "h3_bigbook",
+"path": "/create-image-pixen",
+"body": {
+"description": "giant open old book lying on a stone lectern, pages glowing pale gold, no letters, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 100,
+"height": 84
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15223
+}
+},
+{
+"name": "h3_chainbook",
+"path": "/create-image-pixen",
+"body": {
+"description": "large closed old book bound with iron chains on a stone block, blank cover, no letters, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 64,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15224
+}
+},
+{
+"name": "h3_scrollheap",
+"path": "/create-image-pixen",
+"body": {
+"description": "large heap of old paper scrolls, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 84,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15225
+}
+},
+{
+"name": "h3_bookshelf",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall dark wooden bookshelf full of old books, purple tint, front view, no letters, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 84,
+"height": 108
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 15226
+}
+},
+{
+"name": "h3_g_king",
+"path": "/create-image-pixen",
+"body": {
+"description": "royal tomb entrance carved into a red sandstone cliff, two crowned stone guardians beside a tall black doorway in front, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 196,
+"height": 184
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15227
+}
+},
+{
+"name": "h3_shaftbox",
+"path": "/create-image-pixen",
+"body": {
+"description": "long narrow ancient bronze box, open lid, a carved wooden staff inside glowing softly, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 84,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15228
+}
+},
+{
+"name": "h3_eyealtar",
+"path": "/create-image-pixen",
+"body": {
+"description": "stone snake head pedestal holding a glowing green gem in its open mouth, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 60,
+"height": 84
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 15229
+}
+},
+{
+"name": "h3_tiles_a",
+"path": "/create-tiles-pro",
+"body": {
+"description": "1). polished cream marble palace floor tiles, slightly dirty 2). palace mosaic floor tiles in dull red and gold 3). dark brown grey stone cellar slabs 4). dark blue purple polished stone floor with thin silver star lines 5). dark sandstone royal tomb floor slabs with faded blue stripes 6). deep red carpet with thin gold lines, muted grim dark fantasy, low contrast",
+"tile_type": "isometric",
+"tile_size": 52,
+"tile_view_angle": 30,
+"tile_depth_ratio": 0.0,
+"outline_mode": "segmentation"
+}
+},
+{
+"name": "m8_reader",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. mad old librarian man with wild hair and huge round glasses, long ink stained dark blue robe covered with pinned paper pages, holding a big open book in one hand and a glowing quill in the other, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 80,
+"height": 80
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m8_king",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. enormous mummified king, dry cracked brown skin, huge swollen water filled belly, gigantic wide open mouth, tall tarnished gold crown, ragged royal bandages, big clawed hands, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 124,
+"height": 124
+},
+"view": "low top-down"
+}
 }
 ]
 }
