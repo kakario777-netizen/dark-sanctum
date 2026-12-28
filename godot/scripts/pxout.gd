@@ -56,7 +56,7 @@ void fragment() {
 """
 var atlas := "px_props"
 ## 야외 묶음마다: 소품 묶음, 바닥(바탕 / 두 번째 지역 / 세 번째 지역)
-const SETS := {"act1": ["px_props", "px_ground", "px_ground2", 3, "px_ground2", 17], "hill": ["px_wild", "px_gnd_hill", "", 0, "", 0], "wood": ["px_wild", "px_gnd_burn", "px_gnd_marsh", 6, "px_gnd_hill", 7], "fire": ["px_wild", "px_gnd_fire", "", 0, "", 0]}
+const SETS := {"act1": ["px_props", "px_ground", "px_ground2", 3, "px_ground2", 17], "hill": ["px_wild", "px_gnd_hill", "", 0, "", 0], "wood": ["px_wild", "px_gnd_burn", "px_gnd_marsh", 6, "px_gnd_hill", 7], "fire": ["px_wild", "px_gnd_fire", "", 0, "", 0], "abbey": ["px_wild", "px_gnd_hill", "px_hg_yard", 27, "", 0]}
 var out1 := true               # 첫 야외 묶음(마을·붉은 들·서리·묘역)
 var frost := false            # 서리 평원(3)에서는 눈 덮인 그림(z_…)으로
 var col := Color.WHITE       # 다음에 놓을 것의 빛깔(굴 갈래마다 바위 색)
@@ -122,12 +122,14 @@ const ICE := ["spire", "rock_a", "ice_a", "pine_b", "spire", "rock_d", "dead_a"]
 const TOMB := ["dead_a", "tree_crow", "dead_b", "tree_hang", "dead_a", "tree_crow", "dead_a"]
 ## 지역별 [숲 종류 넓게, 숲 종류 섞임, 가장자리, 낮은 것(뒤에 땅이 있을 때)]
 const FAR := {
+	26: [["cypress", "dead_a", "cypress", "pine_c", "cypress", "windtree", "crag"], ["dead_a", "cypress", "tree_crow", "cypress", "dead_b", "windtree", "cypress"], ["hedge", "boulder_b", "deadbush", "bush_a", "rock_c", "thorn"], ["hedge", "bush_a", "boulder_b", "deadbush", "rock_b", "thorn", "stump", "hedge"]],
+	27: [["cypress", "cypress", "dead_a", "cypress", "hedge", "cypress", "statue"], ["cypress", "tree_crow", "cypress", "dead_b", "cypress", "hedge", "dead_a"], ["hedge", "hedge", "bush_a", "hedge", "rocks", "deadbush"], ["hedge", "bush_a", "hedge", "deadbush", "rock_b", "hedge", "stump", "bush_a"]],
 	4: [["crag", "windtree", "boulder_c", "crag", "cliff_a", "windtree", "rock_d"], ["windtree", "pine_c", "dead_a", "windtree", "pine_b", "crag", "menhir"], ["boulder_b", "thorn", "rock_b", "boulder_c", "thorn", "rock_c"], ["boulder_c", "thorn", "boulder_b", "rock_b", "bramble", "thorn", "rock_a", "deadbush"]],
 	5: [["burnt_a", "burnt_b", "burnt_b", "burnt_a", "burnt_b", "burnt_c", "burnt_b"], ["burnt_b", "dead_a", "burnt_a", "tree_hang", "burnt_b", "dead_b", "webtree"], ["ashbush", "burnt_c", "burnt_s", "ashbush", "rock_b", "burnt_c"], ["ashbush", "burnt_s", "rock_a", "ashbush", "burnt_l", "stump", "rock_b", "ashbush"]],
 	6: [["mangrove_b", "willow", "mangrove_b", "dead_a", "mangrove_b", "willow", "reedbed"], ["dead_a", "mangrove_b", "dead_b", "tree_hang", "mangrove_b", "tree_crow", "dead_a"], ["reedbed", "reedbed", "bush_a", "reedbed", "stump", "deadbush"], ["reedbed", "bush_a", "reedbed", "stump", "reedbed", "rock_b", "bramble", "reedbed"]],
 	7: [["crag", "pine_a", "crag", "cliff_a", "boulder_c", "windtree", "spire"], ["windtree", "dead_a", "windtree", "crag", "pine_c", "windtree", "dead_b"], ["thorn", "boulder_b", "thorn", "boulder_c", "rock_c", "deadbush"], ["boulder_c", "thorn", "boulder_b", "rock_b", "thorn", "deadbush", "rock_a", "thorn"]],
 	38: [["burnt_a", "burnt_b", "ruin_a", "burnt_b", "burnt_c", "burnt_b", "burnt_a"], ["burnt_b", "burnt_c", "burnt_a", "burnt_b", "dead_a", "burnt_c", "burnt_b"], ["ashbush", "burnt_c", "ember", "ashbush", "burnt_s", "rock_b"], ["ashbush", "burnt_s", "burnt_l", "ashbush", "rock_b", "stump", "ashbush", "ember"]]}
-const TUFT := {4: ["grass_a", "thorn", "grass_b", "rock_c", "grass_b", "heath_a"], 5: ["ashbush", "burnt_c", "ashbush", "ember", "rock_c", "deadbush"], 6: ["reedbed", "reed_b", "grass_b", "reed_b", "fern", "reed_b"], 7: ["thorn", "grass_b", "heath_a", "rock_c", "grass_b", "thorn"], 38: ["ashbush", "ashbush", "ember", "burnt_c", "bones", "rock_c"]}
+const TUFT := {26: ["grass_b", "thorn", "deadbush", "rock_c", "grass_b", "bones"], 27: ["fern", "grass_b", "deadbush", "fern", "rock_c", "grass_a"], 4: ["grass_a", "thorn", "grass_b", "rock_c", "grass_b", "heath_a"], 5: ["ashbush", "burnt_c", "ashbush", "ember", "rock_c", "deadbush"], 6: ["reedbed", "reed_b", "grass_b", "reed_b", "fern", "reed_b"], 7: ["thorn", "grass_b", "heath_a", "rock_c", "grass_b", "thorn"], 38: ["ashbush", "ashbush", "ember", "burnt_c", "bones", "rock_c"]}
 const EDGE := {"COLD": ["bush_a", "rock_b", "pine_c", "bush_a", "rock_a", "dead_b"], "ICE": ["rock_b", "ice_b", "rock_a", "ice_a", "rock_c", "bush_a"], "TOMB": ["deadbush", "bramble", "stump", "grave_e", "rock_c", "deadbush"], "PINE": ["bush_a", "bush_b", "fern", "rock_c", "bush_a", "pine_c"], "DEAD": ["deadbush", "bramble", "stump", "rock_c", "deadbush", "log"], "RED": ["bush_b", "bramble", "deadbush", "rock_b", "bush_a", "heath_a"], "ROCK": ["rock_c", "rock_b", "rock_a", "bush_b", "rock_d", "deadbush"]}
 
 ## 막힌 칸에 나무·바위: 3칸 묶음마다 하나(가장자리는 덤불로 메움). 숲 종류는 넓은 덩어리로 바뀜

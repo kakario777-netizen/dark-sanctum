@@ -342,6 +342,16 @@ static func gen_dungeon(big: bool) -> Dictionary:
 		if r.cx + r.cy < s.cx + s.cy: s = r
 	return _finish(g, rooms, s)
 
+## 도트로 꾸민 벽돌 던전(납골당·탑·구휼원)
+static func gen_hall(big: bool, f: int, down: bool) -> Dictionary:
+	var res := {}; var bn := -1                             # 시작 방이 떨어져 나온 좁은 판은 버리고 다시
+	for t in 8:
+		var q := gen_dungeon(big); var n := 0
+		for z in q.t: if z != 0: n += 1
+		if n > bn: bn = n; res = q
+		if n > (2500 if big else 1000): break
+	var g := Grid.new(res.W, res.H); res.zone_id = f; PM.hall(g, res, f, down); return res
+
 # ---------------------------------------------------------------- cave
 static func gen_cave(big: bool) -> Dictionary:
 	var W := 96 if big else 70; var H := 80 if big else 60
@@ -784,32 +794,20 @@ static func gen_wood() -> Dictionary:
 
 ## 수도원 정문 (26, 좁고 긴 길) + 바깥 회랑 (27, 넓은 돌 마당)
 static func gen_cloister() -> Dictionary:
-	var W := 310; var H := 120
-	var zones := {26: Rect2i(5, 35, 160, 50), 27: Rect2i(160, 5, 145, 110)}
-	var o := _out_base(W, H, zones, .34, {26: .30, 27: .28})
-	var y0 := 60.0
-	_gate(o.g, Vector2(150, 60), Vector2(180, 60), 8.0)
-	_road(o.g, [Vector2(4, y0), Vector2(90, 60), Vector2(170, 60), Vector2(232, 60), Vector2(296, randf_range(30, 90))])
-	for x in range(180, 290, 1):       # 회랑 마당: 넓게 포장
-		for y in range(20, 100):
-			if randf() < .9 and absf(y - 60) < 38: o.g.s(x, y, 1)
+	var W := 326; var H := 130
+	var zones := {26: Rect2i(18, 40, 162, 50), 27: Rect2i(176, 14, 134, 102)}
+	var o := _out_base(W, H, zones, .30, {26: .30, 27: .16})
+	var y0 := 65.0
+	_gate(o.g, Vector2(164, 65), Vector2(194, 65), 8.0)
+	var path := _road(o.g, [Vector2(20, y0), Vector2(100, 65), Vector2(180, 65), Vector2(236, 65), Vector2(284, 56)], 4.2)
 	_out_rooms(o, zones, {26: 8, 27: 16})
-	var dist := _out_finish(o, 6, int(y0))
-	# 회랑 마당: 돌 바닥 광장 (가장자리만 들쭉날쭉)
-	for x in range(176, 296):
-		for y in range(16, 104):
-			var e := minf(minf(x - 176, 295 - x), minf(y - 16, 103 - y))
-			if e > 3 or randf() < .5: o.g.t[y * W + x] = 1
-			if o.g.g(x, y) != 0: o.g.road[y * W + x] = 1
-	for x in range(150, 182):
-		for y in range(54, 67): o.g.t[y * W + x] = 1
-	var m := _out_dict(o, dist, Vector2(8.5, y0 + .5))
-	_link(m, 4, y0, 5, 2)
-	m.wps[27] = Vector2(200.5, 46.5)
-	var ex := Vector2(296, 60)
-	for r in o.rooms:
-		if r.z == 27 and r.cx > 260: ex = Vector2(r.cx, r.cy); break
-	_link(m, ex.x, ex.y, 28)
+	var dist := _out_finish(o, 24, int(y0))
+	var m := _out_dict(o, dist, Vector2(24.5, y0 + .5)); var M := PM.M.new("px_wild"); M.g = o.g
+	M.used.append([24.0, y0, 6.0])
+	var dt := PM.door(M, "d_abbey", 284.5, 48.5)
+	_wp(o, M, m, 27, path, Vector2(206, 65))
+	PM.land(o, M, path, m.start, m, "abbey")
+	_link(m, 20, y0, 5, 2); _link(m, dt.x, dt.y, 28)
 	return m
 
 ## 꺼지지 않는 마을 (38): 남쪽 어귀(붉은 불문) → 큰길 → 우리가 놓인 가운데 마당 → 북쪽 끝 이장네. 집은 길을 보고 늘어섬

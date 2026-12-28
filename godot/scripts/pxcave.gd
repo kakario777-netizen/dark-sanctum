@@ -57,7 +57,7 @@ func _nm(n: String) -> String: var b := n.trim_suffix("~"); return look[3][b] + 
 func _init() -> void: atlas = "px_cave"; lowset = CLOW; lights = CLIGHT
 
 func setup(w, map: Dictionary) -> void:
-	world = w; mp = map; W = mp.W; H = mp.H; look = LOOK[str(mp.get("cth", "den"))]
+	world = w; mp = map; W = mp.W; H = mp.H; look = look if mp.has("wall") else LOOK[str(mp.get("cth", "den"))]
 	at = Art.tex(atlas); J = JSON.parse_string(FileAccess.get_file_as_string("res://art/%s.json" % atlas))
 	heath = MapGen.vnoise(W, H, 13, 771); kind = MapGen.vnoise(W, H, 21, 3391)
 	var a := PackedByteArray(); a.resize(W * H * 4); var b := PackedByteArray(); b.resize(W * H * 4)

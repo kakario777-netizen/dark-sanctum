@@ -373,10 +373,10 @@ func s_den() -> void:
 func s_lands() -> void:
 	G.safe_gfx = false; G.cfg["safe"] = 0; var MG = load("res://scripts/mapgen.gd"); var env := OS.get_environment("LAND"); var only := env.split(",") if env != "" else PackedStringArray()
 	if OS.get_environment("CHK") != "":
-		for k in ["stony", "wood", "burning", "9", "13", "10", "14", "11", "15", "12", "16"]:
+		for k in (["stony", "wood", "burning", "9", "13", "10", "14", "11", "15", "12", "16"] if only.is_empty() else Array(only)):
 			var bad := 0; var t0 := Time.get_ticks_msec(); var mn := 99999; var nl := 0; var N := int(OS.get_environment("CHK"))
 			for q in N:
-				var id := int(k); var mp: Dictionary = MG.gen_stony() if k == "stony" else (MG.gen_wood() if k == "wood" else (MG.gen_burning() if k == "burning" else MG.gen_cave2(140 if id < 13 else 66, 110 if id < 13 else 56, 9 if id < 13 else 3, id)))
+				var id := int(k); var mp: Dictionary = MG.gen_stony() if k == "stony" else (MG.gen_wood() if k == "wood" else (MG.gen_burning() if k == "burning" else MG.gen_cloister() if k == "cloister" else MG.gen_hall(not id in [25, 32, 33, 37], id, not id in [18, 19, 25, 37]) if id > 17 else MG.gen_cave2(140 if id < 13 else 66, 110 if id < 13 else 56, 9 if id < 13 else 3, id)))
 				var d: PackedInt32Array = MG.bfs(mp.t, mp.W, mp.H, int(mp.start.x), int(mp.start.y)); var pts := []; var fl := 0
 				for z in mp.t: if z != 0: fl += 1
 				mn = mini(mn, fl)
@@ -384,7 +384,9 @@ func s_lands() -> void:
 				for w in mp.get("wps", {}).values(): pts.append(w + Vector2(0, 1.4))
 				for sp in mp.get("spots", {}).values(): pts.append(sp + Vector2(0, 2))
 				for sp in ["stairs", "entr", "out_at", "portal_back"]: if mp.get(sp) is Vector2: pts.append(mp[sp])
-				if mp.has("far"): pts.append(Vector2(mp.far.cx, mp.far.cy + 2))
+				if mp.has("far") and id < 18: pts.append(Vector2(mp.far.cx, mp.far.cy + 2))
+				var lost := 0; for z in mp.t.size(): if mp.t[z] != 0 and d[z] < 0: lost += 1
+				if lost > 3: pts.append(Vector2(1, 1)); print("UX 닿지 않는 바닥 ", k, " ", lost)
 				var b := []
 				for p in pts:
 					var ok := false
@@ -394,7 +396,7 @@ func s_lands() -> void:
 				if not b.is_empty(): bad += 1; print("UX 못 가는 곳 ", k, b)
 			print("UX 판 ", k, " ", N, "번 막힘 ", bad, " 확인한 자리 ", nl, " 가장 좁은 판 바닥 ", mn, " 한 판 ", (Time.get_ticks_msec() - t0) / N, "ms")
 		return
-	for f in [4, 5, 38, 9, 13, 10, 11, 12]:
+	for f in ([4, 5, 38, 9, 13, 10, 11, 12] if only.is_empty() else Array(only).map(func(z): return int(z))):
 		if not only.is_empty() and not str(f) in only: continue
 		G.travel(f, "start"); main.hud.visible = true; await gsecs(1.0); await snap("a%02d_00시작" % f)
 		var mp: Dictionary = G.area.map; var c := {}; for m in G.area.mons: c[m.id] = int(c.get(m.id, 0)) + 1
@@ -432,6 +434,15 @@ func s_mobs() -> void:
 ## 퀘스트 자리와 문 앞: 실제로 눌러서 되는지까지
 func s_qspots() -> void:
 	G.safe_gfx = false; G.cfg["safe"] = 0; G.P.q.keeper = 1; G.P.qf = {"scroll": 1, "decoded": 1}
+	var pick := OS.get_environment("LAND")
+	if pick != "":                                          # 우두머리 방
+		for f in [25, 28, 37]:
+			G.travel(f, "start"); var b = G.area.mons.filter(func(m): return m.rank >= 2 and (m.type == "boss" or str(m.get("su", "")) != "")); if b.is_empty(): print("UX 우두머리 없음 ", f); continue
+			b = b[0]; G.P.st.maxLife = 90000; G.P.life = 90000; var p := Vector2(b.x + 1.6, b.y + 1.6)
+			for r in 20: if G.free_at(p.x, p.y, .4): break; p += Vector2(randf_range(-.6, .6), randf_range(-.4, .6))
+			G.pl.x = p.x; G.pl.y = p.y; G.cam = p; main.hud.visible = true; print("UX 우두머리 ", f, " ", b.name, " ", b.hp)
+			for q in 3: await gsecs(.5); G.P.life = 90000; await snap("b_%d_%d" % [f, q])
+		return
 	for q in [[4, "cairn", "굴뚝돌_자리"], [5, "tree", "고목"], [38, "cage", "우리"], [38, "mayor", "이장네"]]:
 		G.travel(q[0], "start"); var c: Vector2 = G.area.map.spots[q[1]]; G.area.mons = G.area.mons.filter(func(m): return Vector2(m.x, m.y).distance_to(c) < 7 and q[1] == "mayor"); var p := c + Vector2(.6, 3.4)
 		for r in 12: if G.free_at(p.x, p.y, .4): break; p += Vector2(.3, .3)

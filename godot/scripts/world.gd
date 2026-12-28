@@ -59,7 +59,7 @@ func build(area: Dictionary) -> void:
 	dark = D.THEMES[A.th].dark
 	if A.map.get("desert", false): dark = .48         # 사막은 밝게
 	pxo = null
-	if A.map.has("px"): dark = .5 if A.th != "cave" else .66
+	if A.map.has("px"): dark = {"cave": .66, "crypt": .6}.get(A.th, .5)
 	modulate_node = CanvasModulate.new()
 	var k := 1.0 - dark
 	modulate_node.color = Color(k*1.02, k, k*1.05) if not A.map.get("desert", false) else Color(minf(1, k*1.25), k*1.05, k*.78)
@@ -67,7 +67,7 @@ func build(area: Dictionary) -> void:
 	add_child(modulate_node)
 	floor_layer = Node2D.new(); floor_layer.z_index = -20; add_child(floor_layer)
 	if A.map.has("px"):
-		pxo = (load("res://scripts/pxcave.gd") if A.th == "cave" else preload("res://scripts/pxout.gd")).new(); pxo.setup(self, A.map)
+		pxo = (load("res://scripts/pxcave.gd") if A.th == "cave" else load("res://scripts/pxhall.gd") if A.th == "crypt" else preload("res://scripts/pxout.gd")).new(); pxo.setup(self, A.map)
 		sh_layer = CanvasGroup.new(); sh_layer.z_index = -14; sh_layer.self_modulate = Color(1, 1, 1, .44); sh_layer.fit_margin = 0; sh_layer.clear_margin = 0; add_child(sh_layer)      # 그림자가 겹쳐도 더 진해지지 않게 한 덩어리로
 		low_layer = Node2D.new(); low_layer.z_index = -13; add_child(low_layer)
 	decal_node = preload("res://scripts/decals.gd").new(); decal_node.z_index = -15; add_child(decal_node)

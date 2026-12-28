@@ -39,6 +39,12 @@ const SC3 := {
 }
 ## 언덕·숲·늪·고개·불타는 마을 장면 (바닥: 1 얼룩 2 숲 밑 3 진흙 4 흙길 5 돌 6 재 7 물)
 const SC4 := {
+	"carts": {"r": 5.6, "g": [[0, 0, 4.6, 3]], "p": [[-1.6, -1.8, "corpsecart"], [2.4, -1.4, "corpsecart~"], [-3.0, 1.4, "stretcher"], [-.4, 1.6, "stretcher"], [2.4, 1.8, "corpse"], [-3.8, -1.2, "crow"], [3.8, .4, "lantern"], [.6, 3.4, "skeleton"], [-2.0, 3.4, "bones"], [4.2, -2.6, "cypress"], [-4.2, -3.0, "cypress"]]},
+	"queue": {"r": 6.0, "g": [[0, 0, 5.0, 4]], "p": [[-3.2, -2.6, "stretcher"], [-.4, -2.6, "stretcher"], [2.4, -2.6, "bedb"], [-3.2, 0, "stretcher"], [-.4, 0, "bedb"], [2.4, 0, "stretcher"], [-3.2, 2.6, "bedb"], [2.4, 2.6, "stretcher"], [-.4, 2.6, "corpse"], [4.6, -1.2, "lantern"], [-5.0, 1.2, "lantern"], [.8, 4.2, "crow"], [-1.8, 1.4, "bones"]]},
+	"fount": {"r": 6.4, "g": [[0, 0, 5.2, 5]], "p": [[0, 0, "fountain"], [-4.0, -4.0, "hedge"], [4.0, -4.0, "hedge~"], [-4.0, 4.0, "hedge~"], [4.0, 4.0, "hedge"], [-4.8, 0, "saint~"], [0, -4.8, "saint"], [4.4, 0, "bench~"], [0, 4.4, "bench"], [-2.2, 2.4, "skeleton"], [2.4, 1.6, "crow"], [1.8, -2.4, "bones"]]},
+	"herbyard": {"r": 5.8, "g": [[0, 0, 4.8, 3]], "p": [[-2.8, -2.8, "herbs"], [0, -2.8, "herbs~"], [2.8, -2.8, "herbs"], [-2.8, 0, "herbs"], [2.8, 0, "herbs"], [-2.8, 2.8, "herbs"], [2.8, 2.8, "herbs~"], [0, .2, "scarecrow"], [0, 3.0, "barrel"], [-4.6, -1.4, "hedge"], [4.8, 1.2, "hedge"], [1.4, 1.4, "crow"], [-1.4, 1.6, "fern"]]},
+	"saints": {"r": 5.2, "g": [[0, 0, 4.2, 5]], "p": [[-2.6, -2.2, "saint"], [0, -2.8, "altar"], [2.6, -2.2, "saint"], [-3.4, 1.0, "glamp"], [3.4, 1.0, "glamp"], [0, 1.4, "corpse"], [-1.6, 2.4, "skulls"], [1.8, 2.6, "bones"], [-3.8, -3.4, "cypress"], [3.8, -3.4, "cypress"]]},
+	"d_abbey": {"r": 9.0, "g": [[0, 2.0, 5.6, 5], [0, 5.0, 2.4, 4]], "p": [[0, -1.6, "abbey~"], [-4.8, -1.8, "abbeywall"], [4.8, -1.8, "abbeywall"], [-9.2, -1.8, "abbeywall"], [9.2, -1.8, "abbeywall"], [-3.4, 1.2, "saint"], [3.4, 1.2, "saint"], [-5.6, 3.0, "stretcher"], [5.4, 2.6, "bedb"], [-2.6, 4.4, "corpse"], [3.0, 4.8, "crow"], [5.8, 4.8, "cypress"], [-6.2, 5.2, "cypress"]], "door": [0, .3]},
 	"raiders": {"r": 6.0, "g": [[0, 0, 5.0, 3], [0, 0, 1.6, 6]], "p": [[0, 0, "campfire"], [-.4, -4.2, "tent_b"], [-4.4, -.4, "tent_b~"], [-3.6, -3.8, "rbanner"], [3.8, -3.0, "target"], [4.4, -.6, "target"], [-1.0, 4.2, "bowrack"], [2.4, 1.4, "bench"], [1.0, 2.6, "bench~"], [-4.2, 2.6, "crate"], [-4.2, 3.6, "barrel"], [3.0, 3.4, "corpse"], [2.6, -4.6, "cage"], [-1.8, 1.4, "sacks"]]},
 	"gring": {"r": 8.0, "g": [[0, 0, 5.4, 5], [0, 0, 7.0, 4]], "p": [[0, -6.4, "dolmen"], [-5.8, -3.6, "menhir"], [5.6, -3.8, "menhir~"], [-6.2, 2.4, "menhir~"], [6.2, 2.0, "menhir"], [-2.6, 6.0, "boulder_b"], [2.8, 6.0, "boulder_b~"], [-1.8, -5.0, "skulls"], [2.0, -5.2, "bones"], [.6, 1.6, "ember"], [-1.2, .4, "ember"]]},
 	"goats": {"r": 6.2, "g": [[0, 0, 5.2, 3], [0, 0, 1.5, 6]], "p": [[0, 0, "campfire"], [.2, -4.4, "goattent"], [-4.6, .2, "goattent~"], [-3.8, -3.8, "horntotem"], [3.6, -3.0, "horntotem~"], [2.4, 1.6, "drum"], [-2.0, 2.4, "bones"], [3.8, 1.2, "meatrack"], [1.6, 3.8, "skulls"], [-3.6, 3.6, "spikes~"], [4.6, -.6, "spikes"], [1.0, 2.6, "corpse"]]},
@@ -98,9 +104,11 @@ const CSC := {
 }
 const CSOFT := ["ember", "ice_b", "rails", "moss", "ritual", "fur", "rock_c", "candles", "mush_b"]
 ## 지역별: 길가에 번갈아 나올 장면 / 길에서 떨어진 볼거리
-const ROADSIDE := {4: ["rockfall", "goats", "dolmen", "gibbet", "crows", "battle", "stones", "cross"], 5: ["glade", "kilns", "gibbet", "webs", "ambush", "graves", "glade", "battle"], 6: ["boats", "bog", "gibbet", "roots", "stilts", "crows", "ambush", "bog"], 7: ["rockfall", "crows", "battle", "gibbet", "stones", "raiders", "cross", "goats"],
+const ROADSIDE := {26: ["carts", "queue", "gibbet", "graves", "carts", "cross"], 27: ["fount", "herbyard"],
+	4: ["rockfall", "goats", "dolmen", "gibbet", "crows", "battle", "stones", "cross"], 5: ["glade", "kilns", "gibbet", "webs", "ambush", "graves", "glade", "battle"], 6: ["boats", "bog", "gibbet", "roots", "stilts", "crows", "ambush", "bog"], 7: ["rockfall", "crows", "battle", "gibbet", "stones", "raiders", "cross", "goats"],
 	2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["sledwreck", "bandits", "frozenarmy", "cross", "icepond", "tower", "gibbet", "wolves"]}
-const WILD := {4: ["goats", "stones", "crows", "rockfall", "goats", "dolmen", "crows", "ruins", "goats", "stones", "rockfall", "graves", "crows", "dolmen"], 5: ["webs", "kilns", "glade", "imps", "webs", "lumber", "glade", "raiders", "graves", "webs", "imps", "kilns", "glade", "ruins"], 6: ["bog", "stilts", "goats", "roots", "boats", "crows", "bog", "stilts", "graves", "roots", "boats", "bog", "imps", "crows"], 7: ["raiders", "rockfall", "stones", "goats", "crows", "battle", "ruins", "raiders", "dolmen", "rockfall", "crows", "imps"],
+const WILD := {26: ["camp", "graves", "crows"], 27: ["saints", "herbyard", "queue", "fount", "graves", "saints", "carts", "herbyard"],
+	4: ["goats", "stones", "crows", "rockfall", "goats", "dolmen", "crows", "ruins", "goats", "stones", "rockfall", "graves", "crows", "dolmen"], 5: ["webs", "kilns", "glade", "imps", "webs", "lumber", "glade", "raiders", "graves", "webs", "imps", "kilns", "glade", "ruins"], 6: ["bog", "stilts", "goats", "roots", "boats", "crows", "bog", "stilts", "graves", "roots", "boats", "bog", "imps", "crows"], 7: ["raiders", "rockfall", "stones", "goats", "crows", "battle", "ruins", "raiders", "dolmen", "rockfall", "crows", "imps"],
 	2: ["farm", "swamp", "imps", "ruins", "redtree", "nest", "imps", "battle", "graves", "farm", "swamp", "lumber", "nest", "gibbet"], 3: ["bandits", "icepond", "imps", "bigbeast", "tower", "frozenarmy", "wolves", "bandits", "ruins", "icepond", "sledwreck", "imps", "bigbeast", "grove"], 17: ["rows", "open", "rows", "graves", "rows"]}
 ## 밟고 지나갈 수 있는 것
 const SOFT := ["thorn", "ashbush", "ember", "reed_b", "reedbed", "ice_b", "wreath", "bones", "corpse", "skulls", "skeleton", "shields", "swords", "crow", "wheel", "wheat", "reeds", "grass_a", "grass_b", "heath_a", "fern", "shroom", "stump_seat", "bush_b", "deadbush"]
@@ -331,3 +339,141 @@ static func village(m: M, X: float, rows: Array, x0: float, x1: float, y0: float
 			m.put(X - 3.8, y + 2.7, yard[(i * 3) % 8]); m.put(X - 2.2, y - 1.4, dead[(i * 5) % 7])
 			m.put(X + 3.4, y + .4, ["rail~", "fire_s", "rail~", "burnt_s", "signold"][i % 5])
 		y += randf_range(7.4, 9.0)
+
+# ================================================================ 벽돌로 지은 던전
+## 방 종류: n 북쪽 벽에 줄지어(왼쪽 아래를 봄), w 서쪽 벽에(뒤집어 오른쪽 아래를 봄), g 방 안에 줄 맞춰 [그림, 가로 간격, 세로 간격], c 가운데, k 구석, s 바닥에 조금, f 바닥 [종류, 반지름]
+const HK := {
+	"tombs": {"n": ["sarco", "candles", "sarco", "urn"], "w": ["coffin", "urn"], "g": ["sarco", 3.4, 3.2], "k": ["sconce", "angel"], "s": ["bones", "skulls"]},
+	"ossuary": {"n": ["bonepile", "skulls", "coffin"], "w": ["bonepile", "urn", "coffin"], "c": "angel", "k": ["sconce", "grave_d"], "s": ["bones", "skeleton", "skulls"], "f": [1, 3.0]},
+	"rites": {"n": ["brazier", "banner", "brazier"], "w": ["candles", "shackled"], "c": "ritual", "k": ["statue", "sconce"], "s": ["bones", "corpse"], "f": [5, 1.8]},
+	"dug": {"n": ["bricks", "crate", "open"], "w": ["open", "crate"], "g": ["open", 3.6, 3.4], "k": ["torch", "pillarb"], "s": ["bones", "bricks~", "skeleton"], "f": [3, 3.4]},
+	"grave_end": {"n": ["sarco", "brazier", "sarco", "brazier"], "w": ["statue", "coffin"], "c": "tomb", "k": ["angel", "sconce"], "s": ["skulls", "skeleton", "bones"], "f": [4, 3.0]},
+	"library": {"n": ["shelf", "shelf", "sconce", "shelf"], "w": ["shelf", "globe", "shelf"], "g": ["shelf", 4.6, 3.4], "c": "stardesk", "k": ["sconce", "shelfb"], "s": ["books", "books~", "books"], "f": [4, 2.6]},
+	"observatory": {"n": ["shelf", "banner", "globe"], "w": ["stardesk", "shelf"], "c": "starcircle", "k": ["telescope", "orrery"], "s": ["books"], "f": [1, 4.0]},
+	"study": {"n": ["shelf", "stardesk", "globe"], "w": ["shelf", "sconce"], "c": "orrery", "k": ["telescope", "sconce"], "s": ["books", "books~"], "f": [4, 3.0]},
+	"broken": {"n": ["shelfb", "bricks", "pillarb"], "w": ["bricks", "shelfb"], "g": ["pillarb", 3.6, 3.6], "k": ["torch", "bricks"], "s": ["books", "skeleton", "bones"], "f": [2, 3.4]},
+	"starroom": {"n": ["shelf", "brazier", "banner", "brazier", "shelf"], "w": ["shelf", "globe"], "c": "starcircle", "k": ["telescope", "orrery"], "s": ["books", "skulls", "corpse", "books~"], "f": [4, 4.6]},
+	"beds": {"n": ["bed", "medtray", "bedb", "screen"], "w": ["medshelf", "wchair"], "g": ["bed", 3.6, 3.0], "k": ["sconce", "medshelf"], "s": ["corpse", "bones"], "f": [2, 3.0]},
+	"surgery": {"n": ["medshelf", "medtray", "medshelf"], "w": ["screen", "medtray", "tub"], "c": "optable", "k": ["sconce", "bodies"], "s": ["corpse", "chains"], "f": [5, 2.4]},
+	"baths": {"n": ["tub", "screen", "tub"], "w": ["tub", "barrel"], "g": ["tub", 3.4, 3.2], "k": ["sconce", "barrel"], "s": ["bones"], "f": [1, 3.2]},
+	"office": {"n": ["shelf", "medshelf"], "w": ["shelf", "globe"], "c": "stardesk", "k": ["sconce", "crate"], "s": ["books", "books~"], "f": [4, 2.4]},
+	"smithy": {"n": ["forge", "crate", "swords", "crate"], "w": ["crate", "barrel"], "c": "anvil", "k": ["brazier", "bodies"], "s": ["shields", "swords", "chains", "corpse"], "f": [3, 3.4]},
+	"cells": {"n": ["bars", "bars", "torch"], "w": ["bars", "shackled"], "k": ["cage", "torch"], "s": ["chains", "bones", "skeleton", "chains~"], "f": [1, 2.8]},
+	"torture": {"n": ["shackled", "brazier", "shackled"], "w": ["shackled", "stocks"], "c": "optable", "k": ["stocks", "cage"], "s": ["chains", "skulls", "bones"], "f": [5, 2.2]},
+	"morgue": {"n": ["bodies", "barrel", "bodies"], "w": ["bodies", "stretcher"], "g": ["stretcher", 3.2, 2.8], "k": ["torch", "bodies"], "s": ["skulls", "bones"], "f": [5, 1.8]},
+	"stores": {"n": ["crate", "crate", "barrel", "sacks"], "w": ["barrel", "crate", "sacks"], "g": ["crate", 3.4, 3.4], "k": ["torch", "barrel"], "s": ["bones", "corpse"]},
+	"court": {"n": ["hedge", "saint", "hedge"], "w": ["hedge", "herbs"], "c": "fountain", "k": ["cypress", "cypress"], "s": ["grass_a", "deadbush", "fern"], "f": [2, 4.4]},
+	"herbs": {"n": ["herbs", "bush_a", "herbs"], "w": ["bench", "hedge"], "g": ["herbs", 3.4, 2.8], "k": ["cypress", "urn"], "s": ["grass_a", "deadbush", "crow"], "f": [2, 3.6]},
+	"yardgrave": {"n": ["angel", "grave_d", "grave_b"], "w": ["grave_d", "bush_a"], "g": ["grave_b", 2.8, 2.8], "k": ["cypress", "saint"], "s": ["grass_a", "fern", "crow", "bones"], "f": [2, 4.0]},
+	"nave": {"n": ["saint", "glass", "altarc", "glass", "saint"], "w": ["glass", "sconce"], "g": ["pew", 3.0, 3.2], "k": ["sconce", "sconce"], "s": ["skulls", "candles"], "f": [4, 2.2]},
+	"vestry": {"n": ["shelf", "saint", "shelf"], "w": ["shelf", "lectern"], "c": "lectern", "k": ["sconce", "crate"], "s": ["books", "candles"], "f": [4, 2.4]},
+	"shrine": {"n": ["glass", "sconce", "glass"], "w": ["saint", "sconce"], "c": "altarc", "k": ["saint", "sconce"], "s": ["candles", "bones"], "f": [4, 2.8]},
+	"vats": {"n": ["vat", "meatrack", "vat"], "w": ["vat", "barrel"], "g": ["vat", 3.6, 3.4], "k": ["torch", "bodies"], "s": ["skulls", "chains"], "f": [5, 3.2]},
+	"nest": {"n": ["webbig", "cocoon", "eggs"], "w": ["webbig", "cocoon"], "c": "eggs", "k": ["webbig", "bonepile"], "s": ["cocoon", "bones", "skeleton"], "f": [1, 3.0]},
+	"pain": {"n": ["bedb", "candles", "bedb"], "w": ["bedb", "bodies"], "c": "ritual", "k": ["sconce", "bodies"], "s": ["corpse", "chains", "bones"], "f": [5, 2.8]},
+	"matron": {"n": ["brazier", "bedb", "glass", "matthrone", "glass", "bedb", "brazier"], "w": ["bedb", "sconce", "bodies"], "k": ["saint", "bodies"], "s": ["corpse", "bones", "candles", "chains", "skulls"], "f": [4, 3.4]},
+}
+## 층마다: [벽 종류, 바닥, 처음 나올 방, 섞을 방들, 맨 끝 방]
+const HALL := {18: ["crypt", "crypt", ["tombs", "ossuary", "dug", "rites", "tombs"], "grave_end"], 21: ["tower", "tower", ["library", "study", "broken", "observatory", "library"], "library"], 25: ["tower", "tower", ["study", "library", "broken"], "starroom"],
+	28: ["ward", "ward", ["beds", "office", "baths", "surgery", "beds", "stores"], "smithy"], 29: ["cell", "cell", ["cells", "torture", "morgue", "cells", "stores"], "torture"], 32: ["crypt", "crypt", ["court", "herbs", "yardgrave", "herbs"], "court"], 33: ["chapel", "chapel", ["nave", "vestry", "shrine", "nave"], "nave"],
+	34: ["cell", "crypt", ["vats", "pain", "morgue", "nest", "torture"], "pain"], 37: ["chapel", "chapel", ["pain", "shrine", "morgue"], "matron"]}
+static func hall_of(f: int) -> int: return {19: 18, 22: 21, 23: 21, 24: 21, 30: 29, 31: 29, 35: 34, 36: 34}.get(f, f)
+const HSOFT := ["candles", "chains", "books", "starcircle", "ritual", "skulls", "bones", "corpse", "skeleton", "swords", "shields", "crow", "grass_a", "fern", "deadbush"]
+
+## 막는 물건을 놓아도 길이 끊기지 않을 때만 놓음: 차지할 칸 둘레를 한 바퀴 돌아 트인 칸이 한 줄로 이어지면 안전
+static func safe(m: M, x: float, y: float, n: String, hold := {}) -> bool:
+	var b := n.trim_suffix("~"); var W: int = m.g.W; var k := Vector2i(int(floorf(x)), int(floorf(y)))
+	if m.g.g(k.x, k.y) != 1 or hold.has(k) or m.px.has(k): return false
+	if b in HSOFT: m.put(x, y, n, false); m.clr.erase(k) if b in ["ritual", "starcircle"] else null; return true
+	var f: Array = m.ft[n].f if m.ft.has(n) else [.6, .6]; var a := maxf(.25, f[0] / 2.0); var d := maxf(.25, f[1] / 2.0); var c := {}
+	for yy in range(int(floorf(y - d)), int(floorf(y + d)) + 1):
+		for xx in range(int(floorf(x - a)), int(floorf(x + a)) + 1):
+			var ov := maxf(0, minf(x + a, xx + 1) - maxf(x - a, xx)) * maxf(0, minf(y + d, yy + 1) - maxf(y - d, yy))
+			if ov >= .38 or (xx == k.x and yy == k.y):
+				if m.g.g(xx, yy) != 1 or hold.has(Vector2i(xx, yy)): return false
+				c[Vector2i(xx, yy)] = true
+	var x0 := 9999; var y0 := 9999; var x1 := -1; var y1 := -1
+	for q in c: x0 = mini(x0, q.x); y0 = mini(y0, q.y); x1 = maxi(x1, q.x); y1 = maxi(y1, q.y)
+	var ring := []
+	for i in range(x0 - 1, x1 + 2): ring.append(m.g.g(i, y0 - 1) != 0)
+	for i in range(y0, y1 + 1): ring.append(m.g.g(x1 + 1, i) != 0)
+	for i in range(x1 + 1, x0 - 2, -1): ring.append(m.g.g(i, y1 + 1) != 0)
+	for i in range(y1, y0 - 1, -1): ring.append(m.g.g(x0 - 1, i) != 0)
+	var runs := 0
+	for i in ring.size(): if ring[i] and not ring[i - 1]: runs += 1
+	if runs > 1 or not ring.has(true): return false
+	for q in c: m.g.s(q.x, q.y, 0); m.pxb[q] = true; m.clr[q] = true
+	m.put(x, y, n, false); return true
+
+## 방 하나 꾸미기
+static func furnish(m: M, r: Dictionary, k: String, hold: Dictionary, lamps: int) -> void:
+	var S: Dictionary = HK[k]; var big: bool = r.w * r.h > 90
+	if S.has("f"): m.yards.append([r.cx + .5, r.cy + .5, minf(S.f[1], minf(r.w, r.h) * .5 - .6), S.f[0]])
+	if S.has("c") and r.w >= 8 and r.h >= 8:
+		for o in [Vector2(0, 0), Vector2(1, -1), Vector2(-1, 1), Vector2(-2, -1), Vector2(2, 1)]: if safe(m, r.cx + .5 + o.x, r.cy + .5 + o.y, S.c, hold): break
+	var i := 0; var x: float = r.x + 1.2                    # 북쪽 벽
+	while x < r.x + r.w - .8:
+		var n: String = S.n[i % S.n.size()]; var f: Array = m.ft[n].f; var ok := false
+		var xx: float = x + f[0] / 2.0
+		for y in range(r.y - 1, r.y + r.h / 2):
+			if m.g.g(int(xx), y) == 1 and m.g.g(int(xx), y - 1) == 0 and not m.pxb.has(Vector2i(int(xx), y - 1)): ok = safe(m, xx, y + f[1] / 2.0 + .12, n, hold); break
+		if ok: i += 1; x += f[0] + (.5 if n in ["shelf", "bars", "glass"] else .9)
+		else: x += .7
+	i = 0; var y2: float = r.y + 2.4                        # 서쪽 벽
+	while y2 < r.y + r.h - .8:
+		var n: String = S.w[i % S.w.size()] + "~"; var f: Array = m.ft[n].f; var ok := false; var yy: float = y2 + f[1] / 2.0
+		for q in range(r.x - 1, r.x + r.w / 2):
+			if m.g.g(q, int(yy)) == 1 and m.g.g(q - 1, int(yy)) == 0 and not m.pxb.has(Vector2i(q - 1, int(yy))): ok = safe(m, q + f[0] / 2.0 + .12, yy, n, hold); break
+		if ok: i += 1; y2 += f[1] + .9
+		else: y2 += .7
+	if S.has("g") and big:                                   # 줄 맞춰
+		var G: Array = S.g; var q := 0; var yy: float = r.y + 4.4
+		while yy < r.y + r.h - 1.6 and q < 9:
+			var xx: float = r.x + 3.0
+			while xx < r.x + r.w - 1.8:
+				if absf(xx - r.cx - .5) > 1.4 or k == "nave":
+					var n: String = G[0]
+					if n == "bed" and (q * 7 + int(r.cx)) % 3 == 0: n = "bedb"
+					if n == "grave_b" and q % 2: n = "grave_d"
+					if safe(m, xx, yy, n, hold): q += 1
+				xx += G[1]
+			yy += G[2]
+	var kc := 0
+	for c in [[r.x + r.w - 1.5, r.y + 1.5], [r.x + 1.5, r.y + r.h - 1.6], [r.x + r.w - 1.6, r.y + r.h - 1.6]]:      # 구석
+		if S.has("k") and kc < 2 and safe(m, c[0], c[1], S.k[kc % 2], hold): kc += 1
+	for q in S.get("s", []):
+		for t in 6: if safe(m, randf_range(r.x + 1.5, r.x + r.w - 1.5), randf_range(r.y + 2.0, r.y + r.h - 1.2), q, hold): break
+
+static func hall(g, res: Dictionary, f: int, down: bool) -> void:
+	var m := M.new("px_hall"); m.cv = true; g.t = res.t; m.g = g; var W: int = res.W; var T: Array = HALL[hall_of(f)]; var hold := {}
+	var s: Vector2 = res.entr; var sx := int(s.x); var sy := int(s.y); var up: bool = g.t[(sy - 1) * W + sx] == 0
+	for k in range(-1, 2): for q in 3: hold[Vector2i(sx + k, sy + q) if up else Vector2i(sx + q, sy + k)] = true
+	var e := s + (Vector2(0, -.6) if up else Vector2(-.6, 0)); var ek := Vector2i(int(e.x), int(e.y))
+	m.px[ek] = [["stairup" if up else "stairup~", e.x, e.y]]
+	for k in range(-1, 2): for q in 2: var c := Vector2i(sx + k, sy - 1 - q) if up else Vector2i(sx - 1 - q, sy + k); if g.t[clampi(c.y, 0, res.H - 1) * W + clampi(c.x, 0, W - 1)] == 0: m.clr[c] = true
+	hold[Vector2i(int(res.start.x), int(res.start.y))] = true
+	for q in range(-1, 2): for v in range(-1, 3): hold[Vector2i(int(res.wpPos.x) + q, int(res.wpPos.y) + v)] = true          # 화로 둘레
+	 m.yards.append([s.x, s.y, 1.8, 4])
+	var far: Dictionary = res.far; var fk: String = T[3]
+	if f == 35 or f == 36: fk = ["nest", "vats"][f - 35]
+	if down:                                                 # 내려가는 계단: 맨 끝 방 가운데쯤, 앞 칸이 들어가는 자리
+		var os: Vector2 = res.stairs; g.t[int(os.y) * W + int(os.x)] = 1; var done := false
+		for t in 400:
+			var p := Vector2(int(randf_range(far.x + 2, far.x + far.w - 2)) + .5, int(randf_range(far.y + 2, far.y + far.h - 3)) + .5)
+			if t < 60: p = Vector2(far.cx + .5, far.cy - .5) + Vector2(t % 8 - 4, t / 8 - 4)
+			var d := Vector2i(int(p.x), int(p.y) + 2)
+			if m.g.g(d.x, d.y) != 1 or m.g.g(d.x, d.y + 1) != 1: continue
+			if safe(m, p.x, p.y, "stairdown", hold):
+				if m.g.g(d.x, d.y) != 1: d.y += 1
+				res.stairs = Vector2(d) + Vector2(.5, .5); done = true; for q in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, 2)]: hold[d + q] = true
+				break
+		if not done: m.px[Vector2i(int(os.x), int(os.y))] = [["stairdown", os.x, os.y]]
+		g.t[int(res.stairs.y) * W + int(res.stairs.x)] = 2
+	var L: Array = T[2].duplicate(); var i := randi() % L.size(); var n := 0
+	for r in res.rooms:
+		var k: String = fk if r == far else L[i % L.size()]
+		if r.x <= sx and sx < r.x + r.w and r.y - 1 <= sy and sy < r.y + r.h: k = L[0]
+		elif r != far: i += 1
+		furnish(m, r, k, hold, n); n += 1
+	g.t[sy * W + sx] = 3
+	res.t = g.t; res.px = m.px; res.pxb = m.pxb; res.clr = m.clr; res.yards = m.yards; res.wall = T[0]; res.hgnd = T[1]; res.hf = f; res.scenes = res.rooms.map(func(r): return [r.cx + .5, r.cy + .5, 2.0])

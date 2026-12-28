@@ -54,6 +54,10 @@ for n, s in W1.items():
     i = Image.fromarray(a); i = tone(i.crop(i.getbbox()), .86, .75); _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT); items += [(v, L(v), bake(v), 1) for v in (n, n + "~")]
 for n in ("cocoon", "eggs", "bonepile", "meatrack", "ribs"):
     i = solid(png("c1_" + n)); FT.setdefault(n, {"cocoon": (1.3, .8), "eggs": (1.2, 1.2), "bonepile": (1.7, 1.4), "meatrack": (2.2, .5), "ribs": (2.6, 1.6)}[n]); i = shear(i) if n == "meatrack" else i; _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT); items += [(v, L(v), bake(v), 1) for v in (n, n + "~")]
+HX = {"abbey": ("gate", (2.2, 4.6)), "abbeywall": ("abbeywall", (4.3, .6)), "fountain": ("fountain", (2.4, 2.4)), "cypress": ("cypress", (.8, .8)), "hedge": ("hedge", (1.6, 1.2)), "corpsecart": ("cart", (2.0, 1.3)), "stretcher": ("stretcher", (1.8, .7)), "herbs": ("herbs", (1.7, .9)), "saint": ("saint", (.9, .9)), "bedb": ("bedb", (2.0, 1.2))}
+for n, (src, ft) in HX.items():
+    FT[n] = ft; BOX.add(n); i = png("h1_" + src); a = np.array(i); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); i = Image.fromarray(a); i = tone(i.crop(i.getbbox()), .9 if n != "abbeywall" else 1.0, .8); i = shear(i) if n == "abbeywall" else i
+    _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT); items += [(v, L(v), bake(v) if n != "abbeywall" else None, 1) for v in (n, n + "~")]
 for n in OLDN: items += [(v, L(v), bake(v), 1) for v in (n, n + "~")]
 for n in ("campfire", "torch"):
     a = Image.open(P + n + "_anim.png").convert("RGBA"); bb = a.crop((2 * (a.width // 8), 0, 3 * (a.width // 8), a.height)).getbbox(); items.append((n, a, bake(n), 8))
