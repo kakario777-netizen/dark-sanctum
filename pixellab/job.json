@@ -1,277 +1,1076 @@
 {
-"par": 1,
+"par": 6,
 "tasks": [
 {
-"name": "tmp_piglet_walk",
-"path": "/animate-character",
+"name": "d1_house_a",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "6d1a5ca9-8a5b-4235-8be8-b5c599a2e71d",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "trots forward in place with quick little steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "two storey mudbrick desert house with flat roof, small dark windows, wooden door in front, cloth awning, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 164,
+"height": 172
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11000
 }
 },
 {
-"name": "tmp_piglet_attack",
-"path": "/animate-character",
+"name": "d1_house_b",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "6d1a5ca9-8a5b-4235-8be8-b5c599a2e71d",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "lowers its head, bites and chews something on the ground, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "low mudbrick desert house with flat roof, wooden ladder to the roof, dark doorway in front, clay jars, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 156,
+"height": 132
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11001
 }
 },
 {
-"name": "tmp_piglet_die",
-"path": "/animate-character",
+"name": "d1_house_c",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "6d1a5ca9-8a5b-4235-8be8-b5c599a2e71d",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, tumbles over and ends lying on its side on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "small domed white plaster desert house with arched dark doorway in front, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 132,
+"height": 140
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11002
 }
 },
 {
-"name": "m5_piglet_anim",
-"fetch": "6d1a5ca9-8a5b-4235-8be8-b5c599a2e71d",
-"stage": 2
-},
-{
-"name": "tmp_hog_walk",
-"path": "/animate-character",
+"name": "d1_teahouse",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "1fe56837-8a02-410c-b91a-d147845a8c95",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "waddles forward in place. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "open desert tea house pavilion, wooden posts, striped cloth roof, carpets, low table and cushions inside, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 156,
+"height": 136
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11003
 }
 },
 {
-"name": "tmp_hog_attack",
-"path": "/animate-character",
+"name": "d1_stall_a",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "1fe56837-8a02-410c-b91a-d147845a8c95",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "lowers its head and bites forward with a strong jerk, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "wooden market stall with striped cloth canopy, baskets of colorful spices, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 96
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11004
 }
 },
 {
-"name": "tmp_hog_die",
-"path": "/animate-character",
+"name": "d1_stall_b",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "1fe56837-8a02-410c-b91a-d147845a8c95",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, tumbles over and ends lying on its side on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "wooden market stall with cloth canopy, clay jars and hanging fish, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 96
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11005
 }
 },
 {
-"name": "m5_hog_anim",
-"fetch": "1fe56837-8a02-410c-b91a-d147845a8c95",
-"stage": 2
-},
-{
-"name": "tmp_ironboar_walk",
-"path": "/animate-character",
+"name": "d1_glasskiln",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "76d180d4-0252-4d02-a987-e79a24c270b7",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "stomps forward in place heavily. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "round clay glassmaker furnace glowing orange with glass bottles on a shelf beside it, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 100,
+"height": 100
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11006
 }
 },
 {
-"name": "tmp_ironboar_attack",
-"path": "/animate-character",
+"name": "d1_dyevats",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "76d180d4-0252-4d02-a987-e79a24c270b7",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "swings its big tusks up in a violent gore, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "three round clay dyeing vats filled with red, blue and yellow dye, wet cloth over the rim, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11007
 }
 },
 {
-"name": "tmp_ironboar_die",
-"path": "/animate-character",
+"name": "d1_clothline",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "76d180d4-0252-4d02-a987-e79a24c270b7",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, collapses heavily and ends lying on its side on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "coloured dyed cloths hanging to dry on a wooden frame, front view, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 100,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11008
 }
 },
 {
-"name": "m5_ironboar_anim",
-"fetch": "76d180d4-0252-4d02-a987-e79a24c270b7",
-"stage": 2
-},
-{
-"name": "tmp_hollow_walk",
-"path": "/animate-character",
+"name": "d1_fountain",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "98f17b6a-cc83-411e-b50c-06e01fba4a80",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place with clanking stiff steps, sword in hand. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "wide round sandstone city fountain with clear water, small water jet, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 128,
+"height": 92
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11009
 }
 },
 {
-"name": "tmp_hollow_attack",
-"path": "/animate-character",
+"name": "d1_jars",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "98f17b6a-cc83-411e-b50c-06e01fba4a80",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "slashes the rusty sword down in front, then returns to the starting pose. No effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "group of large clay jars, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 60,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11010
 }
 },
 {
-"name": "tmp_hollow_die",
-"path": "/animate-character",
+"name": "d1_rugs",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "98f17b6a-cc83-411e-b50c-06e01fba4a80",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "falls apart and collapses into a flat pile of empty armor pieces on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "stack of rolled carpets, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 60,
+"height": 40
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11011
 }
 },
 {
-"name": "m5_hollow_anim",
-"fetch": "98f17b6a-cc83-411e-b50c-06e01fba4a80",
-"stage": 2
+"name": "d1_amphora",
+"path": "/create-image-pixen",
+"body": {
+"description": "single tall clay water jar, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 32,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11012
+}
+},
+{
+"name": "d1_ship",
+"path": "/create-image-pixen",
+"body": {
+"description": "old wooden sailing ship with a furled sail, side view, moored, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 220,
+"height": 200
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11013
+}
+},
+{
+"name": "d1_crane",
+"path": "/create-image-pixen",
+"body": {
+"description": "wooden harbour crane with rope and crate, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 92,
+"height": 124
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11014
+}
+},
+{
+"name": "d1_nets",
+"path": "/create-image-pixen",
+"body": {
+"description": "pile of fishing nets and floats, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 60,
+"height": 36
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11015
+}
+},
+{
+"name": "d1_wallseg",
+"path": "/create-image-pixen",
+"body": {
+"description": "straight section of tall sandstone city wall with battlements, flat front view, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 128,
+"height": 96
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11016
+}
+},
+{
+"name": "d1_walltower",
+"path": "/create-image-pixen",
+"body": {
+"description": "square sandstone city wall tower with battlements and a small banner, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 84,
+"height": 148
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11017
+}
+},
+{
+"name": "d1_citygate",
+"path": "/create-image-pixen",
+"body": {
+"description": "sandstone city gate, two towers with a wide open arched passage between them, front view, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 196,
+"height": 164
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11018
+}
+},
+{
+"name": "d1_palace",
+"path": "/create-image-pixen",
+"body": {
+"description": "large sandstone palace front with golden dome, closed bronze door in front, two guards statues, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 228,
+"height": 212
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11019
+}
+},
+{
+"name": "d1_palm_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall date palm tree, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 100,
+"height": 140
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11020
+}
+},
+{
+"name": "d1_palm_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "short curved palm tree, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 92,
+"height": 104
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11021
+}
+},
+{
+"name": "d1_palmdead",
+"path": "/create-image-pixen",
+"body": {
+"description": "dead dry palm trunk without leaves, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 44,
+"height": 112
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11022
+}
+},
+{
+"name": "d1_cactus_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall branching cactus, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 48,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11023
+}
+},
+{
+"name": "d1_cactus_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "small round cacti cluster, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 40,
+"height": 36
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11024
+}
+},
+{
+"name": "d1_dryshrub",
+"path": "/create-image-pixen",
+"body": {
+"description": "dry yellow desert shrub, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 44,
+"height": 32
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11025
+}
+},
+{
+"name": "d1_sandrock_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "big layered orange sandstone boulder, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 96,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11026
+}
+},
+{
+"name": "d1_sandrock_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "small layered sandstone rocks, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 56,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11027
+}
+},
+{
+"name": "d1_mesa",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall eroded layered sandstone rock pillar, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 148
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11028
+}
+},
+{
+"name": "d1_rockarch",
+"path": "/create-image-pixen",
+"body": {
+"description": "natural sandstone rock arch, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 156,
+"height": 120
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11029
+}
+},
+{
+"name": "d1_camelbones",
+"path": "/create-image-pixen",
+"body": {
+"description": "skeleton of a camel half buried in sand, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 96,
+"height": 56
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11030
+}
+},
+{
+"name": "d1_nomadtent",
+"path": "/create-image-pixen",
+"body": {
+"description": "dark brown nomad desert tent of woven goat hair, open front, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 124,
+"height": 84
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11031
+}
+},
+{
+"name": "d1_buriedhead",
+"path": "/create-image-pixen",
+"body": {
+"description": "gigantic broken stone statue head half buried in sand, eroded human face, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 116,
+"height": 108
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11032
+}
+},
+{
+"name": "d1_needle",
+"path": "/create-image-pixen",
+"body": {
+"description": "broken tall sandstone needle monument leaning, carved with plain lines, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 60,
+"height": 140
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11033
+}
+},
+{
+"name": "d1_ruinwall",
+"path": "/create-image-pixen",
+"body": {
+"description": "ruined mudbrick wall section, flat front view, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 112,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11034
+}
+},
+{
+"name": "d1_ruindome",
+"path": "/create-image-pixen",
+"body": {
+"description": "small domed building half buried in sand, cracked dome with a hole, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 132,
+"height": 96
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11035
+}
+},
+{
+"name": "d1_caravan",
+"path": "/create-image-pixen",
+"body": {
+"description": "overturned desert caravan cart with spilled sacks and jars, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 72
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11036
+}
+},
+{
+"name": "d1_wrapped",
+"path": "/create-image-pixen",
+"body": {
+"description": "wooden post with a dried corpse wrapped in bandages tied to it, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 40,
+"height": 92
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11037
+}
+},
+{
+"name": "d1_wormhole",
+"path": "/create-image-pixen",
+"body": {
+"description": "round sand pit funnel burrow with slimy edge and a few pale eggs, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 60
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11038
+}
+},
+{
+"name": "d1_vulttree",
+"path": "/create-image-pixen",
+"body": {
+"description": "dead twisted desert tree with a vulture nest, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 112,
+"height": 128
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11039
+}
+},
+{
+"name": "d1_snakepole",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall stone pole with a coiled carved snake around it, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 40,
+"height": 104
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11040
+}
+},
+{
+"name": "d1_snakestat",
+"path": "/create-image-pixen",
+"body": {
+"description": "stone statue of a hooded snake priest, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 56,
+"height": 108
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11041
+}
+},
+{
+"name": "d1_minaret",
+"path": "/create-image-pixen",
+"body": {
+"description": "ruined leaning sandstone tower with broken top, half buried in sand, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 100,
+"height": 188
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 11042
+}
+},
+{
+"name": "d1_scarabnest",
+"path": "/create-image-pixen",
+"body": {
+"description": "mound of dung balls and black beetle shells, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 64,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11043
+}
+},
+{
+"name": "d1_g_tomb",
+"path": "/create-image-pixen",
+"body": {
+"description": "square sandstone tomb entrance in a low sandstone mound, black doorway in front, stone slab pushed aside, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 144,
+"height": 112
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11044
+}
+},
+{
+"name": "d1_g_hall",
+"path": "/create-image-pixen",
+"body": {
+"description": "ruined sandstone meeting hall front, row of broken columns, dark doorway in front, no symbols, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 176,
+"height": 144
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11045
+}
+},
+{
+"name": "d1_g_worm",
+"path": "/create-image-pixen",
+"body": {
+"description": "large burrow tunnel opening in a rock mound, slimy, pale eggs around, black opening in front, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 144,
+"height": 104
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11046
+}
+},
+{
+"name": "d1_g_snake",
+"path": "/create-image-pixen",
+"body": {
+"description": "stone temple gate shaped like a giant open snake mouth, black opening in front, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 160,
+"height": 152
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11047
+}
+},
+{
+"name": "d1_g_cellar",
+"path": "/create-image-pixen",
+"body": {
+"description": "wooden trapdoor cellar entrance with stone rim half buried in sand, open, stairs going down, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 84,
+"height": 56
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11048
+}
+},
+{
+"name": "d1_g_sewer",
+"path": "/create-image-pixen",
+"body": {
+"description": "stone water channel arch with iron bars bent open, stairs going down into dark water, dusty sandstone desert style, object only, no ground tile, no base plate, no grass, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 100,
+"height": 84
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 11049
+}
+},
+{
+"name": "d1_tiles_a",
+"path": "/create-tiles-pro",
+"body": {
+"description": "1). plain ochre desert sand 2). wind rippled desert sand 3). dry cracked clay earth 4). sand with small gravel and pebbles 5). worn sandstone paving slabs with sand between 6). compacted dusty brown path, muted, low contrast",
+"tile_type": "isometric",
+"tile_size": 52,
+"tile_view_angle": 30,
+"tile_depth_ratio": 0.0,
+"outline_mode": "segmentation"
+}
+},
+{
+"name": "d1_tiles_b",
+"path": "/create-tiles-pro",
+"body": {
+"description": "1). decorated worn sandstone plaza tiles with faded blue border 2). clear shallow green blue oasis water 3). wet dark sand mud 4). wooden pier planks 5). sparse dry yellow grass on sand 6). dark sea water, muted, low contrast",
+"tile_type": "isometric",
+"tile_size": 52,
+"tile_view_angle": 30,
+"tile_depth_ratio": 0.0,
+"outline_mode": "segmentation"
+}
+},
+{
+"name": "n2_smith",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. burly bald glassmaker man with a thick black moustache, leather apron, bare forearms with burn marks, holding a long glass blowing pipe, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "n2_magic",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. thin old astrologer man, long white beard, dark blue robe with small stars, tall round hat, holding a brass astrolabe, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "n2_potion",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. middle aged spice seller woman, green headscarf, long layered dress, belt with small pouches and bottles, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "n2_gambler",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. smiling chubby tea house owner man, red vest, white turban, holding a tea pot, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "n2_captain",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. tall stern spear guard captain woman, bronze scale armor, blue sash, white head cloth, holding a spear, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "n2_dye",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. tired dyer woman, long purple dress with colorful stains, sleeves rolled up, hair tied in a cloth, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "n2_water",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. serious middle aged official man, long beige robe, scroll and water skin on the belt, small round cap, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "n2_ferry",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. weathered old boatman, straw hat, striped long shirt, holding a long oar, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_leaper",
+"path": "/create-character-v3",
+"body": {
+"description": "pixel art creature, stubby chunky proportions. sand coloured leaping lizard beast with huge hind legs, spiky back, wide toothy mouth, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 60,
+"height": 60
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_panther",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. fierce adult huntress wearing a spotted leopard pelt hood and full leather and cloth armor, tan skin, holding a curved short sword and small round shield, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 68,
+"height": 68
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_slinger",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. adult huntress wearing a black panther pelt hood and full leather and cloth armor, tan skin, holding a throwing spear, quiver of spears on the back, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 68,
+"height": 68
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_scarab",
+"path": "/create-character-v3",
+"body": {
+"description": "pixel art creature, stubby chunky proportions. giant shiny dark green black beetle with big mandibles, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 60,
+"height": 60
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_vulture",
+"path": "/create-character-v3",
+"body": {
+"description": "pixel art creature, stubby chunky proportions. giant ragged brown vulture with bald pink head, wings half spread, standing on talons, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 68,
+"height": 68
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_raider",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. desert bandit man with four muscular arms holding four curved swords, face wrapped in cloth, sand coloured robes, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 80,
+"height": 80
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_maggot",
+"path": "/create-character-v3",
+"body": {
+"description": "pixel art creature, stubby chunky proportions. giant pale segmented sand worm maggot raised up, round toothed mouth, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 60,
+"height": 60
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_swarm",
+"path": "/create-character-v3",
+"body": {
+"description": "pixel art creature, stubby chunky proportions. dense cloud of black flying locust insects, no body, loose round swarm shape, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 56,
+"height": 56
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_viper",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. snake man priest, green scaled cobra hooded head, human torso with arms in golden collar and long cloth, thick snake tail instead of legs, holding a short staff, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 80,
+"height": 80
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_mummy",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. undead corpse wrapped in dirty torn yellowish bandages, one glowing orange eye, arms stretched forward, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m6_unraveler",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. tall undead tomb keeper wrapped in dark bandages with a cracked clay mask and a tattered long shroud, unwinding bandages floating, glowing orange hands, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 84,
+"height": 84
+},
+"view": "low top-down"
+}
 }
 ]
 }
