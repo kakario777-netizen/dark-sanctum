@@ -383,7 +383,7 @@ func s_lands() -> void:
 				for l in mp.get("links", []): pts.append(Vector2(l.x, l.y))
 				for w in mp.get("wps", {}).values(): pts.append(w + Vector2(0, 1.4))
 				for sp in mp.get("spots", {}).values(): pts.append(sp + Vector2(0, 2))
-				for sp in ["stairs", "entr", "out_at", "portal_back"]: if mp.get(sp) is Vector2: pts.append(mp[sp])
+				for sp in ["stairs", "entr", "out_at", "portal_back"]: if mp.get(sp) is Vector2 and not (sp == "stairs" and id == 39): pts.append(mp[sp])
 				if mp.has("far") and (id < 18 or id == 39): pts.append(Vector2(mp.far.cx, mp.far.cy + 2))
 				var lost := 0; for z in mp.t.size(): if mp.t[z] != 0 and d[z] < 0: lost += 1
 				if lost > 3: pts.append(Vector2(1, 1)); print("UX 닿지 않는 바닥 ", k, " ", lost)

@@ -669,7 +669,7 @@ func _mk_level(a: Dictionary, f: int) -> void:
 		m.links.append({"x": m.entr.x, "y": m.entr.y, "to": int(L.up)})
 		var st: Vector2 = m.stairs
 		if L.has("down"): m.links.append({"x": st.x, "y": st.y, "to": int(L.down)})
-		else: m.t[int(st.y) * m.W + int(st.x)] = 1
+		elif m.t[int(st.y) * m.W + int(st.x)] != 0: m.t[int(st.y) * m.W + int(st.x)] = 1      # 안 쓰는 계단 자리(물건이 놓였으면 그대로 막힘)
 		if L.has("out"):
 			var mid: Dictionary = m.rooms[m.rooms.size() / 2]; var oa: Vector2 = m.get("out_at", Vector2(mid.cx, mid.cy))
 			MapGen._link(m, oa.x, oa.y, int(L.out))
