@@ -94,13 +94,16 @@ func _draw_art() -> bool:
 	return true
 
 ## 도트 몬스터(8방향 기본 모습). 걷기 = 통통, 공격 = 앞으로 튀어나감
-const PXM := {"zombie": ["px_m_zombie", 1.0, 1.0, .66], "cinder": ["px_m_imp", .86, 1.5, .72], "cindershaman": ["px_m_shaman", 1.0, 1.4, .72], "brute": ["px_m_brute", 1.0, 1.6, .62], "quillrat": ["px_m_quill", .8, 1.2, .6],
+const PXM := {"sandleaper": ["px_m_leaper", .92, 1.2, .62], "pantherwoman": ["px_m_panther", 1.0, 1.4, .66], "slinger": ["px_m_slinger", 1.0, 1.4, .66], "scarab": ["px_m_scarab", .94, 1.3, .6], "vulture": ["px_m_vulture", .92, 1.4, .6], "sandraider": ["px_m_raider", 1.06, 1.6, .6],
+	"sandmaggot": ["px_m_maggot", 1.0, 1.4, .6], "maggotqueen": ["px_m_maggot", 1.7, 2.2, .5], "swarm": ["px_m_swarm", 1.0, .1, .7], "clawviper": ["px_m_viper", 1.0, 1.5, .6], "mummy": ["px_m_mummy", 1.0, 1.4, .66], "unraveler": ["px_m_unraveler", 1.08, 1.7, .56],
+	"zombie": ["px_m_zombie", 1.0, 1.0, .66], "cinder": ["px_m_imp", .86, 1.5, .72], "cindershaman": ["px_m_shaman", 1.0, 1.4, .72], "brute": ["px_m_brute", 1.0, 1.6, .62], "quillrat": ["px_m_quill", .8, 1.2, .6],
 	"corruptrogue": ["px_m_rogue", 1.0, 1.4, .66], "cr_lancer": ["px_m_lancer", 1.0, 1.4, .66], "skeleton": ["px_m_skel", .96, 1.3, .66], "crowbride": ["px_m_raven", 1.0, 1.5, .66],
 	"cr_archer": ["px_m_archer", 1.0, 1.4, .66], "goatman": ["px_m_goat", 1.08, 1.5, .62], "foulcrow": ["px_m_crow", .82, 1.3, .6], "sk_archer": ["px_m_skarcher", .96, 1.3, .66], "bighead": ["px_m_afflicted", 1.0, 1.4, .62], "wraith": ["px_m_wraith", 1.0, 1.2, .6],
 	"skmage_fire": ["px_m_skmage", 1.0, 1.3, .66], "skmage_pois": ["px_m_skmage", 1.0, 1.3, .66], "skmage_ltng": ["px_m_skmage", 1.0, 1.3, .66], "skmage_cold": ["px_m_skmage", 1.0, 1.3, .66], "mayor": ["px_m_mayor", 1.0, 1.5, .62], "stargazer": ["px_m_stargazer", 1.0, 1.4, .66],
 	"smith": ["px_m_smith", 1.0, 1.7, .6], "matron": ["px_m_matron", 1.0, 1.7, .62], "vampire": ["px_m_vampire", 1.0, 1.4, .66], "doll": ["px_m_doll", .86, .9, .66], "arach": ["px_m_arach", .92, 1.6, .5],
 	"ironpig": ["px_m_pigs", 1.0, 1.0, .6], "ironhog": ["px_m_pigh", 1.0, 1.4, .56], "ironboar": ["px_m_pigi", 1.0, 1.8, .5], "hollow": ["px_m_hollow", 1.0, 1.4, .66]}
 var _lp := Vector2(-1e6, 0); var _dist := 0.0
+const STINT := {2: Color(1.1, .94, .88), 3: Color(.82, .88, 1.2), 4: Color(1.3, .8, .7), 5: Color(1.2, 1.0, .78), 6: Color(.85, .82, 1.15)}      # 사막: 붉은·밤·불·모래
 const PXTINT := {1: Color.WHITE, 2: Color(.8, .95, 1.25), 3: Color(1.2, 1.05, .7), 4: Color(1.1, .75, 1.2), 5: Color(.75, 1.15, .8)}
 func _draw_px_mon() -> bool:
 	var mid := str(m.get("id", "")); var q = PXM.get(mid.rstrip("0123456789"))
@@ -109,6 +112,7 @@ func _draw_px_mon() -> bool:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var sc: float = q[1] * (1.3 if m.type == "boss" or m.rank == 3 else (1.12 if m.rank else 1.0)); var dir := Art.dir8(m.fx, m.fy)
 	var tint: Color = PXTINT.get(int(mid.right(1)), Color.WHITE)
+	if G.zone_now() >= 40: tint = STINT.get(int(mid.right(1)), tint)
 	if mid.begins_with("vampire"): tint = Color.WHITE
 	if mid.begins_with("ironpig"): tint = Color(.86, .72, .7)     # 굴속 새끼는 녹물이 들어 칙칙함
 	if m.rank == 1: tint = tint * Color(.75, .85, 1.4)

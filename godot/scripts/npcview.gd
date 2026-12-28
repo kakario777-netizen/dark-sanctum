@@ -21,8 +21,8 @@ func _draw() -> void:
 		elif n.has("mvT") and G.time - n.mvT < .15 and Art.has(a + "_walk"): Art.draw_px(self, a + "_walk", d, int(G.time * (13.0 if n.get("chase", false) else 8.0)), 80.0)
 		else: Art.draw_px_idle(self, a, d, 80.0, Color.WHITE, 2.0, .7)
 		return
-	var pn := "px_npc_" + str(n.k)
-	if int(n.get("act", 1)) == 1 and Art.has(pn):          # 도트 8방향
+	var pn := ("px_npc_" if int(n.get("act", 1)) == 1 or n.k == "caravan" else "px_npc%d_" % int(n.act)) + str(n.k)
+	if Art.has(pn):          # 도트 8방향
 		draw_set_transform(Vector2(3, -4), 0, Vector2(1, .36)); draw_circle(Vector2.ZERO, 17, Color(0, 0, 0, .42)); draw_set_transform(Vector2.ZERO)
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var wk: bool = n.has("mvT") and G.time - n.mvT < .2

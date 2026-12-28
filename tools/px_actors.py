@@ -16,6 +16,8 @@ for k in ("rogue", "lancer", "skel", "raven"): sheet("m2_" + k, "px_m_" + k)
 for k in ("archer", "goat", "crow", "skarcher", "skmage", "afflicted", "wraith", "mayor", "stargazer"): sheet("m3_" + k, "px_m_" + k)
 for k in ("smith", "matron", "vampire", "doll", "arach"): sheet("m4_" + k, "px_m_" + k)
 for k, d in (("piglet", "pigs"), ("hog", "pigh"), ("ironboar", "pigi"), ("hollow", "hollow")): sheet("m5_" + k, "px_m_" + d)
+for k in ("smith", "magic", "potion", "gambler", "captain", "dye", "water", "ferry"): sheet("n2_" + k, "px_npc2_" + k)
+for k in ("leaper", "panther", "slinger", "scarab", "vulture", "raider", "maggot", "viper", "mummy", "unraveler"): sheet("m6_" + k, "px_m_" + k)
 def put(n, src, fr=1): i = Image.open(P + src + ".png"); i.save(A + n + ".png"); S[n] = {"kind": "prop", "size": list(i.size), "frames": fr, "native": 1}
 for n, s in {"obj_chest": "chest", "obj_chest_used": "chest_open", "obj_lchest": "chest", "obj_lchest_used": "chest_open", "obj_gchest": "gchest", "obj_gchest_used": "gchest_open", "obj_hchest": "chest", "obj_hchest_used": "chest_open", "obj_crate": "crate", "obj_barrel": "barrel", "obj_barrel_used": "barrel_open", "obj_urn": "urn",
              "obj_shrine": "shrine", "obj_well": "well", "obj_bones": "bones", "obj_cage": "cage", "obj_corpse": "corpse", "obj_stash": "stash", "obj_wp": "wp"}.items(): put(n, s)

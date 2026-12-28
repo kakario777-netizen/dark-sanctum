@@ -631,11 +631,10 @@ const NPC2 := {"smith":"유리장이 하산","magic":"별자리꾼 마딘","poti
 	"water":"물 배급관 나딤","ferry":"나룻배 주인 카림","elder":"화로지기 오벤"}
 func _act2_npcs(a: Dictionary) -> void:
 	var NP: Dictionary = a.map.npc_pos
-	a.npcs.append({"k":"fountain","n":"","x":NP.fire.x,"y":NP.fire.y})
 	a.npcs.append({"k":"stash","n":"보관함","x":NP.stash.x,"y":NP.stash.y})
 	for k in ["smith", "magic", "potion", "gambler", "captain", "caravan", "dye", "water", "ferry"]:
-		a.npcs.append({"k":k,"n":NPC2[k],"x":NP[k].x,"y":NP[k].y,"act":2})
-	if int(P.q.get("keeper", 0)) >= 3: a.npcs.append({"k":"elder","n":NPC2.elder,"x":NP.elder.x,"y":NP.elder.y,"act":2})
+		a.npcs.append({"k":k,"n":NPC2[k],"x":NP[k].x,"y":NP[k].y,"act":2,"fx":MapGen.PXS.FACE[k].x,"fy":MapGen.PXS.FACE[k].y})
+	if int(P.q.get("keeper", 0)) >= 3: a.npcs.append({"k":"elder","n":NPC2.elder,"x":NP.elder.x,"y":NP.elder.y,"act":1,"fx":.4,"fy":1.0})
 	_pig_npc(a, NP.fire)
 
 func _npc_wps(a: Dictionary) -> void:

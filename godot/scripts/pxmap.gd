@@ -113,16 +113,23 @@ const CSC := {
 }
 const CSOFT := ["ember", "ice_b", "rails", "moss", "ritual", "fur", "rock_c", "candles", "mush_b"]
 ## 지역별: 길가에 번갈아 나올 장면 / 길에서 떨어진 볼거리
-const ROADSIDE := {26: ["carts", "queue", "gibbet", "graves", "carts", "cross"], 27: ["fount", "herbyard"],
+const ROADSIDE := {41: ["wagon", "camel", "bound", "nomads", "vultures", "head", "dead", "cactus"], 42: ["bound", "archway", "needles", "dead", "hunters", "camel", "sunken", "vultures"],
+	43: ["camel", "palms", "wagon", "wormpit", "vultures", "nomads"], 44: ["street", "court", "head", "tower2", "sunken", "bound", "street"], 45: ["serpents", "bound"],
+	26: ["carts", "queue", "gibbet", "graves", "carts", "cross"], 27: ["fount", "herbyard"],
 	4: ["rockfall", "goats", "dolmen", "gibbet", "crows", "battle", "stones", "cross"], 5: ["glade", "kilns", "gibbet", "webs", "ambush", "graves", "glade", "battle"], 6: ["boats", "bog", "gibbet", "roots", "stilts", "crows", "ambush", "bog"], 7: ["rockfall", "crows", "battle", "gibbet", "stones", "raiders", "cross", "goats"],
 	2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["sledwreck", "bandits", "frozenarmy", "cross", "icepond", "tower", "gibbet", "wolves"]}
-const WILD := {26: ["camp", "graves", "crows"], 27: ["saints", "herbyard", "queue", "fount", "graves", "saints", "carts", "herbyard"],
+const WILD := {41: ["hunters", "beetles", "vultures", "nomads", "camel", "archway", "cactus", "head", "hunters", "wagon", "beetles", "dead", "cactus", "bound", "nomads", "camel"],
+	42: ["archway", "needles", "hunters", "vultures", "sunken", "bound", "beetles", "head", "archway", "wagon", "hunters", "dead", "needles", "camel"],
+	43: ["palms", "wormpit", "beetles", "palms", "camel", "wormpit", "cactus", "vultures", "wormpit", "nomads", "beetles", "palms", "archway", "camel"],
+	44: ["street", "sunken", "court", "tower2", "street", "hunters", "head", "sunken", "bound", "court", "street", "tower2", "needles", "dead", "sunken"], 45: ["serpents", "bound", "serpents", "needles", "court", "dead"],
+	26: ["camp", "graves", "crows"], 27: ["saints", "herbyard", "queue", "fount", "graves", "saints", "carts", "herbyard"],
 	4: ["goats", "stones", "crows", "rockfall", "goats", "dolmen", "crows", "ruins", "goats", "stones", "rockfall", "graves", "crows", "dolmen"], 5: ["webs", "kilns", "glade", "imps", "webs", "lumber", "glade", "raiders", "graves", "webs", "imps", "kilns", "glade", "ruins"], 6: ["bog", "stilts", "goats", "roots", "boats", "crows", "bog", "stilts", "graves", "roots", "boats", "bog", "imps", "crows"], 7: ["raiders", "rockfall", "stones", "goats", "crows", "battle", "ruins", "raiders", "dolmen", "rockfall", "crows", "imps"],
 	2: ["farm", "swamp", "imps", "ruins", "redtree", "nest", "imps", "battle", "graves", "farm", "swamp", "lumber", "nest", "gibbet"], 3: ["bandits", "icepond", "imps", "bigbeast", "tower", "frozenarmy", "wolves", "bandits", "ruins", "icepond", "sledwreck", "imps", "bigbeast", "grove"], 17: ["rows", "open", "rows", "graves", "rows"]}
 ## 밟고 지나갈 수 있는 것
-const SOFT := ["thorn", "ashbush", "ember", "reed_b", "reedbed", "ice_b", "wreath", "bones", "corpse", "skulls", "skeleton", "shields", "swords", "crow", "wheel", "wheat", "reeds", "grass_a", "grass_b", "heath_a", "fern", "shroom", "stump_seat", "bush_b", "deadbush"]
+const SOFT := ["dryshrub", "cactus_b", "sandrock_b", "amphora", "thorn", "ashbush", "ember", "reed_b", "reedbed", "ice_b", "wreath", "bones", "corpse", "skulls", "skeleton", "shields", "swords", "crow", "wheel", "wheat", "reeds", "grass_a", "grass_b", "heath_a", "fern", "shroom", "stump_seat", "bush_b", "deadbush"]
 
-static func of(k: String) -> Dictionary: return SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])
+const S5 := preload("res://scripts/pxsand.gd").SC
+static func of(k: String) -> Dictionary: return S5[k] if S5.has(k) else SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])
 
 class M:
 	var g
@@ -146,7 +153,7 @@ class M:
 				if ov >= .38 or (xx == k.x and yy == k.y): g.s(xx, yy, 0); pxb[Vector2i(xx, yy)] = true; clr[Vector2i(xx, yy)] = true
 	func vacant(x: float, y: float, r: float) -> bool: return used.all(func(u): return Vector2(u[0] - x, u[1] - y).length() > u[2] + r + 1.5)
 	func scene(k: String, x: float, y: float) -> void:
-		var S: Dictionary = (SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])) if not cv else CSC[k]; used.append([x, y, S.r])
+		var S: Dictionary = (S5[k] if S5.has(k) else SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])) if not cv else CSC[k]; used.append([x, y, S.r])
 		for yy in range(int(y - S.r) - 1, int(y + S.r) + 2):
 			for xx in range(int(x - S.r) - 1, int(x + S.r) + 2):
 				if Vector2(xx + .5 - x, yy + .5 - y).length() <= S.r + .4 and not pxb.has(Vector2i(xx, yy)): g.s(xx, yy, 1); clr[Vector2i(xx, yy)] = true

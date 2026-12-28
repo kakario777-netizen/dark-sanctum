@@ -89,7 +89,7 @@ func build(area: Dictionary) -> void:
 			var l := _mk_light(iso(o.x, o.y), 2.2, .7*dark, Color(.75,.6,1) if o.k == "shrine" else Color(.6,.85,1))
 			add_child(l); v.light = l
 	if A.floor == 0: add_child(_mk_light(iso(G.TOWN_FIRE.x, G.TOWN_FIRE.y), 9, .85*dark + .25, Color(1, .78, .55)))
-	elif mp.has("fire"): add_child(_mk_light(iso(mp.fire.x, mp.fire.y), 12, .85*dark + .3, Color(1, .92, .75)))
+	elif mp.has("fire"): add_child(_mk_light(iso(mp.fire.x, mp.fire.y), 14, .85*dark + (.0 if mp.has("px") else .3), Color(1, .92, .75)))
 	for l in mp.get("links", []):
 		add_child(_mk_light(iso(l.x, l.y), 3.2 if l.get("portal", false) else 2.4, .6*dark, Color(1, .35, .3) if l.get("portal", false) else Color(1,.85,.7)))
 	for wid in mp.get("wps", {}):
