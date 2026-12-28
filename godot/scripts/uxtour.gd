@@ -112,7 +112,9 @@ func s_char() -> void:
 func s_skills() -> void:
 	main.panel.open("skills"); await secs(.3); await snap("13_기술"); main.panel.close()
 func s_quest() -> void:
-	main.panel.open("quest"); await secs(.3); await snap("14_임무"); main.panel.close()
+	main.panel.open("quest"); await secs(.3); await snap("14_임무")
+	for i in 6: main.panel.sel_quest = i; G.P.q[G.QUESTS[i].k] = 0; main.panel.render(); await secs(.2); await snap("15_임무%d" % i)
+	main.panel.close()
 func s_cfg() -> void:
 	main.panel.open("cfg"); await secs(.3); await snap("15_설정"); main.panel.close()
 func s_npc(k: String) -> void:
@@ -147,10 +149,10 @@ func s_extra() -> void:
 	var it := D.d2_item("bsd", 10, "normal"); it.sk = 2; it.so = []; it.socks = []; G.place(G.P.inv, G.INV.x, G.INV.y, it)
 	for c in cells(p, "inv"):
 		if c.it.has("d2") and c.it.d2.code == "r07": p._socket_menu(c.it); break
-	await secs(.4); await snap("55_소켓"); p.close()
+	await secs(.4); await snap("55_홈"); p.close()
 	p.open("cfg"); await wait(3); await tap_node(find_label(p, "저장하고")); await secs(.4); await snap("56_확인창"); p.close()
 	for t in [1, 2]: p.sel_tab = t; p.open("skills"); await secs(.3); await snap("57_기술%d" % t); p.close()
-	G.P.sp = 0; G.merc.dead = true; p.open("merc"); await secs(.3); await snap("58_용병구하기"); p.close()
+	G.P.sp = 0; G.merc.dead = true; p.open("merc"); await secs(.3); await snap("58_길동무구하기"); p.close()
 
 ## 정문에서 나가 길을 따라 걸으며 찍기 + 장면마다 옆에 서서 찍기
 func s_walk() -> void:

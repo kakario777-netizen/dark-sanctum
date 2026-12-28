@@ -17,7 +17,7 @@ func run(m, dir: String, only: String) -> void:
 	md.append("| 테스트 | 결과 | 내용 |"); md.append("|---|---|---|")
 	var tests := [
 		["01_인트로메뉴", t_intro], ["02_새게임시작", t_newgame], ["03_마을걷기", t_walk],
-		["04_필드전투", t_fight], ["05_스킬", t_skills], ["06_갑옷단계", t_tiers],
+		["04_필드전투", t_fight], ["05_기술", t_skills], ["06_갑옷단계", t_tiers],
 		["07_피격죽음", t_death], ["08_던전이동", t_dungeons], ["09_창화면", t_panels],
 		["10_이어하기_난이도", t_continue], ["11_먼거리이동", t_far],
 	]
@@ -97,8 +97,8 @@ func t_intro() -> void:
 	mn.show_page("errlog"); await wait(12); await shot("오류기록창")
 	mn.last_err = ""
 	mn.show_page("chars"); await wait(12); await shot("캐릭터선택")
-	mn.sel_cls = "bar"; mn.show_page("create"); await wait(12); await shot("바바리안_생성")
-	check(Art.has("px_bar_t0_idle"), "바바리안 1단계 그림 있음")
+	mn.sel_cls = "bar"; mn.show_page("create"); await wait(12); await shot("잿불 투사_생성")
+	check(Art.has("px_bar_t0_idle"), "잿불 투사 1단계 그림 있음")
 	for t in 4:
 		for a in ["walk", "attack", "cast", "breathe"]: check(Art.has("px_bar_t%d_%s" % [t, a]), "%d단계 %s 동작 있음" % [t + 1, a])
 
@@ -109,7 +109,7 @@ func t_newgame() -> void:
 	check(G.running and not G.area.is_empty(), "게임 시작됨")
 	check(G.in_town(), "마을에서 시작")
 	check(main.hud.mode == "play", "조작 화면")
-	check(G.P.cls == "bar", "직업이 바바리안")
+	check(G.P.cls == "bar", "직업이 잿불 투사")
 	await shot("마을_첫화면")
 
 # ---------- 03 마을 걷기 (8방향)
@@ -150,7 +150,7 @@ func t_skills() -> void:
 	G.P.lvl = 30; G.P.kp = 30; G.P.sp = 0; G.auto_skills(); G.recalc()
 	G.P.life = G.P.st.maxLife; G.P.mana = G.P.st.maxMana
 	await to_field()
-	check(G.P.slots.filter(func(s): return s >= 0).size() >= 3, "단축 스킬 3개 이상")
+	check(G.P.slots.filter(func(s): return s >= 0).size() >= 3, "단축 기술 3개 이상")
 	for k in 4:
 		var s: int = G.P.slots[k]
 		if s < 0: continue
@@ -161,8 +161,8 @@ func t_skills() -> void:
 		G.P.mana = G.P.st.maxMana
 		var mana0: float = G.P.mana
 		G.act(k); await secs(.15)
-		await shot("스킬%d_%s" % [k + 1, DB.skill_name(D.SK[s].key).replace(" ", "")])
-		check(G.P.mana < mana0 or G.pl.swing > 0 or G.pl.spin > 0 or G.pl.castA > 0 or G.pl.leap != null or G.pl.get("ww") != null, "스킬 %d 사용됨" % (k + 1))
+		await shot("기술%d_%s" % [k + 1, DB.skill_name(D.SK[s].key).replace(" ", "")])
+		check(G.P.mana < mana0 or G.pl.swing > 0 or G.pl.spin > 0 or G.pl.castA > 0 or G.pl.leap != null or G.pl.get("ww") != null, "기술 %d 사용됨" % (k + 1))
 		await secs(1.2)
 
 # ---------- 06 갑옷 단계 (0 속옷 · 1 가죽 · 2 경갑 · 3 중갑)

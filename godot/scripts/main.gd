@@ -267,7 +267,6 @@ func _d2test() -> void:
 			qc[it.q] = qc.get(it.q, 0) + 1
 	print("ANDARIEL x20: ", qc)
 	# 아이템 표시 견본
-	DB.skin = false
 	for code in ["hax", "lea", "rin", "amu", "cap", "ssd"]:
 		var it := DB.make_item(code, 30, 300)
 		it.id = true
@@ -276,9 +275,9 @@ func _d2test() -> void:
 		var it := DB.make_item(["lea", "cap", "lgl", "lbt", "hax", "ssd", "buc"][i % 7], 60, 2000)
 		if it.q in ["unique", "set"]:
 			it.id = true
-			print("U/S ", DB.item_lines(it, 30)); DB.skin = true; print("   SKIN ", DB.item_name(it)); DB.skin = false
+			print("U/S ", DB.item_lines(it, 30));
 			break
-	print("RUNE ", DB.base_name("r08"), " / skin ", (func(): DB.skin = true; var x := DB.base_name("r08"); DB.skin = false; return x).call())
+	print("RUNE ", DB.base_name("r08"))
 	print("EXP lv2 ", DB.exp_for(2), " lv10 ", DB.exp_for(10), " lv99 ", DB.exp_for(99))
 	print("BAR ", DB.char_row("bar").get("str"), " ", DB.class_name_ko("bar"), " ", DB.skill_name("Bash"), " ", DB.area_name(2))
 	# 2단계 검증: 광전사 레벨별 수치 + 스킬 수치

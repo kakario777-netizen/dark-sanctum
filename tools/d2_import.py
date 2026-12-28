@@ -2,7 +2,7 @@
 """D2R txt 테이블(JSON, tools/d2raw) -> 고도 게임 데이터(godot/data/d2).
 
 - 각 테이블을 lineNumber 순서의 배열로 저장 (빈 값, '*' 주석 컬럼, lineNumber 제거)
-- 문자열 테이블(eng/kor)은 그대로 복사 (능력치 설명 문구 + 디아2 스킨 모드 이름)
+- 이름·문구는 옮기지 않는다. 화면 글자는 tools/names_build.py 가 만든 names_ember.json 만 씀
 사용: python3 tools/d2_import.py
 """
 import json, os, sys
@@ -50,11 +50,6 @@ def main():
         rows = [r for r in rows if r]
         s = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
         open(os.path.join(DST, t + ".json"), "w", encoding="utf-8").write(s)
-        total += len(s)
-    for lang in ("eng", "kor"):
-        d = json.load(open(os.path.join(SRC, "localestrings-%s.json" % lang), encoding="utf-8"))
-        s = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
-        open(os.path.join(DST, "str_%s.json" % lang), "w", encoding="utf-8").write(s)
         total += len(s)
     print("완료: %d개 테이블, %.1f MB" % (len(TABLES), total / 1e6))
 

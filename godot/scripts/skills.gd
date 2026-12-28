@@ -145,7 +145,7 @@ func desc(i: int, l: int) -> Array:
 		"War Cry":
 			var fd := flat_dmg(key, l)
 			out.append("주변 적에게 피해 %d-%d" % [fd.x, fd.y]); out.append("기절 %s" % sec.call(c(key, "calc4", l)))
-		"Battle Command": out.append("모든 스킬 +%d" % par(key, 3)); out.append("지속 %s" % sec.call(c(key, "auralencalc", l)))
+		"Battle Command": out.append("모든 기술 +%d" % par(key, 3)); out.append("지속 %s" % sec.call(c(key, "auralencalc", l)))
 	if not D.SK[i].passive: out.append("마나 %s" % _fmt_mana(mana(i, l)))
 	return out
 

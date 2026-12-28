@@ -4,26 +4,23 @@ extends Node
 ## - 몬스터 수치(monstats × monlvl, 난이도별)
 ## - 트레저 클래스 드랍(picks/nodrop/재귀/자동 weapN·armoN/레벨 업그레이드)
 ## - 품질 판정(itemratio + 매직 찾기 체감), 매직·레어 접사, 유니크·세트 선택, 능력치 굴림
-## - 이름: 엠버폴 이름표(data/names_ember.json) / 디아2 스킨 모드(D2R 한국어 문자열)
+## - 이름·문구: 엠버폴 이름표(data/names_ember.json, tools/names_build.py)만 씀. 표의 영어 이름은 열쇠일 뿐 화면에 나오지 않음
 
 const DIR := "res://data/d2/"
 var _t := {}
 var _ix := {}
-var SK: Dictionary = {}       # D2R 한국어 문자열
-var SE: Dictionary = {}       # 영어 문자열
+var SK: Dictionary = {}       # 능력치 문구 (이름표의 str)
 var EM: Dictionary = {}       # 엠버폴 이름표
-var skin := false             # 디아2 스킨 플레이 모드 (개인 소장용)
 
 const DIFF_SUF := ["", "(N)", "(H)"]
-const DIFF_NAME := ["노말", "나이트메어", "헬"]
+const DIFF_NAME := ["첫 불씨", "되살아난 불씨", "큰불"]
 const CLASSES := ["bar", "ama", "sor", "nec", "pal", "dru", "ass", "war"]
 const CLASS_ROW := {"bar":"Barbarian","ama":"Amazon","sor":"Sorceress","nec":"Necromancer","pal":"Paladin","dru":"Druid","ass":"Assassin","war":"Warlock"}
 
 func _ready() -> void:
-	SK = _json("str_kor")
-	SE = _json("str_eng")
 	var f := FileAccess.open("res://data/names_ember.json", FileAccess.READ)
 	if f: EM = JSON.parse_string(f.get_as_text())
+	SK = EM.get("str", {})
 
 func _json(n: String):
 	var f := FileAccess.open(DIR + n + ".json", FileAccess.READ)
@@ -63,44 +60,36 @@ func _nk(v):
 func s(key) -> String:
 	if key == null: return ""
 	var k := str(key)
-	return str(SK.get(k, SE.get(k, k))).strip_edges()
+	return str(SK.get(k, "")).strip_edges()
 
-## 엠버폴 이름 (스킨 모드면 디아2 한국어 이름)
-func nm(kind: String, key, d2key = null) -> String:
-	if not skin:
-		var tb: Dictionary = EM.get(kind, {})
-		if tb.has(str(key)): return tb[str(key)]
-	return s(d2key if d2key != null else key)
+## 이름표에 없으면 갈래별 기본 이름 (열쇠가 그대로 보이지 않게)
+const NONAME := {"mon": "낯선 것", "area": "이름 없는 땅", "skill": "이름 없는 힘", "class": "떠돌이", "unique": "이름 없는 유품", "set": "이름 없는 유품", "runeword": "새김"}
+func nm(kind: String, key) -> String: return str(EM.get(kind, {}).get(str(key), NONAME.get(kind, "")))
 
 func base_name(code: String) -> String:
 	var b := base(code)
 	if b.is_empty(): return code
-	if not skin:
-		var tb: Dictionary = EM.get("base", {})
-		if tb.has(code): return tb[code]
-		if EM.get("rune", {}).has(code): return EM.rune[code]
-		# 상급(익셉셔널)·최상급(엘리트)은 노말 이름 + 등급
-		var nc: String = b.get("normcode", code)
-		if nc != code and tb.has(nc):
-			return ("강화 " if b.get("ubercode", "") == code else "고대 ") + tb[nc]
-	return s(b.get("namestr", code))
+	var tb: Dictionary = EM.get("base", {})
+	if tb.has(code): return tb[code]
+	if EM.get("rune", {}).has(code): return EM.rune[code]
+	# 둘째·셋째 등급은 첫 등급 이름 앞에 말을 붙임
+	var nc: String = b.get("normcode", code)
+	if nc != code and tb.has(nc): return ("벼린 " if b.get("ubercode", "") == code else "묵은 ") + tb[nc]
+	return "낯선 물건"
 
 func mon_name(id: String) -> String:
 	var m := row("monstats", "Id", id)
 	var k = m.get("NameStr", id)
-	return nm("mon", k, k)
+	return nm("mon", k)
 
 func area_name(lid: int) -> String:
-	var l := row("levels", "Id", lid)
-	return nm("area", lid, l.get("LevelName", str(lid)))
+	return nm("area", lid)
 
 func class_name_ko(c: String) -> String:
-	return nm("class", c, CLASS_ROW.get(c, c))
+	return nm("class", c)
 
 func skill_name(sk: String) -> String:
-	var r := row("skills", "skill", sk)
-	var d := row("skilldesc", "skilldesc", r.get("skilldesc", ""))
-	return nm("skill", sk, d.get("str name", sk))
+	return nm("skill", sk)
 
 # ============================================================ 아이템 베이스
 func base(code: String) -> Dictionary:
@@ -529,20 +518,20 @@ const ELEM_DMG := ["firemindam", "firemaxdam", "coldmindam", "coldmaxdam", "ligh
 const SKIP_STATS := ["item_mindamage_percent", "item_numsockets", "ethereal", "firelength", "coldlength", "poisonlength", "poison_count"]
 
 func item_name(it: Dictionary) -> String:
-	if it.code == "gld": return "%d 골드" % it.get("gold", 0)
+	if it.code == "gld": return "%d 금화" % it.get("gold", 0)
 	var bn := base_name(it.code)
 	match it.q:
-		"unique": return nm("unique", it.uniq, it.uniq)
-		"set": return nm("set", it.set_item, it.set_item)
-		"rare": return nm("rarepre", it.rn[0], it.rn[0]) + " " + nm("raresuf", it.rn[1], it.rn[1])
+		"unique": return nm("unique", it.uniq)
+		"set": return nm("set", it.set_item)
+		"rare": return nm("rarepre", it.rn[0]) + " " + nm("raresuf", it.rn[1])
 		"magic":
 			var n := bn
-			if it.has("pre"): n = nm("prefix", it.pre, it.pre) + " " + n
-			if it.has("suf"): n = n + " " + nm("suffix", it.suf, it.suf)
+			if it.has("suf"): n = nm("suffix", it.suf) + " " + n      # 앞말 + 뒷말 + 밑감 (예: 짙은 불막이 힘샘의 손도끼)
+			if it.has("pre"): n = nm("prefix", it.pre) + " " + n
 			return n
-		"superior": return ("슈페리어 " if skin else "상급 ") + bn
-		"low": return ("로우 퀄리티 " if skin else "허름한 ") + bn
-	if it.has("rw"): return nm("runeword", it.rw, it.rw)
+		"superior": return "공들인 " + bn
+		"low": return "허름한 " + bn
+	if it.has("rw"): return nm("runeword", it.rw)
 	return bn
 
 const QCOL := {"low": "#8a8a8a", "normal": "#e6e0d0", "superior": "#e6e0d0", "magic": "#6f86ff", "rare": "#f2e34c", "set": "#3ce03c", "unique": "#c7b377", "craft": "#ffa000", "rw": "#c7b377"}
@@ -562,7 +551,7 @@ func stat_line(st: Dictionary, clvl: int = 1) -> String:
 		var lab := s(isc.get("descstrpos", sname))
 		return "%s +%d %s" % [lab, shown, s(isc.get("descstr2", "increaseswithplaylevelX"))]
 	match sname:
-		"item_maxdamage_percent": return "데미지 +%d%%" % v
+		"item_maxdamage_percent": return "피해 +%d%%" % v
 		"item_addskill_tab", "item_skillonhit", "item_skillongethit", "item_skillonattack", "item_skillonkill", "item_skillondeath", "item_skillonlevelup", "item_charged_skill", "item_aura", "item_singleskill", "item_nonclassskill", "item_addclassskills":
 			return _skill_line(sname, st, isc)
 	var lab2 := s(isc.get("descstrpos" if v >= 0 else "descstrneg", sname))
@@ -580,10 +569,10 @@ func _skill_line(sname: String, st: Dictionary, isc: Dictionary) -> String:
 		"item_addclassskills":
 			var ci := int(par) if par != null else 0
 			var cls: String = ["ama", "sor", "nec", "pal", "bar", "dru", "ass", "war"][clampi(ci, 0, 7)]
-			return "%s 스킬 +%d" % [class_name_ko(cls), int(st.v)]
-		"item_aura": return "장착 시 %d레벨 %s 오라" % [int(st.v), nm_s]
+			return "%s 기술 +%d" % [class_name_ko(cls), int(st.v)]
+		"item_aura": return "차고 있으면 %d레벨 %s" % [int(st.v), nm_s]
 		"item_charged_skill": return "%d레벨 %s (%d회 충전)" % [int(st.get("v2", 1)), nm_s, int(st.v)]
-		"item_addskill_tab": return "스킬 트리 +%d" % int(st.v)
+		"item_addskill_tab": return "기술 갈래 +%d" % int(st.v)
 	return "%d%% 확률로 %d레벨 %s 시전" % [int(st.v), int(st.get("v2", 1)), nm_s]
 
 func _skill_by_par(par) -> String:
@@ -610,7 +599,7 @@ func item_lines(it: Dictionary, clvl: int = 1) -> Array:
 			if st.s == "mindamage": addmin += int(st.v)
 			if st.s == "maxdamage": addmax += int(st.v)
 		mn = int(mn * (100 + ed) / 100) + addmin; mx = int(mx * (100 + ed) / 100) + addmax
-		out.append(["%s %d - %d" % ["양손 데미지:" if b.get("2handed", 0) else "한손 데미지:", mn, maxi(mn, mx)], "#ffffff"])
+		out.append(["%s %d - %d" % ["양손 피해:" if b.get("2handed", 0) else "한손 피해:", mn, maxi(mn, mx)], "#ffffff"])
 	if it.has("def"):
 		var d: int = it.def
 		for st in it.props:
@@ -620,7 +609,7 @@ func item_lines(it: Dictionary, clvl: int = 1) -> Array:
 	if it.has("dur"): out.append(["내구력: %d / %d" % [it.dur[0], it.dur[1]], "#ffffff"])
 	if it.has("qty"): out.append(["수량: %d / %d" % [int(it.qty), int(base(it.code).get("maxstack", it.qty))], "#ffffff"])
 	if b.get("reqstr", 0): out.append(["착용 가능한 힘: %d" % int(b.reqstr), "#ffffff"])
-	if b.get("reqdex", 0): out.append(["착용 가능한 민첩성: %d" % int(b.reqdex), "#ffffff"])
+	if b.get("reqdex", 0): out.append(["착용 가능한 날램: %d" % int(b.reqdex), "#ffffff"])
 	var rl := req_level(it)
 	if rl > 1: out.append(["착용 가능한 레벨: %d" % rl, "#ffffff"])
 	if not it.id:
@@ -629,7 +618,7 @@ func item_lines(it: Dictionary, clvl: int = 1) -> Array:
 	var minmax := {}
 	for st in it.props:
 		if st.s in ["mindamage", "maxdamage"]:
-			if base_kind(it.code) != "w": lines.append([125, ("최소" if st.s == "mindamage" else "최대") + " 데미지 +%d" % int(st.v)])
+			if base_kind(it.code) != "w": lines.append([125, ("최소" if st.s == "mindamage" else "최대") + " 피해 +%d" % int(st.v)])
 			continue
 		if st.s in ELEM_DMG:
 			var key: String = st.s.replace("mindam", "").replace("maxdam", "")
@@ -641,11 +630,11 @@ func item_lines(it: Dictionary, clvl: int = 1) -> Array:
 		if t != "": lines.append([int(row("itemstatcost", "Stat", st.s).get("descpriority", 0)), t])
 	for k in minmax:
 		var e = {"fire": "파이어", "cold": "콜드", "light": "라이트닝", "poison": "포이즌", "magic": "마법"}.get(k, k)
-		lines.append([110, "%d - %d %s 데미지 추가" % [minmax[k][0], maxi(minmax[k][0], minmax[k][1]), e]])
+		lines.append([110, "%d - %d %s 피해 추가" % [minmax[k][0], maxi(minmax[k][0], minmax[k][1]), e]])
 	lines.sort_custom(func(a, c): return a[0] > c[0])
 	for l in lines: out.append([l[1], "#6f86ff"])
 	if it.get("eth", false): out.append(["에테리얼 (수리 불가)", "#6f86ff"])
-	if int(it.get("sock", 0)) > 0: out.append(["소켓 (%d)" % int(it.sock), "#6f86ff"])
+	if int(it.get("sock", 0)) > 0: out.append(["홈 (%d)" % int(it.sock), "#6f86ff"])
 	return out
 
 func req_level(it: Dictionary) -> int:

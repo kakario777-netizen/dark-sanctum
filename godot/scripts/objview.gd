@@ -102,7 +102,7 @@ func _draw() -> void:
 			if o.used: return
 			for i in 7: draw_line(Vector2(-18 + i * 6, -40), Vector2(-18 + i * 6, 6), Color("#5a4a3a"), 2.5)
 			draw_line(Vector2(-20, -40), Vector2(20, -40), Color("#6a5a4a"), 3.0); draw_line(Vector2(-20, 6), Vector2(20, 6), Color("#6a5a4a"), 3.0)
-			draw_string(ThemeDB.fallback_font, Vector2(-60, -48), "갇힌 현자", HORIZONTAL_ALIGNMENT_CENTER, 120, 13, Color("#ffd28a"))
+			draw_string(ThemeDB.fallback_font, Vector2(-60, -48), "갇힌 화로지기", HORIZONTAL_ALIGNMENT_CENTER, 120, 13, Color("#ffd28a"))
 		"bportal":
 			if o.used: return
 			var kb := .5 + .5 * sin(G.time * 3)
