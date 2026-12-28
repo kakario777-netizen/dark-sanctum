@@ -10,6 +10,7 @@ SRC |= {f"m_{k}": f"m6_{k}_anim" for k in ("leaper", "panther", "slinger", "scar
 SRC |= {f"m_{k}": f"m7_{k}_anim" for k in ("bat", "embalmer", "darkelder", "queen", "baboon", "brute2")}
 SRC |= {f"m_{k}": f"m8_{k}_anim" for k in ("reader", "king")}
 SRC |= {f"m_{k}": f"m9_{k}_anim" for k in ("mosquito", "hulk", "blow", "dshaman", "frog", "zealot", "cantor", "bonedoll")} | {f"npc3_{k}": f"n3_{k}_anim" for k in ("smith", "potion", "gambler", "captain", "magic", "chief", "netgran")}
+SRC |= {f"m_{k}": f"m10_{k}_anim" for k in ("council", "gaon")}
 def ember(o):                                             # 붉은 악마: 잿빛 살 → 검붉은 재 빛 (px_actors.py 와 같은 값)
     a = np.array(o).astype(float); r = a[..., :3]; g = (r.max(-1) - r.min(-1) < 26) & (r.max(-1) > 40) & (r.max(-1) < 185); a[g, :3] = r[g] * (.98, .66, .60)
     return Image.fromarray(a.clip(0, 255).astype("uint8"))

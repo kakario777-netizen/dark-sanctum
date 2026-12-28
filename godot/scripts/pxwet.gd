@@ -1,6 +1,7 @@
 extends RefCounted
 ## 3막: 장면표(SC)와 젖은 나루(harbor). 형식은 pxsand.gd 와 같음. 층: 1 얼룩 3 진흙 4 길 5 돌 6 널판 7 물
 const SC := {
+	"sotden": {"r": 6.2, "g": [[0, 0, 5.2, 4]], "p": [[-3.2, -2.6, "dollhut"], [3.2, -2.6, "dollhut~"], [-4.2, .6, "tikipole"], [4.2, .6, "tikipole~"], [-2.2, 1.8, "dollspikes"], [2.4, 1.8, "dollspikes"], [-2.6, 3.4, "dollpot"], [1.6, 3.8, "bones"], [3.4, 3.2, "skulls"], [0, -4.0, "ribs"]]},
 	"grove_a": {"r": 3.6, "g": [[0, 0, 3.4, 2]], "p": [[-1.4, -1.6, "banyan"], [1.8, -.6, "jtree_a"], [-1.0, 1.4, "jroots"], [.8, 1.8, "bigleaf"], [2.6, 1.4, "jfern"], [-2.8, .6, "orchid"]]},
 	"grove_b": {"r": 3.6, "g": [[0, 0, 3.4, 2]], "p": [[0, -1.6, "jtree_b"], [-2.0, .2, "bamboo"], [1.8, .4, "bamboo~"], [-.2, 1.2, "jbush"], [2.4, 2.2, "jfern"], [-1.6, 2.4, "shroom"]]},
 	"grove_c": {"r": 4.2, "g": [[0, 0, 3.8, 2]], "p": [[-1.6, -1.8, "jtree_a~"], [1.6, -2.0, "banyan~"], [0, .8, "jlog"], [-2.8, 1.2, "mossrock_b"], [2.6, 1.0, "bigleaf~"], [.2, 2.6, "jfern"]]},

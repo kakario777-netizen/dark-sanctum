@@ -16,6 +16,7 @@ func _ready() -> void:
 	var m := CanvasItemMaterial.new(); m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; material = m
 	for i in 110: P.append(Vector3(randf(), randf(), randf_range(.4, 1.0)))
 	k[G.zone_now()] = 1.0
+func _dry(z: int) -> bool: return z >= 75 and z <= 83 and int(G.P.q.get("gaon", 0)) >= 2      # 가온이 쓰러진 뒤: 비 그침
 func _process(dt: float) -> void:
 	var z: int = G.zone_now(); t += dt; var c := base; var any := false
 	if Z.has(z) and not k.has(z): k[z] = 0.0
@@ -24,7 +25,7 @@ func _process(dt: float) -> void:
 		if k[q] <= .01 and q != z: k.erase(q); continue
 		if G.zone_now() in [40, 41, 42, 43, 44, 45] and int(G.P.q.get("sun", 0)) == 1: night = move_toward(night, 1.0, dt * .4)      # 해가 꺼진 동안
 		else: night = move_toward(night, 0.0, dt * .3)
-		if Z.has(q): var u: Color = Z[q][0]; c = c.lerp(Color(base.r * u.r, base.g * u.g, base.b * u.b), k[q]); any = any or Z[q][1] or Z[q][2] != null
+		if Z.has(q): var u: Color = Z[q][0] if not _dry(q) else Color(1.42, 1.36, 1.2); c = c.lerp(Color(base.r * u.r, base.g * u.g, base.b * u.b), k[q]); any = any or Z[q][1] or Z[q][2] != null
 	c = Color(c.r * lerpf(1, .42, night), c.g * lerpf(1, .5, night), c.b * lerpf(1, .92, night))
 	if world.modulate_node != null and not G.safe_gfx: world.modulate_node.color = c
 	visible = any
@@ -34,6 +35,7 @@ func _draw() -> void:
 	for z in k:
 		if not Z.has(z): continue
 		var w: float = k[z]; var kind: int = Z[z][1]; var fog = Z[z][2]
+		if _dry(z): continue
 		if fog != null:                                       # 안개: 옅고 납작한 띠가 천천히 흐름
 			for i in 16:
 				var q: Vector3 = P[i]; var r0 := 260.0 + 240 * q.z; var p := Vector2(q.x * (s.x + r0), q.y * s.y) + Vector2(14 * q.z * t, 0) - inv.position

@@ -22,6 +22,7 @@ for k in ("bat", "embalmer", "darkelder", "queen", "baboon", "brute2"): sheet("m
 for k in ("reader", "king"): sheet("m8_" + k, "px_m_" + k)
 for k in ("smith", "potion", "gambler", "captain", "magic", "chief", "netgran"): sheet("n3_" + k, "px_npc3_" + k)
 for k in ("mosquito", "hulk", "blow", "dshaman", "frog", "zealot", "cantor", "bonedoll"): sheet("m9_" + k, "px_m_" + k)
+for k in ("council", "gaon"): sheet("m10_" + k, "px_m_" + k)
 def put(n, src, fr=1): i = Image.open(P + src + ".png"); i.save(A + n + ".png"); S[n] = {"kind": "prop", "size": list(i.size), "frames": fr, "native": 1}
 for n, s in {"obj_chest": "chest", "obj_chest_used": "chest_open", "obj_lchest": "chest", "obj_lchest_used": "chest_open", "obj_gchest": "gchest", "obj_gchest_used": "gchest_open", "obj_hchest": "chest", "obj_hchest_used": "chest_open", "obj_crate": "crate", "obj_barrel": "barrel", "obj_barrel_used": "barrel_open", "obj_urn": "urn",
              "obj_shrine": "shrine", "obj_well": "well", "obj_bones": "bones", "obj_cage": "cage", "obj_corpse": "corpse", "obj_stash": "stash", "obj_wp": "wp"}.items(): put(n, s)

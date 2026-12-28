@@ -762,7 +762,8 @@ func _page_quest() -> void:
 	var hl := head(q.n); hl.add_theme_font_size_override("font_size", 23); R.add_child(hl)
 	R.add_child(ctext(tags[st2], 15, [Color("#a89878"), Color("#f4ead2"), Color("#ffb867"), Color("#9ac07a")][st2]))
 	var ln := HSeparator.new(); R.add_child(ln)
-	var d := lab(kw(q.d[st2] if q.d[st2] != "" else q.d[1]), 17, Color("#f4ead2")); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; R.add_child(d)
+	var sh: int = int(G.P.qf.get("shell", 0)) if q.k == "shell" and st2 in [1, 2] else 0
+	var d := lab(["", "숲에서 주운 조개등을 나루 촌장 온다에게 보여 주세요.", "조개등에 불을 붙일 수 있는지 등대지기 루마에게 물어보세요.", "불 켜진 조개등을 이끼약사 노야에게 가져가세요.", "이끼약사 노야에게 가 보세요."][sh] if sh > 0 else kw(q.d[st2] if q.d[st2] != "" else q.d[1]), 17, Color("#f4ead2")); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; R.add_child(d)
 	if q.k == "keeper" and st2 == 1:
 		var f: Dictionary = G.P.get("qf", {})
 		for stp in [["scroll", "그을린 나무에 박힌 나무패"], ["decoded", "나린이 나무패를 읽음"], ["cairn", "굴뚝돌 다섯 개와 붉은 불문"]]:
@@ -770,6 +771,9 @@ func _page_quest() -> void:
 	if q.k == "hstaff" and st2 < 3:
 		for stp in [[int(G.P.qf.get("shaft", 0)), "열쇠대 자루 (애벌레 굴 3층)"], [int(G.P.qf.get("eye", 0)), "초록 눈돌 (비늘 신전 2층)"], [int(G.P.get("cube", 0)), "녹임솥 (이름 없는 회당 3층)"]]:
 			R.add_child(lab(("완료  " if stp[0] else "할 일  ") + stp[1], 15, Color("#9ac07a") if stp[0] else Color("#e8dcc0")))
+	if q.k == "bell" and st2 < 3:
+		for b in G.BELL.values(): var dn2 := int(G.P.qf.get(b[0], 0)) > 0; R.add_child(lab(("완료  " if dn2 else "할 일  ") + "%s (%s)" % [b[1], b[2]], 15, Color("#9ac07a") if dn2 else Color("#e8dcc0")))
+		for stp in [[int(G.P.qf.get("ham", 0)), "종 공이 (닫힌 사당 앞 원로 셋)"], [int(G.P.get("cube", 0)), "녹임솥"]]: R.add_child(lab(("완료  " if stp[0] else "할 일  ") + stp[1], 15, Color("#9ac07a") if stp[0] else Color("#e8dcc0")))
 	if q.k == "tombs" and st2 == 1 and int(G.P.qf.get("book", 0)):
 		R.add_child(lab("책에 적힌 곳  " + DB.area_name(G.tomb_id()), 16, Color("#ffd27a"))); R.add_child(lab(("완료  " if int(G.P.qf.get("staff", 0)) else "할 일  ") + "일곱 문의 열쇠대", 15, Color("#9ac07a") if int(G.P.qf.get("staff", 0)) else Color("#e8dcc0")))
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; R.add_child(sp)

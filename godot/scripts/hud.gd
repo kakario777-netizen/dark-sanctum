@@ -479,7 +479,7 @@ func _draw_death() -> void:
 	_str(Vector2(size.x / 2, size.y * .47), "쓰러졌습니다", 40, Color("#e8a080"), HORIZONTAL_ALIGNMENT_CENTER, font_b, 8)
 	_str(Vector2(size.x / 2, size.y * .555), (("금화 %s개를 잃었습니다.  " % preload("res://scripts/panel.gd")._num(dead_lost)) if dead_lost > 0 else "") + ("장비는 쓰러진 자리에 남아 있습니다." if not G.P.get("corpses", []).is_empty() else "야영지로 돌아갑니다."), 17, Color("#e0d0b4"))
 	buttons.clear()
-	_btn(Rect2(size.x/2 - 120, size.y * .61, 240, 50), "야영지에서 다시 일어나기", "respawn")
+	_btn(Rect2(size.x/2 - 120, size.y * .61, 240, 50), "마을에서 다시 일어나기", "respawn")
 
 # ===================== input =====================
 func _hit_button(p: Vector2) -> String:

@@ -861,8 +861,8 @@ static func gen_cave2(W: int, H: int, nodes: int, zid: int) -> Dictionary:
 	for r in rooms: g.s(r.cx, r.cy, 1)
 	var res := _finish(g, rooms, rooms[0])
 	res.zone_id = zid
-	var th: String = {9: "ice", 13: "ice", 10: "char", 14: "char", 11: "well", 15: "well", 12: "pit", 16: "pit", 39: "iron", 62: "worm", 63: "worm", 64: "worm"}.get(zid, "")
-	if th != "": PM.den(g, res, th, zid < 13 or zid == 62 or zid == 63, zid == 10)
+	var th: String = {9: "ice", 13: "ice", 10: "char", 14: "char", 11: "well", 15: "well", 12: "pit", 16: "pit", 39: "iron", 62: "worm", 63: "worm", 64: "worm", 84: "web", 85: "web", 86: "bog", 87: "bog", 90: "bog"}.get(zid, "")
+	if th != "": PM.den(g, res, th, zid < 13 or zid in [62, 63, 86, 87], zid == 10)
 	return res
 
 # ================================================================ 액트 2 (사막)
@@ -1007,6 +1007,15 @@ static func gen_act3a() -> Dictionary:
 	_link(m, da.x, da.y, 84); _link(m, db.x, db.y, 85); _link(m, dc.x, dc.y, 86); _link(m, 536, ye, 78, 2)
 	return m
 
+## 믿음의 계단 맨 밑(102): 긴 절 홀을 지나 사제의 자리로
+static func gen_faithhall() -> Dictionary:
+	var g := Grid.new(80, 48); var rooms := [{"x": 5, "y": 19, "w": 9, "h": 9, "cx": 9, "cy": 23}, {"x": 18, "y": 15, "w": 27, "h": 17, "cx": 31, "cy": 23}, {"x": 26, "y": 3, "w": 10, "h": 9, "cx": 31, "cy": 7}, {"x": 26, "y": 35, "w": 10, "h": 9, "cx": 31, "cy": 39}, {"x": 50, "y": 12, "w": 24, "h": 23, "cx": 62, "cy": 22}]
+	for r in rooms: for y in range(r.y, r.y + r.h): for x in range(r.x, r.x + r.w): g.s(x, y, 1)
+	for q in [[13, 19, 21, 26], [43, 51, 20, 27], [29, 33, 11, 16], [29, 33, 31, 36]]: for x in range(q[0], q[1]): for y in range(q[2], q[3]): g.s(x, y, 1)
+	for x in range(21, 44, 5): for y in [18, 28]: g.s(x, y, 0)                       # 홀 기둥
+	for x in [53, 71]: g.s(x, 16, 0); g.s(x, 30, 0)
+	var res := _finish(g, rooms, rooms[0]); res.zone_id = 102; res.far = rooms[4]; PM.hall(g, res, 102, false); return res
+
 ## 난쟁이 밀림(78) · 아랫나루(79) · 나루 장터(80)
 static func gen_act3b() -> Dictionary:
 	var W := 660; var H := 220
@@ -1022,6 +1031,7 @@ static func gen_act3b() -> Dictionary:
 	var ds := []
 	for q in [[78, 120, 20, 7.0, "d_doll", 88], [80, 480, 200, 6.4, "d_drain", 92], [80, 500, 20, 7.2, "d_temple", 94], [80, 600, 190, 7.2, "d_temple", 95]]:
 		var c := _site(o, M, q[0], Vector2(q[1], q[2]), q[3], path); var d := PM.door(M, q[4], c.x, c.y); ds.append([d, q[5]]); _trail(o.g, M, path, d + Vector2(0, 3))
+	var sd := _site(o, M, 78, Vector2(170, 190), 6.2, path); M.scene("sotden", sd.x, sd.y); m.spots = {"sotdae": sd + Vector2(0, -1.2)}
 	_wp(o, M, m, 78, path, Vector2(70, y0)); _wp(o, M, m, 79, path, Vector2(270, ya)); _wp(o, M, m, 80, path, Vector2(470, yb))
 	PM.land(o, M, path, m.start, m, "wet2")
 	_link(m, 24, y0, 75, 2); for q in ds: _link(m, q[0].x, q[0].y, q[1])
@@ -1053,6 +1063,7 @@ static func gen_act3c() -> Dictionary:
 	var sh := PM.door(M, "d_shrine", 420.5, 92.5); o.g.disc(420, 102, 9.0); ds.append([sh, 100]); _trail(o.g, M, path, sh + Vector2(0, 5))
 	for q in [[81, 90, 20, "d_temple", 96], [81, 150, 190, "d_temple", 97], [82, 252.5, 78.5, "d_temple", 98], [82, 300.5, 128.5, "d_temple", 99]]:
 		var c: Vector2 = _site(o, M, q[0], Vector2(q[1], q[2]), 7.2, path) if q[0] == 81 else Vector2(q[1], q[2]); var d := PM.door(M, q[3], c.x, c.y); ds.append([d, q[4]]); _trail(o.g, M, path, d + Vector2(0, 3))
+	m.spots = {"bell": sh + Vector2(-3.6, 3.2), "council": sh + Vector2(1.0, 8.0)}
 	_wp(o, M, m, 81, path, Vector2(70, y0)); _wp(o, M, m, 83, path, Vector2(366, 104))
 	PM.land(o, M, path, m.start, m, "wet3")
 	_link(m, 24, y0, 78, 2); for q in ds: _link(m, q[0].x, q[0].y, q[1])

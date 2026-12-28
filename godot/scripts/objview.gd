@@ -6,7 +6,7 @@ var light: PointLight2D
 var _used := false
 
 ## 열 수 있는 것 표시: 상자는 또렷한 하얀 테두리 빛이 숨쉬듯, 부술 수 있는 통·나무 상자·뼈는 은은하게. 열면 사라짐
-const GLOW := {"chest": 1.0, "lchest": 1.0, "gchest": 1.0, "hchest": 1.0, "crate": .6, "barrel": .6, "urn": .6, "bones": .6}
+const GLOW := {"bellbit": 1.0, "flutebox": 1.0, "sotdae": .8, "bellframe": .6, "shaftbox": .8, "chest": 1.0, "lchest": 1.0, "gchest": 1.0, "hchest": 1.0, "crate": .6, "barrel": .6, "urn": .6, "bones": .6}
 var _gl: Node2D
 func _ready() -> void:
 	if not GLOW.has(str(o.k)) or o.used or not Art.slots.get("obj_" + str(o.k), {}).has("native"): return
