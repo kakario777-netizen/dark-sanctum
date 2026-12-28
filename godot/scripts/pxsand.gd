@@ -66,7 +66,9 @@ static func port(m, o, F: Vector2) -> Dictionary:
 	for i in n + 1:
 		var c := -R + (i + .5) * (R * 2.0 / (n + 1)); var nm := "cw%d" % (i % 3)
 		m.put(F.x + c, F.y - R, nm, false); m.put(F.x - R, F.y + c, nm + "~", false)
-		if absf(c - .5) > 4.2: m.put(F.x + R, F.y + c, nm + "~", false)
+	for sd in [-1.0, 1.0]:                         # 성문 양옆에서 모서리까지 빈틈 없이
+		var a0: float = .5 + sd * (186.0 / 51.2 + st / 2 - .1); var ln := absf(sd * R - a0); var cn := int(ceilf(ln / (st - .02)))
+		for i in cn: m.put(F.x + R, F.y + a0 + sd * i * ln / cn, "cw%d~" % (i % 3), false)
 	var at := .5 - 186.0 / 51.2
 	for i in 5: var w: float = [36, 36, 42, 36, 36][i] / 25.6; m.put(F.x + R, F.y + at + w / 2, "cg%d~" % i, false); at += w
 	for q in [[-R, -R], [R, -R], [-R, R], [R, R]]: m.put(F.x + q[0], F.y + q[1], "walltower", false)
