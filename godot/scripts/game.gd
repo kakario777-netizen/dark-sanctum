@@ -280,6 +280,8 @@ func load_game() -> bool:
 func _fix_item(it: Dictionary) -> void:
 	if it.has("d2"):
 		D.d2key(str(it.d2.code)); it.d2.ilvl = int(it.d2.ilvl)
+		var d: Dictionary = it.d2                          # 이름표가 바뀌어도 예전 저장의 물건이 새 이름으로 보이게
+		it.n = DB.nm("runeword", it.rw) if it.has("rw") else (DB.item_name(d) if d.get("id", false) or d.q in ["low", "normal", "superior"] else DB.base_name(d.code))
 	for k in ["id","r","il","req","def","sk","rn","gx","gy"]:
 		if it.has(k): it[k] = int(it[k])
 	if it.has("so"): it.so = it.so.map(func(v): return int(v))
