@@ -76,7 +76,7 @@ func build(area: Dictionary) -> void:
 	fx_node = preload("res://scripts/fxview.gd").new(); fx_node.z_index = 10
 	var mat := CanvasItemMaterial.new(); mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	fx_node.material = mat; add_child(fx_node)
-	if A.map.has("px") and A.floor == 0: var wt := preload("res://scripts/pxweather.gd").new(); wt.world = self; wt.base = modulate_node.color; add_child(wt)
+	if A.map.has("px"): var wt := preload("res://scripts/pxweather.gd").new(); wt.world = self; wt.base = modulate_node.color; add_child(wt)
 	var mp: Dictionary = A.map
 	_stream(Vector2i(int(G.pl.x) / CH, int(G.pl.y) / CH), 0)
 	# area-level fixed things

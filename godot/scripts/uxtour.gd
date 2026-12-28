@@ -10,7 +10,7 @@ func run(m, dir: String, only: String) -> void:
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
 	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
-		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "title": s_title}
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "lands": s_lands, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
 		print("UX STEP ", k); await steps[k].call()
@@ -364,3 +364,49 @@ func s_den() -> void:
 	for i in 10:
 		var p: Vector2 = fl[i * fl.size() / 10]; G.pl.x = p.x; G.pl.y = p.y; G.cam = p; G.P.life = G.P.st.maxLife
 		await gsecs(.7); G.P.life = G.P.st.maxLife; await snap("91_굴%02d" % i)
+
+## 언덕·숲·늪·고개·불타는 마을·굴 네 갈래 둘러보기 (--only=lands / lands:4 처럼 한 곳만)
+func s_lands() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; var MG = load("res://scripts/mapgen.gd"); var env := OS.get_environment("LAND"); var only := env.split(",") if env != "" else PackedStringArray()
+	if OS.get_environment("CHK") != "":
+		for k in ["stony", "wood", "burning", "9", "13", "10", "14", "11", "15", "12", "16"]:
+			var bad := 0; var t0 := Time.get_ticks_msec(); var mn := 99999; var nl := 0; var N := int(OS.get_environment("CHK"))
+			for q in N:
+				var id := int(k); var mp: Dictionary = MG.gen_stony() if k == "stony" else (MG.gen_wood() if k == "wood" else (MG.gen_burning() if k == "burning" else MG.gen_cave2(140 if id < 13 else 66, 110 if id < 13 else 56, 9 if id < 13 else 3, id)))
+				var d: PackedInt32Array = MG.bfs(mp.t, mp.W, mp.H, int(mp.start.x), int(mp.start.y)); var pts := []; var fl := 0
+				for z in mp.t: if z != 0: fl += 1
+				mn = mini(mn, fl)
+				for l in mp.get("links", []): pts.append(Vector2(l.x, l.y))
+				for w in mp.get("wps", {}).values(): pts.append(w + Vector2(0, 1.4))
+				for sp in mp.get("spots", {}).values(): pts.append(sp + Vector2(0, 2))
+				for sp in ["stairs", "entr", "out_at", "portal_back"]: if mp.get(sp) is Vector2: pts.append(mp[sp])
+				if mp.has("far"): pts.append(Vector2(mp.far.cx, mp.far.cy + 2))
+				var b := []
+				for p in pts:
+					var ok := false
+					for v in [Vector2(0, 0), Vector2(0, 1), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 1)]: if d[int(p.y + v.y) * mp.W + int(p.x + v.x)] >= 0: ok = true
+					if not ok: b.append(p)
+				nl += pts.size()
+				if not b.is_empty(): bad += 1; print("UX 못 가는 곳 ", k, b)
+			print("UX 판 ", k, " ", N, "번 막힘 ", bad, " 확인한 자리 ", nl, " 가장 좁은 판 바닥 ", mn, " 한 판 ", (Time.get_ticks_msec() - t0) / N, "ms")
+		return
+	for f in [4, 5, 38, 9, 13, 10, 11, 12]:
+		if not only.is_empty() and not str(f) in only: continue
+		G.travel(f, "start"); main.hud.visible = true; await gsecs(1.0); await snap("a%02d_00시작" % f)
+		var mp: Dictionary = G.area.map; var c := {}; for m in G.area.mons: c[m.id] = int(c.get(m.id, 0)) + 1
+		print("UX 땅 ", f, " ", mp.W, "x", mp.H, " 몹 ", c, " 문 ", mp.links.map(func(l): return [l.to, int(l.x), int(l.y)]))
+		var L: Array = mp.get("scenes", []).duplicate(); var i := 0
+		if L.is_empty(): for q in mp.yards: if q[2] >= 2.4 and L.all(func(o): return Vector2(o[0], o[1]).distance_to(Vector2(q[0], q[1])) > 5): L.append([q[0], q[1], q[2]])
+		if mp.has("path"): for k in range(12, mp.path.size() - 6, maxi(20, mp.path.size() / 7)): L.push_front([mp.path[k].x, mp.path[k].y, 0.0])
+		var L2 := []
+		for k in mini(24, L.size()): L2.append(L[k * L.size() / mini(24, L.size())])
+		L = L2; main.hud.visible = false
+		for u in L:
+			i += 1; var p := Vector2(u[0], u[1] + u[2] * .35)
+			for r in range(0, 9):
+				var ok := false
+				for a in 12:
+					var q := p + Vector2(cos(a * TAU / 12 + .8), sin(a * TAU / 12 + .8)) * r * .7
+					if G.free_at(q.x, q.y, .4): p = q; ok = true; break
+				if ok: break
+			G.P.st.maxLife = 9000; G.P.life = 9000; G.pl.x = p.x; G.pl.y = p.y; G.cam = p; await gsecs(.55); G.P.life = 9000; await snap("a%02d_%02d" % [f, i])

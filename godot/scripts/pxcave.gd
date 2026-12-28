@@ -140,7 +140,7 @@ func _tuft(x: int, y: int, h: int, near: bool) -> String:
 	return "bones" if r == 1 else ""
 
 func _put(n: String, p: Vector2, x: int, y: int, info: Dictionary, sh: Flat, lows: Array) -> void:
-	var bn := n.trim_suffix("~"); col = look[2] if bn.begins_with("low_") or bn.begins_with("spk_") or bn.begins_with("rim_") or bn.begins_with("stal_") or bn == "rock_c" else Color.WHITE
+	var bn := n.trim_suffix("~"); col = look[2] if bn.begins_with("low_") or bn.begins_with("spk_") or bn.begins_with("rim_") or bn.begins_with("stal_") or bn == "rock_c" or (bn == "exit" and look != LOOK.den) else Color.WHITE
 	super(n, p, x, y, info, sh, lows)
 	if bn == "ladder": var s2 := Shaft.new(); s2.position = p + Vector2(0, 1); s2.dir = 0.0; var m2 := CanvasItemMaterial.new(); m2.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; m2.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED; s2.material = m2; info.props.add_child(s2)
 	if n.trim_suffix("~") != "exit": return

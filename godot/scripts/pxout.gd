@@ -160,7 +160,7 @@ func _tuft(x: int, y: int, h: int, near: bool) -> String:
 	if TUFT.has(z):                                         # 지역 풀: 무리로만, 숲 가까이는 조금 더
 		var T: Array = TUFT[z]
 		if near and r < 30: return T[(h >> 7) % 6]
-		return T[(h >> 7) % 3] if c3 > .57 and r < (30 if z == 6 else 20) else (T[(h >> 7) % 6] if r < 2 else "")
+		return T[(h >> 7) % 3] if c3 > .62 and r < (34 if z == 6 else 24) else (T[(h >> 7) % 6] if r < 1 or (r < 6 and c3 > .54) else "")
 	if z == 3:                                              # 눈밭은 비우고, 서리 풀은 무리로만
 		if near and r < 20: return ["grass_b", "bush_a", "rock_c", "deadbush", "grass_a"][(h >> 7) % 5]
 		if heath[i] > .5: return ["grass_b", "ice_b", "rock_c"][(h >> 7) % 3] if r < 2 else ""
