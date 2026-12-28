@@ -5,10 +5,14 @@ from scipy import ndimage
 from PIL import Image
 B = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); A = f"{B}/godot/art/"
 D = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
-SRC = {f"m_{k}": f"m1_{k}_anim" for k in ("zombie", "imp", "quill", "merc")} | {f"npc_{k}": f"npc1_{k}_{v}_anim" for k, v in json.load(open(f"{B}/pixellab/npc1_pick.json")).items()}
+SRC = {f"m_{k}": f"m1_{k}_anim" for k in ("zombie", "imp", "quill", "merc", "brute", "shaman")} | {f"npc_{k}": f"npc1_{k}_{v}_anim" for k, v in json.load(open(f"{B}/pixellab/npc1_pick.json")).items()}
 def ember(o):                                             # 붉은 악마: 잿빛 살 → 검붉은 재 빛 (px_actors.py 와 같은 값)
     a = np.array(o).astype(float); r = a[..., :3]; g = (r.max(-1) - r.min(-1) < 26) & (r.max(-1) > 40) & (r.max(-1) < 185); a[g, :3] = r[g] * (.98, .66, .60)
     return Image.fromarray(a.clip(0, 255).astype("uint8"))
+def fire(o):                                              # 주술사: 방향마다 제각각인 마법 빛(하늘·초록·보라)을 불빛 하나로
+    a = np.array(o).astype(float); r = a[..., :3]; mx = r.max(-1); mn = r.min(-1); red = (r[..., 0] >= r[..., 1]) & (r[..., 0] >= r[..., 2])
+    g = (a[..., 3] > 0) & (mx > 150) & ((mx - mn > 70) & ~red | (r[..., 2] > r[..., 0] + 25) & (mx > 185) | (r[..., 0] > 150) & (r[..., 2] > r[..., 1] + 60) & (r[..., 2] > 120))
+    v = r[g].mean(-1) / 255; a[g, 0] = 255; a[g, 1] = np.clip(60 + v * 210, 0, 245); a[g, 2] = np.clip(v * v * 190 - 10, 10, 190); return Image.fromarray(a.clip(0, 255).astype("uint8"))
 def clean(f):                                             # 몸에서 떨어진 작은 점(피·먼지 부스러기) 지우기
     a = np.array(f); m = a[..., 3] > 0; L, n = ndimage.label(m, np.ones((3, 3)))
     if n > 1:
@@ -41,6 +45,7 @@ def run():
                 for x in range(m):
                     if r: f = r[min(x, len(r) - 1)]; o.paste(f, (x * w + (w - f.width) // 2, y * w + (w - f.height) // 2))
             if k == "m_imp": o = ember(o)
+            if k == "m_shaman": o = fire(o)
             b = S["px_" + k]; key = f"px_{k}_{n}"; o.save(A + key + ".png")
             S[key] = {"kind": "px", "size": list(o.size), "frames": m, "cell": w, "base": 64, "foot": b["foot"] + (w - b["cell"]) // 2}; print(key, m, w)
     json.dump(S, open(A + "slots.json", "w"), ensure_ascii=False, indent=1)

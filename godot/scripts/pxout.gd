@@ -46,6 +46,9 @@ void fragment() {
 	COLOR = vec4(c, 1.0);
 }
 """
+var atlas := "px_props"
+var lowset: Array = LOW
+var lights := {"torch": [3.4, 62, Color(1, .62, .3)], "campfire": [5.0, 22, Color(1, .6, .28)], "lantern": [2.6, 48, Color(1, .8, .5)], "forge": [3.0, 34, Color(1, .5, .22)], "altar": [2.0, 24, Color(1, .4, .3)]}
 var W := 0
 var H := 0
 var mp: Dictionary
@@ -150,6 +153,7 @@ func chunk(c: Vector2i, floor_p: Node2D, sh_p: Node2D, low_p: Node2D, ys: Node2D
 				if mp.pxb.has(k) or mp.clr.has(k): continue
 				var adj := false
 				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if not wall.call(x + d.x, y + d.y): adj = true
+				_wall_at(x, y, h >> 3, info, sh, lows)
 				n = _tree(x, y, adj, h >> 3)
 				if adj: hj *= .4
 			elif t[y * W + x] == 1: n = _tuft(x, y, h >> 3, wall.call(x + 1, y) or wall.call(x - 1, y) or wall.call(x, y + 1) or wall.call(x, y - 1))
@@ -158,6 +162,9 @@ func chunk(c: Vector2i, floor_p: Node2D, sh_p: Node2D, low_p: Node2D, ys: Node2D
 	sh_p.add_child(sh); low_p.add_child(low)
 	return info
 
+## 동굴 벽처럼 칸 경계에 따로 세우는 것 (야외는 없음)
+func _wall_at(_x: int, _y: int, _h: int, _info: Dictionary, _sh: Flat, _lows: Array) -> void: pass
+
 func _put(n: String, p: Vector2, x: int, y: int, info: Dictionary, sh: Flat, lows: Array) -> void:
 	var e = J.get(n)
 	if e == null: return
@@ -165,12 +172,17 @@ func _put(n: String, p: Vector2, x: int, y: int, info: Dictionary, sh: Flat, low
 	var r := Rect2(e.r[0], e.r[1], float(e.r[2]) / int(e.n), e.r[3]); var fd := roundf((float(e.f[0]) + float(e.f[1])) * IH * .5 / PX)      # 자리 가운데 → 그림 밑변
 	if e.has("s"): sh.L.append([Rect2(p + Vector2(e.o[0], e.o[1] + fd - 3) * PX, Vector2(e.s[2], e.s[3]) * PX), Rect2(e.s[0], e.s[1], e.s[2], e.s[3])])
 	var off := Vector2(-floorf(r.size.x / 2), -r.size.y + fd); var base := n.trim_suffix("~")
-	if base in LOW: lows.append([Rect2(p + off * PX, r.size * PX), r, p.y]); return
+	if base in lowset:
+		lows.append([Rect2(p + off * PX, r.size * PX), r, p.y])
+		if lights.has(base): _light(base, p, x, y, info)
+		return
 	var s := PropS.new(); s.texture = at; s.region_enabled = true; s.region_rect = r; s.centered = false; s.offset = off; s.scale = Vector2(PX, PX); s.position = p; s.tx = x; s.ty = y
 	s.r0 = r; s.n = int(e.n); s.ph = float((x * 7 + y * 3) % 8); s.set_process(s.n > 1); s.tall = r.size.y > 66 and base != "gate" and r.size.x > 30
 	info.props.add_child(s)
 	if s.tall: info.walls.append(s)
-	var lt = {"torch": [3.4, 62, Color(1, .62, .3)], "campfire": [5.0, 22, Color(1, .6, .28)], "lantern": [2.6, 48, Color(1, .8, .5)], "forge": [3.0, 34, Color(1, .5, .22)], "altar": [2.0, 24, Color(1, .4, .3)]}.get(base)
+	_light(base, p, x, y, info)
+func _light(base: String, p: Vector2, x: int, y: int, info: Dictionary) -> void:
+	var lt = lights.get(base)
 	if lt != null:
 		var l: PointLight2D = world._mk_light(p + Vector2(0, -lt[1]), lt[0], .85 * world.dark + .15, lt[2]); info.props.add_child(l)
 		var tr := [x + .5, y + .5, x * 13 + y, lt[1], l]; info.torches.append(tr); world.torches.append(tr)

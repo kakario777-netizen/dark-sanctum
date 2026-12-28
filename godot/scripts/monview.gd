@@ -94,7 +94,7 @@ func _draw_art() -> bool:
 	return true
 
 ## 도트 몬스터(8방향 기본 모습). 걷기 = 통통, 공격 = 앞으로 튀어나감
-const PXM := {"zombie": ["px_m_zombie", 1.0, 1.0, .66], "fallen": ["px_m_imp", .86, 1.5, .72], "fallenshaman": ["px_m_imp", 1.0, 1.5, .72], "quillrat": ["px_m_quill", .8, 1.2, .6]}
+const PXM := {"zombie": ["px_m_zombie", 1.0, 1.0, .66], "fallen": ["px_m_imp", .86, 1.5, .72], "fallenshaman": ["px_m_shaman", 1.0, 1.4, .72], "brute": ["px_m_brute", 1.0, 1.6, .62], "quillrat": ["px_m_quill", .8, 1.2, .6]}
 var _lp := Vector2(-1e6, 0); var _dist := 0.0
 const PXTINT := {1: Color.WHITE, 2: Color(.8, .95, 1.25), 3: Color(1.2, 1.05, .7), 4: Color(1.1, .75, 1.2), 5: Color(.75, 1.15, .8)}
 func _draw_px_mon() -> bool:

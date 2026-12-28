@@ -592,6 +592,7 @@ static func gen_den() -> Dictionary:
 	var s: Dictionary = rooms[0]
 	var res := _finish(g, rooms, s)
 	res.zone_id = 8
+	PM.den(g, res)
 	return res
 
 # ================================================================ 액트 1 나머지 야외 (3c 이후)

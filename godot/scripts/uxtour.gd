@@ -10,7 +10,7 @@ func run(m, dir: String, only: String) -> void:
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
 	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
-		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "title": s_title}
+		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
 		print("UX STEP ", k); await steps[k].call()
@@ -294,3 +294,37 @@ func s_perf() -> void:
 func s_set1() -> void:
 	G.cfg["fps"] = 1; var q: Vector2 = G.area.map.path[66]; G.pl.x = q.x; G.pl.y = q.y; G.cam = q; await gsecs(1.2); await snap("80_필드_프레임표시")
 	var mn = main.menu; mn.visible = true; mn.show_page("options"); await secs(.6); await snap("81_설정"); mn.visible = false; G.cfg["fps"] = 0; G.save_cfg()
+
+## 첫 던전(악의 소굴) 둘러보기
+func s_den() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0
+	var MG = load("res://scripts/mapgen.gd"); var bad := 0; var sc := 0
+	for i in 60:                                          # 장면이 길을 막지 않나: 입구에서 못 가는 바닥 세기
+		var q: Dictionary = MG.gen_den(); var d: PackedInt32Array = MG.bfs(q.t, q.W, q.H, int(q.start.x), int(q.start.y)); var n := 0
+		for z in q.t.size(): if q.t[z] != 0 and d[z] < 0: n += 1
+		if n > 6 or d[int(q.entr.y) * q.W + int(q.entr.x)] < 0: bad += 1; print("UX 굴 막힘 ", n)
+		sc += q.px.size()
+	print("UX 굴 60번 막힘 ", bad, " 평균 소품칸 ", sc / 60)
+	G.travel(8, "start"); await gsecs(1.2); await snap("90_굴_입구")
+	var mp: Dictionary = G.area.map; print("UX 굴 ", mp.W, "x", mp.H, " 키 ", mp.keys(), " 몹 ", G.area.mons.size())
+	var c := {}; for m in G.area.mons: c[m.id if m.has("id") else m.t.n] = int(c.get(m.id if m.has("id") else m.t.n, 0)) + 1
+	print("UX 굴 몹 ", c); var oc := {}; for o in G.area.objs: oc[o.k] = int(oc.get(o.k, 0)) + 1
+	print("UX 굴 물건 ", oc)
+	main.hud.visible = true
+	var fl := []
+	for y in range(2, mp.H - 2):
+		for x in range(2, mp.W - 2):
+			if mp.t[y * mp.W + x] != 0 and x % 9 == 4 and y % 9 == 4: fl.append(Vector2(x + .5, y + .5))
+	print("UX 굴 바닥점 ", fl.size())
+	var sl := []                                          # 장면 가운데마다
+	for q in mp.yards: if q[2] >= 2.2 and sl.all(func(o): return o.distance_to(Vector2(q[0], q[1])) > 5): sl.append(Vector2(q[0], q[1]))
+	print("UX 굴 장면 ", sl.size())
+	for i in sl.size():
+		var p: Vector2 = sl[i] + Vector2(1.2, 1.2)
+		for z in 20:
+			if G.free_at(p.x, p.y, .35): break
+			p += Vector2(.4, .2)
+		G.pl.x = p.x; G.pl.y = p.y; G.cam = p; G.P.life = G.P.st.maxLife; await gsecs(.7); G.P.life = G.P.st.maxLife; await snap("92_장면%02d" % i)
+	for i in 10:
+		var p: Vector2 = fl[i * fl.size() / 10]; G.pl.x = p.x; G.pl.y = p.y; G.cam = p; G.P.life = G.P.st.maxLife
+		await gsecs(.7); G.P.life = G.P.st.maxLife; await snap("91_굴%02d" % i)

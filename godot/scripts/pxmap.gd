@@ -21,6 +21,25 @@ const SC := {
 	"cross": {"r": 3.2, "g": [[0, .4, 2.0, 3]], "p": [[0, 0, "signold"], [-2.6, .6, "rocks"], [1.5, .9, "stump_seat"], [-.9, 1.3, "grass_a"], [1.1, -.9, "bush_b"]]},
 	"grove": {"r": 4.2, "g": [[0, 0, 3.4, 5]], "p": [[0, 0, "statue"], [-2.4, 0, "pillar_b"], [2.4, 0, "pillar_b"], [0, -2.6, "altar"], [1.2, 1.6, "shroom"], [-1.6, 1.9, "fern"], [2.8, 2.6, "bush_a"]]},
 }
+## 동굴 장면 (바닥: 0 축축한 바닥 1 갈라진 바위 2 이끼 3 진흙 4 다져진 길 5 썩은 살 7 물)
+const CSC := {
+	"mine": {"r": 5.0, "g": [[0, 0, 4.0, 3]], "p": [[-.4, -3.4, "support"], [-3.6, -.6, "support~"], [1.6, 1.4, "minecart"], [-2.6, -2.8, "rubble"], [2.6, -2.4, "tools"], [-1.4, 2.4, "skeleton"], [3.4, .2, "crate"], [3.4, -.8, "crate"], [.4, 3.2, "rock_c"], [-2.4, 1.0, "rock_c"]]},
+	"impcamp": {"r": 5.6, "g": [[0, 0, 4.6, 3], [0, 0, 1.5, 1]], "p": [[0, 0, "campfire"], [-4.0, .4, "hut~"], [.4, -4.0, "hut"], [-3.4, -3.4, "meatrack"], [3.2, -2.4, "spikes"], [-2.2, 3.6, "spikes~"], [1.9, 1.5, "fur"], [-1.6, 1.8, "bones"], [3.8, 1.0, "cage"], [1.4, 3.6, "skulls"], [2.2, -.9, "bones"]]},
+	"ritual": {"r": 5.4, "g": [[0, 0, 4.4, 1], [0, 0, 1.2, 5]], "p": [[0, 0, "ritual"], [-.1, .1, "corpse"], [0, -3.8, "idol"], [-3.6, -2.0, "brazier"], [2.4, -3.4, "brazier"], [-3.6, 1.6, "candles"], [2.2, 3.0, "candles"], [3.4, .6, "candles"], [-3.9, -.2, "shackled~"], [3.0, 2.0, "skulls"], [-1.6, 3.4, "bones"]]},
+	"larder": {"r": 5.2, "g": [[0, 0, 4.2, 5]], "p": [[.4, -3.4, "meatrack"], [-3.6, .2, "meatrack~"], [-2.8, -2.8, "bonepile"], [1.8, 1.4, "ribs"], [-1.2, 1.8, "corpse"], [3.2, -1.8, "hides"], [-.4, -.8, "bones"], [.2, 3.4, "skulls"], [3.6, 3.0, "bones"], [-2.6, 3.0, "bones"]]},
+	"grotto": {"r": 5.4, "g": [[0, 0, 4.8, 2], [1.2, 1.0, 2.2, 7]], "p": [[-2.4, -2.4, "mush_a"], [1.8, -3.0, "mush_a~"], [-3.4, 1.4, "mush_c"], [-1.6, 2.6, "mush_a"], [3.8, -1.2, "mush_c~"], [-.6, -1.6, "mush_b"], [-1.6, 0, "mush_b~"], [.2, 3.7, "mush_b"], [3.8, 2.8, "mush_b"], [-3.8, -1.0, "moss"], [0, -3.8, "fern"], [-2.6, .4, "moss"], [2.4, -1.8, "moss"], [-.6, 1.4, "skeleton"]]},
+	"pool": {"r": 6.0, "g": [[0, 0, 5.0, 1], [0, 0, 3.4, 7], [-1.8, 1.4, 2.4, 7]], "p": [[-3.2, -3.0, "spk_b"], [3.2, -2.8, "spk_a"], [.2, -4.4, "spk_a~"], [-4.8, -.4, "stal_b"], [4.2, 1.2, "stal_b"], [2.6, 3.4, "stal_c"], [-4.4, 2.8, "mush_b"], [3.8, -1.0, "mush_b"], [1.0, 4.4, "rock_c"], [-.8, -3.9, "mush_c"], [4.4, 2.6, "rock_c"]]},
+	"prison": {"r": 4.8, "g": [[0, 0, 3.8, 1]], "p": [[-2.8, -2.6, "cage"], [0, -3.2, "cage"], [2.6, -2.8, "shackled"], [-3.4, .2, "shackled~"], [-3.0, 2.2, "cage~"], [0, 0, "brazier"], [1.8, 1.8, "skeleton"], [-.8, 2.2, "skulls"], [2.8, -.2, "bones"], [.8, -1.6, "corpse"]]},
+	"spider": {"r": 4.8, "g": [[0, 0, 3.8, 1]], "p": [[-.6, -3.4, "web"], [-3.4, -.6, "web~"], [-2.4, -2.4, "eggs"], [1.6, -1.6, "cocoon"], [-1.4, 1.4, "cocoon~"], [2.6, 1.6, "eggs~"], [.6, .4, "skeleton"], [.4, 3.0, "cocoon"], [3.0, -3.0, "spk_a"], [-3.0, 2.8, "stal_c"], [2.2, 3.2, "bones"]]},
+	"crypt": {"r": 5.0, "g": [[0, 0, 4.0, 1]], "p": [[-1.8, -3.0, "coffin"], [1.4, -3.0, "coffin"], [-3.2, 0, "coffin~"], [3.4, -1.4, "pillar_b"], [-3.4, -3.2, "statue"], [-.2, -1.4, "candles"], [1.0, .8, "skeleton"], [-1.2, 1.8, "skeleton~"], [2.8, 2.0, "grave_b"], [-2.8, 2.8, "candles"], [.6, 3.2, "bones"]]},
+	"nook1": {"r": 3.2, "g": [[0, 0, 2.2, 1]], "p": [[-.9, -.9, "spk_b"], [1.0, -.4, "spk_c"], [-1.2, 1.2, "low_b"], [1.4, 1.4, "mush_b"], [.3, 1.0, "bones"]]},
+	"nook2": {"r": 3.2, "g": [[0, 0, 2.6, 4]], "p": [[-1.2, -1.2, "torch"], [.4, -1.5, "crate"], [1.2, -.8, "barrel"], [-.2, .6, "fur"], [1.5, .9, "skeleton"], [-1.7, .9, "swords"]]},
+	"nook3": {"r": 3.2, "g": [[0, 0, 2.4, 5]], "p": [[-.8, -.8, "eggs"], [1.2, .2, "cocoon"], [-.8, 1.4, "bones"], [1.0, -1.6, "candles"], [.8, 1.7, "skulls"]]},
+	"nook4": {"r": 3.2, "g": [[0, 0, 2.6, 2], [.4, .4, 1.3, 7]], "p": [[-1.4, -1.2, "mush_a"], [1.5, -1.3, "mush_b"], [-1.6, 1.2, "mush_c"], [1.9, 1.4, "fern"]]},
+	"nook5": {"r": 3.2, "g": [[0, 0, 2.4, 1]], "p": [[-1.0, -1.0, "bonepile"], [1.0, -.8, "brazier"], [.2, 1.0, "corpse"], [-1.6, .9, "shackled~"], [1.6, 1.3, "bones"]]},
+	"lair": {"r": 6.8, "g": [[0, 0, 5.8, 1], [0, -1.2, 3.2, 5]], "p": [[0, -4.2, "throne"], [-2.4, -4.2, "brazier"], [2.4, -4.2, "brazier"], [-4.6, -2.0, "idol~"], [4.4, -3.2, "banner"], [-4.4, 1.4, "bonepile~"], [4.4, .8, "bonepile"], [-2.2, 3.4, "ribs"], [3.0, 3.2, "spikes"], [-4.2, 3.8, "spikes~"], [-1.6, -.6, "corpse"], [1.8, -1.0, "skulls"], [.4, 1.4, "bones"], [0, -2.6, "fur"], [5.0, -1.2, "cage"], [1.2, 4.6, "skeleton"]]},
+}
+const CSOFT := ["moss", "ritual", "fur", "rock_c", "candles", "mush_b"]
 ## 지역별: 길가에 번갈아 나올 장면 / 길에서 떨어진 볼거리
 const ROADSIDE := {2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["cross", "ruins", "ambush", "camp", "gibbet", "battle", "grove"]}
 const WILD := {2: ["farm", "swamp", "imps", "ruins", "redtree", "nest", "imps", "battle", "graves", "farm", "swamp", "lumber", "nest", "gibbet"], 3: ["ruins", "imps", "farm", "swamp", "grove", "battle", "imps", "nest", "graves", "lumber"], 17: ["graves", "graves", "redtree", "graves", "ruins", "graves"]}
@@ -30,7 +49,8 @@ const SOFT := ["bones", "corpse", "skulls", "skeleton", "shields", "swords", "cr
 class M:
 	var g
 	var ft := {}
-	func _init() -> void: ft = JSON.parse_string(FileAccess.get_file_as_string("res://art/px_props.json"))
+	var cv := false       # 동굴 장면표를 씀
+	func _init(a := "px_props") -> void: ft = JSON.parse_string(FileAccess.get_file_as_string("res://art/%s.json" % a))
 	var px := {}
 	var pxb := {}
 	var clr := {}
@@ -40,7 +60,7 @@ class M:
 		var k := Vector2i(int(floorf(x)), int(floorf(y)))
 		if not px.has(k): px[k] = []
 		px[k].append([n, x, y]); clr[k] = true
-		if not block or n.trim_suffix("~") in SOFT: return
+		if not block or n.trim_suffix("~") in SOFT or n.trim_suffix("~") in CSOFT: return
 		var f: Array = ft[n].f if ft.has(n) else [0, 0]; var a := maxf(.25, f[0] / 2.0); var b := maxf(.25, f[1] / 2.0)
 		for yy in range(int(floorf(y - b)), int(floorf(y + b)) + 1):
 			for xx in range(int(floorf(x - a)), int(floorf(x + a)) + 1):
@@ -48,7 +68,7 @@ class M:
 				if ov >= .38 or (xx == k.x and yy == k.y): g.s(xx, yy, 0); pxb[Vector2i(xx, yy)] = true; clr[Vector2i(xx, yy)] = true
 	func vacant(x: float, y: float, r: float) -> bool: return used.all(func(u): return Vector2(u[0] - x, u[1] - y).length() > u[2] + r + 1.5)
 	func scene(k: String, x: float, y: float) -> void:
-		var S: Dictionary = SC[k]; used.append([x, y, S.r])
+		var S: Dictionary = SC[k] if not cv else CSC[k]; used.append([x, y, S.r])
 		for yy in range(int(y - S.r) - 1, int(y + S.r) + 2):
 			for xx in range(int(x - S.r) - 1, int(x + S.r) + 2):
 				if Vector2(xx + .5 - x, yy + .5 - y).length() <= S.r + .4 and not pxb.has(Vector2i(xx, yy)): g.s(xx, yy, 1); clr[Vector2i(xx, yy)] = true
@@ -141,3 +161,41 @@ static func cave(m: M, c: Vector2) -> void:
 	m.px[kk].append(["cave", c.x - .9, c.y - .9])
 	m.yards.append([c.x + 1.6, c.y + 1.6, 3.6, 3]); m.used.append([c.x + 1, c.y + 1, 5.0])
 	for p in [[3.0, -.6, "torch"], [-.6, 3.0, "torch"], [1.6, 2.6, "skulls"], [3.0, 1.0, "bones"], [2.4, 3.6, "corpse"], [4.4, -1.6, "spikes"], [-1.6, 4.4, "spikes~"], [4.6, 2.6, "bones"]]: m.put(c.x + p[0], c.y + p[1], p[2])
+
+## 동굴 꾸미기: 입구(낮빛) → 방마다 장면 하나 → 가장 먼 방은 우두머리 자리
+static func den(g, res: Dictionary) -> void:
+	var m := M.new("px_cave"); m.cv = true; g.t = res.t; m.g = g
+	var W: int = res.W; var s: Vector2 = res.entr; var sx := int(s.x); var sy := int(s.y)
+	var up: bool = g.t[(sy - 1) * W + sx] == 0            # 북쪽 벽에 붙었나(왼쪽 아래를 봄), 서쪽 벽이면 뒤집음
+	var e := s + (Vector2(0, -.75) if up else Vector2(-.75, 0))
+	m.used.append([s.x, s.y, 4.0])
+	for k in range(-2, 4):                                 # 입구 앞은 트인 바닥: 앞벽이 주인공을 가리지 않게
+		for q in 4:
+			var c := Vector2i(sx + k, sy + q) if up else Vector2i(sx + q, sy + k)
+			if c.x < 3 or c.y < 3 or c.x > W - 4 or c.y > res.H - 4: continue
+			if g.t[c.y * W + c.x] == 0: g.t[c.y * W + c.x] = 1
+			if q < 2: m.clr[c] = true
+	for k in range(-2, 3):
+		for q in 3:
+			var c := Vector2i(sx + k, sy - 1 - q) if up else Vector2i(sx - 1 - q, sy + k)
+			if g.t[clampi(c.y, 0, res.H - 1) * W + clampi(c.x, 0, W - 1)] == 0 and (absi(k) < 2 or (k == 2)): m.clr[c] = true
+	m.px[Vector2i(int(e.x), int(e.y))] = [["exit" if up else "exit~", e.x, e.y]]; m.clr[Vector2i(int(e.x), int(e.y))] = true
+	m.yards.append([s.x, s.y, 2.6, 4])
+	var far: Dictionary = res.far; m.scene("lair", far.cx + .5, far.cy + .5)
+	var L := ["impcamp", "grotto", "larder", "ritual", "pool", "prison", "spider", "crypt"]; L.shuffle(); L.push_front("mine")
+	for r in res.rooms:
+		if r == far or L.is_empty(): continue
+		var S: Dictionary = CSC[L[0]]
+		if Vector2(r.cx - s.x, r.cy - s.y).length() < S.r + 4.0 or not m.vacant(r.cx + .5, r.cy + .5, S.r - 1.5): continue
+		if r.cx < S.r + 3 or r.cy < S.r + 3 or r.cx > W - S.r - 4 or r.cy > res.H - S.r - 4: continue
+		m.scene(L.pop_front(), r.cx + .5, r.cy + .5)
+	# 빈 자리: 작은 장면으로
+	var N := ["nook2", "nook1", "nook4", "nook5", "nook3"]; var ni := 0
+	for tr in 900:
+		if ni >= 9: break
+		var x := randi_range(6, W - 7); var y := randi_range(6, res.H - 7); var ok: bool = m.vacant(x + .5, y + .5, 4.4)
+		if not ok: continue
+		for a in 12: if g.t[int(y + sin(a * TAU / 12) * 4.6) * W + int(x + cos(a * TAU / 12) * 4.6)] == 0: ok = false; break
+		if ok and g.t[y * W + x] == 1: m.scene(N[ni % N.size()], x + .5, y + .5); ni += 1
+	g.t[sy * W + sx] = 3
+	res.t = g.t; res.px = m.px; res.pxb = m.pxb; res.clr = m.clr; res.yards = m.yards; res.lair = Vector2(far.cx + .5, far.cy + .5)

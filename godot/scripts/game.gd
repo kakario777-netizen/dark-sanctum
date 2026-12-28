@@ -902,7 +902,7 @@ func populate_d2(a: Dictionary) -> void:
 	var ospot := func(r: Dictionary):
 		for k in 30:
 			var x := D.RI(r.x+1, r.x+r.w-2); var y := D.RI(r.y+1, r.y+r.h-2)
-			if tile_at_a(a, x+.5, y+.5) == 1 and tile_at_a(a, x+1.5, y+.5) != 0 and tile_at_a(a, x+.5, y+1.5) != 0 and not used.has(Vector2i(x, y)):
+			if tile_at_a(a, x+.5, y+.5) == 1 and not mp.get("clr", {}).has(Vector2i(x, y)) and tile_at_a(a, x+1.5, y+.5) != 0 and tile_at_a(a, x+.5, y+1.5) != 0 and not used.has(Vector2i(x, y)):
 				used[Vector2i(x, y)] = 1
 				return Vector2(x+.5, y+.5)
 		return null
