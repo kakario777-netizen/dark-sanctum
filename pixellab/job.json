@@ -1,277 +1,780 @@
 {
-"par": 1,
+"par": 6,
 "tasks": [
 {
-"name": "tmp_rogue_walk",
-"path": "/animate-character",
+"name": "e1_chimney",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "6d73a9b1-a0d2-4a68-bcd9-5f978a656a8c",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place with a low prowling step, sword ready. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "tall narrow standing stone shaped like an old brick chimney, soot stained, faint orange ember glow in the cracks near the top, small stones at its base, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 48,
+"height": 108
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4200
 }
 },
 {
-"name": "tmp_rogue_attack",
-"path": "/animate-character",
+"name": "e1_menhir",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "6d73a9b1-a0d2-4a68-bcd9-5f978a656a8c",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "swings the short sword in one fast slash in front, then returns to the starting pose. No magic effects drawn. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "tall rough grey standing stone with a carved spiral, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 48,
+"height": 100
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4201
 }
 },
 {
-"name": "tmp_rogue_die",
-"path": "/animate-character",
+"name": "e1_dolmen",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "6d73a9b1-a0d2-4a68-bcd9-5f978a656a8c",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "ancient stone dolmen, huge flat capstone on three standing stones, grey, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 124,
+"height": 88
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4202
 }
 },
 {
-"name": "m2_rogue_anim",
-"fetch": "6d73a9b1-a0d2-4a68-bcd9-5f978a656a8c",
-"stage": 2
-},
-{
-"name": "tmp_lancer_walk",
-"path": "/animate-character",
+"name": "e1_boulder_a",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "e18223c1-6075-4191-988a-fff2f48d66f8",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place, holding the spear with both hands. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "big cracked pale grey boulder with dry moss, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 92,
+"height": 72
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4203
 }
 },
 {
-"name": "tmp_lancer_attack",
-"path": "/animate-character",
+"name": "e1_boulder_b",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "e18223c1-6075-4191-988a-fff2f48d66f8",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "thrusts the long spear straight forward with both hands, then pulls it back to the starting pose. No magic effects drawn. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "three stacked pale grey rocks, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 60,
+"height": 60
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4204
 }
 },
 {
-"name": "tmp_lancer_die",
-"path": "/animate-character",
+"name": "e1_crag",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "e18223c1-6075-4191-988a-fff2f48d66f8",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "tall jagged pale grey rock outcrop, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 100,
+"height": 132
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4205
 }
 },
 {
-"name": "m2_lancer_anim",
-"fetch": "e18223c1-6075-4191-988a-fff2f48d66f8",
-"stage": 2
-},
-{
-"name": "tmp_skel_walk",
-"path": "/animate-character",
+"name": "e1_thorn",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "54e45a3a-f680-4276-af81-53b9e005c7b0",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place with stiff rattling skeleton steps, shield up. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "dry thorny grey brown shrub, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 52,
+"height": 40
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4206
 }
 },
 {
-"name": "tmp_skel_attack",
-"path": "/animate-character",
+"name": "e1_windtree",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "54e45a3a-f680-4276-af81-53b9e005c7b0",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "chops down with the rusty sword in front, then returns to the starting pose. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "wind bent leafless pale tree leaning to one side, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 124,
+"height": 128
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4207
 }
 },
 {
-"name": "tmp_skel_die",
-"path": "/animate-character",
+"name": "e1_goattent",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "54e45a3a-f680-4276-af81-53b9e005c7b0",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, falls apart and collapses into a flat pile of bones on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "conical hide tent of horned beastmen, patched animal skins, horns on the top, dark opening in front, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 108
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4208
 }
 },
 {
-"name": "m2_skel_anim",
-"fetch": "54e45a3a-f680-4276-af81-53b9e005c7b0",
-"stage": 2
-},
-{
-"name": "tmp_raven_walk",
-"path": "/animate-character",
+"name": "e1_horntotem",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "2007d7a9-0286-4b69-8602-5ca8e23c3f60",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place, cloak swaying, bow in hand. Looping walk cycle. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "wooden totem pole with huge curved goat horns and skulls, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 52,
+"height": 112
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4209
 }
 },
 {
-"name": "tmp_raven_attack",
-"path": "/animate-character",
+"name": "e1_drum",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "2007d7a9-0286-4b69-8602-5ca8e23c3f60",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "raises the black longbow, draws the string, shoots, then returns to the starting pose. No arrow in flight, no magic effects drawn. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "large war drum of hide and bone on a wooden stand, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 52,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4210
 }
 },
 {
-"name": "tmp_raven_die",
-"path": "/animate-character",
+"name": "e1_crownest",
+"path": "/create-image-pixen",
 "body": {
-"character_id": "2007d7a9-0286-4b69-8602-5ca8e23c3f60",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the character's look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"description": "huge messy bird nest of black branches with bones and dark eggs, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 72,
+"height": 48
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4211
 }
 },
 {
-"name": "m2_raven_anim",
-"fetch": "2007d7a9-0286-4b69-8602-5ca8e23c3f60",
-"stage": 2
+"name": "e1_burnt_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "huge charred black burnt tree trunk with broken branches, ash grey bark, few glowing ember cracks, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 128,
+"height": 168
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4212
+}
+},
+{
+"name": "e1_burnt_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "tall thin charred black burnt tree, bare, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 76,
+"height": 168
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4213
+}
+},
+{
+"name": "e1_burnt_c",
+"path": "/create-image-pixen",
+"body": {
+"description": "small charred burnt sapling, black, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 48,
+"height": 88
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4214
+}
+},
+{
+"name": "e1_burnt_s",
+"path": "/create-image-pixen",
+"body": {
+"description": "charred tree stump with glowing embers inside, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 52,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4215
+}
+},
+{
+"name": "e1_burnt_l",
+"path": "/create-image-pixen",
+"body": {
+"description": "fallen charred black log with ash, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 96,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4216
+}
+},
+{
+"name": "e1_oldtree",
+"path": "/create-image-pixen",
+"body": {
+"description": "gigantic ancient burnt hollow tree, thick twisted roots, a wooden tablet with carved lines nailed into the trunk, warm ember light inside the hollow, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 180,
+"height": 196
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4217
+}
+},
+{
+"name": "e1_webtree",
+"path": "/create-image-pixen",
+"body": {
+"description": "dead black tree covered with thick white spider webs and cocoons, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 120,
+"height": 156
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4218
+}
+},
+{
+"name": "e1_kiln",
+"path": "/create-image-pixen",
+"body": {
+"description": "round earthen charcoal kiln mound with smoke hole, dark opening with embers in front, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 80
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4219
+}
+},
+{
+"name": "e1_coalpile",
+"path": "/create-image-pixen",
+"body": {
+"description": "pile of black charcoal lumps with a shovel, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 64,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4220
+}
+},
+{
+"name": "e1_ashbush",
+"path": "/create-image-pixen",
+"body": {
+"description": "burnt black leafless bush covered with ash, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 48,
+"height": 36
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4221
+}
+},
+{
+"name": "e1_mangrove",
+"path": "/create-image-pixen",
+"body": {
+"description": "twisted dark swamp tree with exposed tangled roots and hanging moss, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 136,
+"height": 160
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4222
+}
+},
+{
+"name": "e1_reedbed",
+"path": "/create-image-pixen",
+"body": {
+"description": "dense clump of tall dark swamp reeds and cattails, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 56,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4223
+}
+},
+{
+"name": "e1_boat",
+"path": "/create-image-pixen",
+"body": {
+"description": "old rotten wooden rowing boat half sunk, overgrown, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 56
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4224
+}
+},
+{
+"name": "e1_stilthut",
+"path": "/create-image-pixen",
+"body": {
+"description": "small crooked swamp hut on wooden stilts with reed roof, dark doorway in front, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 116,
+"height": 136
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4225
+}
+},
+{
+"name": "e1_swamptotem",
+"path": "/create-image-pixen",
+"body": {
+"description": "crooked wooden post hung with fish bones, feathers and a small lantern, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 40,
+"height": 88
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4226
+}
+},
+{
+"name": "e1_invtower",
+"path": "/create-image-pixen",
+"body": {
+"description": "ruined dark stone tower standing upside down, its pointed roof driven into the ground, wide foundation at the top, dark arched doorway at the bottom, cracks, star carvings, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 172,
+"height": 220
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4227
+}
+},
+{
+"name": "e1_wellhole",
+"path": "/create-image-pixen",
+"body": {
+"description": "very large ruined round stone well, wide dark hole with a wooden ladder going down, broken rim, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 116,
+"height": 88
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4228
+}
+},
+{
+"name": "e1_tunnel",
+"path": "/create-image-pixen",
+"body": {
+"description": "timber framed tunnel entrance dug into a dark earth mound, black opening, lantern hanging, soot around, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 148,
+"height": 124
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4229
+}
+},
+{
+"name": "e1_minegate",
+"path": "/create-image-pixen",
+"body": {
+"description": "collapsed mine entrance in a rock mound, broken wooden beams, rails leading into the dark opening, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 152,
+"height": 124
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4230
+}
+},
+{
+"name": "e1_fire_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "burning medieval timber house, walls charred, roof on fire with big flames, dark doorway in front, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 160,
+"height": 172
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4231
+}
+},
+{
+"name": "e1_fire_b",
+"path": "/create-image-pixen",
+"body": {
+"description": "small burning wooden cottage, half collapsed, flames from windows, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 128,
+"height": 124
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4232
+}
+},
+{
+"name": "e1_ruin_a",
+"path": "/create-image-pixen",
+"body": {
+"description": "blackened burnt house frame, only charred beams and a stone chimney standing, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 144,
+"height": 136
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4233
+}
+},
+{
+"name": "e1_fire_cart",
+"path": "/create-image-pixen",
+"body": {
+"description": "burning wooden cart with broken wheel, flames, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 80,
+"height": 72
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4234
+}
+},
+{
+"name": "e1_fire_s",
+"path": "/create-image-pixen",
+"body": {
+"description": "small fire burning on a pile of charred planks, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 48,
+"height": 48
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4235
+}
+},
+{
+"name": "e1_belltower",
+"path": "/create-image-pixen",
+"body": {
+"description": "charred wooden bell tower with a cracked bronze bell, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 88,
+"height": 156
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4236
+}
+},
+{
+"name": "e1_down",
+"path": "/create-image-pixen",
+"body": {
+"description": "round hole in a stone floor with a wooden ladder going down into darkness, rock rim, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 80,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4237
+}
+},
+{
+"name": "e1_icefall",
+"path": "/create-image-pixen",
+"body": {
+"description": "frozen waterfall column of pale blue ice, thick icicles, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 80,
+"height": 124
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4238
+}
+},
+{
+"name": "e1_rails",
+"path": "/create-image-pixen",
+"body": {
+"description": "short straight piece of old mine rail track with wooden ties, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 84,
+"height": 48
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4239
+}
+},
+{
+"name": "e1_pump",
+"path": "/create-image-pixen",
+"body": {
+"description": "old wooden water pump with buckets and rope, wet, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 60,
+"height": 72
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 4240
+}
+},
+{
+"name": "e1_coalcart",
+"path": "/create-image-pixen",
+"body": {
+"description": "mine cart full of glowing hot charcoal, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 72,
+"height": 60
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 4241
+}
+},
+{
+"name": "e1_tiles",
+"path": "/create-tiles-pro",
+"body": {
+"description": "1). dry pale grey green highland grass with small gravel 2). grey broken rocky gravel ground 3). burnt black forest floor with grey ash and charred twigs 4). dark wet swamp mud with moss 5). dark olive dead marsh grass ground 6). scorched cracked black ground with faint orange embers in the cracks, muted grim dark fantasy, low contrast",
+"tile_type": "isometric",
+"tile_size": 52,
+"tile_view_angle": 30,
+"tile_depth_ratio": 0.0,
+"outline_mode": "segmentation"
+}
+},
+{
+"name": "m3_archer",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. corrupted adult outlaw archer woman, dark crimson leather hood and full leather armor, ash grey skin, glowing violet eyes, holding a short wooden bow, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m3_goat",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. horned goat headed beastman warrior, dark brown fur, big curved horns, ragged loincloth, holding a long bladed polearm, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 72,
+"height": 72
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m3_crow",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. huge evil crow monster, ragged black feathers, wings half spread, red eyes, long sharp beak, standing on two talons, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 60,
+"height": 60
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m3_skarcher",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. undead skeleton archer, bare yellowish bones, torn dark hood, quiver on the back, holding a wooden bow, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m3_skmage",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. undead skeleton mage in a torn dark red robe, bare skull, glowing orange eyes, one bony hand raised with a small ember, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m3_afflicted",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. hunched wretched mutant man, swollen lopsided bald head, grey sickly skin with sores, torn hospital rags, long arms, empty hands, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
+},
+{
+"name": "m3_wraith",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. floating ghost, pale translucent blue grey tattered shroud, hollow dark eye sockets, long claw hands, no legs, wispy bottom, dark fantasy, gritty, muted dark colors, clean dark outline",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+}
 }
 ]
 }
