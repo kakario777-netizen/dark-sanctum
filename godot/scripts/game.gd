@@ -1412,7 +1412,7 @@ func _up_hit(dt: float) -> void:
 
 func _land(kind, m: Dictionary) -> void:
 	if not kind is int:
-		if strike(m, 1): spawn_fx("spark_orange", m.x, m.y, {"up": 26.0, "sc": 1.1})
+		if strike(m, 1): spawn_fx("spark_orange", m.x, m.y, {"up": 12.0, "sc": 1.1})
 		return
 	var i: int = kind; var key: String = D.SK[i].key; var l := sk_lv(i)
 	var ar := sks.tohit(key, l)
