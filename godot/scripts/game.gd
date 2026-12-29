@@ -455,7 +455,8 @@ func ranged_attack(m: Dictionary) -> bool:
 	am.d2.qty = int(am.d2.qty) - 1
 	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd
 	var a := atan2(m.y - pl.y, m.x - pl.x)
-	area.proj.append({"x":pl.x,"y":pl.y-.1,"vx":cos(a)*T2().arrow,"vy":sin(a)*T2().arrow,"r":.14,"life":T2().arrow_life,"kind":"arrow","own":"pl","wait":P.st.aspd*.22,"look":str(DB.row("weapons", "code", str(P.eq.weapon.d2.code)).get("type", "")) if P.st.rng == "throw" and P.eq.weapon.has("d2") else ""})
+	var ah := clampf(_d(m, pl) - m.r - .1, 0.0, .8)          # 몸 한가운데가 아니라 뻗은 손 앞에서 나감
+	area.proj.append({"x":pl.x + cos(a)*ah,"y":pl.y + sin(a)*ah,"vx":cos(a)*T2().arrow,"vy":sin(a)*T2().arrow,"r":.14,"life":T2().arrow_life,"kind":"arrow","own":"pl","h0":40.0,"trip":maxf(.3, (_d(m, pl) - ah) / T2().arrow),"age":0.0,"wait":P.st.aspd*.22,"look":str(DB.row("weapons", "code", str(P.eq.weapon.d2.code)).get("type", "")) if P.st.rng == "throw" and P.eq.weapon.has("d2") else ""})
 	pl.atkk = "throw" if P.st.rng == "throw" else ""
 	Sfx.play("bow" if P.st.rng == "bow" else "swing")
 	if int(am.d2.qty) == 0: toast(am.n + " 다 떨어짐"); recalc()
@@ -1332,7 +1333,9 @@ func nearest_mon(rng: float):
 		var d := _d(m, pl)
 		if d < bd: bd = d; best = m
 	return best
-func reach(m: Dictionary) -> float: return m.r + pl.r + .75
+## 긴 무기는 조금 더 멀리서 때림 (그림에서 무기 끝이 적에게 닿는 거리)
+const LONG := {"spear": .6, "sword2": .4, "axe2": .3, "jav": .25, "sword": .1}
+func reach(m: Dictionary) -> float: return m.r + pl.r + .75 + float(LONG.get(preload("res://scripts/heroview.gd").gear(P.eq), 0.0))
 func face(m: Dictionary) -> void:
 	var a := atan2(m.y-pl.y, m.x-pl.x); pl.fx = cos(a); pl.fy = sin(a)
 func busy() -> bool: return pl.actT > 0 or pl.leap != null or pl.get("ww") != null or pl.cast != null or pl.dead or paused or pl.get("stag", 0.0) > 0
@@ -1386,11 +1389,32 @@ func _pay(i: int, l: int) -> void: P.mana -= sks.mana(i, l)
 
 func do_act(kind, m: Dictionary) -> void:
 	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd; Sfx.play("swing"); pl.atkk = ""
+	if kind is int:
+		if P.mana < sks.mana(kind, sk_lv(kind)): kind = "atk"
+		else: _pay(kind, sk_lv(kind))
+	pl.hit = {"t": P.st.aspd * HIT_AT, "kind": kind, "m": m}
+
+## 피해는 무기가 닿는 그림(공격 셋째 칸)이 나올 때 들어감. 그새 죽었으면 곁의 다른 적이 맞음
+const HIT_AT := .24
+func _up_hit(dt: float) -> void:
+	var h = pl.get("hit")
+	if h == null: return
+	h.t -= dt
+	if h.t > 0 and not pl.dead: return
+	pl.hit = null
+	if pl.dead: return
+	var m = h.m
+	if m.dead or not m in area.mons:
+		m = null; var bd := 99.0
+		for o in area.mons:
+			if not o.dead and _d(o, pl) <= reach(o) and _d(o, pl) < bd: bd = _d(o, pl); m = o
+	if m != null: _land(h.kind, m)
+
+func _land(kind, m: Dictionary) -> void:
 	if not kind is int:
-		strike(m, 1); return
+		if strike(m, 1): spawn_fx("spark_orange", m.x, m.y, {"up": 26.0, "sc": .7})
+		return
 	var i: int = kind; var key: String = D.SK[i].key; var l := sk_lv(i)
-	if P.mana < sks.mana(i, l): strike(m, 1); return
-	_pay(i, l)
 	var ar := sks.tohit(key, l)
 	var fa := atan2((pl.fx+pl.fy)*D.IH, (pl.fx-pl.fy)*D.IW*.5)
 	match key:
@@ -2079,6 +2103,7 @@ func update(dt: float) -> void:
 			try_move(pl, ux*sp, uy*sp); pl.fx = ux; pl.fy = uy; pl.walk += sp*3; pl.mvT = time
 			if Vector2(pl.x-ox, pl.y-oy).length() < sp*.2: pl.goto = null
 	if time - pl.mvT < .05 and pl.leap == null: Sfx.steps(pl.walk, A.th != "field")
+	_up_hit(dt)
 	if inp.atk: act("atk")
 	_update_mons(A, dt)
 	up_merc(dt)
@@ -2086,6 +2111,7 @@ func update(dt: float) -> void:
 	for p in A.proj:
 		if p.get("wait", 0.0) > 0: p.wait -= dt; continue      # 화살·투창은 손을 떠나는 순간부터 날아감
 		p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt
+		if p.has("age"): p.age += dt
 		if tile_at(p.x, p.y) == 0:
 			p.life = 0
 			if p.kind == "fire" or p.kind == "water": Sfx.at("boom" if p.kind == "fire" else "water", p.x, p.y, -6); burst(p.x, p.y, Color("#ff8a3c" if p.kind == "fire" else "#7fd6e8"), 6, 2)

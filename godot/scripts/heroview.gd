@@ -19,9 +19,18 @@ static func hero_parts(eq: Dictionary) -> Dictionary:
 		"off": {"buckler":"buckler","round":"shield","tower":"kite_shield"}.get(s, ""),
 	}
 
+## 앞에 선 적에게 가려지지 않게 무기·궤적만 적보다 위에 한 번 더 그림
+var over := []
+var top: Node2D
+func _ready() -> void:
+	top = Node2D.new(); top.z_index = 4; top.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; add_child(top); top.draw.connect(_draw_top)
+func _draw_top() -> void:
+	if over.is_empty(): return
+	top.draw_set_transform(over[5]); Art.draw_px(top, over[0], over[1], over[2], over[3], Color.WHITE, over[4])
+
 func _process(_dt: float) -> void:
 	position = D.iso(G.pl.x, G.pl.y)
-	queue_redraw()
+	over = []; queue_redraw(); top.queue_redraw()
 
 func anim() -> Array:
 	var pl: Dictionary = G.pl
@@ -188,10 +197,12 @@ func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 	var mod := Color.WHITE
 	var wf := weapon_fam(G.P.eq); var d4: int = D8TO4[dir]
 	if anim == "attack" or armed: wf = ""                    # 공격 그림에는 도끼가 그려져 있음 → 코드 무기는 숨김
+	var off := Vector2.ZERO
 	if d4 == 2: _weapon(wf, d4, H, pose, sw, lift, id)
 	if anim == "attack" and pl.spin <= 0 and Art.frames(atk) == 6 and not (gk == "bow" or atk.ends_with("throw")):      # 때리는 순간 한 발 내딛음
-		draw_set_transform((D.iso(pl.fx, pl.fy).normalized() * [0.0, -2.5, 6.25, 5.0, 2.5, 0.0][fi]).snapped(Vector2(1.25, 1.25)))
+		off = (D.iso(pl.fx, pl.fy).normalized() * [0.0, -2.5, 6.25, 5.0, 2.5, 0.0][fi]).snapped(Vector2(1.25, 1.25)); draw_set_transform(off)
 	Art.draw_px(self, id, dir, fi, H, mod, lift); draw_set_transform(Vector2.ZERO)
+	over = [atk + "_fx", dir, fi, H, lift, off] if anim == "attack" and pl.spin <= 0 and fi in [2, 3] and dir in [0, 1, 2, 6, 7] and Art.has(atk + "_fx") else []
 	if d4 != 2: _weapon(wf, d4, H, pose, sw, lift, id)
 	return true
 

@@ -9592,13 +9592,13 @@
  "px_bar_g1_bow_attack": {
   "kind": "px",
   "size": [
-   696,
-   928
+   576,
+   768
   ],
   "frames": 6,
-  "cell": 116,
+  "cell": 96,
   "base": 64,
-  "foot": 89
+  "foot": 79
  },
  "px_bar_g1_bow_breathe": {
   "kind": "px",
@@ -9636,57 +9636,57 @@
  "px_bar_g1_jav_idle": {
   "kind": "px",
   "size": [
-   72,
-   576
+   76,
+   608
   ],
   "frames": 1,
-  "cell": 72,
+  "cell": 76,
   "base": 64,
-  "foot": 67
+  "foot": 69
  },
  "px_bar_g1_jav_cast": {
   "kind": "px",
   "size": [
-   648,
-   576
+   1440,
+   1280
   ],
   "frames": 9,
-  "cell": 72,
+  "cell": 160,
   "base": 64,
-  "foot": 67
+  "foot": 111
  },
  "px_bar_g1_jav_attack": {
   "kind": "px",
   "size": [
-   600,
-   800
+   864,
+   1152
   ],
   "frames": 6,
-  "cell": 100,
+  "cell": 144,
   "base": 64,
-  "foot": 81
+  "foot": 103
  },
  "px_bar_g1_jav_breathe": {
   "kind": "px",
   "size": [
-   576,
-   576
+   640,
+   640
   ],
   "frames": 8,
-  "cell": 72,
+  "cell": 80,
   "base": 64,
-  "foot": 67
+  "foot": 71
  },
  "px_bar_g1_jav_walk": {
   "kind": "px",
   "size": [
-   576,
-   576
+   640,
+   640
   ],
   "frames": 8,
-  "cell": 72,
+  "cell": 80,
   "base": 64,
-  "foot": 67
+  "foot": 71
  },
  "px_bar_g1_mace_idle": {
   "kind": "px",
@@ -9911,12 +9911,100 @@
  "px_bar_g1_jav_throw": {
   "kind": "px",
   "size": [
-   504,
-   672
+   528,
+   704
   ],
   "frames": 6,
-  "cell": 84,
+  "cell": 88,
   "base": 64,
-  "foot": 73
+  "foot": 75
+ },
+ "px_bar_g1_fist_attack_fx": {
+  "kind": "px",
+  "size": [
+   384,
+   512
+  ],
+  "frames": 6,
+  "cell": 64,
+  "base": 64,
+  "foot": 63
+ },
+ "px_bar_g1_axe_attack_fx": {
+  "kind": "px",
+  "size": [
+   480,
+   640
+  ],
+  "frames": 6,
+  "cell": 80,
+  "base": 64,
+  "foot": 71
+ },
+ "px_bar_g1_sword_attack_fx": {
+  "kind": "px",
+  "size": [
+   528,
+   704
+  ],
+  "frames": 6,
+  "cell": 88,
+  "base": 64,
+  "foot": 75
+ },
+ "px_bar_g1_mace_attack_fx": {
+  "kind": "px",
+  "size": [
+   552,
+   736
+  ],
+  "frames": 6,
+  "cell": 92,
+  "base": 64,
+  "foot": 77
+ },
+ "px_bar_g1_axe2_attack_fx": {
+  "kind": "px",
+  "size": [
+   864,
+   1152
+  ],
+  "frames": 6,
+  "cell": 144,
+  "base": 64,
+  "foot": 103
+ },
+ "px_bar_g1_sword2_attack_fx": {
+  "kind": "px",
+  "size": [
+   1080,
+   1440
+  ],
+  "frames": 6,
+  "cell": 180,
+  "base": 64,
+  "foot": 121
+ },
+ "px_bar_g1_spear_attack_fx": {
+  "kind": "px",
+  "size": [
+   1008,
+   1344
+  ],
+  "frames": 6,
+  "cell": 168,
+  "base": 64,
+  "foot": 115
+ },
+ "px_bar_g1_jav_attack_fx": {
+  "kind": "px",
+  "size": [
+   864,
+   1152
+  ],
+  "frames": 6,
+  "cell": 144,
+  "base": 64,
+  "foot": 103
  }
 }

@@ -9,7 +9,7 @@ func run(m, dir: String, only: String) -> void:
 	G.toast_msg.connect(func(t): print("UX TOAST ", t))
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
-	var steps := {"sfx": s_sfx, "gear": s_gear, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
+	var steps := {"sfx": s_sfx, "gear": s_gear, "aim": s_aim, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
 		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "pig": s_pig, "port": s_port, "act2q": s_act2q, "act3": s_act3, "act3q": s_act3q, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "story": s_story, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
@@ -649,3 +649,36 @@ func s_gear() -> void:
 			print("UXG ", w[1], " 거리 ", far, " 동작 ", G.pl.get("atkk", ""), " 날아가는 것 ", G.area.proj.size())
 			while G.pl.swing > G.pl.swingMax * .66: await get_tree().process_frame
 			G.paused = true; await snap("r_%s_%d" % [w[1], int(far)]); G.paused = false; await gsecs(.8)
+
+
+## 겨냥 점검: 무기마다 적을 화면 여덟(던지기·활은 열여섯) 쪽에 세우고 실제로 공격 → 여섯 때를 잘라 한 장에
+func s_aim() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; main.hud.visible = false; G.travel(0, "start"); G.area.mons.clear(); G.merc = {}; await gsecs(4.0); var wp: Vector2 = G.area.map.wps[3] + Vector2(7, 7); var P: Dictionary = G.P
+	for i in 400:
+		var ok := true
+		for y in range(-7, 8):
+			for x in range(-7, 8): if G.tile_at(wp.x + x, wp.y + y) == 0: ok = false
+		if ok: break
+		wp = G.area.map.wps[3] + Vector2(i % 20 * 2 - 20, i / 20 * 2 - 20)
+	for w in [["hax", "손도끼"], ["ssd", "칼"], ["mac", "철퇴"], ["lax", "큰도끼"], ["2hs", "양손칼"], ["spr", "창"], ["", "맨손"], ["jav", "투창찌르기"], ["jav", "투창던지기"], ["sbw", "활"]]:
+		var far: bool = w[1] in ["투창던지기", "활"]; var n := 16 if far else 8
+		P.eq = {"armor": D.from_d2(DB.make_item("lea", 1))}
+		if w[0] != "": P.eq["weapon"] = D.from_d2(DB.make_item(w[0], 1))
+		if w[0] == "sbw": P.eq["shield"] = D.from_d2(DB.make_item("aqv", 1))
+		G.recalc(); P.st.maxLife = 9000; P.life = 9000; P.st.aspd = 1.0
+		var CW := 460; var CH := 340; var sheet: Image = null; var T := [.05, .16, .3, .42, .7]
+		for k in n:
+			var sa := TAU * k / n; var s := Vector2(cos(sa), sin(sa))                 # 화면 쪽 → 바닥 쪽
+			var wd := Vector2(s.x / D.IW + s.y / D.IH, s.y / D.IH - s.x / D.IW).normalized()
+			G.paused = false; G.area.mons.clear(); G.area.proj.clear(); G.area.loot.clear(); G.target = null; G.fx.clear(); G.pl.actT = 0.0; G.pl.swing = 0.0; G.pl.hit = null; G.pl.x = wp.x; G.pl.y = wp.y; G.cam = wp; G.pl.goto = null; G.pl.chase = null
+			var m = G.spawn_d2(G.area, "zombie1", 0, wp.x, wp.y, G.GID, 3); G.GID += 1; m.spd = 0.0; m.hp = 99999; var dist: float = 3.2 if far else G.reach(m) - .1
+			m.x = wp.x + wd.x * dist; m.y = wp.y + wd.y * dist; m.stun = 99.0
+			await wait(2); P.st.aspd = 1.0; G.act("atk")
+			for j in T.size():
+				while G.pl.swing > 0 and 1.0 - G.pl.swing / G.pl.swingMax < T[j]: await get_tree().process_frame
+				G.paused = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw
+				var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8)
+				if sheet == null: sheet = Image.create(CW * T.size(), CH * n, false, Image.FORMAT_RGB8)
+				sheet.blit_rect(im, Rect2i(im.get_width() / 2 - CW / 2, im.get_height() / 2 - CH / 2 - 40, CW, CH), Vector2i(j * CW, k * CH)); G.paused = false
+			while G.pl.swing > 0: await get_tree().process_frame
+		sheet.save_png("%s/aim_%s.png" % [out, w[1]])

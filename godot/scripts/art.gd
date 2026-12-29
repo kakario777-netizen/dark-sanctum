@@ -160,7 +160,9 @@ func dir8(fx: float, fy: float) -> int:
 	var sx := fx - fy; var sy := (fx + fy) * .5
 	if absf(sx) < .001 and absf(sy) < .001: return 0
 	var a := atan2(sy, sx)                       # 화면 각도: 0=동, +90°=남
-	return [2, 1, 0, 7, 6, 5, 4, 3][int(round(a / (PI / 4))) & 7]
+	# 비스듬한 그림은 화면에서 45°가 아니라 30°쯤으로 그려져 있음(바닥이 2:1로 눌림) → 15°·60°에서 나눔
+	var d := rad_to_deg(absf(a)); var r := 0 if d < 15 else (1 if d < 60 else (2 if d <= 120 else (3 if d <= 165 else 4)))      # 동에서 서로 0~4
+	return [2, 1, 0, 7, 6][r] if a >= 0 else [2, 3, 4, 5, 6][r]
 
 func px_frame(id: String, dir: int, i: int) -> Texture2D:
 	var t := tex(id)
@@ -173,11 +175,14 @@ func px_frame(id: String, dir: int, i: int) -> Texture2D:
 	return at
 
 ## 칸 64px → 게임 h px(정수배 아님이어도 도트는 NEAREST 필터로 선명), 발바닥 줄(foot)을 바닥점에 맞춤
+## 주인공 그림은 방향마다 발 높이가 달라(뒷모습은 4칸 위) 그림자에서 떠 보임 → 같은 바닥에 서도록 내림 (남·남동·동·북동·북·북서·서·남서)
+const FOOT_UP := [2, 0, 0, 3, 4, 3, 0, 0]
 func draw_px(ci: CanvasItem, id: String, dir: int, i: int, h: float, mod := Color.WHITE, lift := 0.0) -> bool:
 	var t := px_frame(id, dir, i)
 	if t == null: return false
 	var c := float(slots.get(id, {}).get("cell", 64)); var k := h / float(slots.get(id, {}).get("base", 64))
 	var foot := float(slots.get(id, {}).get("foot", c - 4))
+	if id.begins_with("px_bar_"): foot -= FOOT_UP[dir]
 	ci.draw_texture_rect(t, Rect2(-c * k / 2, -foot * k - lift, c * k, c * k), false, mod)
 	return true
 
