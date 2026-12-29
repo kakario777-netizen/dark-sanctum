@@ -1,37 +1,129 @@
 {
-"par": 1,
+"par": 2,
 "tasks": [
 {
-"name": "tmp_g1_jav_ce",
+"name": "tmp3_g1_bow_shoot",
 "path": "/animate-character",
 "body": {
-"character_id": "57935b46-20c0-42a3-85df-667275c742d9",
-"mode": "pixminimax",
-"animation_name": "attackce",
-"frame_count": 8,
+"character_id": "ba548e7c-4c36-4e71-94de-81c8a3417d2c",
+"mode": "skeleton-v3",
+"animation_name": "s3_shoot",
+"frame_count": 9,
 "directions": [
-"east"
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
 ],
-"action_description": "lifts the javelin level above the right shoulder, holding it horizontal like a spear thrower with the steel tip pointing forward to the right, then thrusts the arm forward to the right with the tip leading, and returns to the starting pose. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
+"action_description": "archery: extends the left arm with the bow straight forward at shoulder height aiming straight ahead, pulls the right hand back to the cheek, holds, releases with the right hand moving back, then lowers the bow. Feet stay planted, body keeps facing straight ahead."
 }
 },
 {
-"name": "tmp_g1_jav_cn",
+"name": "g1_bow_anim",
+"fetch": "ba548e7c-4c36-4e71-94de-81c8a3417d2c",
+"stage": 2
+},
+{
+"name": "tmp3_g1_jav_throw",
 "path": "/animate-character",
 "body": {
 "character_id": "57935b46-20c0-42a3-85df-667275c742d9",
-"mode": "pixminimax",
-"animation_name": "attackcn",
-"frame_count": 8,
+"mode": "skeleton-v3",
+"animation_name": "s3_throw",
+"frame_count": 9,
 "directions": [
-"north"
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
 ],
-"action_description": "seen from behind: lifts the javelin above the right shoulder with the steel tip pointing up and away from the viewer, then thrusts the arm forward away from the viewer, and returns to the starting pose. The steel tip always stays at the upper end. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
+"action_description": "javelin throw: raises the right hand with the javelin beside the head, the arm drawn back, then hurls it straight forward overhead with the right arm fully extended ahead, then returns to standing. Feet stay planted, body keeps facing straight ahead."
+}
+},
+{
+"name": "tmp3_g1_jav_stab",
+"path": "/animate-character",
+"body": {
+"character_id": "57935b46-20c0-42a3-85df-667275c742d9",
+"mode": "skeleton-v3",
+"animation_name": "s3_stab",
+"frame_count": 9,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "one-handed spear stab: holds the javelin level at waist height in the right hand pointing straight ahead, pulls it back, stabs it straight forward with the arm fully extended, then returns to standing. Feet stay planted, body keeps facing straight ahead."
 }
 },
 {
 "name": "g1_jav_anim",
 "fetch": "57935b46-20c0-42a3-85df-667275c742d9",
+"stage": 2
+},
+{
+"name": "tmp3_g1_fist_stab",
+"path": "/animate-character",
+"body": {
+"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+"mode": "skeleton-v3",
+"animation_name": "s3_stab",
+"frame_count": 9,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "right straight punch: pulls the right fist back to the hip, punches the right fist straight forward at chest height with the arm fully extended, then returns to standing. Feet stay planted, body keeps facing straight ahead."
+}
+},
+{
+"name": "g1_fist_anim",
+"fetch": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+"stage": 2
+},
+{
+"name": "tmp3_g1_axe2_chop",
+"path": "/animate-character",
+"body": {
+"character_id": "6d8ed0be-91db-4985-b13c-8c2809b429fd",
+"mode": "skeleton-v3",
+"animation_name": "s3_chop",
+"frame_count": 9,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "two-handed axe slam: both hands lift the big axe high above the head, slam it straight down in front to the ground bending the knees, then return to standing. Feet stay planted, body keeps facing straight ahead."
+}
+},
+{
+"name": "g1_axe2_anim",
+"fetch": "6d8ed0be-91db-4985-b13c-8c2809b429fd",
 "stage": 2
 }
 ]
