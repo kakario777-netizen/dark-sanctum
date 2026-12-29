@@ -2,139 +2,244 @@
 "par": 4,
 "tasks": [
 {
-"name": "tmp9_canvas",
-"path": "/characters/d37a0c24-7fa5-411d-b0c9-10f71a1970e5/canvas",
-"body": {
-"image_size": {
-"width": 160,
-"height": 160
-}
-}
-},
-{
-"name": "tmp9_g1_bow_a",
-"stage": 2,
+"name": "tmp10_axe_u",
 "path": "/animate-character",
 "body": {
-"character_id": "d37a0c24-7fa5-411d-b0c9-10f71a1970e5",
+"character_id": "5d493907-c51e-44db-acc2-b5420e2e00b7",
 "mode": "pixminimax",
-"animation_name": "shoot_a",
+"animation_name": "attack_u",
 "frame_count": 8,
 "directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north"
+"south"
 ],
-"action_description": "shoots the bow",
-"direction_prompts": {
-"south": "He faces the viewer. He holds the bow at full draw, aiming straight down the screen toward the viewer. He pulls the string a little further, then lets go: the arrow flies off straight down the screen toward the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight down the screen toward the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. He holds the bow at full draw, aiming toward the lower left of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. He holds the bow at full draw, aiming straight to the left of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. He holds the bow at full draw, aiming toward the upper left of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper left of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper left of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. He holds the bow at full draw, aiming straight up the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off straight up the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight up the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. He holds the bow at full draw, aiming toward the upper right of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper right of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper right of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. He holds the bow at full draw, aiming straight to the right of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. He holds the bow at full draw, aiming toward the lower right of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size."
-},
-"seed": 81000
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the hand axe high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the hand axe points straight down at the bottom center of the picture: the axe head ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91000
 }
 },
 {
-"name": "tmp9_g1_bow_b",
-"stage": 2,
+"name": "tmp10_axe_v",
 "path": "/animate-character",
 "body": {
-"character_id": "d37a0c24-7fa5-411d-b0c9-10f71a1970e5",
+"character_id": "5d493907-c51e-44db-acc2-b5420e2e00b7",
 "mode": "pixminimax",
-"animation_name": "shoot_b",
+"animation_name": "attack_v",
 "frame_count": 8,
 "directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north"
+"south"
 ],
-"action_description": "shoots the bow",
-"direction_prompts": {
-"south": "He faces the viewer. He holds the bow at full draw, aiming straight down the screen toward the viewer. He pulls the string a little further, then lets go: the arrow flies off straight down the screen toward the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight down the screen toward the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. He holds the bow at full draw, aiming toward the lower left of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. He holds the bow at full draw, aiming straight to the left of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. He holds the bow at full draw, aiming toward the upper left of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper left of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper left of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. He holds the bow at full draw, aiming straight up the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off straight up the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight up the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. He holds the bow at full draw, aiming toward the upper right of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper right of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper right of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. He holds the bow at full draw, aiming straight to the right of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. He holds the bow at full draw, aiming toward the lower right of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size."
-},
-"seed": 81017
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the hand axe high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the hand axe points straight down at the bottom center of the picture: the axe head ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91017
 }
 },
 {
-"name": "tmp9_g1_bow_c",
-"stage": 2,
+"name": "tmp10_axe_w",
 "path": "/animate-character",
 "body": {
-"character_id": "d37a0c24-7fa5-411d-b0c9-10f71a1970e5",
+"character_id": "5d493907-c51e-44db-acc2-b5420e2e00b7",
 "mode": "pixminimax",
-"animation_name": "shoot_c",
+"animation_name": "attack_w",
 "frame_count": 8,
 "directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north"
+"south"
 ],
-"action_description": "shoots the bow",
-"direction_prompts": {
-"south": "He faces the viewer. He holds the bow at full draw, aiming straight down the screen toward the viewer. He pulls the string a little further, then lets go: the arrow flies off straight down the screen toward the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight down the screen toward the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. He holds the bow at full draw, aiming toward the lower left of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. He holds the bow at full draw, aiming straight to the left of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. He holds the bow at full draw, aiming toward the upper left of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper left of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper left of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. He holds the bow at full draw, aiming straight up the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off straight up the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight up the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. He holds the bow at full draw, aiming toward the upper right of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper right of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper right of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. He holds the bow at full draw, aiming straight to the right of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. He holds the bow at full draw, aiming toward the lower right of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size."
-},
-"seed": 81034
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the hand axe high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the hand axe points straight down at the bottom center of the picture: the axe head ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91034
 }
 },
 {
-"name": "tmp9_g1_bow_d",
-"stage": 2,
+"name": "tmp10_axe_x",
 "path": "/animate-character",
 "body": {
-"character_id": "d37a0c24-7fa5-411d-b0c9-10f71a1970e5",
+"character_id": "5d493907-c51e-44db-acc2-b5420e2e00b7",
 "mode": "pixminimax",
-"animation_name": "shoot_d",
+"animation_name": "attack_x",
 "frame_count": 8,
 "directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north"
+"south"
 ],
-"action_description": "shoots the bow",
-"direction_prompts": {
-"south": "He faces the viewer. He holds the bow at full draw, aiming straight down the screen toward the viewer. He pulls the string a little further, then lets go: the arrow flies off straight down the screen toward the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight down the screen toward the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. He holds the bow at full draw, aiming toward the lower left of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. He holds the bow at full draw, aiming straight to the left of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. He holds the bow at full draw, aiming toward the upper left of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper left of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper left of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. He holds the bow at full draw, aiming straight up the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off straight up the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight up the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. He holds the bow at full draw, aiming toward the upper right of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper right of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper right of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. He holds the bow at full draw, aiming straight to the right of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. He holds the bow at full draw, aiming toward the lower right of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size."
-},
-"seed": 81051
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the hand axe high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the hand axe points straight down at the bottom center of the picture: the axe head ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91051
 }
 },
 {
-"name": "g1_bow3_set",
-"fetch": "d37a0c24-7fa5-411d-b0c9-10f71a1970e5",
-"stage": 3
+"name": "tmp10_axe_y",
+"path": "/animate-character",
+"body": {
+"character_id": "5d493907-c51e-44db-acc2-b5420e2e00b7",
+"mode": "pixminimax",
+"animation_name": "attack_y",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the hand axe high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the hand axe points straight down at the bottom center of the picture: the axe head ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91068
+}
+},
+{
+"name": "tmp10_sword_u",
+"path": "/animate-character",
+"body": {
+"character_id": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
+"mode": "pixminimax",
+"animation_name": "attack_u",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the sword high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the sword points straight down at the bottom center of the picture: the sword point ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91000
+}
+},
+{
+"name": "tmp10_sword_v",
+"path": "/animate-character",
+"body": {
+"character_id": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
+"mode": "pixminimax",
+"animation_name": "attack_v",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the sword high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the sword points straight down at the bottom center of the picture: the sword point ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91017
+}
+},
+{
+"name": "tmp10_sword_w",
+"path": "/animate-character",
+"body": {
+"character_id": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
+"mode": "pixminimax",
+"animation_name": "attack_w",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the sword high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the sword points straight down at the bottom center of the picture: the sword point ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91034
+}
+},
+{
+"name": "tmp10_sword_x",
+"path": "/animate-character",
+"body": {
+"character_id": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
+"mode": "pixminimax",
+"animation_name": "attack_x",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the sword high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the sword points straight down at the bottom center of the picture: the sword point ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91051
+}
+},
+{
+"name": "tmp10_sword_y",
+"path": "/animate-character",
+"body": {
+"character_id": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
+"mode": "pixminimax",
+"animation_name": "attack_y",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the sword high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the sword points straight down at the bottom center of the picture: the sword point ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91068
+}
+},
+{
+"name": "tmp10_mace_u",
+"path": "/animate-character",
+"body": {
+"character_id": "9120b370-6924-4edb-8735-3833d9fa9e16",
+"mode": "pixminimax",
+"animation_name": "attack_u",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the mace high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the mace points straight down at the bottom center of the picture: the spiked iron ball ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91000
+}
+},
+{
+"name": "tmp10_mace_v",
+"path": "/animate-character",
+"body": {
+"character_id": "9120b370-6924-4edb-8735-3833d9fa9e16",
+"mode": "pixminimax",
+"animation_name": "attack_v",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the mace high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the mace points straight down at the bottom center of the picture: the spiked iron ball ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91017
+}
+},
+{
+"name": "tmp10_mace_w",
+"path": "/animate-character",
+"body": {
+"character_id": "9120b370-6924-4edb-8735-3833d9fa9e16",
+"mode": "pixminimax",
+"animation_name": "attack_w",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the mace high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the mace points straight down at the bottom center of the picture: the spiked iron ball ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91034
+}
+},
+{
+"name": "tmp10_mace_x",
+"path": "/animate-character",
+"body": {
+"character_id": "9120b370-6924-4edb-8735-3833d9fa9e16",
+"mode": "pixminimax",
+"animation_name": "attack_x",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the mace high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the mace points straight down at the bottom center of the picture: the spiked iron ball ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91051
+}
+},
+{
+"name": "tmp10_mace_y",
+"path": "/animate-character",
+"body": {
+"character_id": "9120b370-6924-4edb-8735-3833d9fa9e16",
+"mode": "pixminimax",
+"animation_name": "attack_y",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "He faces the viewer. The enemy stands right in front of him, in the middle of the picture just below his feet. He raises the mace high above the middle of his head in his right hand, then brings it straight down the center line of his body toward the viewer, like splitting a log. At the hit he bends forward, his right arm crosses to the middle, and the mace points straight down at the bottom center of the picture: the spiked iron ball ends exactly below his belt, lower than his feet. The swing stays on the center line, never to the left or right side. Then he stands as at the start. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"seed": 91068
+}
+},
+{
+"name": "g1_axe_anim",
+"fetch": "5d493907-c51e-44db-acc2-b5420e2e00b7",
+"stage": 2
+},
+{
+"name": "g1_sword_anim",
+"fetch": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
+"stage": 2
+},
+{
+"name": "g1_mace_anim",
+"fetch": "9120b370-6924-4edb-8735-3833d9fa9e16",
+"stage": 2
 }
 ]
 }
