@@ -8,7 +8,7 @@ B = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); A = f"{B}/go
 D = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
 # 몸이 거꾸로 돌거나 무기가 달라진 방향은 반대쪽을 뒤집어 씀: 무기 → {동작("*"=전부): {고칠 방향: 가져올 방향}}. 갑옷 단계마다 눈으로 보고 적음
 E, W_, NE, NW, SE, SW = "east", "west", "north-east", "north-west", "south-east", "south-west"
-FLIP = {"1": {"bow": {"*": {W_: E, SW: SE, NW: NE}}, "spear": {"attack": {W_: E, SW: SE, NW: NE}}, "axe2": {"attack": {NW: NE}}, "sword2": {"attack": {NE: NW}},
+FLIP = {"1": {"bow": {"*": {W_: E, SW: SE, NW: NE}}, "spear": {"attack": {W_: E, SW: SE, NW: NE}}, "axe2": {"attack": {NW: NE}}, "sword2": {"attack": {NE: NW, SE: SW}},
               "axe": {"attack": {NW: NE}}, "mace": {"attack": {NW: NE}}, "jav": {"attack": {W_: E, SW: SE, NE: NW}}}}
 def flip(w, n, rows):
     m = FLIP.get(t, {}).get(w, {}); m = {**m.get("*", {}), **m.get(n, {})}

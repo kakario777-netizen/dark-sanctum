@@ -622,14 +622,14 @@ func s_sfx() -> void:
 
 ## 장비 겉모습 점검: 무기 종류 × 서 있기·공격, 갑옷 단계, 투구·방패
 func s_gear() -> void:
-	G.safe_gfx = false; G.cfg["safe"] = 0; main.hud.visible = false; G.travel(3, "start"); G.area.mons.clear(); G.merc = {}; await gsecs(.8)
+	G.safe_gfx = false; G.cfg["safe"] = 0; main.hud.visible = false; G.travel(0, "start"); G.area.mons.clear(); G.merc = {}; var wp: Vector2 = G.area.map.wps[3] + Vector2(1.5, 3); G.pl.x = wp.x; G.pl.y = wp.y; G.cam = wp; await gsecs(.8)
 	var P: Dictionary = G.P; var mk := func(c): return D.from_d2(DB.make_item(c, 1))
 	var W := [["", "맨손"], ["hax", "손도끼"], ["lax", "큰도끼"], ["ssd", "칼"], ["2hs", "양손칼"], ["mac", "철퇴"], ["mau", "양손망치"], ["spr", "창"], ["hal", "미늘창"], ["dgr", "단검"], ["sst", "지팡이"], ["sbw", "활"], ["jav", "투창"]]
 	var A := [["", "맨몸"], ["lea", "가죽"], ["chn", "사슬"], ["plt", "판금"]]
 	for w in W:
 		P.eq = {"armor": mk.call("lea")}
 		if w[0] != "": P.eq["weapon"] = mk.call(w[0])
-		for q in [["서기", 0.0], ["공격", .55]]:
+		for q in [["서기", 0.0], ["공격", .4]]:
 			G.pl.fx = 1.0; G.pl.fy = 0.0; G.paused = true; G.pl.swing = 0.0; G.pl.swingMax = 1.0
 			if q[1] > 0: G.pl.swing = 1.0 - q[1]
 			await snap("w_%s_%s" % [w[1], q[0]])

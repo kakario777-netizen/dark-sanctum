@@ -151,7 +151,7 @@ func _draw_art(pl: Dictionary, lift: float) -> bool:
 	return true
 
 ## 픽셀랩 8방향 도트: 서 있기(숨쉬기)·걷기·공격·시전 애니메이션, 무기는 손 근처에 겹침
-const ATK0 := {}                                  # 공격 그림을 몇 % 지점부터 보여 줄지 (치켜드는 앞부분을 줄여 맞는 순간과 맞춤)
+const ATK0 := {"axe":.3,"mace":.28,"axe2":.3,"sword":.12,"sword2":.12,"spear":.3,"bow":.4,"jav":.4,"fist":.12}                                  # 공격 그림을 몇 % 지점부터 보여 줄지 (치켜드는 앞부분을 줄여 맞는 순간과 맞춤)
 const D8TO4 := [0, 0, 3, 2, 2, 2, 1, 0]          # 남·남동·동·북동·북·북서·서·남서 → 남서북동 손 표
 func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
