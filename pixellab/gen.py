@@ -19,7 +19,7 @@ def req(method, path, body=None, auth=True):
 LAST_CODE = 0
 
 def wait(job):
-    for _ in range(400):
+    for _ in range(90):          # 멈춘 작업 하나가 전체를 잡아 두지 않게 8분쯤에서 넘어감
         j = req("GET", f"/background-jobs/{job}")
         st = (j or {}).get("status")
         if st not in ("processing", "pending", "queued", None): return j

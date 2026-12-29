@@ -26,8 +26,8 @@ PICK = {"1": {
  "mace":  {"attack": {"south": _a("v", [1, 2, 3, 4, 6, 0]), SE: _a("c", L6), E: _a("a", L6), NE: _a("j", [1, 2, 3, 4, 5, 0]), "north": _a("p", [1, 4, 7, 8, 8, 0])}},
  "axe2":  {"attack": {"south": ["attack_m", [1, 2], "attack_n", [3], "attack_m", [6, 7, 0]], SE: _a("c", C6), E: _a("c", C6), NE: _a("g", [1, 2, 3, 4, 5, 0]), "north": _a("j", [0, 1, 3, 4, 7, 0])}},
  "sword2":{"attack": {"south": _a("a", [2, 4, 5, 7, 8, 0]), SE: _a("b", [2, 5, 6, 7, 8, 0]), E: _a("a", [2, 4, 5, 6, 7, 0]), NE: _a("b", [2, 4, 5, 6, 7, 0]), "north": _a("c", [1, 4, 5, 6, 7, 0])}},
- "spear": {"attack": {"south": _a("a", [0, 1, 8, 8, 8, 0]), SE: _a("c", [1, 1, 6, 6, 7, 0]), E: _a("c", [1, 4, 6, 6, 7, 0]), NE: ["attack_b", [1, 2], "attack_a", [6, 6, 7, 0]], "north": _a("b", [1, 2, 5, 5, 7, 0])}},
- "jav":   {"attack": {"south": _a("d", [1, 2, 3, 4, 6]) + J0, SE: _a("a", [1, 2, 3, 4, 7]) + J0, E: _a("b", [1, 2, 3, 4, 6]) + J0, NE: _a("c", [1, 2, 3, 4, 6]) + J0, "north": _a("c", [1, 2, 3, 4, 5]) + J0},
+ "spear": {"attack": {"south": _a("a", [0, 1, 8, 8, 8, 0]), SE: _a("c", [1, 1, 6, 6, 7, 0]), E: _a("c", [1, 4, 6, 6, 7, 0]), NE: ["attack_b", [1, 2], "attack_a", [6, 6, 7, 0]], "north": ["attack_c", [1, 2, 8, 8], "attack_b", [1, 0]]}},
+ "jav":   {"attack": {"south": _a("d", [1, 2, 3, 4, 6]) + J0, SE: _a("a", [1, 2, 3, 4, 7]) + J0, E: _a("b", [1, 2, 3, 4, 6]) + J0, NE: _a("c", [1, 2, 3, 4, 6]) + J0, "north": _a("d", [1, 2, 3, 3, 4]) + J0},
            "throw": {"south": _t("a", [0, 1, 6, 7, 8]), SE: _t("d", [2, 3, 5, 6, 8]), E: _t("d", [2, 3, 5, 6, 8]), NE: _t("d", [2, 3, 5, 6, 8]), "north": _t("c", [1, 3, 6, 7, 8])}},
  "bow":   {"attack": {"south": _s("c", [0, 2, 6, 7, 8]), SE: _s("a", [0, 1, 4, 5, 7]), E: _s("d", [0, 2, 5, 6, 7]), NE: _s("c", [0, 2, 6, 7, 8]), "north": _s("c", [0, 2, 5, 6, 8])}}}}
 # 이상한 효과가 낀 장면은 옆 장면으로 바꿈: (무기, 동작, 방향) → {나쁜 번호: 쓸 번호}
@@ -109,8 +109,8 @@ for w, M in PICK.get(t, {}).items():
                 if "|" in name: qq = f"{O}g{t}_{name.split('|')[0]}"; z = grab(qq, json.load(open(qq + "/info.json")), name.split("|")[1], d); rows[D.index(d)] += [z[k] for k in fr]; continue
                 z = grab(q, J, name[1:], d.replace("east", "west")) if m else grab(q, J, name, d)
                 rows[D.index(d)] += [z[k].transpose(Image.FLIP_LEFT_RIGHT) if m else z[k] for k in fr]
-        if w in ("spear", "axe2") and n == "attack":
-            for d in (D[:5] if w == "spear" else ["north"]): rows[D.index(d)][2] = spark(rows[D.index(d)][2], d)
+        if w in ("spear", "jav") and n == "attack":
+            for d in D[:5]: rows[D.index(d)][2] = spark(rows[D.index(d)][2], d)
         rows = flip(w, "", rows); k = f"px_bar_g{t}_{w}_{n}"; print(k, put(k, rows))
         if n == "attack" and w != "bow": print(k + "_fx", put(k + "_fx", over(rows)))
 json.dump(S, open(A + "slots.json", "w"), ensure_ascii=False, indent=1)
