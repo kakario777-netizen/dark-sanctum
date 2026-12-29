@@ -89,6 +89,26 @@ static func armor_tier(eq: Dictionary) -> int:
 	if code in T1: return 1
 	if code in T3: return 3
 	return 2
+## 무기 든 모습 갈래 (px_bar_g<갑옷>_<갈래>_…): 손도끼·칼·철퇴·큰도끼·양손칼·창·활·투창·맨손
+const GEAR := {"axe":"axe","taxe":"axe","club":"mace","scep":"mace","mace":"mace","hamm":"mace","wand":"mace","swor":"sword","knif":"sword","tkni":"sword",
+	"spea":"spear","aspe":"spear","pole":"spear","staf":"spear","bow":"bow","xbow":"bow","abow":"bow","jave":"jav","ajav":"jav"}
+static var _gk := {}
+static func gear(eq: Dictionary) -> String:
+	var w = eq.get("weapon")
+	if w == null: return "fist"
+	if not w.has("d2"): return {"axe":"axe","hammer":"mace","great":"sword2"}.get(w.b, "sword")
+	var c := str(w.d2.code); var one := eq.has("shield"); var key := c + str(one)
+	if not _gk.has(key):
+		var r := DB.row("weapons", "code", c); var k: String = GEAR.get(str(r.get("type", "")), "fist")
+		if (k == "axe" or k == "mace") and str(r.get("wclass", "")) == "stf": k = "axe2"
+		if k == "sword" and str(r.get("2handedwclass", "")) == "2hs" and not one: k = "sword2"      # 양손칼도 방패를 들면 한 손으로 잡음
+		_gk[key] = k
+	return _gk[key]
+## 이 갑옷·무기 그림의 앞 이름. 아직 안 만든 갑옷 단계는 예전 그림
+static func px_base(cls: String, tier: int, eq: Dictionary) -> String:
+	var b := "px_%s_g%d_%s_" % [cls, tier, gear(eq)]
+	return b if Art.has(b + "idle") else "px_%s_t%d_" % [cls, tier]
+
 ## 무기 겹치기 계열: wpn_<계열>
 static func weapon_fam(eq: Dictionary) -> String:
 	var w = eq.get("weapon")
@@ -131,24 +151,27 @@ func _draw_art(pl: Dictionary, lift: float) -> bool:
 	return true
 
 ## 픽셀랩 8방향 도트: 서 있기(숨쉬기)·걷기·공격·시전 애니메이션, 무기는 손 근처에 겹침
+const ATK0 := {}                                  # 공격 그림을 몇 % 지점부터 보여 줄지 (치켜드는 앞부분을 줄여 맞는 순간과 맞춤)
 const D8TO4 := [0, 0, 3, 2, 2, 2, 1, 0]          # 남·남동·동·북동·북·북서·서·남서 → 남서북동 손 표
 func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var base := "px_%s_t%d_" % [cls, tier]
+	var gk := gear(G.P.eq); var base := px_base(cls, tier, G.P.eq); var armed := base.contains("_g")
+	var atk := "px_%s_g%d_%s_attack" % [cls, tier, gk]                       # 맨손은 몸 그림은 예전 것 + 주먹질만 따로
+	if not Art.has(atk): atk = base + "attack"
 	var dir := Art.dir8(pl.fx, pl.fy)
 	var anim := "idle"; var fi := 0; var sw := 0.0; var pose := "idle"
 	if pl.dead: anim = "idle"
 	elif pl.castA > 0 and Art.has(base + "cast"):
 		anim = "cast"; pose = "cast"; fi = int((1.0 - clampf(pl.castA / .5, 0, 1)) * Art.frames(base + "cast"))
-	elif (pl.swing > 0 or pl.spin > 0) and Art.has(base + "attack"):
+	elif (pl.swing > 0 or pl.spin > 0) and Art.has(atk):
 		sw = (1 - pl.swing / pl.swingMax) if pl.swing > 0 else fmod((1 - pl.spin / .38) * 2, 1.0)
 		if pl.spin > 0: dir = int(floor((1 - pl.spin / .38) * 8)) % 8
-		anim = "attack"; pose = "swing1" if sw < .5 else "swing2"; fi = int(sw * Art.frames(base + "attack"))
+		anim = "attack"; pose = "swing1" if sw < .5 else "swing2"; fi = int(lerpf(ATK0.get(gk, 0.0) if pl.spin <= 0 else 0.0, 1.0, sw) * Art.frames(atk))
 	elif G.time - pl.mvT < .12 and Art.has(base + "walk"):
 		anim = "walk"; fi = int(G.time * (6.0 if pl.get("tired", false) else 10.0))
 	elif not pl.dead and Art.has(base + "breathe"):
 		anim = "breathe"; fi = int(G.time * 6.0)
-	var id := base + anim
+	var id := atk if anim == "attack" else base + anim
 	var H := 80.0                                   # 칸 64px → 80px(몸 약 60px): 문·상자·몬스터와 비율 맞춤
 	if pl.dead:                                     # 쓰러짐: 옆으로 눕고 어두워짐 (실제 시간 0.4초, 1초 뒤 안내창)
 		var k := clampf((Time.get_ticks_msec() - int(pl.get("deadMs", 0))) / 400.0, 0, 1)
@@ -158,7 +181,7 @@ func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 		return true
 	var mod := Color.WHITE
 	var wf := weapon_fam(G.P.eq); var d4: int = D8TO4[dir]
-	if anim == "attack": wf = ""                    # 공격 그림에는 도끼가 그려져 있음 → 코드 무기는 숨김
+	if anim == "attack" or armed: wf = ""                    # 공격 그림에는 도끼가 그려져 있음 → 코드 무기는 숨김
 	if d4 == 2: _weapon(wf, d4, H, pose, sw, lift, id)
 	Art.draw_px(self, id, dir, fi, H, mod, lift)
 	if d4 != 2: _weapon(wf, d4, H, pose, sw, lift, id)

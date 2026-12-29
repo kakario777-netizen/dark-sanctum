@@ -5,7 +5,7 @@ func _process(_d: float) -> void: queue_redraw()
 func _draw() -> void:
 	var cls: String = G.P.get("cls", "bar")
 	var t: int = preload("res://scripts/heroview.gd").armor_tier(G.P.eq)
-	var base := "px_%s_t%d_" % [cls, t]
+	var base: String = preload("res://scripts/heroview.gd").px_base(cls, t, G.P.eq)
 	if not Art.has(base + "idle"): return
 	var id := base + ("breathe" if Art.has(base + "breathe") else "idle")
 	var fi := int(Time.get_ticks_msec() / 160.0) % maxi(1, Art.frames(id))
