@@ -58,7 +58,7 @@ func _ready() -> void:
 	var mlayer := CanvasLayer.new(); mlayer.layer = 3; add_child(mlayer)
 	menu = preload("res://scripts/menu.gd").new()
 	mlayer.add_child(menu)
-	menu.started.connect(func(): hud.mode = "play"; G.auto_skills())
+	menu.started.connect(func(): hud.mode = "play")          # 점수는 플레이어가 직접 찍음
 	G.to_menu.connect(func():
 		G.save_game(); panel.close(); hud.mode = "menu"; hud.dead_lost = -1; G.running = false; G.area = {}
 		menu.open_menu())

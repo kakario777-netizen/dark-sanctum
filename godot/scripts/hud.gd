@@ -340,9 +340,14 @@ func _draw_world_text() -> void:
 	label_rects.clear()
 	var sc: float = main.zoom() * size.x / main.phys.x   # world px → hud units
 	# loot labels (D2: items always named on the floor nearby)
-	var ls := []
+	var ls := []; var plain := []
+	var busy: bool = A.mons.any(func(m): return not m.dead and m.get("aggro", false) and absf(m.x - pl.x) < 7 and absf(m.y - pl.y) < 7)
+	for l in A.loot:          # 흔한 물건 이름은 싸울 땐 숨기고, 평소에도 가까운 네 개만 (화면을 덮지 않게)
+		if l.kind == "item" and G.D_plain(l): plain.append(l)
+	plain.sort_custom(func(a, b): return Vector2(a.x - pl.x, a.y - pl.y).length() < Vector2(b.x - pl.x, b.y - pl.y).length())
+	plain = [] if busy else plain.slice(0, 4)
 	for l in A.loot:
-		if l.kind != "item": continue
+		if l.kind != "item" or (G.D_plain(l) and not l in plain): continue
 		if Vector2(l.x - pl.x, l.y - pl.y).length() > 11: continue
 		var p: Vector2 = main.to_screen(l.x, l.y)
 		ls.append({"l":l, "p":p + Vector2(0, -18*sc/2.5), "t":G.loot_name(l)})
@@ -494,8 +499,8 @@ func _hit_button(p: Vector2) -> String:
 
 func _press_ui(id: String) -> void:
 	match id:
-		"new": mode = "play"; G.start(false); G.auto_skills()
-		"cont": mode = "play"; G.start(true); G.auto_skills()
+		"new": mode = "play"; G.start(false)
+		"cont": mode = "play"; G.start(true)
 		"respawn": dead_lost = -1; G.respawn()
 		"ctx": G.interact()
 	if id.begins_with("wp:"):

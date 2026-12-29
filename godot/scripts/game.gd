@@ -1189,16 +1189,17 @@ func kill(m: Dictionary) -> void:
 	m.dead = true; m.deadT = 0.0; Sfx.mon_die(m)
 	if P.st.get("laek", 0): P.life = minf(P.st.maxLife, P.life + P.st.laek)
 	if P.st.get("maek", 0): P.mana = minf(P.st.maxMana, P.mana + P.st.maek)
-	if not merc.is_empty() and not merc.dead and _d(merc, m) < 14: merc_gain(kill_xp(m))
+	if not merc.is_empty() and not merc.dead and _d(merc, m) < 14 and not m.get("again", false): merc_gain(kill_xp(m))
 	if (m.get("fire", 0) and m.rank == 2 and "불 강화" in m.mods) or m.get("cold", 0) and m.rank == 2:
 		var cold: bool = m.get("cold", 0) and not ("불 강화" in m.mods)
 		burst(m.x, m.y, Color("#9ad0ff") if cold else Color("#ff8a3a"), 30, 3.5); shake = maxf(shake, 4); Sfx.at("ice" if cold else "boom", m.x, m.y)
 		if _d(m, pl) < 2.5:
 			if cold: hurt(D.R(m.d[0], m.d[1]) * (1 - P.st.res.c / 100.0), 0); add_buff("chill", 5.0)
 			else: hurt(0, D.R(m.d[0], m.d[1]) * 1.5)
-	gain_exp(kill_xp(m))
+	var again: bool = m.get("again", false)      # 불지기가 되살린 것은 경험·물건을 다시 주지 않음 (끝없이 불리기 방지)
+	if not again: gain_exp(kill_xp(m))
 	# 원칙 트레저 클래스 그대로 (몬스터 TC → 품질 → 옵션)
-	if m.has("id"):
+	if m.has("id") and not again:
 		var diff := clampi(int(P.get("diff", 0)), 0, 2)
 		var rolls: Array = []
 		for ri in (int(test.drop) if P.get("sandbox", false) else 1): rolls.append_array(DB.kill_drops(m.id, diff, m.lvl, mini(m.rank, 2), int(P.st.mf), P.lvl, str(m.get("tc", ""))))
@@ -2000,6 +2001,7 @@ func identify(it: Dictionary, free := false) -> bool:
 	it.d2.id = true; D.refresh_d2(it); recalc(); Sfx.play("scroll")
 	return true
 
+func D_plain(l: Dictionary) -> bool: return not D.is_rune(l.it) and D.rcls(l.it) == 0 and not l.it.get("quest", false) and not (l.it.has("d2") and int(l.it.d2.get("sock", 0)) > 0)
 func loot_col(l: Dictionary) -> Color:
 	if l.kind == "item":
 		if D.is_rune(l.it): return Color("#ffa64a")
@@ -2288,7 +2290,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 					m.bossT = maxf(2.0, (m.tm.cast[0] + m.tm.dl) * 100.0 / maxf(20, m.tm.res[0]))
 					for o in A.mons:
 						if o.dead and o.deadT < 60 and _d(o, m) < 7 and str(o.get("id", "")).begins_with("cinder") and not str(o.id).begins_with("cindershaman"):
-							o.dead = false; o.hp = o.maxhp; o.deadT = 0.0; o.aggro = true; o.flee = 0.0; Sfx.at("cast", m.x, m.y, -2)
+							o.dead = false; o.again = true; o.hp = o.maxhp; o.deadT = 0.0; o.aggro = true; o.flee = 0.0; Sfx.at("cast", m.x, m.y, -2)
 							spawn_fx("heal", o.x, o.y, {"sc":.8}); m.swing = m.tm.cast[0]; m.swMax = m.swing; m.atkT = m.swing
 							break
 			# 피의 까마귀: 주변에 좀비를 불러냄
@@ -2308,7 +2310,15 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 			if not m.apGo: mv = 0
 		if mv != 0:
 			var ms2: float = m.spd * (m.rr if m.get("runs", false) or d2 < m.tm.get("runin", 0.0) else 1.0)
-			try_move(m, ux*mv*ms2*dt, uy*mv*ms2*dt); m.walk += dt*ms2*3; m.mvT = time
+			var go := Vector2(ux * mv, uy * mv); var o0 := Vector2(m.x, m.y)
+			if m.get("detT", 0.0) > 0: m.detT -= dt; go = go.rotated(float(m.side) * 1.4)         # 막히면 옆으로 돌아서 다가옴
+			try_move(m, go.x*ms2*dt, go.y*ms2*dt); m.walk += dt*ms2*3; m.mvT = time
+			if Vector2(m.x, m.y).distance_to(o0) < ms2 * dt * .45:
+				var sd: int = m.get("side", 0)
+				if sd == 0 or m.get("detT", 0.0) > 0: sd = -sd if sd != 0 else (1 if randf() < .5 else -1)
+				var q := Vector2(ux * mv, uy * mv).rotated(sd * 1.4) * .5
+				if not free_at(m.x + q.x, m.y + q.y, m.r): sd = -sd
+				m.side = sd; m.detT = randf_range(.5, 1.0)
 	# separation
 	var ms: Array = act
 	for i in ms.size():
@@ -2935,7 +2945,7 @@ var VENDOR: Dictionary:
 const QUESTS := [
 	{"k":"den","n":"빈 솥","npc":"healer","giver":"재지기 나린","d":["저 굴에 한 마을이 통째로 들어가 살아요. 흉년에 \"배불리 먹게 해 달라\"고 빌었대요. 소원은 이루어졌죠. 아직도 먹고 있으니까. …이제 그만 쉬게 해 주세요.","붉은 들의 빈 솥 굴에 있는 괴물을 모두 처치하세요.","굴이 조용해졌습니다. 나린에게 돌아가세요.","완료 · 보상: 기술 점수 +1"]},
 	{"k":"raven","n":"까마귀 신부","npc":"captain","giver":"밤파수 도하","d":["혼례 날 신랑이 죽었어. 신부는 돌려 달라고 빌었고, 묘역의 모두가 일어났지. 신랑만 빼고. …그 신랑이 내 동생이야. 올케를 이제 재워 줘.","서리 벌판 북쪽 까마귀 묘역에서 까마귀 신부를 쓰러뜨리세요.","신부가 쓰러졌습니다. 도하에게 돌아가세요.","완료 · 보상: 길동무 한 명이 거저 따라나섬"]},
-	{"k":"keeper","n":"꺼지지 않는 마을","npc":"healer","giver":"재지기 나린","d":["몇 해째 불타는 마을이 있어요. 그 불 속에 화로지기 한 사람이 갇혀 있대요. 왜 가뒀는지는 아무도 말을 안 해요. 그을린 숲의 나무에 박힌 나무패를 뽑아 오세요. 길이 새겨져 있을 거예요.","그을린 나무의 나무패 → 나린이 읽음 → 돌무더기 언덕의 굴뚝돌 다섯 개 → 붉은 불문 → 꺼지지 않는 마을에서 오벤을 꺼내기","오벤을 꺼냈습니다. 나린에게 알려 주세요.","완료 · 보상: 오벤의 무료 감정, 목걸이"]},
+	{"k":"keeper","n":"꺼지지 않는 마을","npc":"healer","giver":"재지기 나린","d":["몇 해째 불타는 마을이 있어요. 그 불 속에 화로지기 한 사람이 갇혀 있대요. 왜 가뒀는지는 아무도 말을 안 해요. 그을린 숲의 나무에 박힌 나무패를 뽑아 오세요. 길이 새겨져 있을 거예요.","그을린 숲의 나무에서 나무패를 뽑아 나린에게 가져가세요. 그다음 길은 나린이 읽어 줍니다.","오벤을 꺼냈습니다. 나린에게 알려 주세요.","완료 · 보상: 오벤의 무료 감정, 목걸이"]},
 	{"k":"tower","n":"별 읽는 여자","npc":"","giver":"탑 앞에 떨어진 별자리 쪽지","d":["\"내일을 보게 해 주세요.\" 그 뒤로 보이는 건 내가 죽는 날뿐이다. 하늘이 안 보이는 데까지 파 내려가면 괜찮을까.","거꾸로 선 탑의 맨 아래, 별 읽는 방에서 리안을 쓰러뜨리세요.","","완료 · 보상: 별을 새긴 돌 (룬)"]},
 	{"k":"smith","n":"쇠심장","npc":"smith","giver":"땜장이 마로","d":["우리 오빠는 다치지 않는 몸을 빌었어. 온몸이 쇠가 됐지. 이젠 나도 못 알아보고 병동에 서 있어. 가슴에 박힌 붉은 보석만 빼 줘. 그게 오빠를 붙들고 있어.","구휼원 버려진 병동에서 쇠가 된 마르를 쓰러뜨리고 쇠심장 보석을 꺼내세요.","쇠심장 보석을 꺼냈습니다. 마로에게 돌아가세요.","완료 · 보상: 보석 조각을 박아 일반 장비 1개를 희귀 장비로"]},
 	{"k":"boss","act":1,"n":"아픔을 짊어진 원장","npc":"caravan","giver":"소금장수 바릭","d":["고개 너머 구휼원 원장은 내가 아는 가장 착한 사람이었소. 병자들 아픔을 대신 지겠다고 빌었다지. 몇천 명 몫을 혼자 지고 지하실에 앉아 있소. 그 비명 때문에 아무도 고개를 못 넘소.","구휼원 지하 맨 아래, 원장의 방에서 원장 이레를 쓰러뜨리세요.","원장이 쓰러졌습니다. 바릭에게 돌아가세요.","완료 · 보상: 고갯길(2막)이 열림"]},

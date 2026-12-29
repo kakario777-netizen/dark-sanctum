@@ -48,23 +48,24 @@ func one(l: String) -> void:
 		"fight": await fight(float(a[1]))
 		"clear": await clear(float(a[1]), a[2] if a.size() > 2 else "")
 		"link":            # link <구역> 초 : 그 구역으로 가는 문까지 가서 들어감
-			for l in G.area.map.get("links", []):
-				if int(l.to) == int(a[1]) or int(l.get("z", l.to)) == int(a[1]):
-					await trek(Vector2(l.x, l.y), float(a[2]))
+			for lk in G.area.map.get("links", []):
+				if int(lk.to) == int(a[1]) or int(lk.get("z", lk.to)) == int(a[1]):
+					await trek(Vector2(lk.x, lk.y), float(a[2]))
 					for i in 40:
 						if G.ctx_act != null and G.ctx_act.type == "link": break
-						stick(D.iso(l.x - G.pl.x, l.y - G.pl.y)); touch(1, JO, true); await fr()
+						stick(D.iso(lk.x - G.pl.x, lk.y - G.pl.y)); touch(1, JO, true); await fr()
 					touch(1, JO, false); await fr(); G.interact(); await secs(2); return
 			log_.append("  그 문 없음 " + a[1])
 		"talk":            # talk <사람> [사진이름]
 			for n in G.area.npcs:
-				if str(n.k) == a[1]:
-					await go(Vector2(n.x, n.y), 1.5); G.interact(); await secs(.6); var c := 0
+				if str(n.k) == a[1]:      # 사람
+					await go(Vector2(n.x, n.y), 1.5); G.interact(); await secs(.6); var tn := 0
 					while main.talk.visible:
 						log_.append("  말: %s [%s] %s" % [main.talk.pages[main.talk.i].who, main.talk.pages[main.talk.i].sub, main.talk.pages[main.talk.i].t])
-						if a.size() > 2: await secs(4); await grab("%s%d" % [a[2], c]); c += 1
+						if a.size() > 2: await secs(4); await grab("%s%d" % [a[2], tn]); tn += 1
 						else: main.talk.next()
 						main.talk.next(); await secs(.2)
+					if main.panel.visible: log_.append("  창 열림 " + main.panel.page); main.panel.close()
 					return
 		"trek": await trek(Vector2(float(a[1]), float(a[2])), float(a[3]))
 		"wait": await secs(float(a[1]))
@@ -78,6 +79,16 @@ func one(l: String) -> void:
 			var x := Expression.new(); var s := l.substr(3)
 			if x.parse(s, ["G", "D", "DB", "main"]) != OK: log_.append("식 오류 " + x.get_error_text())
 			else: log_.append("= " + str(x.execute([G, D, DB, main], self)))
+		"mon":            # 가까운 적 하나를 자세히 + 둘레 칸
+			var L: Array = G.area.mons.filter(func(m): return not m.dead); L.sort_custom(func(x, y): return G._d(x, G.pl) < G._d(y, G.pl))
+			for m in L.slice(0, int(a[1])):
+				var o := {}
+				for k in m: if not (m[k] is Dictionary) or k in ["st"]: o[k] = m[k]
+				log_.append(str(o))
+			for yy in range(-4, 5):
+				var r := ""
+				for xx in range(-5, 6): r += "#" if not G.tile_at(int(G.pl.x) + xx, int(G.pl.y) + yy) else "."
+				log_.append(r)
 		"quit": get_tree().quit()
 		_: log_.append("모르는 명령 " + l)
 ## 메뉴·창은 마우스(폰에서는 엔진이 터치를 마우스로 바꿔 줌), 놀 때는 터치
@@ -156,7 +167,7 @@ func fight(s: float) -> void:
 ## 목표까지 걷다가 적을 만나면 싸우고 다시 걸음
 func trek(t: Vector2, s: float) -> void:
 	var t0: float = G.time
-	while G.time - t0 < s and not G.pl.dead:
+	while G.time - t0 < s and not G.pl.dead and not G.paused:
 		printerr("T ", G.time, " ", G.pl.x, ",", G.pl.y, " ", log_[-1] if log_.size() else "")
 		if _near(6.0) != null: await fight(25.0)
 		var ar = G.area; var n := log_.size(); await go(t, 1.2, true)
@@ -167,7 +178,7 @@ func trek(t: Vector2, s: float) -> void:
 ## 이 곳의 적을 가까운 순서로 찾아가 싸움. 네 마리 넘게 모이면 한 장 찍음
 func clear(s: float, tag: String) -> void:
 	var t0: float = G.time; var ar = G.area; var shot := 0; var bad := {}
-	while G.time - t0 < s and not G.pl.dead and G.area == ar:
+	while G.time - t0 < s and not G.pl.dead and G.area == ar and not G.paused:
 		var L: Array = G.area.mons.filter(func(m): return not m.dead and not bad.has(m)); if L.is_empty(): break
 		L.sort_custom(func(x, y): return G._d(x, G.pl) < G._d(y, G.pl)); var m: Dictionary = L[0]
 		if G._d(m, G.pl) > 6.0:
