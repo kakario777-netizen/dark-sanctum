@@ -17,15 +17,17 @@ def _a(t_, f): return ["attack_" + t_, f]
 C6 = [1, 2, 3, 4, 6, 0]; L6 = [2, 3, 4, 5, 7, 0]
 PICK = {"1": {
  "fist":  {"attack": {"south": _a("b", [1, 2, 3, 4, 4, 0]), SE: _a("c", [1, 2, 4, 4, 5, 0]), E: _a("b", [1, 3, 4, 5, 6, 0]), NE: _a("a", [1, 3, 5, 5, 6, 0]), "north": _a("c", [1, 2, 4, 5, 6, 0])}},
- "axe":   {"attack": {"south": _a("a", L6), SE: _a("a", C6), E: _a("a", C6), NE: _a("a", L6), "north": _a("a", L6)}},
- "sword": {"attack": {"south": _a("a", C6), SE: _a("b", C6), E: _a("c", C6), NE: _a("c", C6), "north": _a("c", L6)}},
- "mace":  {"attack": {"south": _a("c", L6), SE: _a("c", L6), E: _a("a", L6), NE: _a("b", L6), "north": _a("b", L6)}},
- "axe2":  {"attack": {"south": _a("c", C6), SE: _a("c", C6), E: _a("c", C6), NE: _a("c", C6), "north": _a("b", C6)}},
- "sword2":{"attack": {"south": _a("b", C6), SE: _a("b", C6), E: _a("c", C6), NE: _a("b", C6), "north": _a("a", C6)}},
- "spear": {"attack": {"south": _a("a", [3, 4, 5, 7, 8, 0]), SE: _a("a", [1, 3, 6, 7, 8, 0]), E: _a("a", [1, 3, 6, 7, 8, 0]), NE: _a("c", [2, 4, 6, 7, 8, 0]), "north": _a("a", [3, 4, 7, 5, 8, 0])}},
- "jav":   {"attack": {"south": _a("d", [1, 2, 3, 4, 7, 0]), SE: _a("d", [1, 2, 4, 5, 7, 0]), E: _a("d", [2, 3, 5, 6, 1, 0]), NE: _a("d", [1, 3, 5, 6, 7, 0]), "north": _a("d", [1, 2, 3, 4, 7, 0])},
+ "axe":   {"attack": {"south": _a("a", L6), SE: _a("a", C6), E: _a("a", C6), NE: _a("j", [1, 2, 3, 4, 7, 0]), "north": _a("q", [1, 5, 6, 7, 8, 0])}},
+ "sword": {"attack": {"south": _a("a", C6), SE: _a("b", C6), E: _a("c", C6), NE: _a("g", [1, 2, 3, 4, 5, 0]), "north": _a("l", [1, 5, 6, 7, 8, 0])}},
+ "mace":  {"attack": {"south": _a("c", L6), SE: _a("c", L6), E: _a("a", L6), NE: _a("j", [1, 2, 3, 4, 5, 0]), "north": _a("p", [1, 4, 7, 8, 8, 0])}},
+ "axe2":  {"attack": {"south": ["attack_m", [1, 2], "attack_n", [3], "attack_m", [6, 7, 0]], SE: _a("c", C6), E: _a("c", C6), NE: _a("g", [1, 2, 3, 4, 5, 0]), "north": _a("p", [1, 2, 6, 7, 8, 0])}},
+ "sword2":{"attack": {"south": _a("a", [2, 4, 5, 7, 8, 0]), SE: _a("b", [2, 5, 6, 7, 8, 0]), E: _a("a", [2, 4, 5, 6, 7, 0]), NE: _a("b", [2, 4, 5, 6, 7, 0]), "north": _a("c", [1, 4, 5, 6, 7, 0])}},
+ "spear": {"attack": {"south": _a("a", [0, 1, 8, 8, 8, 0]), SE: _a("c", [1, 1, 6, 6, 7, 0]), E: _a("c", [1, 4, 6, 6, 7, 0]), NE: ["attack_b", [1, 2], "attack_a", [6, 6, 7, 0]], "north": _a("b", [1, 2, 5, 5, 7, 0])}},
+ "jav":   {"attack": {"south": _a("d", [1, 2, 3, 4, 7, 0]), SE: _a("d", [1, 2, 4, 5, 7, 0]), E: _a("d", [2, 3, 5, 6, 1, 0]), NE: _a("d", [1, 3, 5, 6, 7, 0]), "north": _a("r", [1, 1, 7, 7, 8, 0])},
            "throw": {"south": ["throw_c", [2, 3, 5, 6, 7, 0]], SE: ["throw_d", [1, 3, 6, 7, 8, 0]], E: ["attackce", [2, 3, 5, 5, 6, 0]], NE: ["~attack", [3, 4], "throw_b", [6, 7, 8, 0]], "north": ["throw_c", [2, 3, 5, 6, 7, 0]]}},
- "bow":   {"attack": {"south": _a("a", [2, 4, 7, 7, 8, 0]), SE: _a("b", [1, 3, 4, 5, 5, 0]), E: _a("a", [1, 3, 5, 5, 6, 0]), NE: _a("b", [1, 3, 4, 6, 7, 0]), "north": _a("c", [2, 4, 7, 7, 8, 0])}}}}
+ "bow":   {"attack": {"south": _a("p", [2, 4, 7, 7, 8, 0]), SE: ["attack_i", [2, 4], "attack_g", [6, 6, 7, 0]], E: _a("i", [2, 3, 5, 6, 7, 0]), NE: _a("s", [1, 3, 5, 5, 8, 0]), "north": _a("i", [3, 4, 7, 7, 8, 0])}}}}
+# 이상한 효과가 낀 장면은 옆 장면으로 바꿈: (무기, 동작, 방향) → {나쁜 번호: 쓸 번호}
+BAD = {"1": {("spear", "cast", "north"): {1: 2}, ("sword2", "cast", E): {1: 2}, ("sword2", "cast", NE): {1: 2}, ("sword2", "cast", "north"): {3: 4}}}
 def flip(w, n, rows):
     m = {**FLIP.get(t, {}).get(w, {}).get(n, {}), **LEFT}
     for a, b in m.items(): rows[D.index(a)] = [f.transpose(Image.FLIP_LEFT_RIGHT) for f in rows[D.index(b)]]
@@ -52,14 +54,28 @@ for p in sorted(glob.glob(f"{O}g{t}_*_anim/info.json")):
         if n.startswith(("attack", "throw", "s3_", "punch")) and w in PICK.get(t, {}) or n.startswith(("attackc", "attack_", "throw_", "s3_")): continue                 # attackc? = 한 방향만 다시 만든 것
         g = {d["direction"]: (ai, i, d["frame_count"]) for i, d in enumerate(a["directions"])}
         if n == "attack": g |= {d["direction"]: (bi, i, d["frame_count"]) for bi, b in enumerate(J["animations"]) if b["display_name"].startswith("attackc") for i, d in enumerate(b["directions"])}
-        if [d for d in D if d not in g]: print("!! 방향 빠짐", w, n, [d for d in D if d not in g]); continue
-        rows = [[clean(Image.open(f"{q}/c_animations_{g[d][0]}_directions_{g[d][1]}_frames_{k}.png").convert("RGBA")) for k in range(g[d][2])] for d in D]
+        if [d for d in D[:5] if d not in g]: print("!! 방향 빠짐", w, n, [d for d in D if d not in g]); continue
+        rows = [[clean(Image.open(f"{q}/c_animations_{g[d][0]}_directions_{g[d][1]}_frames_{BAD.get(t, {}).get((w, n, d), {}).get(k, k)}.png").convert("RGBA")) for k in range(g[d][2])] if d in g else [] for d in D]
         if n in ("walk", "breathe") and len(rows[0]) == 9: rows = [r[1:] for r in rows]
         rows = flip(w, n, rows); k = f"px_bar_g{t}_{w}_{'attack' if n == 'punch' else n}"; print(k, put(k, rows))
+def crumbs(im):                                                 # 칸 끝에 걸려 잘린 작은 부스러기(먼지·불꽃 조각)만 지움
+    from scipy import ndimage
+    a = np.array(im); L, n = ndimage.label(a[..., 3] > 0, np.ones((3, 3))); e = set(L[0]) | set(L[-1]) | set(L[:, 0]) | set(L[:, -1])
+    for i in e - {0}:
+        if (L == i).sum() < 60: a[L == i] = 0
+    return Image.fromarray(a)
+def spark(im, d):                                               # 창끝에 불꽃: 다섯 방향이 똑같은 모양
+    a = np.array(im); yy, xx = np.nonzero(a[..., 3]); v = {"south": yy, "south-east": xx + yy, "east": xx, "north-east": xx - yy, "north": -yy}[d]; i = int(v.argmax()); cx, cy = int(xx[i]), int(yy[i])
+    for n in range(12):
+        g = n * np.pi / 6 + .26; lo, hi = (4, 10) if n % 2 else (5, 14)
+        for r in np.arange(lo, hi, .5):
+            x, y = int(round(cx + np.cos(g) * r)), int(round(cy + np.sin(g) * r))
+            if 0 <= x < im.width and 0 <= y < im.height: a[y, x] = (255, 236, 130, 255) if r < lo + 3 else (255, 176, 32, 255)
+    return Image.fromarray(a)
 def grab(q, J, name, d):                                        # 애니 이름·방향 → 장면들
     for bi, b in enumerate(J["animations"]):
         for i, x in enumerate(b["directions"]):
-            if b["display_name"] == name and x["direction"] == d: return [clean(Image.open(f"{q}/c_animations_{bi}_directions_{i}_frames_{k}.png").convert("RGBA")) for k in range(x["frame_count"])]
+            if b["display_name"] == name and x["direction"] == d: return [crumbs(clean(Image.open(f"{q}/c_animations_{bi}_directions_{i}_frames_{k}.png").convert("RGBA"))) for k in range(x["frame_count"])]
     raise KeyError((name, d))
 for w, M in PICK.get(t, {}).items():
     q = f"{O}g{t}_{w}_anim"; J = json.load(open(q + "/info.json"))
@@ -69,5 +85,7 @@ for w, M in PICK.get(t, {}).items():
             for name, fr in zip(v[0::2], v[1::2]):              # [이름, 번호들, 이름2, 번호들2] 처럼 이어 붙일 수도 있음. "~이름" = 반대쪽 방향을 뒤집어 옴
                 m = name[0] == "~"; z = grab(q, J, name[1:], d.replace("east", "west")) if m else grab(q, J, name, d)
                 rows[D.index(d)] += [z[k].transpose(Image.FLIP_LEFT_RIGHT) if m else z[k] for k in fr]
+        if w == "spear":
+            for d in D[:5]: rows[D.index(d)][2] = spark(rows[D.index(d)][2], d)
         rows = flip(w, "", rows); k = f"px_bar_g{t}_{w}_{n}"; print(k, put(k, rows))
 json.dump(S, open(A + "slots.json", "w"), ensure_ascii=False, indent=1)
