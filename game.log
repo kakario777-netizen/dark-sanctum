@@ -1,0 +1,71 @@
+12-29 17:16:56.462  5027  5074 I godot   : Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+12-29 17:16:56.683  5027  5074 I godot   : 1: 
+12-29 17:16:56.683  5027  5074 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-29 17:16:56.683  5027  5074 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-29 17:16:56.683  5027  5074 E godot   : 
+12-29 17:16:56.683  5027  5074 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-29 17:16:56.683  5027  5074 E godot   : ERROR: Method/function failed.
+12-29 17:16:56.683  5027  5074 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-29 17:16:56.686  5027  5074 E godot   : WARNING: shader failed to compile, unable to bind shader.
+12-29 17:16:56.686  5027  5074 E godot   :    at: _version_bind_shader (./drivers/gles3/shader_gles3.h:218)
+12-29 17:16:56.688  5027  5074 I godot   : OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Google SwiftShader)
+12-29 17:16:56.694  5027  5074 I godot   : 
+12-29 17:16:59.745  5027  5074 I godot   : LASTERR0 ERROR: CanvasShaderGLES3: Program linking failed: | Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261) |  | ERROR: Method/function failed. |    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467) | 1:  | ERROR: CanvasShaderGLES3: Program linking failed: | Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261) |  | ERROR: Method/function failed. |    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467) | 1:  | ERROR: CanvasShaderGLES3: Program linking failed: | Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261) |  | ERROR: Method/function failed. |    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467) | 1:  | ERROR: CanvasShaderGLES3: Program linking failed: | Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261) |  | ERROR: Method/function failed. |    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467) | 1:  | ERROR: CanvasShaderGLES3: Program linking 
+12-29 17:16:59.819  5027  5074 I godot   : LASTERR ERROR: CanvasShaderGLES3: Program linking failed: | Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261) |  | ERROR: Method/function failed. |    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467) | 1:  | ERROR: CanvasShaderGLES3: Program linking failed: | Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261) |  | ERROR: Method/function failed. |    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467) | 1:  | ERROR: CanvasShaderGLES3: Program linking failed: | Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261) |  | ERROR: Method/function failed. |    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467) | 1:  | ERROR: CanvasShaderGLES3: Program linking failed: | Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261) |  | ERROR: Method/function failed. |    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467) | 1:  | ERROR: CanvasShaderGLES3: Program linking f
+12-29 17:16:59.925  5027  5074 I godot   : PT START 02_새게임시작
+12-29 17:17:01.561  5027  5074 I godot   : PT TOAST 02_새게임시작 야영지 동문을 나서면 붉은 들입니다
+12-29 17:17:01.678  5027  5074 I godot   : 1: 
+12-29 17:17:01.693  5027  5074 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-29 17:17:01.693  5027  5074 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-29 17:17:01.693  5027  5074 E godot   : 
+12-29 17:17:01.693  5027  5074 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-29 17:17:01.693  5027  5074 E godot   : ERROR: Method/function failed.
+12-29 17:17:01.693  5027  5074 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-29 17:17:01.701  5027  5074 I godot   : 1: 
+12-29 17:17:01.701  5027  5074 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-29 17:17:01.701  5027  5074 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-29 17:17:01.701  5027  5074 E godot   : 
+12-29 17:17:01.701  5027  5074 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-29 17:17:01.701  5027  5074 E godot   : ERROR: Method/function failed.
+12-29 17:17:01.701  5027  5074 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-29 17:17:01.715  5027  5074 I godot   : 1: 
+12-29 17:17:01.715  5027  5074 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-29 17:17:01.715  5027  5074 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-29 17:17:01.715  5027  5074 E godot   : 
+12-29 17:17:01.715  5027  5074 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-29 17:17:01.715  5027  5074 E godot   : ERROR: Method/function failed.
+12-29 17:17:01.715  5027  5074 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-29 17:17:01.724  5027  5074 I godot   : 1: 
+12-29 17:17:01.725  5027  5074 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-29 17:17:01.725  5027  5074 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-29 17:17:01.725  5027  5074 E godot   : 
+12-29 17:17:01.725  5027  5074 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-29 17:17:01.725  5027  5074 E godot   : ERROR: Method/function failed.
+12-29 17:17:01.725  5027  5074 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-29 17:17:01.735  5027  5074 I godot   : 1: 
+12-29 17:17:01.735  5027  5074 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-29 17:17:01.735  5027  5074 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-29 17:17:01.735  5027  5074 E godot   : 
+12-29 17:17:01.735  5027  5074 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-29 17:17:01.735  5027  5074 E godot   : ERROR: Method/function failed.
+12-29 17:17:01.735  5027  5074 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-29 17:17:01.740  5027  5074 I godot   : 1: 
+12-29 17:17:01.749  5027  5074 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-29 17:17:01.749  5027  5074 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-29 17:17:01.749  5027  5074 E godot   : 
+12-29 17:17:01.749  5027  5074 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-29 17:17:01.749  5027  5074 E godot   : ERROR: Method/function failed.
+12-29 17:17:01.749  5027  5074 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-29 17:17:02.045  5027  5074 I godot   : 1: 
+12-29 17:17:02.045  5027  5074 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-29 17:17:02.045  5027  5074 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-29 17:17:02.045  5027  5074 E godot   : 
+12-29 17:17:02.045  5027  5074 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:265)
+12-29 17:17:02.045  5027  5074 E godot   : ERROR: Method/function failed.
+12-29 17:17:02.045  5027  5074 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:467)
+12-29 17:17:03.100  5027  5074 I godot   : PT OK   02_새게임시작 게임 시작됨
+12-29 17:17:03.101  5027  5074 I godot   : PT OK   02_새게임시작 마을에서 시작
+12-29 17:17:03.101  5027  5074 I godot   : PT OK   02_새게임시작 조작 화면
+12-29 17:17:03.101  5027  5074 I godot   : PT OK   02_새게임시작 직업이 잿불 투사
+12-29 17:17:03.472  5027  5074 I godot   : PT SFX 없는파일=[] 안난소리=["hit", "crit", "swing", "bow", "block", "hurt", "die", "shout", "whirl", "slam", "fire", "boom", "ice", "zap", "poison", "cast", "water", "beast_a", "beast_d", "imp_a", "imp_d", "undead_a", "undead_d", "bone_d", "bug_a", "bug_d", "man_a", "man_d", "ogre_a", "ogre_d", "bat", "ghost", "boss", "boss_d", "voice", "step", "stepst", "ui", "pick", "potion", "coin", "gem", "rune", "rare", "drop", "equip", "drink", "scroll", "chest", "crate", "portal", "quest", "lvl", "anvil", "altar", "bell", "pig"] 횟수={  }
+12-29 17:17:03.472  5027  5074 I godot   : PT DONE fails=0
