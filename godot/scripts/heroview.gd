@@ -22,15 +22,21 @@ static func hero_parts(eq: Dictionary) -> Dictionary:
 ## 앞에 선 적에게 가려지지 않게 무기·궤적만 적보다 위에 한 번 더 그림
 var over := []
 var top: Node2D
+## 휘두른 궤적(px_slash_<무기>, 네 칸): 앞쪽을 칠 때는 적 위에, 뒷모습일 때는 몸 뒤에 그림
+var slash := []
+const SLT := [.22, .27, .39, .48, .58]
+func _slash(ci: CanvasItem) -> void:
+	ci.draw_set_transform(slash[3]); Art.draw_px(ci, slash[0], slash[1], slash[2], 80.0); ci.draw_set_transform(Vector2.ZERO)
 func _ready() -> void:
 	top = Node2D.new(); top.z_index = 4; top.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; add_child(top); top.draw.connect(_draw_top)
 func _draw_top() -> void:
+	if slash.size() > 0 and slash[4]: _slash(top)
 	if over.is_empty(): return
 	top.draw_set_transform(over[5]); Art.draw_px(top, over[0], over[1], over[2], over[3], Color.WHITE, over[4])
 
 func _process(_dt: float) -> void:
 	position = D.iso(G.pl.x, G.pl.y)
-	over = []; queue_redraw(); top.queue_redraw()
+	over = []; slash = []; queue_redraw(); top.queue_redraw()
 
 func anim() -> Array:
 	var pl: Dictionary = G.pl
@@ -214,6 +220,11 @@ func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 	if d4 == 2: _weapon(wf, d4, H, pose, sw, lift, id)
 	if anim == "attack" and pl.spin <= 0 and Art.frames(atk) == 6 and not (gk == "bow" or atk.ends_with("throw")):      # 때리는 순간 한 발 내딛음
 		off = step(); draw_set_transform(off)
+	if anim == "attack" and armed and pl.spin <= 0 and Art.has("px_slash_" + gk) and sw >= SLT[0] and sw < SLT[4]:
+		var sf := 0
+		for i in 4: if sw >= SLT[i]: sf = i
+		slash = ["px_slash_" + gk, dir, sf, off, not dir in [3, 4, 5]]
+		if not slash[4]: _slash(self); draw_set_transform(off)
 	Art.draw_px(self, id, dir, fi, H, mod, lift); draw_set_transform(Vector2.ZERO)
 	over = [atk + "_fx", dir, fi, H, lift, off] if anim == "attack" and pl.spin <= 0 and fi in [2, 3] and dir in [0, 1, 2, 6, 7] and Art.has(atk + "_fx") else []
 	if d4 != 2: _weapon(wf, d4, H, pose, sw, lift, id)

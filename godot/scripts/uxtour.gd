@@ -676,7 +676,7 @@ func s_aim() -> void:
 			await wait(2); P.st.aspd = 1.0; G.act("atk")
 			for j in T.size():
 				while G.pl.swing > 0 and 1.0 - G.pl.swing / G.pl.swingMax < T[j]: await get_tree().process_frame
-				G.paused = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw
+				G.paused = true; G.pl.swing = G.pl.swingMax * (1.0 - T[j]); await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw
 				var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8)
 				if sheet == null: sheet = Image.create(CW * T.size(), CH * n, false, Image.FORMAT_RGB8)
 				sheet.blit_rect(im, Rect2i(im.get_width() / 2 - CW / 2, im.get_height() / 2 - CH / 2 - 40, CW, CH), Vector2i(j * CW, k * CH)); G.paused = false

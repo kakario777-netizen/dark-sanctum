@@ -9878,13 +9878,13 @@
  "px_bar_g1_sword_attack": {
   "kind": "px",
   "size": [
-   768,
-   1024
+   624,
+   832
   ],
   "frames": 6,
-  "cell": 128,
+  "cell": 104,
   "base": 64,
-  "foot": 95
+  "foot": 83
  },
  "px_bar_g1_sword_breathe": {
   "kind": "px",
@@ -9944,13 +9944,13 @@
  "px_bar_g1_sword_attack_fx": {
   "kind": "px",
   "size": [
-   648,
-   864
+   624,
+   832
   ],
   "frames": 6,
-  "cell": 108,
+  "cell": 104,
   "base": 64,
-  "foot": 85
+  "foot": 83
  },
  "px_bar_g1_mace_attack_fx": {
   "kind": "px",
@@ -10006,5 +10006,16 @@
   "cell": 144,
   "base": 64,
   "foot": 103
+ },
+ "px_slash_sword": {
+  "kind": "px",
+  "size": [
+   704,
+   1408
+  ],
+  "frames": 4,
+  "cell": 176,
+  "base": 64,
+  "foot": 120
  }
 }
