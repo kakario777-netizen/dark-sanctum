@@ -1,20 +1,116 @@
 {
-"par": 1,
+"par": 4,
 "tasks": [
 {
-"name": "k1_bellframe2",
-"path": "/create-image-pixen",
+"name": "g1_axe",
+"path": "/create-character-state",
 "body": {
-"description": "dark wooden bell frame gate standing on stone base, a big old green bronze bell with glowing gold cracks hanging from the beam in the middle, object only, no ground tile, no grass, no letters, pixel art game prop",
-"image_size": {
-"width": 112,
-"height": 112
+"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+"edit_description": "He holds a one-handed iron hand axe with a short brown wooden handle in his right fist, arm lowered at his side, blade pointing down and forward. Exactly one weapon, the same weapon in every direction. Same man, same face, hair, clothes, colors, body size and standing pose. Nothing else added.",
+"state_name": "g1_axe",
+"override_frame_size": {
+"width": 80,
+"height": 80
 },
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 22000
+"seed": 21000
+}
+},
+{
+"name": "g1_sword",
+"path": "/create-character-state",
+"body": {
+"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+"edit_description": "He holds a one-handed straight steel sword with a brown grip and small crossguard in his right fist, arm lowered at his side, blade pointing down and forward. Exactly one weapon, the same weapon in every direction. Same man, same face, hair, clothes, colors, body size and standing pose. Nothing else added.",
+"state_name": "g1_sword",
+"override_frame_size": {
+"width": 80,
+"height": 80
+},
+"seed": 21001
+}
+},
+{
+"name": "g1_mace",
+"path": "/create-character-state",
+"body": {
+"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+"edit_description": "He holds a one-handed iron mace, a short dark handle with a round spiked iron ball head, in his right fist, arm lowered at his side. Exactly one weapon, the same weapon in every direction. Same man, same face, hair, clothes, colors, body size and standing pose. Nothing else added.",
+"state_name": "g1_mace",
+"override_frame_size": {
+"width": 80,
+"height": 80
+},
+"seed": 21002
+}
+},
+{
+"name": "g1_axe2",
+"path": "/create-character-state",
+"body": {
+"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+"edit_description": "He holds one big two-handed battle axe with a long wooden handle and a large iron blade, gripped with both hands diagonally across the front of his body, blade up beside his shoulder. Exactly one weapon, the same weapon in every direction. Same man, same face, hair, clothes, colors, body size and standing pose. Nothing else added.",
+"state_name": "g1_axe2",
+"override_frame_size": {
+"width": 96,
+"height": 96
+},
+"seed": 21003
+}
+},
+{
+"name": "g1_sword2",
+"path": "/create-character-state",
+"body": {
+"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+"edit_description": "He holds one long two-handed steel greatsword gripped with both hands, blade resting up diagonally beside his shoulder. Exactly one weapon, the same weapon in every direction. Same man, same face, hair, clothes, colors, body size and standing pose. Nothing else added.",
+"state_name": "g1_sword2",
+"override_frame_size": {
+"width": 96,
+"height": 96
+},
+"seed": 21004
+}
+},
+{
+"name": "g1_spear",
+"path": "/create-character-state",
+"body": {
+"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+"edit_description": "He holds one long wooden spear with a steel leaf-shaped tip, gripped with both hands, the spear pointing forward and slightly up at waist height. Exactly one weapon, the same weapon in every direction. Same man, same face, hair, clothes, colors, body size and standing pose. Nothing else added.",
+"state_name": "g1_spear",
+"override_frame_size": {
+"width": 96,
+"height": 96
+},
+"seed": 21005
+}
+},
+{
+"name": "g1_bow",
+"path": "/create-character-state",
+"body": {
+"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+"edit_description": "He holds one simple wooden longbow upright in his left hand at his side, right hand empty. Exactly one weapon, the same weapon in every direction. Same man, same face, hair, clothes, colors, body size and standing pose. Nothing else added.",
+"state_name": "g1_bow",
+"override_frame_size": {
+"width": 80,
+"height": 80
+},
+"seed": 21006
+}
+},
+{
+"name": "g1_jav",
+"path": "/create-character-state",
+"body": {
+"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
+"edit_description": "He holds one short throwing javelin with a steel tip in his right fist, held upright beside his body. Exactly one weapon, the same weapon in every direction. Same man, same face, hair, clothes, colors, body size and standing pose. Nothing else added.",
+"state_name": "g1_jav",
+"override_frame_size": {
+"width": 88,
+"height": 88
+},
+"seed": 21007
 }
 }
 ]
