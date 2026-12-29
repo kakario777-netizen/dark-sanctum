@@ -1,4 +1,5 @@
 # PixelLab 생성기: job.json의 작업을 순서대로 요청 → 완료까지 대기 → 그림을 out/<이름>/ 에 저장
+from concurrent.futures import ThreadPoolExecutor
 import json, os, sys, time, urllib.request, urllib.error, base64
 API = "https://api.pixellab.ai/v2"
 T = os.environ.get("PIXELLAB_TOKEN", "")
@@ -26,6 +27,21 @@ def wait(job):
         time.sleep(5)
     return None
 
+DL = []
+def pull():
+    """모아 둔 그림 주소를 24장씩 동시에 받음. 안 된 것은 두 번 더"""
+    todo, DL[:] = list(DL), []
+    def g(x):
+        try: d = req("GET", x[0], auth=False)
+        except Exception as e: return x
+        if isinstance(d, bytes) and d[:4] == b"\x89PNG": open(x[1], "wb").write(d); return None
+        return x
+    n = len(todo)
+    for _ in range(3):
+        with ThreadPoolExecutor(24) as ex: todo = [x for x in ex.map(g, todo) if x]
+        if not todo: break
+    print("그림", n - len(todo), "장 받음, 못 받음", len(todo))
+
 def save(obj, out, pre=""):
     # 응답 안의 이미지(URL·base64)를 모두 찾아 저장
     n = 0
@@ -36,9 +52,7 @@ def save(obj, out, pre=""):
     elif isinstance(obj, list):
         for i, v in enumerate(obj): n += save(v, out, f"{pre}_{i}")
     elif isinstance(obj, str) and obj.startswith("http") and any(x in obj.lower() for x in (".png", ".gif", "image", "storage", "blob")):
-        d = req("GET", obj, auth=False)
-        if isinstance(d, bytes) and d[:4] == b"\x89PNG":
-            open(f"{out}/{pre}.png", "wb").write(d); return 1
+        DL.append((obj, f"{out}/{pre}.png")); return 1      # 주소는 모아 두었다가 한꺼번에 받음
     return n
 
 job = json.load(open(sys.argv[1])); root = sys.argv[2]; ids = {}
@@ -72,14 +86,14 @@ def one(t):
     if not jobs and not r.get("character_id"): print("저장", t["name"], save(r, out))
     cid = r.get("character_id") or t.get("body", {}).get("character_id")
     if cid: ids[t["name"]] = cid
-    if cid:
+    if cid and not t["name"].startswith("tmp"):      # tmp… 는 뽑기만 하고, 그림은 맨 뒤 fetch 때 한 번만 받음
         c = req("GET", f"/characters/{cid}")
         if c:
             json.dump({k: v for k, v in c.items()}, open(f"{out}/info.json", "w"), ensure_ascii=False, indent=1)
             print("캐릭터:", c.get("id"), c.get("width"), c.get("height"), c.get("status"), "저장", save(c, out, "c"))
 
 # stage 순서대로, 같은 stage 안에서는 par개씩 동시에 (애니메이션은 stage 2: 앞에서 만든 그림을 씀)
-from concurrent.futures import ThreadPoolExecutor
 for st in sorted({t.get("stage", 1) for t in job["tasks"]}):
     with ThreadPoolExecutor(job.get("par", 1)) as ex: list(ex.map(one, [t for t in job["tasks"] if t.get("stage", 1) == st]))
+    pull()
 print("잔액:", json.dumps(req("GET", "/balance")))
