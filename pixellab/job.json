@@ -2,8 +2,8 @@
 "par": 4,
 "tasks": [
 {
-"name": "tmp8_canvas_a",
-"path": "/characters/f2c3d66f-659a-41a5-8d45-847b573bf5eb/canvas",
+"name": "tmp9_canvas",
+"path": "/characters/d37a0c24-7fa5-411d-b0c9-10f71a1970e5/canvas",
 "body": {
 "image_size": {
 "width": 160,
@@ -12,23 +12,13 @@
 }
 },
 {
-"name": "tmp8_canvas_b",
-"path": "/characters/ea5d0c34-7de7-4b89-8d2f-43b71ef7c9a6/canvas",
-"body": {
-"image_size": {
-"width": 160,
-"height": 160
-}
-}
-},
-{
-"name": "tmp8_jav_breathe",
+"name": "tmp9_g1_bow_a",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
+"character_id": "d37a0c24-7fa5-411d-b0c9-10f71a1970e5",
 "mode": "pixminimax",
-"animation_name": "breathe",
+"animation_name": "shoot_a",
 "frame_count": 8,
 "directions": [
 "south",
@@ -37,17 +27,28 @@
 "north-east",
 "north"
 ],
-"action_description": "stands in place holding the javelin still at the hip and breathes calmly, chest and shoulders moving slightly. Looping idle cycle. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
+"action_description": "shoots the bow",
+"direction_prompts": {
+"south": "He faces the viewer. He holds the bow at full draw, aiming straight down the screen toward the viewer. He pulls the string a little further, then lets go: the arrow flies off straight down the screen toward the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight down the screen toward the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. He holds the bow at full draw, aiming toward the lower left of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. He holds the bow at full draw, aiming straight to the left of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. He holds the bow at full draw, aiming toward the upper left of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper left of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper left of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. He holds the bow at full draw, aiming straight up the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off straight up the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight up the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. He holds the bow at full draw, aiming toward the upper right of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper right of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper right of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. He holds the bow at full draw, aiming straight to the right of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. He holds the bow at full draw, aiming toward the lower right of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size."
+},
+"seed": 81000
 }
 },
 {
-"name": "tmp8_jav_walk",
+"name": "tmp9_g1_bow_b",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
+"character_id": "d37a0c24-7fa5-411d-b0c9-10f71a1970e5",
 "mode": "pixminimax",
-"animation_name": "walk",
+"animation_name": "shoot_b",
 "frame_count": 8,
 "directions": [
 "south",
@@ -56,17 +57,28 @@
 "north-east",
 "north"
 ],
-"action_description": "walks forward in place at a brisk pace, the javelin held level at the hip in the same grip. Looping walk cycle. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
+"action_description": "shoots the bow",
+"direction_prompts": {
+"south": "He faces the viewer. He holds the bow at full draw, aiming straight down the screen toward the viewer. He pulls the string a little further, then lets go: the arrow flies off straight down the screen toward the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight down the screen toward the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. He holds the bow at full draw, aiming toward the lower left of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. He holds the bow at full draw, aiming straight to the left of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. He holds the bow at full draw, aiming toward the upper left of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper left of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper left of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. He holds the bow at full draw, aiming straight up the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off straight up the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight up the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. He holds the bow at full draw, aiming toward the upper right of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper right of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper right of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. He holds the bow at full draw, aiming straight to the right of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. He holds the bow at full draw, aiming toward the lower right of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size."
+},
+"seed": 81017
 }
 },
 {
-"name": "tmp8_jav_cast",
+"name": "tmp9_g1_bow_c",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
+"character_id": "d37a0c24-7fa5-411d-b0c9-10f71a1970e5",
 "mode": "pixminimax",
-"animation_name": "cast",
+"animation_name": "shoot_c",
 "frame_count": 8,
 "directions": [
 "south",
@@ -75,73 +87,28 @@
 "north-east",
 "north"
 ],
-"action_description": "keeps holding the javelin at the hip, throws the head back and lets out a mighty war cry with the chest pushed out, then returns to the starting pose. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
-}
-},
-{
-"name": "tmp8_g1_jav_attack_a_south",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
-"mode": "pixminimax",
-"animation_name": "attack_a",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east"
-],
-"action_description": "stabs with the javelin",
+"action_description": "shoots the bow",
 "direction_prompts": {
-"south": "He faces the viewer. The javelin already points straight down the screen toward the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight down the screen toward the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight down the screen toward the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. The javelin already points toward the lower left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. The javelin already points straight to the left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. The javelin already points toward the upper left of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper left of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper left of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. The javelin already points straight up the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight up the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight up the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. The javelin already points toward the upper right of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper right of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper right of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. The javelin already points straight to the right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. The javelin already points toward the lower right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
+"south": "He faces the viewer. He holds the bow at full draw, aiming straight down the screen toward the viewer. He pulls the string a little further, then lets go: the arrow flies off straight down the screen toward the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight down the screen toward the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. He holds the bow at full draw, aiming toward the lower left of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. He holds the bow at full draw, aiming straight to the left of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. He holds the bow at full draw, aiming toward the upper left of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper left of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper left of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. He holds the bow at full draw, aiming straight up the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off straight up the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight up the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. He holds the bow at full draw, aiming toward the upper right of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper right of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper right of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. He holds the bow at full draw, aiming straight to the right of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. He holds the bow at full draw, aiming toward the lower right of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size."
 },
-"seed": 71000
+"seed": 81034
 }
 },
 {
-"name": "tmp8_g1_jav_attack_a_north",
+"name": "tmp9_g1_bow_d",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
+"character_id": "d37a0c24-7fa5-411d-b0c9-10f71a1970e5",
 "mode": "pixminimax",
-"animation_name": "attack_a",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "stabs with the javelin",
-"direction_prompts": {
-"south": "He faces the viewer. The javelin already points straight down the screen toward the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight down the screen toward the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight down the screen toward the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. The javelin already points toward the lower left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. The javelin already points straight to the left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. The javelin already points toward the upper left of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper left of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper left of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. The javelin already points straight up the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight up the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight up the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. The javelin already points toward the upper right of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper right of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper right of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. The javelin already points straight to the right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. The javelin already points toward the lower right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
-},
-"seed": 71000,
-"end_frame": "pixellab/key/g1_jav_stab_north.png"
-}
-},
-{
-"name": "tmp8_g1_jav_throw_a_south",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "ea5d0c34-7de7-4b89-8d2f-43b71ef7c9a6",
-"mode": "pixminimax",
-"animation_name": "throw_a",
+"animation_name": "shoot_d",
 "frame_count": 8,
 "directions": [
 "south",
@@ -150,301 +117,24 @@
 "north-east",
 "north"
 ],
-"action_description": "throws the javelin",
+"action_description": "shoots the bow",
 "direction_prompts": {
-"south": "He faces the viewer. He is ready to throw, the javelin beside his head pointing straight down the screen toward the viewer. He leans back a little, then steps forward and throws the javelin straight down the screen toward the viewer: his right arm swings over and ends stretched straight down the screen toward the viewer with an open empty hand. The javelin flies off straight down the screen toward the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. He is ready to throw, the javelin beside his head pointing toward the lower left of the screen. He leans back a little, then steps forward and throws the javelin toward the lower left of the screen: his right arm swings over and ends stretched toward the lower left of the screen with an open empty hand. The javelin flies off toward the lower left of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. He is ready to throw, the javelin beside his head pointing straight to the left of the screen. He leans back a little, then steps forward and throws the javelin straight to the left of the screen: his right arm swings over and ends stretched straight to the left of the screen with an open empty hand. The javelin flies off straight to the left of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. He is ready to throw, the javelin beside his head pointing toward the upper left of the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin toward the upper left of the screen, away from the viewer: his right arm swings over and ends stretched toward the upper left of the screen, away from the viewer with an open empty hand. The javelin flies off toward the upper left of the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. He is ready to throw, the javelin beside his head pointing straight up the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin straight up the screen, away from the viewer: his right arm swings over and ends stretched straight up the screen, away from the viewer with an open empty hand. The javelin flies off straight up the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. He is ready to throw, the javelin beside his head pointing toward the upper right of the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin toward the upper right of the screen, away from the viewer: his right arm swings over and ends stretched toward the upper right of the screen, away from the viewer with an open empty hand. The javelin flies off toward the upper right of the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. He is ready to throw, the javelin beside his head pointing straight to the right of the screen. He leans back a little, then steps forward and throws the javelin straight to the right of the screen: his right arm swings over and ends stretched straight to the right of the screen with an open empty hand. The javelin flies off straight to the right of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. He is ready to throw, the javelin beside his head pointing toward the lower right of the screen. He leans back a little, then steps forward and throws the javelin toward the lower right of the screen: his right arm swings over and ends stretched toward the lower right of the screen with an open empty hand. The javelin flies off toward the lower right of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
+"south": "He faces the viewer. He holds the bow at full draw, aiming straight down the screen toward the viewer. He pulls the string a little further, then lets go: the arrow flies off straight down the screen toward the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight down the screen toward the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. He holds the bow at full draw, aiming toward the lower left of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. He holds the bow at full draw, aiming straight to the left of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the left of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the left of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. He holds the bow at full draw, aiming toward the upper left of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper left of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper left of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. He holds the bow at full draw, aiming straight up the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off straight up the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight up the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. He holds the bow at full draw, aiming toward the upper right of the screen, away from the viewer. He pulls the string a little further, then lets go: the arrow flies off toward the upper right of the screen, away from the viewer and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the upper right of the screen, away from the viewer at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. He holds the bow at full draw, aiming straight to the right of the screen. He pulls the string a little further, then lets go: the arrow flies off straight to the right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out straight to the right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. He holds the bow at full draw, aiming toward the lower right of the screen. He pulls the string a little further, then lets go: the arrow flies off toward the lower right of the screen and is gone from the picture right away, the bowstring snaps straight, his right hand opens beside his ear. His left arm keeps holding the empty bow out toward the lower right of the screen at the same place for a while. No second arrow. He keeps facing the same way in every frame. Calm simple body movement, only the man and his bow are drawn. Same face, clothes, colors and size."
 },
-"seed": 72000
+"seed": 81051
 }
 },
 {
-"name": "tmp8_g1_jav_attack_b_south",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
-"mode": "pixminimax",
-"animation_name": "attack_b",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east"
-],
-"action_description": "stabs with the javelin",
-"direction_prompts": {
-"south": "He faces the viewer. The javelin already points straight down the screen toward the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight down the screen toward the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight down the screen toward the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. The javelin already points toward the lower left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. The javelin already points straight to the left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. The javelin already points toward the upper left of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper left of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper left of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. The javelin already points straight up the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight up the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight up the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. The javelin already points toward the upper right of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper right of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper right of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. The javelin already points straight to the right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. The javelin already points toward the lower right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
-},
-"seed": 71017
-}
-},
-{
-"name": "tmp8_g1_jav_attack_b_north",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
-"mode": "pixminimax",
-"animation_name": "attack_b",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "stabs with the javelin",
-"direction_prompts": {
-"south": "He faces the viewer. The javelin already points straight down the screen toward the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight down the screen toward the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight down the screen toward the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. The javelin already points toward the lower left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. The javelin already points straight to the left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. The javelin already points toward the upper left of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper left of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper left of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. The javelin already points straight up the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight up the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight up the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. The javelin already points toward the upper right of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper right of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper right of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. The javelin already points straight to the right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. The javelin already points toward the lower right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
-},
-"seed": 71017,
-"end_frame": "pixellab/key/g1_jav_stab_north.png"
-}
-},
-{
-"name": "tmp8_g1_jav_throw_b_south",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "ea5d0c34-7de7-4b89-8d2f-43b71ef7c9a6",
-"mode": "pixminimax",
-"animation_name": "throw_b",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north"
-],
-"action_description": "throws the javelin",
-"direction_prompts": {
-"south": "He faces the viewer. He is ready to throw, the javelin beside his head pointing straight down the screen toward the viewer. He leans back a little, then steps forward and throws the javelin straight down the screen toward the viewer: his right arm swings over and ends stretched straight down the screen toward the viewer with an open empty hand. The javelin flies off straight down the screen toward the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. He is ready to throw, the javelin beside his head pointing toward the lower left of the screen. He leans back a little, then steps forward and throws the javelin toward the lower left of the screen: his right arm swings over and ends stretched toward the lower left of the screen with an open empty hand. The javelin flies off toward the lower left of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. He is ready to throw, the javelin beside his head pointing straight to the left of the screen. He leans back a little, then steps forward and throws the javelin straight to the left of the screen: his right arm swings over and ends stretched straight to the left of the screen with an open empty hand. The javelin flies off straight to the left of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. He is ready to throw, the javelin beside his head pointing toward the upper left of the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin toward the upper left of the screen, away from the viewer: his right arm swings over and ends stretched toward the upper left of the screen, away from the viewer with an open empty hand. The javelin flies off toward the upper left of the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. He is ready to throw, the javelin beside his head pointing straight up the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin straight up the screen, away from the viewer: his right arm swings over and ends stretched straight up the screen, away from the viewer with an open empty hand. The javelin flies off straight up the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. He is ready to throw, the javelin beside his head pointing toward the upper right of the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin toward the upper right of the screen, away from the viewer: his right arm swings over and ends stretched toward the upper right of the screen, away from the viewer with an open empty hand. The javelin flies off toward the upper right of the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. He is ready to throw, the javelin beside his head pointing straight to the right of the screen. He leans back a little, then steps forward and throws the javelin straight to the right of the screen: his right arm swings over and ends stretched straight to the right of the screen with an open empty hand. The javelin flies off straight to the right of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. He is ready to throw, the javelin beside his head pointing toward the lower right of the screen. He leans back a little, then steps forward and throws the javelin toward the lower right of the screen: his right arm swings over and ends stretched toward the lower right of the screen with an open empty hand. The javelin flies off toward the lower right of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
-},
-"seed": 72017
-}
-},
-{
-"name": "tmp8_g1_jav_attack_c_south",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
-"mode": "pixminimax",
-"animation_name": "attack_c",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east"
-],
-"action_description": "stabs with the javelin",
-"direction_prompts": {
-"south": "He faces the viewer. The javelin already points straight down the screen toward the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight down the screen toward the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight down the screen toward the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. The javelin already points toward the lower left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. The javelin already points straight to the left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. The javelin already points toward the upper left of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper left of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper left of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. The javelin already points straight up the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight up the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight up the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. The javelin already points toward the upper right of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper right of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper right of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. The javelin already points straight to the right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. The javelin already points toward the lower right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
-},
-"seed": 71034
-}
-},
-{
-"name": "tmp8_g1_jav_attack_c_north",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
-"mode": "pixminimax",
-"animation_name": "attack_c",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "stabs with the javelin",
-"direction_prompts": {
-"south": "He faces the viewer. The javelin already points straight down the screen toward the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight down the screen toward the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight down the screen toward the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. The javelin already points toward the lower left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. The javelin already points straight to the left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. The javelin already points toward the upper left of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper left of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper left of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. The javelin already points straight up the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight up the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight up the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. The javelin already points toward the upper right of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper right of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper right of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. The javelin already points straight to the right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. The javelin already points toward the lower right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
-},
-"seed": 71034,
-"end_frame": "pixellab/key/g1_jav_stab_north.png"
-}
-},
-{
-"name": "tmp8_g1_jav_throw_c_south",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "ea5d0c34-7de7-4b89-8d2f-43b71ef7c9a6",
-"mode": "pixminimax",
-"animation_name": "throw_c",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north"
-],
-"action_description": "throws the javelin",
-"direction_prompts": {
-"south": "He faces the viewer. He is ready to throw, the javelin beside his head pointing straight down the screen toward the viewer. He leans back a little, then steps forward and throws the javelin straight down the screen toward the viewer: his right arm swings over and ends stretched straight down the screen toward the viewer with an open empty hand. The javelin flies off straight down the screen toward the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. He is ready to throw, the javelin beside his head pointing toward the lower left of the screen. He leans back a little, then steps forward and throws the javelin toward the lower left of the screen: his right arm swings over and ends stretched toward the lower left of the screen with an open empty hand. The javelin flies off toward the lower left of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. He is ready to throw, the javelin beside his head pointing straight to the left of the screen. He leans back a little, then steps forward and throws the javelin straight to the left of the screen: his right arm swings over and ends stretched straight to the left of the screen with an open empty hand. The javelin flies off straight to the left of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. He is ready to throw, the javelin beside his head pointing toward the upper left of the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin toward the upper left of the screen, away from the viewer: his right arm swings over and ends stretched toward the upper left of the screen, away from the viewer with an open empty hand. The javelin flies off toward the upper left of the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. He is ready to throw, the javelin beside his head pointing straight up the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin straight up the screen, away from the viewer: his right arm swings over and ends stretched straight up the screen, away from the viewer with an open empty hand. The javelin flies off straight up the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. He is ready to throw, the javelin beside his head pointing toward the upper right of the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin toward the upper right of the screen, away from the viewer: his right arm swings over and ends stretched toward the upper right of the screen, away from the viewer with an open empty hand. The javelin flies off toward the upper right of the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. He is ready to throw, the javelin beside his head pointing straight to the right of the screen. He leans back a little, then steps forward and throws the javelin straight to the right of the screen: his right arm swings over and ends stretched straight to the right of the screen with an open empty hand. The javelin flies off straight to the right of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. He is ready to throw, the javelin beside his head pointing toward the lower right of the screen. He leans back a little, then steps forward and throws the javelin toward the lower right of the screen: his right arm swings over and ends stretched toward the lower right of the screen with an open empty hand. The javelin flies off toward the lower right of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
-},
-"seed": 72034
-}
-},
-{
-"name": "tmp8_g1_jav_attack_d_south",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
-"mode": "pixminimax",
-"animation_name": "attack_d",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east"
-],
-"action_description": "stabs with the javelin",
-"direction_prompts": {
-"south": "He faces the viewer. The javelin already points straight down the screen toward the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight down the screen toward the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight down the screen toward the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. The javelin already points toward the lower left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. The javelin already points straight to the left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. The javelin already points toward the upper left of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper left of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper left of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. The javelin already points straight up the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight up the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight up the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. The javelin already points toward the upper right of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper right of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper right of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. The javelin already points straight to the right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. The javelin already points toward the lower right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
-},
-"seed": 71051
-}
-},
-{
-"name": "tmp8_g1_jav_attack_d_north",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
-"mode": "pixminimax",
-"animation_name": "attack_d",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "stabs with the javelin",
-"direction_prompts": {
-"south": "He faces the viewer. The javelin already points straight down the screen toward the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight down the screen toward the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight down the screen toward the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. The javelin already points toward the lower left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. The javelin already points straight to the left of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the left of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the left of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. The javelin already points toward the upper left of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper left of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper left of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. The javelin already points straight up the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin straight up the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight up the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. The javelin already points toward the upper right of the screen, away from the viewer. He pulls his right elbow back, then lunges one step and stabs the javelin toward the upper right of the screen, away from the viewer with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the upper right of the screen, away from the viewer, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. The javelin already points straight to the right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin straight to the right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing straight to the right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. The javelin already points toward the lower right of the screen. He pulls his right elbow back, then lunges one step and stabs the javelin toward the lower right of the screen with his right arm fully stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The javelin stays on the same line the whole time, always pointing toward the lower right of the screen, and never leaves his hand. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
-},
-"seed": 71051,
-"end_frame": "pixellab/key/g1_jav_stab_north.png"
-}
-},
-{
-"name": "tmp8_g1_jav_throw_d_south",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "ea5d0c34-7de7-4b89-8d2f-43b71ef7c9a6",
-"mode": "pixminimax",
-"animation_name": "throw_d",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north"
-],
-"action_description": "throws the javelin",
-"direction_prompts": {
-"south": "He faces the viewer. He is ready to throw, the javelin beside his head pointing straight down the screen toward the viewer. He leans back a little, then steps forward and throws the javelin straight down the screen toward the viewer: his right arm swings over and ends stretched straight down the screen toward the viewer with an open empty hand. The javelin flies off straight down the screen toward the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-west": "He faces the lower left. He is ready to throw, the javelin beside his head pointing toward the lower left of the screen. He leans back a little, then steps forward and throws the javelin toward the lower left of the screen: his right arm swings over and ends stretched toward the lower left of the screen with an open empty hand. The javelin flies off toward the lower left of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"west": "He is in profile facing left. He is ready to throw, the javelin beside his head pointing straight to the left of the screen. He leans back a little, then steps forward and throws the javelin straight to the left of the screen: his right arm swings over and ends stretched straight to the left of the screen with an open empty hand. The javelin flies off straight to the left of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-west": "Seen from behind, he faces the upper left, face hidden. He is ready to throw, the javelin beside his head pointing toward the upper left of the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin toward the upper left of the screen, away from the viewer: his right arm swings over and ends stretched toward the upper left of the screen, away from the viewer with an open empty hand. The javelin flies off toward the upper left of the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north": "Seen from behind, only the back of his head and back are visible. He is ready to throw, the javelin beside his head pointing straight up the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin straight up the screen, away from the viewer: his right arm swings over and ends stretched straight up the screen, away from the viewer with an open empty hand. The javelin flies off straight up the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"north-east": "Seen from behind, he faces the upper right, face hidden. He is ready to throw, the javelin beside his head pointing toward the upper right of the screen, away from the viewer. He leans back a little, then steps forward and throws the javelin toward the upper right of the screen, away from the viewer: his right arm swings over and ends stretched toward the upper right of the screen, away from the viewer with an open empty hand. The javelin flies off toward the upper right of the screen, away from the viewer, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"east": "He is in profile facing right. He is ready to throw, the javelin beside his head pointing straight to the right of the screen. He leans back a little, then steps forward and throws the javelin straight to the right of the screen: his right arm swings over and ends stretched straight to the right of the screen with an open empty hand. The javelin flies off straight to the right of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size.",
-"south-east": "He faces the lower right. He is ready to throw, the javelin beside his head pointing toward the lower right of the screen. He leans back a little, then steps forward and throws the javelin toward the lower right of the screen: his right arm swings over and ends stretched toward the lower right of the screen with an open empty hand. The javelin flies off toward the lower right of the screen, tip first, and is gone from the picture right away. He stays with empty hands, arm stretched, leaning forward. He keeps facing the same way in every frame. Calm simple body movement, only the man and his javelin are drawn. Same face, clothes, colors and size."
-},
-"seed": 72051
-}
-},
-{
-"name": "g1_jav3_set",
-"fetch": "f2c3d66f-659a-41a5-8d45-847b573bf5eb",
+"name": "g1_bow3_set",
+"fetch": "d37a0c24-7fa5-411d-b0c9-10f71a1970e5",
 "stage": 3
-},
-{
-"name": "g1_jav4_set",
-"fetch": "ea5d0c34-7de7-4b89-8d2f-43b71ef7c9a6",
-"stage": 3
-},
-{
-"name": "g1_bow_r3",
-"path": "/create-character-state",
-"body": {
-"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
-"state_name": "g1_bow_aim",
-"override_frame_size": {
-"width": 144,
-"height": 144
-},
-"seed": 22500,
-"edit_description": "Aiming a simple brown wooden longbow at full draw: his left arm is stretched the way he faces and grips the bow, his right hand is pulled back to his cheek holding the bowstring. One thin brown arrow lies on the bow, its small grey pointed tip pointing exactly the way he faces, straight at the enemy in front of him. The arrow has no feathers. Exactly one bow and one arrow, the same in every direction. Same man, same bearded face, same hair tied back, same quilted brown leather vest, same bracers, trousers and boots, same colors and body size. Full color pixel art. Nothing else added."
-}
 }
 ]
 }
