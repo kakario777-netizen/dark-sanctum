@@ -9,8 +9,8 @@ func _draw() -> void:
 	if not Art.has(base + "idle"): return
 	var id := base + ("breathe" if Art.has(base + "breathe") else "idle")
 	var fi := int(Time.get_ticks_msec() / 160.0) % maxi(1, Art.frames(id))
-	var h := size.y * 1.25
-	draw_circle(Vector2(size.x / 2, size.y - 4), size.y * .32, Color(0, 0, 0, .35))
-	draw_set_transform(Vector2(size.x / 2, size.y - 4))
+	var h := minf(size.y * 1.25, size.x * .6 / 30.0 * 64.0); var cx := size.x * .58          # 왼손 쪽 무기 끝까지 보이게
+	draw_circle(Vector2(cx, size.y - 4), size.y * .32, Color(0, 0, 0, .35))
+	draw_set_transform(Vector2(cx, size.y - 4))
 	Art.draw_px(self, id, 0, fi, h, Color.WHITE)
 	draw_set_transform(Vector2.ZERO)

@@ -460,9 +460,11 @@ func _draw_minimap(l: Dictionary) -> void:
 		var u := size.y / 100.0
 		_str(Vector2(r.end.x, r.end.y + 5.6*u), DB.area_name(z) if z > 0 else A.name, int(4.2*u), Color("#f4ead2"), HORIZONTAL_ALIGNMENT_RIGHT, font_b)
 		if int(G.cfg.get("fps", 0)) == 1:
-			var fp := int(Engine.get_frames_per_second()); _str(Vector2(r.end.x, r.end.y + 14.6*u), "초당 %d프레임" % fp, int(3.2*u), Color("#9ad07a") if fp >= 50 else (Color("#e0c060") if fp >= 28 else Color("#ff7a5a")), HORIZONTAL_ALIGNMENT_RIGHT, font)
+			var fp := int(Engine.get_frames_per_second()); _str(Vector2(r.end.x, r.end.y + 19.0*u), "초당 %d프레임" % fp, int(3.2*u), Color("#9ad07a") if fp >= 50 else (Color("#e0c060") if fp >= 28 else Color("#ff7a5a")), HORIZONTAL_ALIGNMENT_RIGHT, font)
 		var sub: String = "안전 지대" if z in G.TOWN_Z else "%s · 레벨 %d 지역" % [DB.DIFF_NAME[clampi(int(G.P.get("diff", 0)), 0, 2)], G.zone_mlvl(z)]
 		_str(Vector2(r.end.x, r.end.y + 9.6*u), sub, int(3.2*u), Color("#c8b898"), HORIZONTAL_ALIGNMENT_RIGHT)
+		var gl := G.goal_line()
+		if gl != "": _str(Vector2(r.end.x, r.end.y + 14.4*u), gl, int(3.3*u), Color("#ffcf5a"), HORIZONTAL_ALIGNMENT_RIGHT, font_b)
 
 func _wp_list() -> Array:
 	var lst := [1]
@@ -487,7 +489,7 @@ func _draw_death() -> void:
 	draw_rect(Rect2(0, size.y * .3, size.x, size.y * .44), Color(0, 0, 0, .55 * k))
 	Art.icon(self, "item_gem_skull", Vector2(size.x / 2, size.y * .3), 58)
 	_str(Vector2(size.x / 2, size.y * .47), "쓰러졌습니다", 40, Color("#e8a080"), HORIZONTAL_ALIGNMENT_CENTER, font_b, 8)
-	_str(Vector2(size.x / 2, size.y * .555), (("금화 %s개를 잃었습니다.  " % preload("res://scripts/panel.gd")._num(dead_lost)) if dead_lost > 0 else "") + ("장비는 쓰러진 자리에 남아 있습니다." if not G.P.get("corpses", []).is_empty() else "야영지로 돌아갑니다."), 17, Color("#e0d0b4"))
+	_str(Vector2(size.x / 2, size.y * .555), (("금화 %s개를 잃었습니다.  " % preload("res://scripts/panel.gd")._num(dead_lost)) if dead_lost > 0 else "") + ("장비는 쓰러진 자리에 있고, 나갔다 들어오면 마을로 옮겨집니다." if not G.P.get("corpses", []).is_empty() else "야영지로 돌아갑니다."), 17, Color("#e0d0b4"))
 	buttons.clear()
 	_btn(Rect2(size.x/2 - 120, size.y * .61, 240, 50), "마을에서 다시 일어나기", "respawn")
 

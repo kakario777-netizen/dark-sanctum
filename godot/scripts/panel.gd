@@ -68,6 +68,10 @@ func _ready() -> void:
 
 func open(k: String) -> void:
 	pig_say = ""
+	if k == "quest":                       # 끝낸 임무 말고 지금 하는 임무부터 보여 줌
+		q_act = int(G.P.get("act", 1)); var QL: Array = G.act_quests(q_act); sel_quest = 0
+		for i in QL.size():
+			if int(G.P.q.get(QL[i].k, 0)) in [1, 2]: sel_quest = i; break
 	page = k; left_tab = "npc"; vtab = "g" if k == "gamble" else "w"; visible = true; G.paused = true; cube_sel.clear(); _close_tip()
 	render()
 

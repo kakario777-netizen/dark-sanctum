@@ -789,6 +789,30 @@ func tile_at(x: float, y: float) -> int: return tile_at_a(area, x, y)
 func free_at_a(a: Dictionary, x: float, y: float, r: float) -> bool:
 	return tile_at_a(a, x-r, y-r) != 0 and tile_at_a(a, x+r, y-r) != 0 and tile_at_a(a, x-r, y+r) != 0 and tile_at_a(a, x+r, y+r) != 0
 func free_at(x: float, y: float, r: float) -> bool: return free_at_a(area, x, y, r)
+## 주인공에게 가는 길 (둘레 33칸만, 0.4초마다): 막힌 괴물이 이 숫자가 줄어드는 쪽으로 걸음
+const FLW := 16
+var _fl := PackedInt32Array()
+var _flo := Vector2i(-999, -999)
+var _flt := -9.0
+func _flow_dir(m: Dictionary) -> Vector2:
+	var N := FLW * 2 + 1; var pc := Vector2i(int(pl.x), int(pl.y))
+	if time - _flt > .4 or time < _flt or (pc != _flo and time - _flt > .15):
+		_flt = time; _flo = pc; _fl.resize(N * N); _fl.fill(9999); _fl[FLW * N + FLW] = 0
+		var q := PackedInt32Array([FLW * N + FLW]); var i := 0
+		while i < q.size():
+			var c := q[i]; i += 1; var cx := c % N; var cy := c / N
+			for d in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+				var nx: int = cx + d[0]; var ny: int = cy + d[1]
+				if nx < 0 or ny < 0 or nx >= N or ny >= N or _fl[ny * N + nx] != 9999 or tile_at_a(area, pc.x + nx - FLW + .5, pc.y + ny - FLW + .5) == 0: continue
+				_fl[ny * N + nx] = _fl[c] + 1; q.append(ny * N + nx)
+	var mx := int(m.x) - _flo.x + FLW; var my := int(m.y) - _flo.y + FLW
+	if mx < 1 or my < 1 or mx >= N - 1 or my >= N - 1: return Vector2.ZERO
+	var best := _fl[my * N + mx]; var bd := Vector2i.ZERO
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var v := _fl[(my + d.y) * N + mx + d.x]
+		if v < best: best = v; bd = d
+	if bd == Vector2i.ZERO: return Vector2.ZERO
+	return (Vector2(int(m.x) + bd.x + .5, int(m.y) + bd.y + .5) - Vector2(m.x, m.y)).normalized()
 func try_move(e: Dictionary, dx: float, dy: float) -> void:
 	if free_at(e.x+dx, e.y, e.r): e.x += dx
 	if free_at(e.x, e.y+dy, e.r): e.y += dy
@@ -933,6 +957,18 @@ func populate_d2(a: Dictionary) -> void:
 		spawn_group(a, id, rank, c, z)
 		if z == 39:                                            # 쇠 무덤: 방마다 떼로 몰려 있음
 			for k in 2: spawn_group(a, list[randi() % list.size()], 0, c, z, 5.0)
+	# 야외 길가: 길을 따라가면 스무 칸 남짓마다 무리를 만남 (먼 길이 텅 비어 지루하지 않게)
+	if mp.has("path") and mp.has("zone"):
+		var pt: Array = mp.path; var next := 34
+		for i in pt.size():
+			if i < next: continue
+			next = i + randi_range(20, 30); var q: Vector2 = pt[i]; var z2 := zone_at_a(a, q.x, q.y)
+			if z2 in TOWN_Z: continue
+			var L2 := zone_mons(z2)
+			if L2.is_empty() or a.mons.any(func(m): return absf(m.x - q.x) < 9 and absf(m.y - q.y) < 9): continue
+			var mid: String = L2[randi() % L2.size()]; var had: int = a.mons.size(); var c2 := q + Vector2(randf_range(-4, 4), randf_range(-4, 4))
+			spawn_group(a, mid, 0, c2, z2)
+			if a.mons.size() - had < 2: spawn_group(a, mid, 0, c2, z2)
 	# 슈퍼유니크·퀘스트 몬스터
 	if a.floor == AREA_OUT:
 		var rv: Vector2 = mp.raven
@@ -2311,14 +2347,15 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 		if mv != 0:
 			var ms2: float = m.spd * (m.rr if m.get("runs", false) or d2 < m.tm.get("runin", 0.0) else 1.0)
 			var go := Vector2(ux * mv, uy * mv); var o0 := Vector2(m.x, m.y)
-			if m.get("detT", 0.0) > 0: m.detT -= dt; go = go.rotated(float(m.side) * 1.4)         # 막히면 옆으로 돌아서 다가옴
+			if m.get("detT", 0.0) > 0: m.detT -= dt; go = _flow_dir(m) if mv == 1 and not tm else Vector2.ZERO         # 막히면 담·묘비를 돌아서 다가옴
+			if go == Vector2.ZERO: go = Vector2(ux * mv, uy * mv).rotated(float(m.get("side", 0)) * 1.4 if m.get("detT", 0.0) > 0 else 0.0)
 			try_move(m, go.x*ms2*dt, go.y*ms2*dt); m.walk += dt*ms2*3; m.mvT = time
 			if Vector2(m.x, m.y).distance_to(o0) < ms2 * dt * .45:
 				var sd: int = m.get("side", 0)
 				if sd == 0 or m.get("detT", 0.0) > 0: sd = -sd if sd != 0 else (1 if randf() < .5 else -1)
 				var q := Vector2(ux * mv, uy * mv).rotated(sd * 1.4) * .5
 				if not free_at(m.x + q.x, m.y + q.y, m.r): sd = -sd
-				m.side = sd; m.detT = randf_range(.5, 1.0)
+				m.side = sd; m.detT = randf_range(1.0, 1.6)
 	# separation
 	var ms: Array = act
 	for i in ms.size():
@@ -2995,6 +3032,20 @@ func _say(t: String, sub := "", goal := false) -> void:
 func _say_give(q: Dictionary) -> void:
 	_say(q.d[0], "새 임무 · " + q.n)
 	if q.d[1] != "": _say(q.d[1], "할 일", true)
+## 화면 오른쪽 위에 늘 보이는 지금 할 일 한 줄
+const GOAL := {"den":"빈 솥 굴 비우기", "raven":"까마귀 묘역의 신부", "keeper":"그을린 숲의 나무패", "tower":"거꾸로 선 탑 맨 아래", "smith":"구휼원 병동의 마르", "boss":"구휼원 지하의 원장",
+	"embalmer":"도시 밑 물길 3층", "hstaff":"열쇠대 두 조각과 녹임솥", "sun":"비늘 신전 2층의 사제", "arcane":"왕궁 밑 붉은 불문", "summoner":"뜬 서고의 유진", "tombs":"일곱 문 골짜기의 진짜 무덤",
+	"shell":"조개등 보여 주기", "sotdae":"난쟁이 밀림의 솟대", "flute":"무너진 절의 상자", "bell":"종 조각 셋과 공이", "hands":"닫힌 사당의 원로 셋", "gaon":"믿음의 계단 맨 밑"}
+func goal_line() -> String:
+	var act := int(P.get("act", 1)); var QL := act_quests(act)
+	for q in QL: if int(P.q.get(q.k, 0)) == 2 and q.npc != "": return "%s에게 돌아가기" % str(q.giver).get_slice(" ", str(q.giver).get_slice_count(" ") - 1)
+	for q in QL:
+		if int(P.q.get(q.k, 0)) != 1: continue
+		if q.k == "keeper":
+			if int(P.qf.get("decoded", 0)): return "꺼지지 않는 마을의 오벤" if int(P.qf.get("cairn", 0)) else "돌무더기 언덕 굴뚝돌 다섯"
+			if int(P.qf.get("scroll", 0)): return "나무패를 나린에게"
+		return GOAL.get(q.k, "")
+	return "느낌표 뜬 사람과 이야기하기" if in_town() and area.npcs.any(func(n): return quest_sign(n) > 0) else ""
 func act_quests(act: int) -> Array: return [QUESTS, QUESTS2, QUESTS3][clampi(act - 1, 0, 2)]
 
 func _quest_reward(k: String) -> String:
