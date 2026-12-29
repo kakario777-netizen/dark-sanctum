@@ -11,12 +11,13 @@ func run(m, d: String) -> void:
 	G.area_entered.connect(func(): log_.append("  [지역] " + str(G.area.get("name", ""))))
 	G.safe_gfx = false; G.cfg["safe"] = 0
 	for i in 5: await get_tree().process_frame
+	RenderingServer.render_loop_enabled = false
 	while true:
 		get_tree().paused = true
 		while not FileAccess.file_exists(dir + "/cmd"): await get_tree().process_frame; OS.delay_msec(30)
 		var lines := FileAccess.get_file_as_string(dir + "/cmd").split("\n", false); DirAccess.remove_absolute(dir + "/cmd")
 		get_tree().paused = false; log_.clear()
-		for l in lines: await one(l.strip_edges())
+		for l in lines: printerr("> ", l); await one(l.strip_edges())
 		get_tree().paused = true
 		var f := FileAccess.open(dir + "/out.tmp", FileAccess.WRITE); f.store_string("\n".join(log_) + "\n"); f.close(); DirAccess.rename_absolute(dir + "/out.tmp", dir + "/out")
 func fr() -> void: await get_tree().process_frame
@@ -30,8 +31,11 @@ func k_px() -> float: return get_window().size.x / main.hud.size.x
 var JO := Vector2(420, 830)
 func stick(v: Vector2) -> void: drag(1, JO + v.normalized() * 60.0 * k_px())
 func grab(name: String) -> void:
+	RenderingServer.render_loop_enabled = true; await fr(); await fr(); await fr(); await fr(); await fr(); await fr()
 	await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image(); im.resize(1560, 720, Image.INTERPOLATE_BILINEAR); im.save_jpg("%s/%s.jpg" % [dir, name], .9)
+	RenderingServer.render_loop_enabled = false
+
 func one(l: String) -> void:
 	var a := l.split(" ", false); if a.is_empty(): return
 	match a[0]:
@@ -41,6 +45,28 @@ func one(l: String) -> void:
 		"atk":
 			var p: Vector2 = main.hud.L().atk * k_px(); touch(2, p, true); await secs(float(a[1])); touch(2, p, false); await fr()
 		"go": await go(Vector2(float(a[1]), float(a[2])), float(a[3]) if a.size() > 3 else .8)
+		"fight": await fight(float(a[1]))
+		"clear": await clear(float(a[1]), a[2] if a.size() > 2 else "")
+		"link":            # link <구역> 초 : 그 구역으로 가는 문까지 가서 들어감
+			for l in G.area.map.get("links", []):
+				if int(l.to) == int(a[1]) or int(l.get("z", l.to)) == int(a[1]):
+					await trek(Vector2(l.x, l.y), float(a[2]))
+					for i in 40:
+						if G.ctx_act != null and G.ctx_act.type == "link": break
+						stick(D.iso(l.x - G.pl.x, l.y - G.pl.y)); touch(1, JO, true); await fr()
+					touch(1, JO, false); await fr(); G.interact(); await secs(2); return
+			log_.append("  그 문 없음 " + a[1])
+		"talk":            # talk <사람> [사진이름]
+			for n in G.area.npcs:
+				if str(n.k) == a[1]:
+					await go(Vector2(n.x, n.y), 1.5); G.interact(); await secs(.6); var c := 0
+					while main.talk.visible:
+						log_.append("  말: %s [%s] %s" % [main.talk.pages[main.talk.i].who, main.talk.pages[main.talk.i].sub, main.talk.pages[main.talk.i].t])
+						if a.size() > 2: await secs(4); await grab("%s%d" % [a[2], c]); c += 1
+						else: main.talk.next()
+						main.talk.next(); await secs(.2)
+					return
+		"trek": await trek(Vector2(float(a[1]), float(a[2])), float(a[3]))
 		"wait": await secs(float(a[1]))
 		"shot": await grab(a[1])
 		"film":
@@ -63,7 +89,7 @@ func _press(p: Vector2, s: float) -> void:
 			var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.position = q; e.global_position = q; e.pressed = d; e.button_mask = MOUSE_BUTTON_MASK_LEFT if d else 0; vp.push_input(e, true); await secs(s if d else .05)
 	else: touch(0, p, true); await secs(s); touch(0, p, false); await fr()
 ## 길을 찾아 스틱으로 걸어감. 맞거나 6초 막히면 멈추고 알려 줌
-func go(t: Vector2, near: float) -> void:
+func go(t: Vector2, near: float, scout := false) -> void:
 	var W: int = G.area.map.W; var H: int = G.area.map.H; var s := Vector2i(int(G.pl.x), int(G.pl.y)); var g := Vector2i(int(t.x), int(t.y)); var ar = G.area
 	var from := {g: g}; var q: Array[Vector2i] = [g]; var qi := 0; var ok := s == g
 	while qi < q.size() and not ok:
@@ -76,13 +102,16 @@ func go(t: Vector2, near: float) -> void:
 			from[b] = c; q.append(b)
 			if b == s: ok = true; break
 	if not ok: log_.append("길 없음 " + str(t)); return
+	near = maxf(near, .5); var fn := 0
 	var path := [s]; 
 	while path[-1] != g: path.append(from[path[-1]])
 	var i := 0; var life: float = G.P.life; var stuck := 0; var last := Vector2(G.pl.x, G.pl.y); touch(1, JO, true); await fr(); var why := "도착"
 	while true:
-		var p := Vector2(G.pl.x, G.pl.y)
+		var p := Vector2(G.pl.x, G.pl.y); fn += 1
+		if fn > 2400: why = "2분 넘음"; break
 		if G.area != ar: why = "지역 바뀜"; break
 		if p.distance_to(t) <= near: break
+		if scout and _near(6.0) != null: why = "적 발견"; break
 		while i < path.size() - 1 and p.distance_to(Vector2(path[i]) + Vector2(.5, .5)) < .7: i += 1
 		var w: Vector2 = Vector2(path[i]) + Vector2(.5, .5) if i < path.size() - 1 else t
 		stick(D.iso(w.x - p.x, w.y - p.y)); await fr()
@@ -105,3 +134,46 @@ func state() -> void:
 	log_.append("  사람: " + ", ".join(G.area.npcs.filter(func(n): return G._d(n, pl) < 30).map(func(n): return "%s(%.0f,%.0f)" % [n.get("n", n.get("name", n.k)), n.x, n.y])))
 	log_.append("  물건: " + ", ".join(G.area.objs.filter(func(n): return G._d(n, pl) < 16).slice(0, 14).map(func(n): return "%s(%.0f,%.0f)" % [str(n.get("label", n.get("k", n.get("type", "?")))), n.x, n.y])))
 	log_.append("  바닥: " + ", ".join(G.area.loot.filter(func(n): return G._d(n, pl) < 14).slice(0, 10).map(func(n): return "%s(%.0f,%.0f)" % [G.loot_name(n), n.x, n.y])))
+
+func _near(r: float):
+	var b = null; var bd := r
+	for m in G.area.mons:
+		if not m.dead and G._d(m, G.pl) < bd: b = m; bd = G._d(m, G.pl)
+	return b
+## 가까운 적에게 스틱을 밀며 공격 단추를 누름. 생명이 절반 아래면 물약 단추
+func fight(s: float) -> void:
+	var t0: float = G.time; var hp: float = G.P.life; var k0: int = G.area.mons.filter(func(m): return m.dead).size(); var low := hp; var pots := 0; var lv: int = G.P.lvl
+	var ap: Vector2 = main.hud.L().atk * k_px(); touch(1, JO, true); touch(2, ap, true); await fr()
+	while G.time - t0 < s and not G.pl.dead:
+		var m = _near(9.0)
+		if m == null: break
+		stick(D.iso(m.x - G.pl.x, m.y - G.pl.y) if G._d(m, G.pl) > 1.3 else Vector2.ZERO); await fr(); low = minf(low, G.P.life)
+		if G.P.life < G.P.st.maxLife * .5 and G.pl.heal == null:
+			for i in 4:
+				if G.P.belt[i].size() > 0: G.use_belt(i); pots += 1; break
+	touch(2, ap, false); touch(1, JO, false); await fr()
+	log_.append("  싸움 %.1f초 · 처치 %d · 생명 %d→%d (최저 %d) · 물약 %d%s%s" % [G.time - t0, G.area.mons.filter(func(m): return m.dead).size() - k0, hp, G.P.life, low, pots, " · 레벨 %d" % G.P.lvl if G.P.lvl != lv else "", " · 죽음" if G.pl.dead else ""])
+## 목표까지 걷다가 적을 만나면 싸우고 다시 걸음
+func trek(t: Vector2, s: float) -> void:
+	var t0: float = G.time
+	while G.time - t0 < s and not G.pl.dead:
+		printerr("T ", G.time, " ", G.pl.x, ",", G.pl.y, " ", log_[-1] if log_.size() else "")
+		if _near(6.0) != null: await fight(25.0)
+		var ar = G.area; var n := log_.size(); await go(t, 1.2, true)
+		if G.area != ar or Vector2(G.pl.x, G.pl.y).distance_to(t) < 1.8: break
+		if log_.size() > n and str(log_[-1]).contains("길 없음"): break
+	log_.append("  이동 끝 (%.0f,%.0f) %.0f초 걸림" % [G.pl.x, G.pl.y, G.time - t0])
+
+## 이 곳의 적을 가까운 순서로 찾아가 싸움. 네 마리 넘게 모이면 한 장 찍음
+func clear(s: float, tag: String) -> void:
+	var t0: float = G.time; var ar = G.area; var shot := 0; var bad := {}
+	while G.time - t0 < s and not G.pl.dead and G.area == ar:
+		var L: Array = G.area.mons.filter(func(m): return not m.dead and not bad.has(m)); if L.is_empty(): break
+		L.sort_custom(func(x, y): return G._d(x, G.pl) < G._d(y, G.pl)); var m: Dictionary = L[0]
+		if G._d(m, G.pl) > 6.0:
+			var n := log_.size(); await go(Vector2(m.x, m.y), 3.0, true)
+			if log_.size() > n and (str(log_[-1]).contains("길 없음") or str(log_[-1]).contains("막힘")): bad[m] = 1; continue
+			if log_.size() > n: log_.remove_at(log_.size() - 1)
+		if tag != "" and shot < 4 and G.area.mons.filter(func(q): return not q.dead and G._d(q, G.pl) < 5).size() >= 4: await secs(.8); await grab("%s%d" % [tag, shot]); shot += 1
+		await fight(20.0)
+	log_.append("  청소 끝 %.0f초 · 남은 적 %d · 레벨 %d 경험 %d 금 %d 생명 %d/%d" % [G.time - t0, ar.mons.filter(func(m): return not m.dead).size(), G.P.lvl, G.P.exp, G.P.gold, G.P.life, G.P.st.maxLife])

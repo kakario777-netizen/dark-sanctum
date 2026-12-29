@@ -96,7 +96,10 @@ func _migrate_old_save() -> void:
 		if f: f.store_string(JSON.stringify(j))
 	DirAccess.remove_absolute(SAVE_PATH)
 
+var _lc := {}          # 캐릭터 목록 (화면을 그릴 때마다 파일을 다시 읽지 않게 잠깐 기억)
 func list_chars(sandbox := false) -> Array:
+	var lk = _lc.get(sandbox)
+	if lk != null and Time.get_ticks_msec() - int(lk[0]) < 1500 and lk[2] == DirAccess.get_files_at(CHAR_DIR).size(): return lk[1]
 	var out := []
 	var d := DirAccess.open(CHAR_DIR)
 	if d == null: return out
@@ -109,8 +112,9 @@ func list_chars(sandbox := false) -> Array:
 		var p: Dictionary = j.P
 		if bool(p.get("sandbox", false)) != sandbox: continue
 		out.append({"id": fn.get_basename(), "name": p.get("name", "방랑자"), "cls": p.get("cls", "bar"), "lvl": int(p.get("lvl", 1)),
-			"diff": int(p.get("diff", 0)), "dmax": int(p.get("dmax", 0)), "act": int(p.get("act", 1)), "time": float(j.get("time", 0))})
+			"diff": int(p.get("diff", 0)), "dmax": int(p.get("dmax", 0)), "act": int(p.get("act", 1)), "time": float(j.get("time", 0)), "eq": p.get("eq", {})})
 	out.sort_custom(func(a, b): return a.time > b.time)
+	_lc[sandbox] = [Time.get_ticks_msec(), out, DirAccess.get_files_at(CHAR_DIR).size()]
 	return out
 
 func delete_char(id: String) -> void:
@@ -1369,8 +1373,8 @@ func act(kind) -> void:
 func use_skill(i: int) -> void:
 	var S: Dictionary = D.SK[i]; var key: String = S.key
 	var l := sk_lv(i)
-	if l == 0: toast(S.n + "을(를) 아직 배우지 않았습니다"); return
-	if S.passive: toast(S.n + "은(는) 지속 효과 기술입니다"); return
+	if l == 0: toast(D.jo(S.n, "을") + " 아직 배우지 않았습니다"); return
+	if S.passive: toast(D.jo(S.n, "은") + " 지속 효과 기술입니다"); return
 	if in_town() and not key in ["버티라는 외침", "모닥불 맹세", "앞장서기"]: toast("마을에서는 쓸 수 없습니다"); return
 	if P.mana < sks.mana(i, l): toast("마나가 부족합니다"); return
 	if key in MELEE_SK:
@@ -1794,7 +1798,7 @@ func use_obj(o: Dictionary) -> void:
 		elif portal != null:
 			var pa: Dictionary = portal.area
 			if pa.is_empty(): return
-			area = pa; enter(pa, portal.x, portal.y + .6); Sfx.play("portal", -4); toast("불문을 지나 " + DB.area_name(zone_at_a(pa, portal.x, portal.y)) + "(으)로")
+			area = pa; enter(pa, portal.x, portal.y + .6); Sfx.play("portal", -4); toast("불문을 지나 " + D.jo(DB.area_name(zone_at_a(pa, portal.x, portal.y)), "로"))
 	elif o.k == "lchest":
 		if int(P.get("keys", 0)) <= 0: o.used = false; toast("잠겨 있습니다 · 열쇠가 필요합니다 (재지기·떠돌이 상인)"); return
 		P.keys = int(P.keys) - 1; Sfx.play("chest")
@@ -2046,8 +2050,10 @@ func update(dt: float) -> void:
 	if in_town() or P.sta >= st.maxSta * .3: pl.tired = false
 	if P.sta <= 0 and not in_town(): pl.tired = true
 	var tired: bool = pl.get("tired", false)
+	var no_foe: bool = not area.mons.any(func(m): return not m.dead and absf(m.x - pl.x) < 13 and absf(m.y - pl.y) < 13)
 	var running_now: bool = moving and not tired and not in_town() and not P.get("walkmode", false)
-	if running_now and not shr(14) and not has_buff("stapot"): P.sta = maxf(0.0, P.sta - float(DB.char_row(P.cls).get("RunDrain", 20)) * 25.0 / 256.0 * dt)
+	if no_foe and running_now: P.sta = minf(float(st.maxSta), P.sta + (1.0 + st.maxSta * .02) * dt)      # 적이 없으면 뛰어도 지치지 않음 (먼 길이 지루하지 않게)
+	elif running_now and not shr(14) and not has_buff("stapot"): P.sta = maxf(0.0, P.sta - float(DB.char_row(P.cls).get("RunDrain", 20)) * 25.0 / 256.0 * dt)
 	elif not moving or tired or in_town(): P.sta = minf(float(st.maxSta), P.sta + (1.0 + st.maxSta * .02) * dt)
 	if A.has("wards"):
 		for w in A.wards: w.t -= dt
@@ -2359,7 +2365,7 @@ func _update_ctx(A: Dictionary) -> void:
 	if c == null:
 		for l in A.map.get("links", []):
 			if pp.distance_to(Vector2(l.x, l.y)) < (2.2 if l.get("portal", false) else 1.7):
-				c = {"type":"link","l":l,"label":("붉은 불문 · " if l.get("portal", false) else "") + DB.area_name(int(l.get("z", l.to))) + "(으)로"}
+				c = {"type":"link","l":l,"label":("붉은 불문 · " if l.get("portal", false) else "") + D.jo(DB.area_name(int(l.get("z", l.to))), "로")}
 	if c == null:
 		var bo = null; var bd := 1.25
 		for o in A.objs:
@@ -2369,7 +2375,7 @@ func _update_ctx(A: Dictionary) -> void:
 		if bo != null:
 			var lab: String
 			if bo.k == "shrine": var S := D.shrine(bo.sk); lab = S.n + " · " + S.d
-			elif bo.k == "bportal": lab = "불문 · " + ("마을로" if bo.dest == "town" else (DB.area_name(zone_at_a(portal.area, portal.x, portal.y)) + "(으)로" if portal != null else "닫힘"))
+			elif bo.k == "bportal": lab = "불문 · " + ("마을로" if bo.dest == "town" else (D.jo(DB.area_name(zone_at_a(portal.area, portal.x, portal.y)), "로") if portal != null else "닫힘"))
 			else: lab = D.OBJ_LABEL[bo.k]
 			c = {"type":"obj","o":bo,"label":lab}
 	if c == null:
@@ -2834,7 +2840,7 @@ func cube(sel: Array, box: Array = [], bw := 0, bh := 0) -> void:
 		if it.r == 1 and not it.has("sk") and runes.size() == 3:
 			for x in runes: box.erase(x)
 			box.erase(it); var n := D.mk_item(it.b, 1, it.il); n.erase("sk"); n.erase("so"); place(box, bw, bh, n)
-			toast(n.n + " (으)로 바뀌었습니다"); Sfx.play("anvil"); return
+			toast(D.jo(n.n, "로") + " 바뀌었습니다"); Sfx.play("anvil"); return
 		if it.r == 0 and not it.has("sk") and D.BASES[it.b].has("slot") and D.SOCKETABLE.has(D.BASES[it.b].slot) and runes.size() == 2:
 			for x in runes: box.erase(x)
 			it.sk = D.RI(1, mini(D.BASES[it.b].w * D.BASES[it.b].h, 4)); it.so = []; toast("홈 " + str(it.sk) + "개를 뚫었습니다"); Sfx.play("anvil"); return
@@ -3114,7 +3120,7 @@ func hire(c: Dictionary) -> void:
 	P.gold -= c.price
 	if int(c.get("act", 1)) != merc_act(): keep_eq = {}       # 다른 액트 용병은 장비가 다름 (활 ↔ 창)
 	P.merc = {"hired":1,"dead":0,"hp":null,"eq":keep_eq,"name":c.name,"id":c.id,"lvl":c.lvl,"act":int(c.get("act", 1)),"exp":merc_exp_for_l(c.id, c.lvl, int(c.get("act", 1)))}
-	merc_list.erase(c); mk_merc(); toast(merc.name + "을(를) 고용했습니다"); Sfx.play("coin")
+	merc_list.erase(c); mk_merc(); toast(D.jo(merc.name, "을") + " 고용했습니다"); Sfx.play("coin")
 func merc_exp_for_l(id: int, lvl: int, act := 0) -> int: return int(merc_base(id, lvl, act).xpl) * lvl * lvl * (lvl + 1)
 func merc_gain(x: int) -> void:
 	if merc.is_empty() or merc.dead or P.merc == null: return
@@ -3159,7 +3165,7 @@ func merc_hurt(m: Dictionary, dmg: float, fire: float) -> void:
 	var di := maxi(1, roundi(dmg + fire*.7*(1 - merc.res/100.0)))
 	merc.hp -= di; merc.hitT = .15; float_txt(merc.x, merc.y-.8, str(di), Color("#ff9a8a"))
 	if merc.hp <= 0:
-		merc.dead = true; merc.hp = 0; P.merc.dead = 1; toast(merc.name + "이(가) 쓰러졌습니다 · 마을에서 되살릴 수 있어요")
+		merc.dead = true; merc.hp = 0; P.merc.dead = 1; toast(D.jo(merc.name, "이") + " 쓰러졌습니다 · 마을에서 되살릴 수 있어요")
 func up_merc(dt: float) -> void:
 	var M := merc
 	if M.is_empty() or M.dead: return
@@ -3215,4 +3221,4 @@ func hire_merc() -> void:
 func revive_merc() -> void:
 	if P.gold < merc_revive_cost(): toast("금화가 부족합니다"); return
 	P.gold -= merc_revive_cost(); merc.dead = false; merc.hp = merc.maxhp; P.merc.dead = 0; merc.x = pl.x + .7; merc.y = pl.y
-	toast(merc.name + "이(가) 다시 일어섰습니다"); Sfx.play("quest")
+	toast(D.jo(merc.name, "이") + " 다시 일어섰습니다"); Sfx.play("quest")

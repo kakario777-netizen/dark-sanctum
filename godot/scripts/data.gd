@@ -177,6 +177,15 @@ func floor_info(f: int) -> Dictionary:
 func prev_of(f: int) -> int: return SIDE[f].from if SIDE.has(f) else f - 1
 func is_wp(f: int) -> bool: return not SIDE.has(f) and (f == 2 or (f >= 4 and (f-1) % 3 == 0))
 func mlvl(f: int) -> int: return SIDE[f].ml if SIDE.has(f) else 1 + int(floor((f-1) * 1.4))
+## 받침에 맞는 조사까지 붙여 줌: jo("붉은 들", "로") → 붉은 들로
+func jo(w: String, k: String) -> String:
+	var c := w.unicode_at(w.length() - 1) if w != "" else 0; var b := (c - 0xAC00) % 28 if c >= 0xAC00 and c <= 0xD7A3 else 0
+	match k:
+		"로": return w + ("로" if b == 0 or b == 8 else "으로")
+		"을": return w + ("을" if b else "를")
+		"은": return w + ("은" if b else "는")
+		"이": return w + ("이" if b else "가")
+	return w + k
 func area_label(f: int) -> String:
 	if f == 0: return "재의 야영지"
 	if SIDE.has(f): return SIDE[f].n

@@ -30,6 +30,7 @@ const CLS_DESC := {
 	"ass": "그늘에서 일하는 손. 덫과 발차기로 싸운다.",
 	"war": "불씨와 서약을 맺은 술사. 값을 치르고 하인을 부린다.",
 }
+const HV := preload("res://scripts/heroview.gd")
 const PLAYABLE := ["bar"]   # 순서대로 추가 (2단계 광전사부터)
 const NAMES := ["카일", "로웬", "브람", "세린", "하둔", "에이라", "토르빈", "미라", "가렌", "엘다", "오른", "시엘"]
 const SIM_MONS := ["cinder1", "zombie1", "quillrat1", "cindershaman1", "corruptrogue1", "skeleton1", "goatman1", "crowbride", "smith", "matron"]
@@ -102,7 +103,7 @@ func _draw() -> void:
 		"chars", "diff":
 			var act := 1
 			for c in G.list_chars(false):
-				if c.id == sel_char: act = clampi(int(c.get("act", 1)), 1, 5); _draw_sel_bg(act); _draw_hero(c.cls, Vector2(size.x * .33, size.y * .93), size.y * .62, Color.WHITE, true); return
+				if c.id == sel_char: act = clampi(int(c.get("act", 1)), 1, 5); _draw_sel_bg(act); _draw_hero(c.cls, Vector2(size.x * .33, size.y * .93), size.y * .62, Color.WHITE, true, 0, c.get("eq", {})); return
 			_draw_sel_bg(act)
 		"create":
 			_draw_camp()
@@ -151,11 +152,11 @@ func _draw_logo(y: float, a: float) -> void:
 	Art.draw(self, "title_logo", Rect2(size.x / 2 - w / 2, y - h / 2, w, h), Color(1, 1, 1, a))
 
 ## 직업 그림 — 그림 자리 cls_<직업>_t0 (4방향 한 장, 0번 칸 = 남쪽 정면). 없으면 실루엣
-func _draw_hero(cls: String, feet: Vector2, h: float, mod := Color.WHITE, lit := true, dir := 0) -> void:
+func _draw_hero(cls: String, feet: Vector2, h: float, mod := Color.WHITE, lit := true, dir := 0, eq := {}) -> void:
 	draw_set_transform(feet, 0, Vector2(1, .28)); draw_circle(Vector2.ZERO, h * .2, Color(0, 0, 0, .45 * mod.a)); draw_set_transform(Vector2.ZERO)
 	if Art.has("px_%s_t0_idle" % cls):                 # 픽셀랩 도트 주인공(키 h ≈ 칸 64px 중 몸 약 48px)
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		draw_set_transform(feet); Art.draw_px(self, "px_%s_t0_idle" % cls, dir, 0, h * 64.0 / 48.0, mod); draw_set_transform(Vector2.ZERO)
+		draw_set_transform(feet); Art.draw_px(self, HV.px_base(cls, HV.armor_tier(eq), eq) + "idle", dir, 0, h * 64.0 / 48.0, mod); draw_set_transform(Vector2.ZERO)
 		if lit: draw_circle(Vector2(feet.x, feet.y - h * .5), h * .55, Color(1, .6, .25, .06 * mod.a))
 		return
 	if Art.draw_feet(self, "cls_%s_t0_idle" % cls, feet, h, mod, 0): return
@@ -376,7 +377,7 @@ func _confirm_delete(c: Dictionary) -> void:
 	_art_box(bx)
 	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.position = bx.position + Vector2(20, 20); v.size = bx.size - Vector2(40, 40); root.add_child(v)
-	var l := _lab("'%s'을(를) 삭제할까요?\n삭제하면 되돌릴 수 없습니다." % c.name, 18, Color("#e8c890")); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+	var l := _lab("'%s' 캐릭터를 삭제할까요?\n삭제하면 되돌릴 수 없습니다." % c.name, 18, Color("#e8c890")); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(h)
 	h.add_child(_mbtn("삭제", func(): G.delete_char(c.id); sel_char = ""; show_page("chars"), 170, 48))
 	h.add_child(_mbtn("취소", func(): show_page("chars"), 170, 48))
