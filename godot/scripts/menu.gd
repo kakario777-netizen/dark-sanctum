@@ -35,7 +35,7 @@ const NAMES := ["카일", "로웬", "브람", "세린", "하둔", "에이라", "
 const SIM_MONS := ["cinder1", "zombie1", "quillrat1", "cindershaman1", "corruptrogue1", "skeleton1", "goatman1", "crowbride", "smith", "matron"]
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	get_viewport().size_changed.connect(func():
@@ -58,7 +58,7 @@ func _ready() -> void:
 	add_child(bgm)
 	_vol()
 	G.cfg_changed.connect(_vol)
-	root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(root)
+	root = Control.new(); root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(root)
 	for i in 60: embers.append(_ember(true))
 	show_page("intro")
 
@@ -68,7 +68,7 @@ func _vol() -> void:
 func open_menu() -> void:
 	visible = true
 	size = get_viewport_rect().size          # 게임 중에는 숨어 있어 크기가 0 → 버튼이 화면 밖으로 밀리던 원인
-	t = 5.0
+	t = 5.0; _vol()
 	if not bgm.playing: bgm.play()
 	show_page("main")
 
@@ -114,7 +114,9 @@ func _draw() -> void:
 func _draw_sel_bg(act: int) -> void:
 	Art.draw(self, "select_bg_a%d" % act, Rect2(Vector2.ZERO, size))
 	if not Art.has("select_bg_a%d" % act): _draw_embers(.3)
-	draw_rect(Rect2(size.x * .52, 0, size.x * .48, size.y), Color(0, 0, 0, .35))
+	var x0 := size.x * .42; var x1 := size.x * .6; var dk := Color(0, 0, 0, .42)               # 오른쪽 목록 자리는 서서히 어둡게
+	draw_polygon(PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, size.y), Vector2(x0, size.y)]), PackedColorArray([Color(0, 0, 0, 0), dk, dk, Color(0, 0, 0, 0)]))
+	draw_rect(Rect2(x1, 0, size.x - x1, size.y), dk)
 
 func _draw_embers(k: float) -> void:
 	for e in embers:
@@ -127,7 +129,12 @@ func _draw_embers(k: float) -> void:
 func _draw_flame(id: String, base: Vector2, w: float, h: float, a := 1.0) -> void:
 	var fi := int(t * 8.0) % 8
 	if Art.has(id):
-		Art.draw(self, id, Rect2(base.x - w / 2, base.y - h, w, h), Color(1, 1, 1, a), fi); return
+		if id != "title_fire": Art.draw(self, id, Rect2(base.x - w / 2, base.y - h, w, h), Color(1, 1, 1, a), fi); return
+		var tx := Art.tex(id); var L := base.x - w / 2; var u0 := fi / 8.0; var u1 := (fi + 1) / 8.0       # 불길 밑동이 칼로 자른 듯 보이지 않게 아래로 갈수록 옅게
+		for b in [[0.0, .55, 1.0, 1.0], [.55, 1.0, 1.0, 0.0]]:
+			var c0 := Color(1, 1, 1, a * b[2]); var c1 := Color(1, 1, 1, a * b[3]); var y0: float = base.y - h + h * b[0]; var y1: float = base.y - h + h * b[1]
+			draw_polygon(PackedVector2Array([Vector2(L, y0), Vector2(L + w, y0), Vector2(L + w, y1), Vector2(L, y1)]), PackedColorArray([c0, c0, c1, c1]), PackedVector2Array([Vector2(u0, b[0]), Vector2(u1, b[0]), Vector2(u1, b[1]), Vector2(u0, b[1])]), tx)
+		return
 	var n := 9
 	for i in n:
 		var k := float(i) / (n - 1)
@@ -162,38 +169,33 @@ func _draw_hero(cls: String, feet: Vector2, h: float, mod := Color.WHITE, lit :=
 	if lit: draw_circle(Vector2(feet.x, feet.y - h * .5), h * .55, Color(1, .6, .25, .06 * mod.a))
 
 # ---------- 모닥불 장면 (새 캐릭터)
-func _camp_fire() -> Vector2: return Vector2(size.x * .5, size.y * .58)
-func _bench_pos(i: int) -> Vector2:
-	var a := deg_to_rad(198.0 + 144.0 * i / 7.0)
-	return _camp_fire() + Vector2(cos(a) * size.x * .33, sin(a) * size.y * .22 - size.y * .02)
+func _camp_fire() -> Vector2: return Vector2(size.x * .55, size.y * .84)
+## 아직 못 고르는 직업은 모닥불 너머에 어두운 사람 모습으로
+const SHADE := {"ama": "px_m_rogue", "ass": "px_npc3_gambler", "nec": "px_m_darkelder", "pal": "px_npc2_captain", "sor": "px_npc_healer", "dru": "px_npc_elder", "war": "px_npc2_magic"}
 func _hero_pos(c: String) -> Vector2:
-	var i := CLS_ORDER.find(c)
-	var p := _bench_pos(i)
-	if c == sel_cls: p = p.lerp(_camp_fire(), .42) + Vector2(0, size.y * .03)   # 모닥불 쪽으로 딱 옮겨짐(걷기 없음)
-	return p
+	if c in PLAYABLE: return Vector2(size.x * .435, size.y * .9)
+	var o := CLS_ORDER.filter(func(x): return not x in PLAYABLE); var i := o.find(c)
+	return Vector2(size.x * (.5 + (i - (o.size() - 1) / 2.0) * .052), size.y * (.665 + .022 * float(i % 2)))
+func _hero_h(c: String) -> float: return size.y * (.36 if c in PLAYABLE else .2)
 
 func _draw_camp() -> void:
 	Art.draw(self, "create_bg" if Art.has("create_bg") else "select_bg_a1", Rect2(Vector2.ZERO, size), Color(.75, .7, .7))
 	var f := _camp_fire()
 	var fl := .85 + .15 * float((int(t * 8) * 7) % 5) / 4.0
-	for i in 5: draw_circle(f, size.y * (.12 + i * .08), Color(1, .5, .15, .05 * fl))
-	if not Art.has("create_bg"):
-		for i in 8:
-			var b := _bench_pos(i)
-			draw_rect(Rect2(b.x - size.y * .07, b.y - size.y * .015, size.y * .14, size.y * .03), Color(.18, .11, .06))
-	var order := CLS_ORDER.duplicate()
-	order.sort_custom(func(x, y): return _hero_pos(x).y < _hero_pos(y).y)
-	for c in order:
-		var on: bool = c == sel_cls
-		var p := _hero_pos(c)
-		var hh := size.y * (.3 if on else .24)
-		var m := Color(1, .95, .85) if on else Color(.22, .2, .22)
-		if p.y < f.y: _draw_hero(c, p, hh, m, on, _face(p, f))
-	if not Art.has("create_fire"): draw_rect(Rect2(f.x - size.y * .06, f.y - size.y * .01, size.y * .12, size.y * .025), Color(.2, .1, .05))
+	for i in 7:
+		draw_set_transform(f, 0, Vector2(1, .55)); draw_circle(Vector2.ZERO, size.y * (.14 + i * .07), Color(1, .5, .15, .035 * fl))
+	draw_set_transform(Vector2.ZERO)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for low in [false, true]:
+		for c in CLS_ORDER:
+			if c in PLAYABLE: continue
+			var p := _hero_pos(c)
+			if (int(roundf(p.y)) > int(size.y * .67)) != low: continue
+			var m := Color(.62, .5, .42) if c == sel_cls else Color(.13, .11, .13)
+			draw_set_transform(p, 0, Vector2(1, .3)); draw_circle(Vector2.ZERO, size.y * .045, Color(0, 0, 0, .5)); draw_set_transform(p)
+			Art.draw_px(self, SHADE[c], _face(p, f), 0, _hero_h(c) * 64.0 / 48.0, m); draw_set_transform(Vector2.ZERO)
 	_draw_flame("create_fire", f, size.y * .16, size.y * .2)
-	for c in order:
-		var p := _hero_pos(c)
-		if p.y >= f.y: _draw_hero(c, p, size.y * .3, Color(1, .95, .85), c == sel_cls, _face(p, f))
+	for c in PLAYABLE: _draw_hero(c, _hero_pos(c), _hero_h(c), Color(1, .95, .85) if c == sel_cls else Color(.5, .45, .42), c == sel_cls, _face(_hero_pos(c), f) if c != sel_cls else 1)
 
 ## 화면 위 방향 → 8방향 칸(남·남동·동·북동·북·북서·서·남서): 모닥불을 바라보게
 func _face(from: Vector2, to: Vector2) -> int:
@@ -385,7 +387,7 @@ func _p_create() -> void:
 	var W := size.x; var H := size.y
 	for c in CLS_ORDER:
 		var p := _hero_pos(c)
-		var hh := H * (.3 if c == sel_cls else .24)
+		var hh := _hero_h(c)
 		var b := Button.new(); b.flat = true; b.focus_mode = Control.FOCUS_ALL
 		b.position = Vector2(p.x - hh * .25, p.y - hh); b.size = Vector2(hh * .5, hh)
 		var cc: String = c
@@ -421,13 +423,17 @@ func _p_create() -> void:
 	hb.add_child(_mbtn("취소", func(): show_page("chars"), bw, 46, 16))
 	_focus_first(hb)
 
+var _making := false
 func _create() -> void:
+	if _making: return                      # 두 번 눌러도 이야기가 겹치지 않게
+	_making = true
 	var n := new_name.strip_edges()
 	if n == "": n = NAMES[randi() % NAMES.size()]
 	if G.name_taken(n): n = n + str(randi() % 90 + 10)
 	sel_diff = 0
 	var st := preload("res://scripts/pxstory.gd").new(); add_child(st)          # 시작 이야기 → 게임
-	st.done.connect(func(): st.queue_free(); _launch(func(): G.start_new(n, sel_cls, 0, false, 1)))
+	create_tween().tween_property(bgm, "volume_db", -60.0, .8)
+	st.done.connect(func(): _making = false; st.queue_free(); _launch(func(): G.start_new(n, sel_cls, 0, false, 1)))
 
 # ---------- 난이도 (캐릭터 선택 화면 위에 뜨는 창)
 func _p_diff() -> void:

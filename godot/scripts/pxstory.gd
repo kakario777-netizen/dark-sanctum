@@ -9,16 +9,21 @@ var i := 0
 var t := 0.0
 var out := false
 var skip: Button
+var bgm: AudioStreamPlayer      # 인트로 음악. 이야기가 끝나면 게임으로 넘어가며 서서히 사라짐
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; z_index = 100
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; z_index = 100
 	skip = Button.new(); skip.text = "건너뛰기"; skip.flat = true; skip.add_theme_font_override("font", preload("res://fonts/Hahmlet-SemiBold.ttf")); skip.add_theme_font_size_override("font_size", 17); skip.add_theme_color_override("font_color", Color("#c8b48c"))
 	add_child(skip); skip.pressed.connect(_end)
+	bgm = AudioStreamPlayer.new(); bgm.stream = load("res://audio/intro.ogg"); bgm.volume_db = linear_to_db(maxf(.001, G.cfg.get("bgm", 7) / 10.0)) - 2; get_tree().root.add_child.call_deferred(bgm)
+	bgm.tree_entered.connect(func(): bgm.play.call_deferred(), CONNECT_ONE_SHOT)
 func _end() -> void:
 	if out: return
-	out = true; done.emit()
+	out = true
+	var b := bgm; var tw := b.create_tween(); tw.tween_property(b, "volume_db", -50.0, 3.0); tw.tween_callback(b.queue_free)
+	done.emit()
 func _process(dt: float) -> void:
 	t += dt; skip.position = Vector2(size.x - skip.size.x - 28, 18); queue_redraw()
-	if t > 9.0: _next()
+	if t > (9.0 if i < P.size() - 1 else 14.0): _next()
 func _next() -> void:
 	if i >= P.size() - 1: _end(); return
 	i += 1; t = 0.0

@@ -5,6 +5,8 @@ extends Control
 
 var main
 var panel
+var talk
+func _modal() -> bool: return (panel and panel.visible) or (talk and talk.visible)
 var font: Font
 var font_b: Font
 var font_num: Font
@@ -34,7 +36,7 @@ func _atk_opt_pos(l: Dictionary, k: int, n: int) -> Vector2:
 var buttons: Array = []         # [{id, c:Vector2, r:float, kind}]
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	font = load("res://fonts/Hahmlet-SemiBold.ttf")
@@ -361,9 +363,11 @@ func _draw_world_text() -> void:
 		_str(Vector2(o.p.x, y + 5), o.t, 14, G.loot_col(o.l), HORIZONTAL_ALIGNMENT_CENTER, font, 0)
 		label_rects.append({"r":rr.grow(4), "l":o.l})
 	for n in A.npcs:
-		if n.n == "": continue
+		if n.n == "" or (n.k == "pig" and Vector2(n.x - pl.x, n.y - pl.y).length() > 3.0): continue      # 돼지 이름은 가까이서만
 		var p: Vector2 = main.to_screen(n.x, n.y)
 		_str(p + Vector2(0, -((74.0 if Art.has("npc_" + str(n.k)) else 40.0) if n.k != "pig" else [58.0, 76.0, 104.0][G.pig_stage()]) * sc), n.n, 15, Color("#f4e4c0"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
+		var qs := G.quest_sign(n) if G.in_town() else 0          # 새 의뢰 !, 끝낸 의뢰 보고 ?
+		if qs > 0: _str(p + Vector2(0, -94.0 * sc - 8.0 + 3.0 * sin(G.time * 4.0)), "!" if qs == 1 else "?", 30, Color("#ffd34a") if qs == 1 else Color("#9af07a"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
 	for f in G.floats:
 		var p: Vector2 = main.to_screen(f.x, f.y)
 		var c: Color = f.col; c = c.lightened(.25); c.a = clampf(1.6 - f.t * 1.6, 0, 1)
@@ -433,6 +437,7 @@ func _draw_minimap(l: Dictionary) -> void:
 	var seen := func(x: float, y: float) -> bool: return ex[int(y)*W + int(x)] != 0
 	for n in A.npcs:
 		if n.k == "wp" and seen.call(n.x, n.y): dot.call(n.x, n.y, Color("#9ab0ff"), 3)
+		elif G.in_town() and G.quest_sign(n) > 0: dot.call(n.x, n.y, Color("#ffd34a"), 3.4)
 	for lk in mp.get("links", []):
 		if seen.call(lk.x, lk.y): dot.call(lk.x, lk.y, Color("#ff5a4a") if lk.get("portal", false) else Color("#ffb867"), 3.2)
 	for o in A.objs:
@@ -499,7 +504,7 @@ func _press_ui(id: String) -> void:
 
 func _input(ev: InputEvent) -> void:
 	if mode == "menu": return
-	if panel and panel.visible: return
+	if _modal(): return
 	if (ev is InputEventMouseButton or ev is InputEventMouseMotion) and ev.device == InputEvent.DEVICE_ID_EMULATION: return
 	var to_c := func(p: Vector2) -> Vector2: return get_global_transform_with_canvas().affine_inverse() * p
 	if ev is InputEventScreenTouch:
@@ -605,7 +610,9 @@ func poll_input() -> void:
 		var pr := func(k) -> bool: return cur[k] and not pad_prev.get(k, false)
 		for k in cur:
 			if cur[k]: G.set_meta("pad", true)
-		if panel and panel.visible:
+		if talk and talk.visible:
+			if pr.call(JOY_BUTTON_A) or pr.call(JOY_BUTTON_B): talk.next()
+		elif panel and panel.visible:
 			if pr.call(JOY_BUTTON_START) or pr.call(JOY_BUTTON_BACK): panel.close()
 		elif mode == "title":
 			if pr.call(JOY_BUTTON_A): _press_ui("cont" if G.has_save() else "new")
@@ -634,7 +641,7 @@ func poll_input() -> void:
 			if pr.call(JOY_BUTTON_BACK): panel.open("char")
 			if pr.call(JOY_BUTTON_RIGHT_STICK): G.swap_weapons()
 		pad_prev = cur
-	if panel and panel.visible: jx = 0; jy = 0; atk = false; joy_id = -1; atk_id = -1
+	if _modal(): jx = 0; jy = 0; atk = false; joy_id = -1; atk_id = -1
 	G.inp.jx = jx; G.inp.jy = jy; G.inp.atk = atk and mode == "play" and dead_lost < 0
 
 func _bar(r: Rect2, k: float, col: Color, txt := "", fs := 12) -> void:

@@ -9,7 +9,7 @@ const TIPS := ["두 번 누르면 아이템을 바로 옮길 수 있습니다.",
 	"초록 화살표는 지금 낀 장비보다 좋다는 뜻입니다.", "잠근 아이템은 일괄 판매와 두 번 눌러 팔기에서 빠집니다."]
 
 func _init() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE; texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE; texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func show_for(name_: String, act_: int) -> void:
 	title = name_; act = clampi(act_, 1, 5); tip = TIPS[randi() % TIPS.size()]; t = 0.0; visible = true

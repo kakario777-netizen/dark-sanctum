@@ -1859,6 +1859,9 @@ func shrine_fx(o: Dictionary, L: int) -> void:
 	toast(S.n + " · " + S.d)
 
 func interact() -> void:
+	talk_q = []; _interact()
+	if not talk_q.is_empty(): open_panel.emit("")
+func _interact() -> void:
 	var c = ctx_act
 	if c == null: return
 	match c.type:
@@ -1897,7 +1900,7 @@ func interact() -> void:
 					"ferry" when int(P.q.get("tombs", 0)) >= 3 or P.get("sandbox", false):
 						if not P.wps.has(75): P.wps.append(75)
 						travel(75, "start"); toast("배를 타고 젖은 나루로")
-					"ferry": toast(NPC2.ferry + " · \"바다 건너 젖은 나루로 가는 배요. 여기 일이 끝나면 태워 드리지.\"")
+					"ferry": _say("바다 건너 젖은 나루로 가는 배요. 여기 일이 끝나면 태워 드리지."); open_panel.emit("")
 					"elder":
 						claim_quests("elder")
 						var n2 := 0
@@ -1915,7 +1918,8 @@ func interact() -> void:
 					P.act = 2
 					if not P.wps.has(40): P.wps.append(40)
 					travel(40, "start"); toast("소금 수레를 타고 모래항구 사하르로")
-				else: toast(NPC_NAME.caravan + " · \"고갯길이 아직 막혔소. 구휼원만 조용해지면 수레를 띄우지.\"")
+				elif talk_q.is_empty(): _say("고갯길이 아직 막혔소. 구휼원만 조용해지면 수레를 띄우지."); open_panel.emit("")
+				else: open_panel.emit("")
 			elif k == "stash": open_panel.emit("stash")
 			elif k == "elder":
 				claim_quests("elder")
@@ -2344,8 +2348,11 @@ func _mon_hit(m: Dictionary, T: Dictionary, tm: bool, d2: float, ux: float, uy: 
 func _update_ctx(A: Dictionary) -> void:
 	var c = null
 	var pp := Vector2(pl.x, pl.y)
+	var nd := 2.4
 	for n in A.npcs:
-		if n.n != "" and pp.distance_to(Vector2(n.x, n.y)) < 1.6:
+		var dn := pp.distance_to(Vector2(n.x, n.y)) + (.8 if n.k == "pig" else 0.0)      # 가장 가까운 사람. 졸졸 따라온 돼지는 사람보다 뒤로
+		if n.n != "" and dn < nd:
+			nd = dn
 			var lab: String = n.n
 			if n.k == "wp": lab = "화로" if P.wps.has(n.get("wid", 1)) else "꺼진 화로에 불 붙이기"
 			c = {"type":"npc","n":n,"label":lab}
@@ -2423,10 +2430,10 @@ func pig_eats(it: Dictionary) -> bool:
 	return DB.base_kind(it.d2.code) in ["w", "a"] or DB.is_type(it.d2.code, "ring") or DB.is_type(it.d2.code, "amul")
 func pig_value(it: Dictionary) -> int: return 2 + int(DB.base(it.d2.code).get("level", 1)) / 8 + [0, 2, 5, 10][clampi(int(it.r), 0, 3)]
 func _pig_npc(a: Dictionary, c: Vector2) -> void:
-	var p := c + Vector2(3, 5)
+	var p := c + Vector2(3, 5); var st0 = a.map.get("start", c)
 	for k in 60:
 		var q := c + Vector2(randf_range(-6, 6), randf_range(-6, 6))
-		if q.distance_to(c) > 3.5 and free_at_a(a, q.x, q.y, .5) and a.npcs.all(func(n): return Vector2(n.x, n.y).distance_to(q) > 2.2): p = q; break
+		if q.distance_to(c) > 3.5 and q.distance_to(st0) > 4.0 and free_at_a(a, q.x, q.y, .5) and a.npcs.all(func(n): return Vector2(n.x, n.y).distance_to(q) > 2.2): p = q; break
 	a.npcs.append({"k": "pig", "n": "쇠 먹는 돼지", "x": p.x, "y": p.y, "act": 1, "fx": 1.0, "fy": 0.0})
 func _update_pig(n: Dictionary, dt: float) -> void:
 	if not n.has("hx"): n.hx = n.x; n.hy = n.y; n.tx = n.x; n.ty = n.y; n.wait = randf_range(1, 4)
@@ -2943,6 +2950,35 @@ const QUESTS3 := [
 	{"k":"hands","n":"세 번 대답한 이들","npc":"chief","need":"sotdae","giver":"나루 촌장 온다","d":["사당 앞을 원로 셋이 지키오. 맨 처음 고개를 숙인 사람들이지. 원래는 나루에서 제일 말 많던 양반들이었소.","닫힌 사당 앞에서 원로 셋을 쓰러뜨리세요. 종 공이도 그들이 갖고 있습니다.","원로들이 쓰러졌습니다. 온다에게 알려 주세요.","완료 · 보상: 금화"]},
 	{"k":"gaon","n":"대답만 들은 사제","npc":"chief","need":"hands","giver":"나루 촌장 온다","d":["가온은 착한 사람이었소. 아무도 제 말을 안 들어 줘서 그렇지. 비가 그치게 해 달라고 석 달을 외쳤는데, 다들 지붕만 고쳤다오.","가온은 모두가 자기 말을 믿게 해 달라고 빌었습니다. 이제 아무도 아니라고 말해 주지 않습니다. 믿음의 계단 맨 밑으로 내려가세요.","비가 그쳤습니다. 온다에게 돌아가세요.","완료 · 보상: 희귀 반지 (4막은 준비 중)"]},
 ]
+## 이 사람에게 새 의뢰가 있으면 1, 끝낸 의뢰를 알려 줄 게 있으면 2
+func quest_sign(n: Dictionary) -> int:
+	var k := str(n.k); var out := 0
+	if n.get("home", 0) == 3: k = {"magic": "magic3", "potion": "potion3", "captain": "captain3"}.get(k, k)
+	elif int(n.get("act", 1)) == 2: k = {"smith": "smith2"}.get(k, k)
+	if not k in ["magic3", "potion3", "captain3", "chief", "netgran", "smith2", "magic", "dye", "water", "healer", "captain", "smith", "caravan"]: return 0
+	if n.get("home", 0) == 3 and k == "smith" or int(n.get("act", 1)) == 2 and k == "caravan": return 0
+	var sh := int(P.qf.get("shell", 0))
+	if (k == "chief" and sh == 1) or (k == "magic3" and sh == 2) or (k == "potion3" and sh == 3): return 2
+	if k == "healer" and int(P.qf.get("scroll", 0)) and int(P.qf.get("decoded", 0)) == 0: return 2
+	if k == "smith2" and int(P.q.get("hstaff", 0)) < 3 and int(P.qf.get("shaft", 0)) and int(P.qf.get("eye", 0)) and int(P.get("cube", 0)): return 2
+	for Q in [QUESTS, QUESTS2, QUESTS3]:
+		var prev := 3
+		for q in Q:
+			var v := int(P.q.get(q.k, 0))
+			if q.npc == k:
+				if v == 2: return 2
+				if q.k == "keeper": prev = int(P.q.get("den", 0))
+				if v == 0 and q.k != "shell" and prev >= 2 and int(P.q.get(q.get("need", ""), 3)) >= 2: out = 1
+			if q.npc != "": prev = v
+	return out
+## 의뢰를 마치고 돌아왔을 때 하는 말
+const THANKS := {"den": "…조용하네요. 솥 긁는 소리가 밤마다 여기까지 들렸어요. 이제 다들 배고프지 않겠지요. 고마워요.", "raven": "…재워 줬구나. 고맙다. 동생 옆에 묻어 줄게. 우리 애 하나 데려가. 솜씨는 내가 보증해.", "keeper": "오벤을 데려왔군요! 살아 있을 줄 몰랐어요. …왜 갇혔는지 물어도 대답을 안 하네요. 이 목걸이는 받아 두세요.", "smith": "…그 보석이네. 오빠 가슴에 있던 거. 이제 안 아프겠지. 아끼는 물건 하나 가져와. 이 보석, 네가 써 줬으면 좋겠어.", "boss": "비명이 그쳤소. …그 양반, 이제야 쉬는구려. 약속대로 수레를 띄우겠소. 모래항구 사하르까지 갑시다.", "embalmer": "물길이 조용해졌어요. 우리 식구들, 이제 제가 데려올게요. 천으로 감싸는 일은… 제가 더 잘하거든요.", "sun": "해가 돌아왔구려. 별 보는 사람이 낮을 이렇게 반길 줄은 몰랐소. 왕궁에 말해 두었으니 문이 열릴 거요.", "tombs": "물이 다시 차오르오. 아이들이 우물가에서 뛰고 있소. …왕도 이제 목마르지 않겠지. 바다 건너 나루에는 비가 그치지 않는다 하오. 카림이 배를 띄울 거요.", "shell": "이 기름은… 아주 오래 산 조개에서 나온 거야. 마셔 봐. 쓰지만 몸에 불이 오래 남을 게다.", "sotdae": "솟대가 돌아왔군. 오늘 밤은 북소리를 들어도 잠이 오겠소. 이 장갑, 둑 쌓을 때 끼던 거요. 가져가시오.", "flute": "우리 손주 피리구나. …소리가 그대로야. 그 애는 그대로가 아닐 텐데. 자, 할미 힘 좀 나눠 주마.", "hands": "셋 다 쉬게 됐구려. 말 많던 양반들이라 저승길이 심심하진 않을 거요. 많지 않지만 받으시오.", "gaon": "비가 그쳤소. …가온도 이제 누가 '아니'라고 말해 주는 곳에 있겠지. 고맙소."}
+var talk_q: Array = []        # 이번에 나눌 대화. main이 대화창으로 보여 준 뒤 원래 창을 엶
+func _say(t: String, sub := "", goal := false) -> void:
+	if ctx_act != null and ctx_act.get("type", "") == "npc": talk_q.append({"n": ctx_act.n, "who": ctx_act.n.n, "t": t, "sub": sub, "goal": goal})
+func _say_give(q: Dictionary) -> void:
+	_say(q.d[0], "새 임무 · " + q.n)
+	if q.d[1] != "": _say(q.d[1], "할 일", true)
 func act_quests(act: int) -> Array: return [QUESTS, QUESTS2, QUESTS3][clampi(act - 1, 0, 2)]
 
 func _quest_reward(k: String) -> String:
@@ -2977,25 +3013,31 @@ func _quest_reward(k: String) -> String:
 			return gi.n + (" · 왕궁 문이 열렸습니다" if k == "sun" else " · 물이 도시로 돌아왔습니다")
 	return ""
 func claim_quests(npc: String) -> void:
-	if npc == "chief" and int(P.qf.get("shell", 0)) == 1: P.qf.shell = 2; toast("온다 · \"조개등이군. 불씨만 붙으면 살아날 텐데. 루마에게 보여 주시오.\""); Sfx.play("quest"); save_game(); return
-	if npc == "magic3" and int(P.qf.get("shell", 0)) == 2: P.qf.shell = 3; toast("루마 · \"불은 붙였는데 기름이 특이해요. 노야 할아버지가 약으로 쓰실 거예요.\""); Sfx.play("quest")
+	if npc == "chief" and int(P.qf.get("shell", 0)) == 1: P.qf.shell = 2; _say("조개등이군. 불씨만 붙으면 살아날 텐데. 등대지기 루마에게 보여 주시오.", "불 꺼진 조개등"); Sfx.play("quest"); save_game(); return
+	if npc == "magic3" and int(P.qf.get("shell", 0)) == 2: P.qf.shell = 3; _say("불은 붙였는데 기름이 특이해요. 이끼약사 노야 할아버지가 약으로 쓰실 거예요.", "불 꺼진 조개등"); Sfx.play("quest")
 	if npc == "potion3" and int(P.qf.get("shell", 0)) == 3: P.qf.shell = 4; P.q.shell = 2
 	for q in QUESTS2 + QUESTS3:
 		if q.k == "shell" and int(P.q.get("shell", 0)) == 0 and npc != "": continue
 		if q.npc == "" or (npc != "" and q.npc != npc): continue
 		if q.has("need") and int(P.q.get(q.need, 0)) < 2 and int(P.q.get(q.k, 0)) == 0: continue
-		if P.q.get(q.k, 0) == 0: P.q[q.k] = 1
-		if P.q[q.k] == 2: P.q[q.k] = 3; toast(q.n + " 완료 · " + _quest_reward(q.k)); Sfx.play("quest")
+		if P.q.get(q.k, 0) == 0: P.q[q.k] = 1; _say_give(q)
+		if P.q[q.k] == 2:
+			P.q[q.k] = 3; var rw := _quest_reward(q.k); toast(q.n + " 완료 · " + rw); Sfx.play("quest")
+			if THANKS.has(q.k): _say(THANKS[q.k], "임무 완료 · " + q.n)
+			_say("받은 것: " + rw, "임무 완료 · " + q.n, true)
 	if npc == "smith2" and int(P.q.get("hstaff", 0)) < 3 and int(P.qf.get("shaft", 0)) and int(P.qf.get("eye", 0)):
-		if not int(P.get("cube", 0)): toast("하산 · \"녹임솥이 있어야 하오. 이름 없는 회당 맨 아래요.\"")
-		else: P.qf.staff = 1; P.q.hstaff = 3; toast("하산이 자루와 눈돌을 솥에 녹여 열쇠대를 만들었습니다"); Sfx.play("quest")
+		if not int(P.get("cube", 0)): _say("녹임솥이 있어야 하오. 이름 없는 회당 맨 아래에 있소.", "일곱 문의 열쇠대")
+		else: P.qf.staff = 1; P.q.hstaff = 3; _say("자루와 눈돌이 다시 붙었소. 할아버지가 아시면 노하시겠지만… 왕을 깨우러 가는 게 아니라 재우러 가는 거라고 말씀드리리다.", "임무 완료 · 일곱 문의 열쇠대"); toast("하산이 자루와 눈돌을 솥에 녹여 열쇠대를 만들었습니다"); Sfx.play("quest")
 	if npc == "healer" and int(P.qf.get("scroll", 0)) and int(P.qf.get("decoded", 0)) == 0:
-		P.qf.decoded = 1; toast("나린이 나무패를 읽었습니다 · 돌무더기 언덕의 굴뚝돌 다섯 개를 건드리세요"); Sfx.play("quest")
+		P.qf.decoded = 1; _say("나무패에 새겨진 건 길이에요. 돌무더기 언덕에 굴뚝돌 다섯 개가 서 있을 거예요. 하나씩 손을 대 보세요. 문이 열릴 거예요.", "꺼지지 않는 마을"); toast("나린이 나무패를 읽었습니다 · 돌무더기 언덕의 굴뚝돌 다섯 개를 건드리세요"); Sfx.play("quest")
 	for q in QUESTS:
 		if npc != "" and q.npc != npc: continue
-		if P.q.get(q.k, 0) == 0: P.q[q.k] = 1
+		if npc != "" and q.k == "keeper" and int(P.q.get("keeper", 0)) == 0 and int(P.q.get("den", 0)) < 2: continue      # 빈 솥을 먼저, 끝내고 오면 다음 이야기
+		if P.q.get(q.k, 0) == 0: P.q[q.k] = 1; _say_give(q)
 		if P.q[q.k] == 2:
-			P.q[q.k] = 3; toast(q.n + " 완료 · " + _quest_reward(q.k)); Sfx.play("quest")
+			P.q[q.k] = 3; var rw := _quest_reward(q.k); toast(q.n + " 완료 · " + rw); Sfx.play("quest")
+			if THANKS.has(q.k): _say(THANKS[q.k], "임무 완료 · " + q.n)
+			_say("받은 것: " + rw, "임무 완료 · " + q.n, true)
 	save_game()
 
 func imbue(o: Dictionary) -> void:

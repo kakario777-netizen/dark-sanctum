@@ -47,7 +47,7 @@ static func sk_desc(i: int, l: int) -> String:
 	return "\n".join(G.sks.desc(i, l))
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	font = load("res://fonts/Hahmlet-SemiBold.ttf"); font_b = load("res://fonts/Hahmlet-ExtraBold.ttf")
 	var th := Theme.new()
 	th.default_font = font; th.default_font_size = 14
@@ -316,7 +316,7 @@ func _sort_bag() -> void:
 func render() -> void:
 	_layout()
 	if body: body.queue_free()
-	body = Control.new(); body.set_anchors_preset(Control.PRESET_FULL_RECT); body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body = Control.new(); body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(body)
 	if tip: move_child(tip, -1)
 	_build_tabs()

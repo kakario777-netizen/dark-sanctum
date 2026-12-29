@@ -8,6 +8,13 @@ var world: Node2D
 var screen: TextureRect
 var hud: Control
 var panel: Control
+var talk: Control
+func _open_panel(k: String) -> void:
+	var q: Array = G.talk_q; G.talk_q = []
+	if q.is_empty() or Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--playtest")):
+		if k != "": panel.open(k)
+		return
+	talk.start(q)          # 가게 창은 다시 말을 걸면 열림
 var menu: Control
 var phys := Vector2(1280, 720)
 
@@ -61,16 +68,19 @@ func _ready() -> void:
 	if _shot.has("ux"):
 		var ux := preload("res://scripts/uxtour.gd").new(); add_child(ux)
 		ux.run.call_deferred(self, str(_shot.ux), str(_shot.get("only", "")))
+	if _shot.has("pilot"):
+		var pi := preload("res://scripts/pilot.gd").new(); add_child(pi); pi.run.call_deferred(self, str(_shot.pilot))
 	if _shot.has("shot") or _shot.has("bot") or _shot.has("samples") or _shot.has("loadtest") or _shot.has("d2test"):
 		menu.visible = false; menu.bgm.stop()
-	G.open_panel.connect(func(k): panel.open(k))
+	talk = preload("res://scripts/talk.gd").new(); layer.add_child(talk); hud.talk = talk
+	G.open_panel.connect(_open_panel)
 	G.cfg_changed.connect(_resize)
 	get_viewport().size_changed.connect(_resize)
 	var lc := preload("res://scripts/loadcard.gd").new(); lc.visible = false; lc.add_to_group("loadcard")
 	var llayer := CanvasLayer.new(); llayer.layer = 2; add_child(llayer); llayer.add_child(lc)
 	G.area_entered.connect(func():
 		if not _shot.has("d2test"): world.build(G.area)
-		if (_shot.is_empty() or _shot.has("playtest") or _shot.has("ux")) and G.area.has("name"): lc.show_for(str(G.area.name), 3 if int(G.area.get("floor", 0)) >= 75 else 2 if int(G.area.get("floor", 0)) >= 40 else 1))
+		if (_shot.is_empty() or _shot.has("playtest") or _shot.has("ux") or _shot.has("pilot")) and G.area.has("name"): lc.show_for(str(G.area.name), 3 if int(G.area.get("floor", 0)) >= 75 else 2 if int(G.area.get("floor", 0)) >= 40 else 1))
 	_resize()
 
 var _upd_us := 0
