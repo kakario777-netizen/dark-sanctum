@@ -24,7 +24,7 @@ PICK = {"1": {
  "axe":   {"attack": {"south": _a("a", L6), SE: _a("a", C6), E: _a("a", C6), NE: _a("j", [1, 2, 3, 4, 7, 0]), "north": _a("q", [1, 5, 6, 7, 8, 0])}},
  "sword": {"attack": {"south": _a("a", C6), SE: _a("b", C6), E: _a("c", C6), NE: _a("g", [1, 2, 3, 4, 5, 0]), "north": _a("l", [1, 5, 6, 7, 8, 0])}},
  "mace":  {"attack": {"south": _a("c", L6), SE: _a("c", L6), E: _a("a", L6), NE: _a("j", [1, 2, 3, 4, 5, 0]), "north": _a("p", [1, 4, 7, 8, 8, 0])}},
- "axe2":  {"attack": {"south": ["attack_m", [1, 2], "attack_n", [3], "attack_m", [6, 7, 0]], SE: _a("c", C6), E: _a("c", C6), NE: _a("g", [1, 2, 3, 4, 5, 0]), "north": _a("p", [1, 2, 6, 7, 8, 0])}},
+ "axe2":  {"attack": {"south": ["attack_m", [1, 2], "attack_n", [3], "attack_m", [6, 7, 0]], SE: _a("c", C6), E: _a("c", C6), NE: _a("g", [1, 2, 3, 4, 5, 0]), "north": _a("j", [0, 1, 3, 4, 7, 0])}},
  "sword2":{"attack": {"south": _a("a", [2, 4, 5, 7, 8, 0]), SE: _a("b", [2, 5, 6, 7, 8, 0]), E: _a("a", [2, 4, 5, 6, 7, 0]), NE: _a("b", [2, 4, 5, 6, 7, 0]), "north": _a("c", [1, 4, 5, 6, 7, 0])}},
  "spear": {"attack": {"south": _a("a", [0, 1, 8, 8, 8, 0]), SE: _a("c", [1, 1, 6, 6, 7, 0]), E: _a("c", [1, 4, 6, 6, 7, 0]), NE: ["attack_b", [1, 2], "attack_a", [6, 6, 7, 0]], "north": _a("b", [1, 2, 5, 5, 7, 0])}},
  "jav":   {"attack": {"south": _a("d", [1, 2, 3, 4, 6]) + J0, SE: _a("a", [1, 2, 3, 4, 7]) + J0, E: _a("b", [1, 2, 3, 4, 6]) + J0, NE: _a("c", [1, 2, 3, 4, 6]) + J0, "north": _a("c", [1, 2, 3, 4, 5]) + J0},
@@ -75,10 +75,14 @@ def over(rows):                                             # 맞는 순간·직
         b = Image.open(f"{q}/c_rotation_urls_{D[y]}.png").convert("RGBA"); z = []
         for x, f in enumerate(r):
             if x not in (2, 3) or y in (3, 4, 5): z.append(Image.new("RGBA", f.size)); continue
-            m = Image.new("L", f.size); m.paste(b.getchannel("A"), ((f.width - b.width) // 2, (f.height - b.height) // 2)); k = ndimage.binary_dilation(np.array(m) > 0, iterations=3)
-            a = np.array(f); a[k] = 0; L, n = ndimage.label(a[..., 3] > 0, np.ones((3, 3)))
-            for i in range(1, n + 1):
-                if (L == i).sum() < 12: a[L == i] = 0
+            m = Image.new("L", f.size); m.paste(b.getchannel("A"), ((f.width - b.width) // 2, (f.height - b.height) // 2)); m = np.array(m) > 0
+            a = np.array(f); c = a[..., :3].astype(int); al = a[..., 3] > 0; hi, lo = c.max(-1), c.min(-1); far = al & ~ndimage.binary_dilation(m, iterations=9)
+            steel = al & (hi - lo < 42) & (hi > 88)                                   # 쇠·흰 궤적
+            fire = al & (c[..., 0] > 225) & (c[..., 1] > 95) & (c[..., 2] < 150) & (c[..., 0] - c[..., 2] > 105)      # 불꽃(살빛 빼고)
+            keep = steel | fire | far
+            L, n = ndimage.label(keep, np.ones((3, 3))); sz = np.bincount(L.ravel()); keep &= sz[L] >= 14
+            dark = al & (hi < 70); keep |= dark & ndimage.binary_dilation(keep, iterations=1)          # 테두리
+            a[~keep] = 0
             z.append(Image.fromarray(a))
         o.append(z)
     return o
@@ -105,8 +109,8 @@ for w, M in PICK.get(t, {}).items():
                 if "|" in name: qq = f"{O}g{t}_{name.split('|')[0]}"; z = grab(qq, json.load(open(qq + "/info.json")), name.split("|")[1], d); rows[D.index(d)] += [z[k] for k in fr]; continue
                 z = grab(q, J, name[1:], d.replace("east", "west")) if m else grab(q, J, name, d)
                 rows[D.index(d)] += [z[k].transpose(Image.FLIP_LEFT_RIGHT) if m else z[k] for k in fr]
-        if w == "spear":
-            for d in D[:5]: rows[D.index(d)][2] = spark(rows[D.index(d)][2], d)
+        if w in ("spear", "axe2") and n == "attack":
+            for d in (D[:5] if w == "spear" else ["north"]): rows[D.index(d)][2] = spark(rows[D.index(d)][2], d)
         rows = flip(w, "", rows); k = f"px_bar_g{t}_{w}_{n}"; print(k, put(k, rows))
         if n == "attack" and w != "bow": print(k + "_fx", put(k + "_fx", over(rows)))
 json.dump(S, open(A + "slots.json", "w"), ensure_ascii=False, indent=1)

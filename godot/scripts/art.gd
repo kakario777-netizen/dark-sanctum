@@ -175,8 +175,8 @@ func px_frame(id: String, dir: int, i: int) -> Texture2D:
 	return at
 
 ## 칸 64px → 게임 h px(정수배 아님이어도 도트는 NEAREST 필터로 선명), 발바닥 줄(foot)을 바닥점에 맞춤
-## 주인공 그림은 방향마다 발 높이가 달라(뒷모습은 4칸 위) 그림자에서 떠 보임 → 같은 바닥에 서도록 내림 (남·남동·동·북동·북·북서·서·남서)
-const FOOT_UP := [2, 0, 0, 3, 4, 3, 0, 0]
+## 주인공 그림은 방향마다 발 높이가 달라(뒷모습은 5칸 위) 그림자에서 떠 보임 → 같은 바닥에 서도록 내림 (남·남동·동·북동·북·북서·서·남서)
+const FOOT_UP := [2, 0, 0, 5, 6, 5, 0, 0]
 func draw_px(ci: CanvasItem, id: String, dir: int, i: int, h: float, mod := Color.WHITE, lift := 0.0) -> bool:
 	var t := px_frame(id, dir, i)
 	if t == null: return false

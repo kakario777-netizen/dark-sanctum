@@ -50,12 +50,18 @@ func _layers(parts: Dictionary, an: String, dir: int, idx: int, p: Vector2, col:
 		if key == "": continue
 		AS.draw_spr(self, AS.A.hero[key], an, dir, idx, p, 1.0, col)
 
+## 때리는 순간 한 발 내딛는 거리(그림자도 같이 움직임)
+func step() -> Vector2:
+	var pl: Dictionary = G.pl
+	if pl.swing <= 0 or pl.spin > 0 or pl.dead or pl.castA > 0 or gear(G.P.eq) == "bow" or pl.get("atkk", "") == "throw": return Vector2.ZERO
+	return (D.iso(pl.fx, pl.fy).normalized() * [0.0, -2.5, 6.25, 5.0, 2.5, 0.0][atk_frame(1 - pl.swing / pl.swingMax, 6)]).snapped(Vector2(1.25, 1.25))
+
 func _draw() -> void:
 	var pl: Dictionary = G.pl
 	var parts := hero_parts(G.P.eq)
 	var lift := 0.0
 	if pl.leap != null: lift = sin(pl.leap.t / pl.leap.dur * PI) * 30
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 14, Color(0,0,0,.45)); draw_set_transform(Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5)); draw_circle(Vector2(step().x, step().y * 2), 14, Color(0,0,0,.45)); draw_set_transform(Vector2.ZERO)
 	if not pl.get("buffs", {}).is_empty():
 		draw_set_transform(Vector2.ZERO, 0, Vector2(1, .5))
 		var bi := 0
@@ -200,7 +206,7 @@ func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 	var off := Vector2.ZERO
 	if d4 == 2: _weapon(wf, d4, H, pose, sw, lift, id)
 	if anim == "attack" and pl.spin <= 0 and Art.frames(atk) == 6 and not (gk == "bow" or atk.ends_with("throw")):      # 때리는 순간 한 발 내딛음
-		off = (D.iso(pl.fx, pl.fy).normalized() * [0.0, -2.5, 6.25, 5.0, 2.5, 0.0][fi]).snapped(Vector2(1.25, 1.25)); draw_set_transform(off)
+		off = step(); draw_set_transform(off)
 	Art.draw_px(self, id, dir, fi, H, mod, lift); draw_set_transform(Vector2.ZERO)
 	over = [atk + "_fx", dir, fi, H, lift, off] if anim == "attack" and pl.spin <= 0 and fi in [2, 3] and dir in [0, 1, 2, 6, 7] and Art.has(atk + "_fx") else []
 	if d4 != 2: _weapon(wf, d4, H, pose, sw, lift, id)

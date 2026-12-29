@@ -455,7 +455,7 @@ func ranged_attack(m: Dictionary) -> bool:
 	am.d2.qty = int(am.d2.qty) - 1
 	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd
 	var a := atan2(m.y - pl.y, m.x - pl.x)
-	var ah := clampf(_d(m, pl) - m.r - .1, 0.0, .8)          # 몸 한가운데가 아니라 뻗은 손 앞에서 나감
+	var ah := clampf(_d(m, pl) - m.r - .1, 0.0, 36.0 / Vector2((cos(a) - sin(a)) * D.IW, (cos(a) + sin(a)) * D.IH).length())          # 몸 한가운데가 아니라 뻗은 손 앞에서 나감
 	area.proj.append({"x":pl.x + cos(a)*ah,"y":pl.y + sin(a)*ah,"vx":cos(a)*T2().arrow,"vy":sin(a)*T2().arrow,"r":.14,"life":T2().arrow_life,"kind":"arrow","own":"pl","h0":40.0,"trip":maxf(.3, (_d(m, pl) - ah) / T2().arrow),"age":0.0,"wait":P.st.aspd*.22,"look":str(DB.row("weapons", "code", str(P.eq.weapon.d2.code)).get("type", "")) if P.st.rng == "throw" and P.eq.weapon.has("d2") else ""})
 	pl.atkk = "throw" if P.st.rng == "throw" else ""
 	Sfx.play("bow" if P.st.rng == "bow" else "swing")
@@ -1412,7 +1412,7 @@ func _up_hit(dt: float) -> void:
 
 func _land(kind, m: Dictionary) -> void:
 	if not kind is int:
-		if strike(m, 1): spawn_fx("spark_orange", m.x, m.y, {"up": 26.0, "sc": .7})
+		if strike(m, 1): spawn_fx("spark_orange", m.x, m.y, {"up": 26.0, "sc": 1.1})
 		return
 	var i: int = kind; var key: String = D.SK[i].key; var l := sk_lv(i)
 	var ar := sks.tohit(key, l)
