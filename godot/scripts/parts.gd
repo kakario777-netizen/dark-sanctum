@@ -11,7 +11,7 @@ func _draw() -> void:
 		draw_rect(Rect2(q.x - p.sz/2, q.y - p.sz/2, p.sz, p.sz), c)
 	for p in G.area.get("proj", []):
 		if p.kind != "arrow" and p.get("own") != "merc" or p.get("wait", 0.0) > 0: continue
-		var q := D.iso(p.x, p.y) + Vector2(0, -16)
+		var q := D.iso(p.x, p.y) + Vector2(0, -26 if p.get("own") == "pl" else -16)      # 주인공 것은 손 높이에서
 		var v := Vector2((p.vx-p.vy)*32, (p.vx+p.vy)*16).normalized()
 		var ac: Color = {"fire": Color("#ffa040"), "cold": Color("#9ad8ff")}.get(p.kind, Color("#d8ccb0"))
 		var lk: String = p.get("look", "")

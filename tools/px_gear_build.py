@@ -23,6 +23,8 @@ PICK = {"1": {
  "axe2":  {"attack": {"south": _a("c", C6), SE: _a("c", C6), E: _a("c", C6), NE: _a("c", C6), "north": _a("b", C6)}},
  "sword2":{"attack": {"south": _a("b", C6), SE: _a("b", C6), E: _a("c", C6), NE: _a("b", C6), "north": _a("a", C6)}},
  "spear": {"attack": {"south": _a("a", [3, 4, 5, 7, 8, 0]), SE: _a("a", [1, 3, 6, 7, 8, 0]), E: _a("a", [1, 3, 6, 7, 8, 0]), NE: _a("c", [2, 4, 6, 7, 8, 0]), "north": _a("a", [3, 4, 7, 5, 8, 0])}},
+ "jav":   {"attack": {"south": _a("d", [1, 2, 3, 4, 7, 0]), SE: _a("d", [1, 2, 4, 5, 7, 0]), E: _a("d", [2, 3, 5, 6, 1, 0]), NE: _a("d", [1, 3, 5, 6, 7, 0]), "north": _a("d", [1, 2, 3, 4, 7, 0])},
+           "throw": {"south": ["throw_c", [2, 3, 5, 6, 7, 0]], SE: ["throw_d", [1, 3, 6, 7, 8, 0]], E: ["attackce", [2, 3, 5, 5, 6, 0]], NE: ["~attack", [3, 4], "throw_b", [6, 7, 8, 0]], "north": ["throw_c", [2, 3, 5, 6, 7, 0]]}},
  "bow":   {"attack": {"south": _a("a", [2, 4, 7, 7, 8, 0]), SE: _a("b", [1, 3, 4, 5, 5, 0]), E: _a("a", [1, 3, 5, 5, 6, 0]), NE: _a("b", [1, 3, 4, 6, 7, 0]), "north": _a("c", [2, 4, 7, 7, 8, 0])}}}}
 def flip(w, n, rows):
     m = {**FLIP.get(t, {}).get(w, {}).get(n, {}), **LEFT}

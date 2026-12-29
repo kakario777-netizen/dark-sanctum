@@ -189,7 +189,9 @@ func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 	var wf := weapon_fam(G.P.eq); var d4: int = D8TO4[dir]
 	if anim == "attack" or armed: wf = ""                    # 공격 그림에는 도끼가 그려져 있음 → 코드 무기는 숨김
 	if d4 == 2: _weapon(wf, d4, H, pose, sw, lift, id)
-	Art.draw_px(self, id, dir, fi, H, mod, lift)
+	if anim == "attack" and pl.spin <= 0 and Art.frames(atk) == 6 and not (gk == "bow" or atk.ends_with("throw")):      # 때리는 순간 한 발 내딛음
+		draw_set_transform((D.iso(pl.fx, pl.fy).normalized() * [0.0, -2.5, 6.25, 5.0, 2.5, 0.0][fi]).snapped(Vector2(1.25, 1.25)))
+	Art.draw_px(self, id, dir, fi, H, mod, lift); draw_set_transform(Vector2.ZERO)
 	if d4 != 2: _weapon(wf, d4, H, pose, sw, lift, id)
 	return true
 

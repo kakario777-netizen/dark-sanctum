@@ -638,3 +638,14 @@ func s_gear() -> void:
 		if a[0] != "": P.eq["armor"] = mk.call(a[0])
 		await snap("a_%s" % a[1])
 	P.eq = {"armor": mk.call("lea"), "helm": mk.call("ghm"), "shield": mk.call("kit"), "weapon": mk.call("ssd")}; await snap("a_투구방패")
+	# 활·투창: 실제로 쏘고 던지고 찌르기
+	for w in [["jav", "투창"], ["sbw", "활"], ["hax", "손도끼"], ["tax", "던지는도끼"]]:
+		P.eq = {"armor": mk.call("lea"), "weapon": mk.call(w[0])}
+		if w[0] == "sbw": P.eq["shield"] = mk.call("aqv")
+		G.recalc(); G.paused = false; P.st.maxLife = 9000; P.life = 9000
+		for far in [5.0, 1.0]:
+			G.area.mons.clear(); G.area.proj.clear(); G.target = null; G.pl.actT = 0.0; G.pl.swing = 0.0
+			var m = G.spawn_d2(G.area, "zombie1", 0, G.pl.x + far, G.pl.y, G.GID, 3); G.GID += 1; m.spd = 0.0; m.hp = 9999; G.act("atk")
+			print("UXG ", w[1], " 거리 ", far, " 동작 ", G.pl.get("atkk", ""), " 날아가는 것 ", G.area.proj.size())
+			while G.pl.swing > G.pl.swingMax * .66: await get_tree().process_frame
+			G.paused = true; await snap("r_%s_%d" % [w[1], int(far)]); G.paused = false; await gsecs(.8)
