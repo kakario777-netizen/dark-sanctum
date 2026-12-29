@@ -151,12 +151,18 @@ func _draw_art(pl: Dictionary, lift: float) -> bool:
 	return true
 
 ## 픽셀랩 8방향 도트: 서 있기(숨쉬기)·걷기·공격·시전 애니메이션, 무기는 손 근처에 겹침
-const ATK0 := {"axe":.3,"mace":.28,"axe2":.3,"sword":.12,"sword2":.12,"spear":.3,"bow":.4,"jav":.4,"fist":.12}                                  # 공격 그림을 몇 % 지점부터 보여 줄지 (치켜드는 앞부분을 줄여 맞는 순간과 맞춤)
+## 공격 여섯 칸 [준비, 치켜듦, 맞는 순간, 직후, 거둠, 처음 자세]의 끝나는 때(공격 시간의 비율). 모든 무기·방향이 같음
+const ATKT := [.1, .22, .4, .58, .82, 1.0]
+static func atk_frame(sw: float, n: int) -> int:
+	if n != 6: return int(sw * n)
+	for i in 6: if sw < ATKT[i]: return i
+	return 5
 const D8TO4 := [0, 0, 3, 2, 2, 2, 1, 0]          # 남·남동·동·북동·북·북서·서·남서 → 남서북동 손 표
 func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var gk := gear(G.P.eq); var base := px_base(cls, tier, G.P.eq); var armed := base.contains("_g")
 	var atk := "px_%s_g%d_%s_attack" % [cls, tier, gk]                       # 맨손은 몸 그림은 예전 것 + 주먹질만 따로
+	if pl.get("atkk", "") == "throw" and Art.has(base + "throw"): atk = base + "throw"
 	if not Art.has(atk): atk = base + "attack"
 	var dir := Art.dir8(pl.fx, pl.fy)
 	var anim := "idle"; var fi := 0; var sw := 0.0; var pose := "idle"
@@ -166,7 +172,7 @@ func _draw_px(pl: Dictionary, lift: float, cls: String, tier: int) -> bool:
 	elif (pl.swing > 0 or pl.spin > 0) and Art.has(atk):
 		sw = (1 - pl.swing / pl.swingMax) if pl.swing > 0 else fmod((1 - pl.spin / .38) * 2, 1.0)
 		if pl.spin > 0: dir = int(floor((1 - pl.spin / .38) * 8)) % 8
-		anim = "attack"; pose = "swing1" if sw < .5 else "swing2"; fi = int(lerpf(ATK0.get(gk, 0.0) if pl.spin <= 0 else 0.0, 1.0, sw) * Art.frames(atk))
+		anim = "attack"; pose = "swing1" if sw < .5 else "swing2"; fi = 2 if pl.spin > 0 and Art.frames(atk) == 6 else atk_frame(sw, Art.frames(atk))
 	elif G.time - pl.mvT < .12 and Art.has(base + "walk"):
 		anim = "walk"; fi = int(G.time * (6.0 if pl.get("tired", false) else 10.0))
 	elif not pl.dead and Art.has(base + "breathe"):

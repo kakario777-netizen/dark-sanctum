@@ -10,8 +10,22 @@ D = ["south", "south-east", "east", "north-east", "north", "north-west", "west",
 E, W_, NE, NW, SE, SW = "east", "west", "north-east", "north-west", "south-east", "south-west"
 FLIP = {"1": {"bow": {"*": {W_: E, SW: SE, NW: NE}}, "spear": {"attack": {W_: E, SW: SE, NW: NE}}, "axe2": {"attack": {NW: NE}}, "sword2": {"attack": {NE: NW, SE: SW}},
               "axe": {"attack": {NW: NE}}, "mace": {"attack": {NW: NE}}, "jav": {"attack": {W_: E, SW: SE, NE: NW}}}}
+# 왼쪽 세 방향은 늘 오른쪽을 뒤집음(좌우가 똑같은 동작이 되도록)
+LEFT = {W_: E, SW: SE, NW: NE}
+# 공격은 방향마다 여러 장 뽑아 고른 것: 무기 → {동작: {방향: [애니 이름, 장면 번호들]}}. 장면은 [준비, 치켜듦, 맞는 순간, 직후, 거둠, 처음 자세] 여섯 칸으로 모든 방향이 같음
+def _a(t_, f): return ["attack_" + t_, f]
+C6 = [1, 2, 3, 4, 6, 0]; L6 = [2, 3, 4, 5, 7, 0]
+PICK = {"1": {
+ "fist":  {"attack": {"south": _a("b", [1, 2, 3, 4, 4, 0]), SE: _a("c", [1, 2, 4, 4, 5, 0]), E: _a("b", [1, 3, 4, 5, 6, 0]), NE: _a("a", [1, 3, 5, 5, 6, 0]), "north": _a("c", [1, 2, 4, 5, 6, 0])}},
+ "axe":   {"attack": {"south": _a("a", L6), SE: _a("a", C6), E: _a("a", C6), NE: _a("a", L6), "north": _a("a", L6)}},
+ "sword": {"attack": {"south": _a("a", C6), SE: _a("b", C6), E: _a("c", C6), NE: _a("c", C6), "north": _a("c", L6)}},
+ "mace":  {"attack": {"south": _a("c", L6), SE: _a("c", L6), E: _a("a", L6), NE: _a("b", L6), "north": _a("b", L6)}},
+ "axe2":  {"attack": {"south": _a("c", C6), SE: _a("c", C6), E: _a("c", C6), NE: _a("c", C6), "north": _a("b", C6)}},
+ "sword2":{"attack": {"south": _a("b", C6), SE: _a("b", C6), E: _a("c", C6), NE: _a("b", C6), "north": _a("a", C6)}},
+ "spear": {"attack": {"south": _a("a", [3, 4, 5, 7, 8, 0]), SE: _a("a", [1, 3, 6, 7, 8, 0]), E: _a("a", [1, 3, 6, 7, 8, 0]), NE: _a("c", [2, 4, 6, 7, 8, 0]), "north": _a("a", [3, 4, 7, 5, 8, 0])}},
+ "bow":   {"attack": {"south": _a("a", [2, 4, 7, 7, 8, 0]), SE: _a("b", [1, 3, 4, 5, 5, 0]), E: _a("a", [1, 3, 5, 5, 6, 0]), NE: _a("b", [1, 3, 4, 6, 7, 0]), "north": _a("c", [2, 4, 7, 7, 8, 0])}}}}
 def flip(w, n, rows):
-    m = FLIP.get(t, {}).get(w, {}); m = {**m.get("*", {}), **m.get(n, {})}
+    m = {**FLIP.get(t, {}).get(w, {}).get(n, {}), **LEFT}
     for a, b in m.items(): rows[D.index(a)] = [f.transpose(Image.FLIP_LEFT_RIGHT) for f in rows[D.index(b)]]
     return rows
 t = sys.argv[1]; S = json.load(open(A + "slots.json"))
@@ -33,11 +47,25 @@ for p in sorted(glob.glob(f"{O}g{t}_*_anim/info.json")):
     for ai, a in enumerate(J["animations"]):
         n = a["display_name"]
         if w == "fist" and n != "punch": continue
-        if n.startswith("attackc"): continue                 # attackc? = 한 방향만 다시 만든 것
+        if n.startswith(("attack", "throw", "s3_", "punch")) and w in PICK.get(t, {}) or n.startswith(("attackc", "attack_", "throw_", "s3_")): continue                 # attackc? = 한 방향만 다시 만든 것
         g = {d["direction"]: (ai, i, d["frame_count"]) for i, d in enumerate(a["directions"])}
         if n == "attack": g |= {d["direction"]: (bi, i, d["frame_count"]) for bi, b in enumerate(J["animations"]) if b["display_name"].startswith("attackc") for i, d in enumerate(b["directions"])}
         if [d for d in D if d not in g]: print("!! 방향 빠짐", w, n, [d for d in D if d not in g]); continue
         rows = [[clean(Image.open(f"{q}/c_animations_{g[d][0]}_directions_{g[d][1]}_frames_{k}.png").convert("RGBA")) for k in range(g[d][2])] for d in D]
         if n in ("walk", "breathe") and len(rows[0]) == 9: rows = [r[1:] for r in rows]
         rows = flip(w, n, rows); k = f"px_bar_g{t}_{w}_{'attack' if n == 'punch' else n}"; print(k, put(k, rows))
+def grab(q, J, name, d):                                        # 애니 이름·방향 → 장면들
+    for bi, b in enumerate(J["animations"]):
+        for i, x in enumerate(b["directions"]):
+            if b["display_name"] == name and x["direction"] == d: return [clean(Image.open(f"{q}/c_animations_{bi}_directions_{i}_frames_{k}.png").convert("RGBA")) for k in range(x["frame_count"])]
+    raise KeyError((name, d))
+for w, M in PICK.get(t, {}).items():
+    q = f"{O}g{t}_{w}_anim"; J = json.load(open(q + "/info.json"))
+    for n, P in M.items():
+        rows = [[] for _ in D]
+        for d, v in P.items():
+            for name, fr in zip(v[0::2], v[1::2]):              # [이름, 번호들, 이름2, 번호들2] 처럼 이어 붙일 수도 있음. "~이름" = 반대쪽 방향을 뒤집어 옴
+                m = name[0] == "~"; z = grab(q, J, name[1:], d.replace("east", "west")) if m else grab(q, J, name, d)
+                rows[D.index(d)] += [z[k].transpose(Image.FLIP_LEFT_RIGHT) if m else z[k] for k in fr]
+        rows = flip(w, "", rows); k = f"px_bar_g{t}_{w}_{n}"; print(k, put(k, rows))
 json.dump(S, open(A + "slots.json", "w"), ensure_ascii=False, indent=1)

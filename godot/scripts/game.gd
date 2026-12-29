@@ -455,7 +455,7 @@ func ranged_attack(m: Dictionary) -> bool:
 	am.d2.qty = int(am.d2.qty) - 1
 	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd
 	var a := atan2(m.y - pl.y, m.x - pl.x)
-	area.proj.append({"x":pl.x,"y":pl.y-.1,"vx":cos(a)*T2().arrow,"vy":sin(a)*T2().arrow,"r":.14,"life":T2().arrow_life,"kind":"arrow","own":"pl","look":str(DB.row("weapons", "code", str(P.eq.weapon.d2.code)).get("type", "")) if P.st.rng == "throw" and P.eq.weapon.has("d2") else ""})
+	area.proj.append({"x":pl.x,"y":pl.y-.1,"vx":cos(a)*T2().arrow,"vy":sin(a)*T2().arrow,"r":.14,"life":T2().arrow_life,"kind":"arrow","own":"pl","wait":P.st.aspd*.22,"look":str(DB.row("weapons", "code", str(P.eq.weapon.d2.code)).get("type", "")) if P.st.rng == "throw" and P.eq.weapon.has("d2") else ""})
 	pl.atkk = "throw" if P.st.rng == "throw" else ""
 	Sfx.play("bow" if P.st.rng == "bow" else "swing")
 	if int(am.d2.qty) == 0: toast(am.n + " 다 떨어짐"); recalc()
@@ -2084,6 +2084,7 @@ func update(dt: float) -> void:
 	up_merc(dt)
 	# projectiles
 	for p in A.proj:
+		if p.get("wait", 0.0) > 0: p.wait -= dt; continue      # 화살·투창은 손을 떠나는 순간부터 날아감
 		p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt
 		if tile_at(p.x, p.y) == 0:
 			p.life = 0
