@@ -2,323 +2,946 @@
 "par": 4,
 "tasks": [
 {
-"name": "tmp6_g1_axe_k",
+"name": "tmp7_canvas_spear",
+"path": "/characters/a1fe47b2-5606-4cea-80b9-9775a03adbb1/canvas",
+"body": {
+"image_size": {
+"width": 192,
+"height": 192
+}
+}
+},
+{
+"name": "tmp7_g1_spear_breathe",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "5d493907-c51e-44db-acc2-b5420e2e00b7",
+"character_id": "a1fe47b2-5606-4cea-80b9-9775a03adbb1",
 "mode": "pixminimax",
-"animation_name": "attack_k",
+"animation_name": "breathe",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north"
+],
+"action_description": "stands in place holding the weapon still and breathes calmly, chest and shoulders moving slightly. Looping idle cycle. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
+}
+},
+{
+"name": "tmp7_g1_spear_walk",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "a1fe47b2-5606-4cea-80b9-9775a03adbb1",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north"
+],
+"action_description": "walks forward in place at a brisk pace holding the weapon in the same grip. Looping walk cycle. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
+}
+},
+{
+"name": "tmp7_g1_spear_cast",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "a1fe47b2-5606-4cea-80b9-9775a03adbb1",
+"mode": "pixminimax",
+"animation_name": "cast",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north"
+],
+"action_description": "keeps holding the weapon, throws the head back and lets out a mighty war cry with the chest pushed out, then returns to the starting pose. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
+}
+},
+{
+"name": "tmp7_canvas_sword2",
+"path": "/characters/6a2847ac-9cda-491d-873b-3528c8b68960/canvas",
+"body": {
+"image_size": {
+"width": 192,
+"height": 192
+}
+}
+},
+{
+"name": "tmp7_g1_sword2_breathe",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "breathe",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north"
+],
+"action_description": "stands in place holding the weapon still and breathes calmly, chest and shoulders moving slightly. Looping idle cycle. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
+}
+},
+{
+"name": "tmp7_g1_sword2_walk",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north"
+],
+"action_description": "walks forward in place at a brisk pace holding the weapon in the same grip. Looping walk cycle. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
+}
+},
+{
+"name": "tmp7_g1_sword2_cast",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "cast",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north"
+],
+"action_description": "keeps holding the weapon, throws the head back and lets out a mighty war cry with the chest pushed out, then returns to the starting pose. Keep the look, weapon, size and colors unchanged. Never turns around, always keeps facing the same direction. No trails, no effects."
+}
+},
+{
+"name": "tmp7_g1_spear_attack_a_south",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "a1fe47b2-5606-4cea-80b9-9775a03adbb1",
+"mode": "pixminimax",
+"animation_name": "attack_a",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east"
+],
+"action_description": "thrusts the spear forward",
+"direction_prompts": {
+"south": "He faces the viewer. The spear already points straight down the screen toward the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight down the screen toward the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. The spear already points toward the lower left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. The spear already points straight to the left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. The spear already points toward the upper left of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper left of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. The spear already points straight up the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight up the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. The spear already points toward the upper right of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper right of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. The spear already points straight to the right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. The spear already points toward the lower right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 61000
+}
+},
+{
+"name": "tmp7_g1_spear_attack_a_north",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "a1fe47b2-5606-4cea-80b9-9775a03adbb1",
+"mode": "pixminimax",
+"animation_name": "attack_a",
 "frame_count": 8,
 "directions": [
 "north"
 ],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the axe head hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the axe head above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_axe_north_end.png",
-"seed": 52391
+"action_description": "thrusts the spear forward",
+"direction_prompts": {
+"south": "He faces the viewer. The spear already points straight down the screen toward the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight down the screen toward the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. The spear already points toward the lower left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. The spear already points straight to the left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. The spear already points toward the upper left of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper left of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. The spear already points straight up the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight up the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. The spear already points toward the upper right of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper right of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. The spear already points straight to the right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. The spear already points toward the lower right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 61500,
+"end_frame": "pixellab/key/g1_spear_north_end.png"
 }
 },
 {
-"name": "tmp6_g1_axe_l",
+"name": "tmp7_g1_sword2_attack_a_south",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "5d493907-c51e-44db-acc2-b5420e2e00b7",
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
 "mode": "pixminimax",
-"animation_name": "attack_l",
+"animation_name": "attack_a",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62000,
+"end_frame": "pixellab/key/g1_sword2_south.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_a_south-east",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_a",
+"frame_count": 8,
+"directions": [
+"south-east"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62000,
+"end_frame": "pixellab/key/g1_sword2_south-east.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_a_east",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_a",
+"frame_count": 8,
+"directions": [
+"east"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62000,
+"end_frame": "pixellab/key/g1_sword2_east.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_a_north-east",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_a",
+"frame_count": 8,
+"directions": [
+"north-east"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62000,
+"end_frame": "pixellab/key/g1_sword2_north-east.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_a_north",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_a",
 "frame_count": 8,
 "directions": [
 "north"
 ],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the axe head hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the axe head above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_axe_north_end.png",
-"seed": 52404
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62000,
+"end_frame": "pixellab/key/g1_sword2_north.png"
 }
 },
 {
-"name": "tmp6_g1_axe_p",
+"name": "tmp7_g1_spear_attack_b_south",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "5d493907-c51e-44db-acc2-b5420e2e00b7",
+"character_id": "a1fe47b2-5606-4cea-80b9-9775a03adbb1",
+"mode": "pixminimax",
+"animation_name": "attack_b",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east"
+],
+"action_description": "thrusts the spear forward",
+"direction_prompts": {
+"south": "He faces the viewer. The spear already points straight down the screen toward the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight down the screen toward the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. The spear already points toward the lower left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. The spear already points straight to the left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. The spear already points toward the upper left of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper left of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. The spear already points straight up the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight up the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. The spear already points toward the upper right of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper right of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. The spear already points straight to the right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. The spear already points toward the lower right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 61017
+}
+},
+{
+"name": "tmp7_g1_spear_attack_b_north",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "a1fe47b2-5606-4cea-80b9-9775a03adbb1",
+"mode": "pixminimax",
+"animation_name": "attack_b",
+"frame_count": 8,
+"directions": [
+"north"
+],
+"action_description": "thrusts the spear forward",
+"direction_prompts": {
+"south": "He faces the viewer. The spear already points straight down the screen toward the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight down the screen toward the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. The spear already points toward the lower left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. The spear already points straight to the left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. The spear already points toward the upper left of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper left of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. The spear already points straight up the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight up the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. The spear already points toward the upper right of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper right of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. The spear already points straight to the right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. The spear already points toward the lower right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 61517,
+"end_frame": "pixellab/key/g1_spear_north_end.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_b_south",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_b",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62017,
+"end_frame": "pixellab/key/g1_sword2_south.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_b_south-east",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_b",
+"frame_count": 8,
+"directions": [
+"south-east"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62017,
+"end_frame": "pixellab/key/g1_sword2_south-east.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_b_east",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_b",
+"frame_count": 8,
+"directions": [
+"east"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62017,
+"end_frame": "pixellab/key/g1_sword2_east.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_b_north-east",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_b",
+"frame_count": 8,
+"directions": [
+"north-east"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62017,
+"end_frame": "pixellab/key/g1_sword2_north-east.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_b_north",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_b",
+"frame_count": 8,
+"directions": [
+"north"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62017,
+"end_frame": "pixellab/key/g1_sword2_north.png"
+}
+},
+{
+"name": "tmp7_g1_spear_attack_c_south",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "a1fe47b2-5606-4cea-80b9-9775a03adbb1",
+"mode": "pixminimax",
+"animation_name": "attack_c",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east"
+],
+"action_description": "thrusts the spear forward",
+"direction_prompts": {
+"south": "He faces the viewer. The spear already points straight down the screen toward the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight down the screen toward the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. The spear already points toward the lower left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. The spear already points straight to the left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. The spear already points toward the upper left of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper left of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. The spear already points straight up the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight up the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. The spear already points toward the upper right of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper right of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. The spear already points straight to the right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. The spear already points toward the lower right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 61034
+}
+},
+{
+"name": "tmp7_g1_spear_attack_c_north",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "a1fe47b2-5606-4cea-80b9-9775a03adbb1",
+"mode": "pixminimax",
+"animation_name": "attack_c",
+"frame_count": 8,
+"directions": [
+"north"
+],
+"action_description": "thrusts the spear forward",
+"direction_prompts": {
+"south": "He faces the viewer. The spear already points straight down the screen toward the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight down the screen toward the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. The spear already points toward the lower left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. The spear already points straight to the left of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the left of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. The spear already points toward the upper left of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper left of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. The spear already points straight up the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it straight up the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. The spear already points toward the upper right of the screen, away from the viewer. He draws the spear back with both hands, then lunges one step and thrusts it toward the upper right of the screen, away from the viewer with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. The spear already points straight to the right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it straight to the right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. The spear already points toward the lower right of the screen. He draws the spear back with both hands, then lunges one step and thrusts it toward the lower right of the screen with both arms stretched, the steel tip reaching far out ahead of him, holds it there a moment, then stands as at the start. The spear stays level on the same line the whole time and never swings around. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 61534,
+"end_frame": "pixellab/key/g1_spear_north_end.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_c_south",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_c",
+"frame_count": 8,
+"directions": [
+"south"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62034,
+"end_frame": "pixellab/key/g1_sword2_south.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_c_south-east",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_c",
+"frame_count": 8,
+"directions": [
+"south-east"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62034,
+"end_frame": "pixellab/key/g1_sword2_south-east.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_c_east",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_c",
+"frame_count": 8,
+"directions": [
+"east"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62034,
+"end_frame": "pixellab/key/g1_sword2_east.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_c_north-east",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_c",
+"frame_count": 8,
+"directions": [
+"north-east"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62034,
+"end_frame": "pixellab/key/g1_sword2_north-east.png"
+}
+},
+{
+"name": "tmp7_g1_sword2_attack_c_north",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "6a2847ac-9cda-491d-873b-3528c8b68960",
+"mode": "pixminimax",
+"animation_name": "attack_c",
+"frame_count": 8,
+"directions": [
+"north"
+],
+"action_description": "cleaves with the greatsword",
+"direction_prompts": {
+"south": "He faces the viewer. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight down the screen toward the viewer at the enemy in front of him and stops with the blade pointing straight down the screen toward the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower left of the screen at the enemy in front of him and stops with the blade pointing toward the lower left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the left of the screen at the enemy in front of him and stops with the blade pointing straight to the left of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper left of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper left of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight up the screen, away from the viewer at the enemy in front of him and stops with the blade pointing straight up the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the upper right of the screen, away from the viewer at the enemy in front of him and stops with the blade pointing toward the upper right of the screen, away from the viewer, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave straight to the right of the screen at the enemy in front of him and stops with the blade pointing straight to the right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. With both hands he lifts the greatsword up over his head, the blade hanging back behind him, then cuts it down over the top in one heavy cleave toward the lower right of the screen at the enemy in front of him and stops with the blade pointing toward the lower right of the screen, just as at the start. Only one cut. The sword never leaves his hands. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 62034,
+"end_frame": "pixellab/key/g1_sword2_north.png"
+}
+},
+{
+"name": "tmp7_g1_jav_attack_p_north",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "57935b46-20c0-42a3-85df-667275c742d9",
 "mode": "pixminimax",
 "animation_name": "attack_p",
 "frame_count": 8,
 "directions": [
 "north"
 ],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the axe head hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the axe head above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_axe_north_end.png",
-"seed": 52456
+"action_description": "jabs the javelin forward",
+"direction_prompts": {
+"south": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 63000,
+"end_frame": "pixellab/key/g1_jav_north_end.png"
 }
 },
 {
-"name": "tmp6_g1_axe_q",
+"name": "tmp7_g1_bow_attack_p_south",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "5d493907-c51e-44db-acc2-b5420e2e00b7",
-"mode": "pixminimax",
-"animation_name": "attack_q",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the axe head hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the axe head above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_axe_north_end.png",
-"seed": 52469
-}
-},
-{
-"name": "tmp6_g1_sword_k",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
-"mode": "pixminimax",
-"animation_name": "attack_k",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the blade hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the blade above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_sword_north_end.png",
-"seed": 52391
-}
-},
-{
-"name": "tmp6_g1_sword_l",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
-"mode": "pixminimax",
-"animation_name": "attack_l",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the blade hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the blade above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_sword_north_end.png",
-"seed": 52404
-}
-},
-{
-"name": "tmp6_g1_sword_p",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
+"character_id": "ba548e7c-4c36-4e71-94de-81c8a3417d2c",
 "mode": "pixminimax",
 "animation_name": "attack_p",
 "frame_count": 8,
 "directions": [
-"north"
+"south",
+"north-east"
 ],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the blade hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the blade above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_sword_north_end.png",
-"seed": 52456
+"action_description": "shoots the bow",
+"direction_prompts": {
+"south": "He faces the viewer. Shoots the bow: lifts the bow with the left arm stretched straight down the screen toward the viewer, the bow held upright in front of him and aimed straight down the screen toward the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. Shoots the bow: lifts the bow with the left arm stretched toward the lower left of the screen, the bow held upright in front of him and aimed toward the lower left of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. Shoots the bow: lifts the bow with the left arm stretched straight to the left of the screen, the bow held upright in front of him and aimed straight to the left of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. Shoots the bow: lifts the bow with the left arm stretched toward the upper left of the screen, away from the viewer, the bow held upright in front of him and aimed toward the upper left of the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. Shoots the bow: lifts the bow with the left arm stretched straight up the screen, away from the viewer, the bow held upright in front of him and aimed straight up the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. Shoots the bow: lifts the bow with the left arm stretched toward the upper right of the screen, away from the viewer, the bow held upright in front of him and aimed toward the upper right of the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. Shoots the bow: lifts the bow with the left arm stretched straight to the right of the screen, the bow held upright in front of him and aimed straight to the right of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. Shoots the bow: lifts the bow with the left arm stretched toward the lower right of the screen, the bow held upright in front of him and aimed toward the lower right of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 64000
 }
 },
 {
-"name": "tmp6_g1_sword_q",
+"name": "tmp7_g1_jav_attack_q_north",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
+"character_id": "57935b46-20c0-42a3-85df-667275c742d9",
 "mode": "pixminimax",
 "animation_name": "attack_q",
 "frame_count": 8,
 "directions": [
 "north"
 ],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the blade hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the blade above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_sword_north_end.png",
-"seed": 52469
+"action_description": "jabs the javelin forward",
+"direction_prompts": {
+"south": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 63017,
+"end_frame": "pixellab/key/g1_jav_north_end.png"
 }
 },
 {
-"name": "tmp6_g1_mace_k",
+"name": "tmp7_g1_bow_attack_q_south",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "9120b370-6924-4edb-8735-3833d9fa9e16",
-"mode": "pixminimax",
-"animation_name": "attack_k",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the iron ball hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the iron ball above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_mace_north_end.png",
-"seed": 52391
-}
-},
-{
-"name": "tmp6_g1_mace_l",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "9120b370-6924-4edb-8735-3833d9fa9e16",
-"mode": "pixminimax",
-"animation_name": "attack_l",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the iron ball hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the iron ball above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_mace_north_end.png",
-"seed": 52404
-}
-},
-{
-"name": "tmp6_g1_mace_p",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "9120b370-6924-4edb-8735-3833d9fa9e16",
-"mode": "pixminimax",
-"animation_name": "attack_p",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the iron ball hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the iron ball above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_mace_north_end.png",
-"seed": 52456
-}
-},
-{
-"name": "tmp6_g1_mace_q",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "9120b370-6924-4edb-8735-3833d9fa9e16",
+"character_id": "ba548e7c-4c36-4e71-94de-81c8a3417d2c",
 "mode": "pixminimax",
 "animation_name": "attack_q",
 "frame_count": 8,
 "directions": [
-"north"
+"south",
+"north-east"
 ],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back in his right hand, over his right shoulder, so the iron ball hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the iron ball above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_mace_north_end.png",
-"seed": 52469
+"action_description": "shoots the bow",
+"direction_prompts": {
+"south": "He faces the viewer. Shoots the bow: lifts the bow with the left arm stretched straight down the screen toward the viewer, the bow held upright in front of him and aimed straight down the screen toward the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. Shoots the bow: lifts the bow with the left arm stretched toward the lower left of the screen, the bow held upright in front of him and aimed toward the lower left of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. Shoots the bow: lifts the bow with the left arm stretched straight to the left of the screen, the bow held upright in front of him and aimed straight to the left of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. Shoots the bow: lifts the bow with the left arm stretched toward the upper left of the screen, away from the viewer, the bow held upright in front of him and aimed toward the upper left of the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. Shoots the bow: lifts the bow with the left arm stretched straight up the screen, away from the viewer, the bow held upright in front of him and aimed straight up the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. Shoots the bow: lifts the bow with the left arm stretched toward the upper right of the screen, away from the viewer, the bow held upright in front of him and aimed toward the upper right of the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. Shoots the bow: lifts the bow with the left arm stretched straight to the right of the screen, the bow held upright in front of him and aimed straight to the right of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. Shoots the bow: lifts the bow with the left arm stretched toward the lower right of the screen, the bow held upright in front of him and aimed toward the lower right of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 64017
 }
 },
 {
-"name": "tmp6_g1_axe2_k",
+"name": "tmp7_g1_jav_attack_r_north",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "6d8ed0be-91db-4985-b13c-8c2809b429fd",
+"character_id": "57935b46-20c0-42a3-85df-667275c742d9",
 "mode": "pixminimax",
-"animation_name": "attack_k",
+"animation_name": "attack_r",
 "frame_count": 8,
 "directions": [
 "north"
 ],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back with both hands, over his right shoulder, so the axe blade hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the axe blade above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_axe2_north_end.png",
-"seed": 52391
+"action_description": "jabs the javelin forward",
+"direction_prompts": {
+"south": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 63034,
+"end_frame": "pixellab/key/g1_jav_north_end.png"
 }
 },
 {
-"name": "tmp6_g1_axe2_l",
+"name": "tmp7_g1_bow_attack_r_south",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "6d8ed0be-91db-4985-b13c-8c2809b429fd",
+"character_id": "ba548e7c-4c36-4e71-94de-81c8a3417d2c",
 "mode": "pixminimax",
-"animation_name": "attack_l",
+"animation_name": "attack_r",
+"frame_count": 8,
+"directions": [
+"south",
+"north-east"
+],
+"action_description": "shoots the bow",
+"direction_prompts": {
+"south": "He faces the viewer. Shoots the bow: lifts the bow with the left arm stretched straight down the screen toward the viewer, the bow held upright in front of him and aimed straight down the screen toward the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. Shoots the bow: lifts the bow with the left arm stretched toward the lower left of the screen, the bow held upright in front of him and aimed toward the lower left of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. Shoots the bow: lifts the bow with the left arm stretched straight to the left of the screen, the bow held upright in front of him and aimed straight to the left of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. Shoots the bow: lifts the bow with the left arm stretched toward the upper left of the screen, away from the viewer, the bow held upright in front of him and aimed toward the upper left of the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. Shoots the bow: lifts the bow with the left arm stretched straight up the screen, away from the viewer, the bow held upright in front of him and aimed straight up the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. Shoots the bow: lifts the bow with the left arm stretched toward the upper right of the screen, away from the viewer, the bow held upright in front of him and aimed toward the upper right of the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. Shoots the bow: lifts the bow with the left arm stretched straight to the right of the screen, the bow held upright in front of him and aimed straight to the right of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. Shoots the bow: lifts the bow with the left arm stretched toward the lower right of the screen, the bow held upright in front of him and aimed toward the lower right of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 64034
+}
+},
+{
+"name": "tmp7_g1_jav_attack_s_north",
+"stage": 2,
+"path": "/animate-character",
+"body": {
+"character_id": "57935b46-20c0-42a3-85df-667275c742d9",
+"mode": "pixminimax",
+"animation_name": "attack_s",
 "frame_count": 8,
 "directions": [
 "north"
 ],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back with both hands, over his right shoulder, so the axe blade hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the axe blade above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_axe2_north_end.png",
-"seed": 52404
+"action_description": "jabs the javelin forward",
+"direction_prompts": {
+"south": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "Seen from behind, only the back of his head and back are visible. He pulls the javelin down and back beside him in his right hand, then jabs it straight up the screen, away from the viewer, the steel tip going far up beyond his head beside his right shoulder. The javelin stays upright at his right side in his hand the whole time. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 63051,
+"end_frame": "pixellab/key/g1_jav_north_end.png"
 }
 },
 {
-"name": "tmp6_g1_axe2_p",
+"name": "tmp7_g1_bow_attack_s_south",
 "stage": 2,
 "path": "/animate-character",
 "body": {
-"character_id": "6d8ed0be-91db-4985-b13c-8c2809b429fd",
+"character_id": "ba548e7c-4c36-4e71-94de-81c8a3417d2c",
 "mode": "pixminimax",
-"animation_name": "attack_p",
+"animation_name": "attack_s",
 "frame_count": 8,
 "directions": [
-"north"
+"south",
+"north-east"
 ],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back with both hands, over his right shoulder, so the axe blade hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the axe blade above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_axe2_north_end.png",
-"seed": 52456
+"action_description": "shoots the bow",
+"direction_prompts": {
+"south": "He faces the viewer. Shoots the bow: lifts the bow with the left arm stretched straight down the screen toward the viewer, the bow held upright in front of him and aimed straight down the screen toward the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-west": "He faces the lower left. Shoots the bow: lifts the bow with the left arm stretched toward the lower left of the screen, the bow held upright in front of him and aimed toward the lower left of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"west": "He is in profile facing left. Shoots the bow: lifts the bow with the left arm stretched straight to the left of the screen, the bow held upright in front of him and aimed straight to the left of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-west": "Seen from behind, he faces the upper left, face hidden. Shoots the bow: lifts the bow with the left arm stretched toward the upper left of the screen, away from the viewer, the bow held upright in front of him and aimed toward the upper left of the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north": "Seen from behind, only the back of his head and back are visible. Shoots the bow: lifts the bow with the left arm stretched straight up the screen, away from the viewer, the bow held upright in front of him and aimed straight up the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"north-east": "Seen from behind, he faces the upper right, face hidden. Shoots the bow: lifts the bow with the left arm stretched toward the upper right of the screen, away from the viewer, the bow held upright in front of him and aimed toward the upper right of the screen, away from the viewer, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"east": "He is in profile facing right. Shoots the bow: lifts the bow with the left arm stretched straight to the right of the screen, the bow held upright in front of him and aimed straight to the right of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size.",
+"south-east": "He faces the lower right. Shoots the bow: lifts the bow with the left arm stretched toward the lower right of the screen, the bow held upright in front of him and aimed toward the lower right of the screen, pulls the right hand back to his cheek, then lets go, right hand opening, then lowers the bow. The arrow is one thin brown wooden stick with a tiny pointed grey tip at the front end. It has no feathers. After the release the arrow is gone. He keeps facing the same way in every frame, never turns around. Crisp solid weapon in every frame, plain motion only: no slash arc, no white streak, no motion blur, no sparks, no dust, no impact flash. Same face, clothes, colors and size."
+},
+"seed": 64051
 }
 },
 {
-"name": "tmp6_g1_axe2_q",
-"stage": 2,
-"path": "/animate-character",
-"body": {
-"character_id": "6d8ed0be-91db-4985-b13c-8c2809b429fd",
-"mode": "pixminimax",
-"animation_name": "attack_q",
-"frame_count": 8,
-"directions": [
-"north"
-],
-"action_description": "Seen exactly from behind, his back to the viewer the whole time. First he pulls the weapon back with both hands, over his right shoulder, so the axe blade hangs down behind his back, close to the viewer. Then he swings it over the top, forward and away from the viewer at an enemy standing beyond him at the top of the picture. It ends with the arm stretched away from the viewer and the weapon upright beyond his shoulder, the axe blade above the level of his head. The weapon never goes down to his feet and never leaves his hand. He never turns around. Same clothes, hair, colors and size.",
-"end_frame": "pixellab/key/g1_axe2_north_end.png",
-"seed": 52469
-}
-},
-{
-"name": "g1_spear_r3",
-"path": "/create-character-state",
-"body": {
-"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
-"state_name": "g1_spear",
-"override_frame_size": {
-"width": 144,
-"height": 144
-},
-"seed": 22200,
-"edit_description": "He holds one spear with both hands at waist height: a brown wooden shaft about as long as he is tall, ending in a silver-grey steel leaf-shaped blade with a sharp pointed tip. The tip points the way he faces. The whole spear is drawn from the sharp tip to the end of the shaft, with empty space around it. Exactly one weapon, the same weapon in every direction. Same man, same bearded face, same hair tied back, same quilted brown leather vest, same bracers, trousers and boots, same colors and body size. Full color pixel art. Nothing else added."
-}
-},
-{
-"name": "g1_sword2_r",
-"path": "/create-character-state",
-"body": {
-"character_id": "951f114d-2dc3-4698-bbe6-cf804ab059fa",
-"state_name": "g1_sword2",
-"override_frame_size": {
-"width": 144,
-"height": 144
-},
-"seed": 22300,
-"edit_description": "He holds one long two-handed silver steel greatsword with a brown grip, both hands together on the grip in front of his belt, the long blade slanting down and forward the way he faces, the point near the ground. The blade never covers his face or chest. The whole sword is drawn from pommel to sharp point. Exactly one weapon, the same weapon in every direction. Same man, same bearded face, same hair tied back, same quilted brown leather vest, same bracers, trousers and boots, same colors and body size. Full color pixel art. Nothing else added."
-}
-},
-{
-"name": "g1_axe_anim",
-"fetch": "5d493907-c51e-44db-acc2-b5420e2e00b7",
+"name": "g1_spear_anim",
+"fetch": "a1fe47b2-5606-4cea-80b9-9775a03adbb1",
 "stage": 3
 },
 {
-"name": "g1_sword_anim",
-"fetch": "aa0afbf6-e8d9-4e11-8184-1912d182dc4e",
+"name": "g1_sword2_anim",
+"fetch": "6a2847ac-9cda-491d-873b-3528c8b68960",
 "stage": 3
 },
 {
-"name": "g1_mace_anim",
-"fetch": "9120b370-6924-4edb-8735-3833d9fa9e16",
+"name": "g1_jav_anim",
+"fetch": "57935b46-20c0-42a3-85df-667275c742d9",
 "stage": 3
 },
 {
-"name": "g1_axe2_anim",
-"fetch": "6d8ed0be-91db-4985-b13c-8c2809b429fd",
+"name": "g1_bow_anim",
+"fetch": "ba548e7c-4c36-4e71-94de-81c8a3417d2c",
 "stage": 3
 }
 ]
