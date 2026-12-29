@@ -31,6 +31,7 @@ func run(m, dir: String, only: String) -> void:
 		md.append("| %s | %s | |" % [cur, "통과" if fails == f0 else "실패 %d" % (fails - f0)])
 	var f := FileAccess.open(out + "/result.md", FileAccess.WRITE)
 	f.store_string("\n".join(md) + "\n"); f.close()
+	print("PT SFX 없는파일=", Sfx.missing, " 안난소리=", Sfx.S.keys().filter(func(k): return not Sfx.count.has(k)), " 횟수=", Sfx.count)
 	print("PT DONE fails=", fails)
 	get_tree().quit(1 if fails > 0 else 0)
 

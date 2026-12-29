@@ -456,7 +456,7 @@ func ranged_attack(m: Dictionary) -> bool:
 	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd
 	var a := atan2(m.y - pl.y, m.x - pl.x)
 	area.proj.append({"x":pl.x,"y":pl.y-.1,"vx":cos(a)*T2().arrow,"vy":sin(a)*T2().arrow,"r":.14,"life":T2().arrow_life,"kind":"arrow","own":"pl"})
-	Sfx.play("whirl")
+	Sfx.play("bow" if P.st.rng == "bow" else "swing")
 	if int(am.d2.qty) == 0: toast(am.n + " 다 떨어짐"); recalc()
 	return true
 
@@ -1067,7 +1067,7 @@ func travel(f: int, at: String, wid := 0) -> void:
 			if free_at(q.x, q.y, pl.r): p = q; break
 	enter(a, p.x, p.y)
 	if f in TOWNS.values(): P.act = 1 + TOWNS.values().find(f) if zone_at_a(a, p.x, p.y) in TOWN_Z else P.act
-	if f == 74 and int(P.q.get("arcane", 0)) < 3: P.q.arcane = 3; Sfx.play("lvl"); toast("뜬 서고 · 물 마시는 왕의 이야기가 적힌 책을 찾으세요"); if int(P.q.get("summoner", 0)) == 0: P.q.summoner = 1
+	if f == 74 and int(P.q.get("arcane", 0)) < 3: P.q.arcane = 3; Sfx.play("quest"); toast("뜬 서고 · 물 마시는 왕의 이야기가 적힌 책을 찾으세요"); if int(P.q.get("summoner", 0)) == 0: P.q.summoner = 1
 	elif not (zone_at_a(a, p.x, p.y) in TOWN_Z): toast(DB.area_name(zone_at_a(a, p.x, p.y)))
 	else: refresh_stock(); refresh_merc_list()
 	save_game()
@@ -1127,7 +1127,7 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 	if di >= m.maxhp / 8.0 and m.rank < 2 and m.t.kind != "boss":      # 원칙 GetHit: 최대 생명력 1/8 이상 맞으면 경직, 공격이 끊김
 		m.stag = float(m.tm.gh); m.hitT = m.stag; m.swing = 0.0; m.pend = 0.0; m.atkT = maxf(m.atkT, m.stag)
 	if m.get("lightning", 0) and randf() < .35 and _d(m, pl) < 4:     # 번개 강화: 맞으면 전하 화살
-		var ld: float = D.R(1, m.lvl * 2.5) * (1 - P.st.res.l / 100.0); hurt(ld, 0); burst(pl.x, pl.y, Color("#c8d8ff"), 8, 2)
+		var ld: float = D.R(1, m.lvl * 2.5) * (1 - P.st.res.l / 100.0); hurt(ld, 0); Sfx.play("zap"); burst(pl.x, pl.y, Color("#c8d8ff"), 8, 2)
 	if m.get("teleport", 0) and m.hp > 0 and randf() < .15:
 		for k in 10:
 			var tx: float = m.x + randf_range(-5, 5); var ty: float = m.y + randf_range(-5, 5)
@@ -1148,7 +1148,7 @@ func strike(m: Dictionary, mult: float, o := {}) -> bool:
 		for i in 4: try_move(m, cos(a)*o.kb/4, sin(a)*o.kb/4)
 	for o2 in area.mons:
 		if o2.gid == m.gid and _d(o2, m) < 4.5: o2.aggro = true
-	Sfx.play("hit")
+	Sfx.mon_hit(m, crit)
 	if m.hp <= 0: kill(m)
 	return true
 
@@ -1166,8 +1166,8 @@ func drop(x: float, y: float, l: Dictionary) -> void:
 	for k in 10:
 		var a := randf()*TAU; var r := D.R(.2, 1)
 		var nx := x + cos(a)*r; var ny := y + sin(a)*r
-		if tile_at(nx, ny) != 0: l.x = nx; l.y = ny; area.loot.append(l); return
-	l.x = x; l.y = y; area.loot.append(l)
+		if tile_at(nx, ny) != 0: l.x = nx; l.y = ny; area.loot.append(l); Sfx.loot(l); return
+	l.x = x; l.y = y; area.loot.append(l); Sfx.loot(l)
 
 ## 원칙 경험치: 몬스터 경험치 × 레벨 차 보정 × ExpRatio
 const XP_LOW := [1.0, .81, .62, .43, .24, .05]
@@ -1180,13 +1180,13 @@ func kill_xp(m: Dictionary) -> int:
 	return maxi(1, int(xp))
 
 func kill(m: Dictionary) -> void:
-	m.dead = true; m.deadT = 0.0
+	m.dead = true; m.deadT = 0.0; Sfx.mon_die(m)
 	if P.st.get("laek", 0): P.life = minf(P.st.maxLife, P.life + P.st.laek)
 	if P.st.get("maek", 0): P.mana = minf(P.st.maxMana, P.mana + P.st.maek)
 	if not merc.is_empty() and not merc.dead and _d(merc, m) < 14: merc_gain(kill_xp(m))
 	if (m.get("fire", 0) and m.rank == 2 and "불 강화" in m.mods) or m.get("cold", 0) and m.rank == 2:
 		var cold: bool = m.get("cold", 0) and not ("불 강화" in m.mods)
-		burst(m.x, m.y, Color("#9ad0ff") if cold else Color("#ff8a3a"), 30, 3.5); shake = maxf(shake, 4)
+		burst(m.x, m.y, Color("#9ad0ff") if cold else Color("#ff8a3a"), 30, 3.5); shake = maxf(shake, 4); Sfx.at("ice" if cold else "boom", m.x, m.y)
 		if _d(m, pl) < 2.5:
 			if cold: hurt(D.R(m.d[0], m.d[1]) * (1 - P.st.res.c / 100.0), 0); add_buff("chill", 5.0)
 			else: hurt(0, D.R(m.d[0], m.d[1]) * 1.5)
@@ -1212,29 +1212,29 @@ func kill(m: Dictionary) -> void:
 		drop(m.x, m.y, {"kind":"item","it":cb})
 	match str(m.get("su", "")):
 		"Embalmer":
-			if P.q.get("embalmer", 0) < 2: P.q.embalmer = 2; toast("물길의 염쟁이가 쓰러졌습니다 · 살마에게 돌아가세요"); Sfx.play("lvl")
+			if P.q.get("embalmer", 0) < 2: P.q.embalmer = 2; toast("물길의 염쟁이가 쓰러졌습니다 · 살마에게 돌아가세요"); Sfx.play("quest")
 		"허물 벗는 사제":
-			if P.q.get("sun", 0) < 2: P.q.sun = 2; toast("\"밤이… 끝나 버렸어…\" 해가 돌아왔습니다 · 마딘에게 알려 주세요"); Sfx.play("lvl")
+			if P.q.get("sun", 0) < 2: P.q.sun = 2; toast("\"밤이… 끝나 버렸어…\" 해가 돌아왔습니다 · 마딘에게 알려 주세요"); Sfx.play("quest")
 		"Summoner":
-			if P.q.get("summoner", 0) < 2: P.q.summoner = 2; toast("\"아직… 한 장이 남았는데…\" · 뒤에 펼쳐진 책을 읽어 보세요"); Sfx.play("lvl")
+			if P.q.get("summoner", 0) < 2: P.q.summoner = 2; toast("\"아직… 한 장이 남았는데…\" · 뒤에 펼쳐진 책을 읽어 보세요"); Sfx.play("quest")
 		"Maw":
-			if P.q.get("tombs", 0) < 2: P.q.tombs = 2; toast("\"…이제 목마르지 않다.\" 왕이 쓰러졌습니다 · 나딤에게 돌아가세요"); Sfx.play("lvl"); shake = 10
+			if P.q.get("tombs", 0) < 2: P.q.tombs = 2; toast("\"…이제 목마르지 않다.\" 왕이 쓰러졌습니다 · 나딤에게 돌아가세요"); Sfx.play("quest"); shake = 10
 		"The Stargazer":
-			if P.q.get("tower", 0) < 3: P.q.tower = 3; toast("별 읽는 여자 완료 · \"이제 내일이 안 보여. 다행이다.\""); Sfx.play("lvl")
+			if P.q.get("tower", 0) < 3: P.q.tower = 3; toast("별 읽는 여자 완료 · \"이제 내일이 안 보여. 다행이다.\""); Sfx.play("quest")
 		"The Smith":
-			if P.q.get("smith", 0) < 2: P.q.smith = 2; toast("마르의 가슴에서 쇠심장 보석을 꺼냈습니다 · 마로에게 돌아가세요"); Sfx.play("lvl")
+			if P.q.get("smith", 0) < 2: P.q.smith = 2; toast("마르의 가슴에서 쇠심장 보석을 꺼냈습니다 · 마로에게 돌아가세요"); Sfx.play("quest")
 		"Matron":
-			if P.q.get("boss", 0) < 2: P.q.boss = 2; toast("\"이제… 다들 아프지 않니?\" 원장이 쓰러졌습니다 · 바릭에게 돌아가세요"); Sfx.play("lvl"); shake = 10
+			if P.q.get("boss", 0) < 2: P.q.boss = 2; toast("\"이제… 다들 아프지 않니?\" 원장이 쓰러졌습니다 · 바릭에게 돌아가세요"); Sfx.play("quest"); shake = 10
 	if a.floor >= 75 and m.rank == 2 and int(P.qf.get("shell", 0)) == 0 and int(P.q.get("shell", 0)) < 2:
-		P.qf.shell = 1; P.q.shell = 1; toast("불 꺼진 조개등을 주웠습니다 · 나루 촌장 온다에게 물어보세요"); Sfx.play("lvl"); burst(m.x, m.y, Color("#9fe0e8"), 20, 3)
+		P.qf.shell = 1; P.q.shell = 1; toast("불 꺼진 조개등을 주웠습니다 · 나루 촌장 온다에게 물어보세요"); Sfx.play("quest"); burst(m.x, m.y, Color("#9fe0e8"), 20, 3)
 	if str(m.get("su", "")) == "council" and a.floor == 81 and int(P.qf.get("ham", 0)) == 0 and not a.mons.any(func(o): return not o.dead and str(o.get("su", "")) == "council"):
-		P.qf.ham = 1; P.q.hands = maxi(int(P.q.get("hands", 0)), 2); toast("세 원로가 쓰러졌습니다 · 종을 칠 공이를 얻었습니다"); Sfx.play("lvl"); shake = 6
+		P.qf.ham = 1; P.q.hands = maxi(int(P.q.get("hands", 0)), 2); toast("세 원로가 쓰러졌습니다 · 종을 칠 공이를 얻었습니다"); Sfx.play("quest"); shake = 6
 	if str(m.get("su", "")) == "Gaon" and int(P.q.get("gaon", 0)) < 2:
-		P.q.gaon = 2; toast("\"…아무도 내 말을 듣지 않는구나. 다행이다.\" · 비가 그쳤습니다 · 온다에게 돌아가세요"); Sfx.play("lvl"); shake = 10
+		P.q.gaon = 2; toast("\"…아무도 내 말을 듣지 않는구나. 다행이다.\" · 비가 그쳤습니다 · 온다에게 돌아가세요"); Sfx.play("quest"); shake = 10
 	if m.get("id", "") == "crowbride" and P.q.get("raven",0) < 2:
-		P.q.raven = 2; toast("까마귀 신부가 쓰러졌습니다 · \"그이는… 왔나요?\" · 도하에게 돌아가세요"); Sfx.play("lvl")
+		P.q.raven = 2; toast("까마귀 신부가 쓰러졌습니다 · \"그이는… 왔나요?\" · 도하에게 돌아가세요"); Sfx.play("quest")
 	if a.floor == 8 and P.q.get("den",0) < 2 and not a.mons.any(func(o): return not o.dead):
-		P.q.den = 2; toast("굴이 조용해졌습니다 · 나린에게 돌아가세요"); burst(pl.x, pl.y, Color("#ffe3a8"), 40, 5); Sfx.play("lvl")
+		P.q.den = 2; toast("굴이 조용해졌습니다 · 나린에게 돌아가세요"); burst(pl.x, pl.y, Color("#ffe3a8"), 40, 5); Sfx.play("quest")
 
 func gain_exp(x: int) -> void:
 	if P.lvl >= 99: return
@@ -1279,6 +1279,7 @@ func hurt(dmg: float, fire: float) -> void:
 	if di > P.st.maxLife*.12: shake = maxf(shake, 4)
 	float_txt(pl.x, pl.y-.8, str(di), Color("#ff6a5a"))
 	if P.life <= 0: die()
+	elif di >= P.st.maxLife / 25.0 or randf() < .3: Sfx.play("hurt", 0.0 if di >= P.st.maxLife / 12.0 else -4.0)
 
 func mon_attack(m: Dictionary, dr: Array = []) -> void:
 	if dr.is_empty(): dr = m.d
@@ -1302,7 +1303,7 @@ func mon_attack(m: Dictionary, dr: Array = []) -> void:
 
 signal died(lost: int)
 func die() -> void:
-	pl.dead = true; pl.deadAt = time; P.life = 0
+	pl.dead = true; pl.deadAt = time; P.life = 0; Sfx.play("die")
 	# 원칙: 착용 장비는 시체에 남음 → 시체를 눌러 되찾기 (게임을 다시 켜면 시체는 야영지로)
 	if not P.eq.is_empty():
 		var cp := {"f": area.floor, "x": pl.x, "y": pl.y, "eq": P.eq.duplicate(), "eq2": P.get("eq2", {}).duplicate(), "id": randi()}
@@ -1382,7 +1383,7 @@ func use_skill(i: int) -> void:
 func _pay(i: int, l: int) -> void: P.mana -= sks.mana(i, l)
 
 func do_act(kind, m: Dictionary) -> void:
-	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd
+	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd; Sfx.play("swing")
 	if not kind is int:
 		strike(m, 1); return
 	var i: int = kind; var key: String = D.SK[i].key; var l := sk_lv(i)
@@ -1438,7 +1439,7 @@ func leap(i: int, l: int) -> void:
 	if m != null: L = maxf(0, L - m.r - .2)
 	L = maxf(0, L)
 	_pay(i, l)
-	pl.leap = {"sx":pl.x,"sy":pl.y,"tx":pl.x+ux*L,"ty":pl.y+uy*L,"t":0.0,"dur":.4,"lv":l,"key":key,"m":m}; pl.actT = .55; Sfx.play("whirl")
+	pl.leap = {"sx":pl.x,"sy":pl.y,"tx":pl.x+ux*L,"ty":pl.y+uy*L,"t":0.0,"dur":.4,"lv":l,"key":key,"m":m}; pl.actT = .55; Sfx.play("swing", 3, .75); Sfx.play("hurt", -5, .85)
 
 func land_leap(L: Dictionary) -> void:
 	burst(pl.x, pl.y, Color("#c9a463"), 26, 4.5); shake = 6
@@ -1454,7 +1455,7 @@ func land_leap(L: Dictionary) -> void:
 			if not m.dead and _d(m, pl) < rad + m.r:
 				var a := atan2(m.y-pl.y, m.x-pl.x)
 				for k in 4: try_move(m, cos(a)*.3, sin(a)*.3)
-	Sfx.play("hit")
+	Sfx.play("slam")
 
 func whirl(i: int, l: int) -> void:
 	var m = nearest_mon(7)
@@ -1520,7 +1521,7 @@ func cry(i: int, l: int) -> void:
 					m.bcry = {"t": sks.frames(sks.c(key, "auralencalc", l)), "def": sks.c(key, "aurastatcalc1", l), "dmg": sks.c(key, "aurastatcalc2", l)}; m.aggro = true
 		"땅울림 외침":
 			var fd: Vector2 = sks.flat_dmg(key, l)
-			shake = maxf(shake, 4); spawn_fx("blast", pl.x, pl.y, {"sc":1.3})
+			shake = maxf(shake, 4); Sfx.play("slam"); spawn_fx("blast", pl.x, pl.y, {"sc":1.3})
 			for m in area.mons.duplicate():
 				if m.dead or _d(m, pl) > rad * .7: continue
 				var di := maxi(1, int(randf_range(fd.x, fd.y)))
@@ -1536,7 +1537,7 @@ func corpse_skill(i: int, l: int) -> void:
 		if m.dead and not m.get("used", false) and _d(m, pl) < bd: bd = _d(m, pl); best = m
 	if best == null: toast("가까운 시체가 없습니다"); return
 	_pay(i, l)
-	best.used = true; pl.actT = .5; pl.castA = .5
+	best.used = true; pl.actT = .5; pl.castA = .5; Sfx.play("cast" if key == "해골 허수아비" else "bone_d", -3)
 	spawn_fx("sparkle", best.x, best.y, {"sc":1.2})
 	match key:
 		"병 뒤지기":
@@ -1672,7 +1673,7 @@ func open_portal() -> void:
 	area.objs.append({"k":"bportal","x":pl.x,"y":pl.y - .6,"used":false,"dest":"town"})
 	var tp := town_portal_pos()
 	get_area(town_key()).objs.append({"k":"bportal","x":tp.x,"y":tp.y,"used":false,"dest":"back"})
-	Sfx.play("lvl"); toast("불문이 열렸습니다 · 들어가면 마을로")
+	Sfx.play("portal"); toast("불문이 열렸습니다 · 들어가면 마을로")
 func town_portal() -> void:
 	if in_town() or pl.dead or pl.cast != null: return
 	if int(P.scr.get("tsc", 0)) <= 0: toast("귀환 주문서가 없습니다 · 약방에서 사세요"); return
@@ -1687,14 +1688,14 @@ func use_obj(o: Dictionary) -> void:
 	var L := maxi(1, zone_mlvl(zone_at_a(area, o.x, o.y)))
 	if int(P.get("diff", 0)) == 0: L = maxi(1, int(DB.row("levels", "Id", zone_at_a(area, o.x, o.y)).get("MonLvlEx", 1)))
 	if o.k == "chest" or o.k == "gchest":
-		Sfx.play("pick")
+		Sfx.play("chest")
 		var n := D.RI(3,5) if o.k == "gchest" else D.RI(1,3)
 		for i in n: drop(o.x, o.y, {"kind":"item","it":D.roll_item(L + (2 if o.k == "gchest" else 0), P.st.mf, 2 if (o.k == "gchest" and i == 0) else 0)})
 		drop(o.x, o.y, {"kind":"gold","amt":D.RI(5, 12*L+10) * (3 if o.k == "gchest" else 1)})
 		if randf() < (.05 if o.k == "gchest" else .02): drop(o.x, o.y, {"kind":"item","it":D.mk_rune(mini(D.RUNES.size()-1, D.RI(0, L/2)))})
 		spawn_fx("sparkle", o.x, o.y, {"up":10.0})
 	elif o.k in ["barrel","crate","bones"]:
-		Sfx.play("hit"); burst(o.x, o.y, Color("#d8ccb4") if o.k == "bones" else Color("#8a6a44"), 14, 3)
+		Sfx.play("bone_d" if o.k == "bones" else "crate"); burst(o.x, o.y, Color("#d8ccb4") if o.k == "bones" else Color("#8a6a44"), 14, 3)
 		var r := randf()
 		if r < .35: drop(o.x, o.y, {"kind":"gold","amt":D.RI(1, 6*L+4)})
 		elif r < .55: drop(o.x, o.y, {"kind":"pot","code":pot_tier("hp" if randf() < .6 else "mp", L)})
@@ -1705,7 +1706,7 @@ func use_obj(o: Dictionary) -> void:
 		shrine_fx(o, L)
 	elif o.k == "cairn":
 		if not int(P.qf.get("decoded", 0)): o.used = false; toast("돌이 꿈쩍도 않습니다 · 나린이 읽은 나무패가 필요합니다"); return
-		Sfx.play("lvl"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.2})
+		Sfx.play("quest"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.2})
 		if area.objs.filter(func(x): return x.k == "cairn" and not x.used).is_empty():
 			P.qf.cairn = 1; _open_burning(area); toast("붉은 불문이 열렸습니다 · 꺼지지 않는 마을로!"); shake = 6
 	elif o.k == "tree":
@@ -1713,29 +1714,29 @@ func use_obj(o: Dictionary) -> void:
 		if int(P.qf.get("scroll", 0)): toast("그을린 나무 · 이미 나무패를 뽑았습니다"); return
 		P.qf.scroll = 1
 		if P.q.get("keeper", 0) == 0: P.q.keeper = 1
-		Sfx.play("lvl"); toast("그을린 나무패를 뽑았습니다 · 재지기 나린에게 가져가세요")
+		Sfx.play("quest"); toast("그을린 나무패를 뽑았습니다 · 재지기 나린에게 가져가세요")
 	elif o.k == "cage":
-		P.q.keeper = 2; Sfx.play("lvl"); burst(o.x, o.y, Color("#ffe3a8"), 30, 4)
+		P.q.keeper = 2; Sfx.play("quest"); burst(o.x, o.y, Color("#ffe3a8"), 30, 4)
 		toast("화로지기 오벤을 꺼냈습니다 · \"…왜 나를 꺼냈나.\" · 나린에게 알려 주세요")
 	elif o.k == "rportal": o.used = false
 	elif o.k == "shaftbox" or o.k == "eyealtar":
-		P.qf["shaft" if o.k == "shaftbox" else "eye"] = 1; Sfx.play("lvl"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.2})
+		P.qf["shaft" if o.k == "shaftbox" else "eye"] = 1; Sfx.play("quest"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.2})
 		if P.q.get("hstaff", 0) == 0: P.q.hstaff = 1
 		toast(("열쇠대 자루를 찾았습니다" if o.k == "shaftbox" else "뱀 입에 물린 초록 눈돌을 빼냈습니다") + (" · 유리장이 하산에게 가져가세요" if int(P.qf.get("shaft", 0)) and int(P.qf.get("eye", 0)) else (" · 비늘 신전 맨 아래에 나머지 반쪽이 있습니다" if o.k == "shaftbox" else " · 애벌레 굴 맨 아래에 나머지 반쪽이 있습니다")))
 	elif o.k == "qbook":
 		if area.mons.any(func(q): return not q.dead and str(q.get("su", "")) == "Summoner"): o.used = false; toast("유진이 책에서 손을 떼지 않습니다"); return
-		P.qf.book = 1; P.q.summoner = 3; tomb_id(); Sfx.play("lvl"); shake = 4; _open_book(area)
+		P.qf.book = 1; P.q.summoner = 3; tomb_id(); Sfx.play("quest"); shake = 4; _open_book(area)
 		toast("\"왕은 %s에 잠들었다\" · 골짜기로 가는 불문이 열렸습니다" % DB.area_name(tomb_id()))
 		if P.q.get("tombs", 0) == 0: P.q.tombs = 1
 	elif o.k == "bellbit":
-		var bq: Array = BELL[int(area.floor)]; P.qf[bq[0]] = 1; Sfx.play("lvl"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.2})
+		var bq: Array = BELL[int(area.floor)]; P.qf[bq[0]] = 1; Sfx.play("quest"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.2})
 		if int(P.q.get("bell", 0)) == 0: P.q.bell = 1
 		var left := BELL.values().filter(func(b): return int(P.qf.get(b[0], 0)) == 0)
 		toast("깨진 종 조각을 찾았습니다 (%s) · %s" % [bq[1], ("남은 조각: " + left[0][2]) if left.size() else "사당 앞 종틀로 가세요"])
 	elif o.k == "flutebox":
-		P.qf.flute = 1; P.q.flute = maxi(int(P.q.get("flute", 0)), 2); Sfx.play("lvl"); spawn_fx("sparkle", o.x, o.y, {"up":10.0}); toast("상자 안에 대나무 피리가 있습니다 · 소리 할멈에게 가져가세요")
+		P.qf.flute = 1; P.q.flute = maxi(int(P.q.get("flute", 0)), 2); Sfx.play("quest"); spawn_fx("sparkle", o.x, o.y, {"up":10.0}); toast("상자 안에 대나무 피리가 있습니다 · 소리 할멈에게 가져가세요")
 	elif o.k == "sotdae":
-		P.qf.sotdae = 1; P.q.sotdae = maxi(int(P.q.get("sotdae", 0)), 2); Sfx.play("lvl"); shake = 4; area.objs.erase(o); burst(o.x, o.y, Color("#e8d8a8"), 24, 3)
+		P.qf.sotdae = 1; P.q.sotdae = maxi(int(P.q.get("sotdae", 0)), 2); Sfx.play("quest"); shake = 4; area.objs.erase(o); burst(o.x, o.y, Color("#e8d8a8"), 24, 3)
 		for i in 3: for mm in spawn_group(area, ["dollshaman3", "doll4", "dollblow3"][i], 0, Vector2(o.x, o.y) + Vector2(cos(i * 2.1), sin(i * 2.1)) * 4.0, 78, 2.0): mm.aggro = true
 		toast("솟대를 뽑자 사방에서 북이 울립니다 · 둑지기 자하에게 가져가세요")
 	elif o.k == "bellframe":
@@ -1746,15 +1747,15 @@ func use_obj(o: Dictionary) -> void:
 		if not P.get("sandbox", false):
 			if need.size(): toast("종틀이 비어 있습니다 · 모자란 것: " + ", ".join(need)); return
 			if not int(P.get("cube", 0)): toast("종 조각을 녹여 붙일 녹임솥이 필요합니다"); return
-		o.used = true; P.qf.bell = 1; P.q.bell = 3; Sfx.play("lvl"); shake = 14; spawn_fx("runes_orange", o.x, o.y, {"dur":1.8}); burst(o.x, o.y, Color("#ffe0a0"), 50, 6)
+		o.used = true; P.qf.bell = 1; P.q.bell = 3; Sfx.play("bell"); shake = 14; spawn_fx("runes_orange", o.x, o.y, {"dur":1.8}); burst(o.x, o.y, Color("#ffe0a0"), 50, 6)
 		for mm in area.mons: if not mm.dead and Vector2(mm.x - o.x, mm.y - o.y).length() < 14 and mm.rank < 2: mm.flee = randf_range(2.0, 4.0)
 		toast("\"아니.\" 종이 한마디를 합니다 · 사당 문이 열렸습니다")
 		if int(P.q.get("gaon", 0)) == 0: P.q.gaon = 1
 	elif o.k == "keystone":
 		if not int(P.qf.get("staff", 0)) and not P.get("sandbox", false): o.used = false; toast("둥근 구멍에 끼울 열쇠대가 필요합니다 · 유리장이 하산이 만들 수 있습니다"); return
-		P.qf.kopen = 1; Sfx.play("lvl"); shake = 8; spawn_fx("runes_orange", o.x, o.y, {"dur":1.6}); _open_king(area); toast("벽 너머에서 물 넘기는 소리가 들립니다 · 잠긴 방이 열렸습니다")
+		P.qf.kopen = 1; Sfx.play("altar"); shake = 8; spawn_fx("runes_orange", o.x, o.y, {"dur":1.6}); _open_king(area); toast("벽 너머에서 물 넘기는 소리가 들립니다 · 잠긴 방이 열렸습니다")
 	elif o.k == "hchest":
-		Sfx.play("pick")
+		Sfx.play("chest")
 		if not int(P.get("cube", 0)):
 			var cb := D.from_d2(DB.make_item("box", 1)); cb.d2.id = true; D.refresh_d2(cb)
 			drop(o.x, o.y, {"kind":"item","it":cb}); toast("묵은 상자에서 녹임솥이 나왔습니다")
@@ -1762,14 +1763,14 @@ func use_obj(o: Dictionary) -> void:
 	elif o.k == "bportal":
 		o.used = false
 		if o.dest == "town":
-			var tp2 := town_portal_pos(); travel(town_key(), "start"); enter(area, tp2.x, tp2.y + 1.3); toast("불문을 지나 마을로")
+			var tp2 := town_portal_pos(); travel(town_key(), "start"); enter(area, tp2.x, tp2.y + 1.3); Sfx.play("portal", -4); toast("불문을 지나 마을로")
 		elif portal != null:
 			var pa: Dictionary = portal.area
 			if pa.is_empty(): return
-			area = pa; enter(pa, portal.x, portal.y + .6); toast("불문을 지나 " + DB.area_name(zone_at_a(pa, portal.x, portal.y)) + "(으)로")
+			area = pa; enter(pa, portal.x, portal.y + .6); Sfx.play("portal", -4); toast("불문을 지나 " + DB.area_name(zone_at_a(pa, portal.x, portal.y)) + "(으)로")
 	elif o.k == "lchest":
 		if int(P.get("keys", 0)) <= 0: o.used = false; toast("잠겨 있습니다 · 열쇠가 필요합니다 (재지기·떠돌이 상인)"); return
-		P.keys = int(P.keys) - 1; Sfx.play("pick")
+		P.keys = int(P.keys) - 1; Sfx.play("chest")
 		for i in D.RI(2, 4): drop(o.x, o.y, {"kind":"item","it":D.roll_item(L + 2, P.st.mf, 1 if i == 0 else 0)})
 		drop(o.x, o.y, {"kind":"gold","amt":D.RI(10, 16*L+20)})
 	elif o.k == "corpse":
@@ -1791,7 +1792,7 @@ func use_obj(o: Dictionary) -> void:
 ## 원칙 성소 22종 효과 (지속형은 하나만 — 새 성소가 이전 것을 덮어씀)
 func shrine_fx(o: Dictionary, L: int) -> void:
 	var S := D.shrine(o.sk); var k: int = S.k
-	Sfx.play("lvl"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.5,"sc":1.4})
+	Sfx.play("altar"); spawn_fx("runes_orange", o.x, o.y, {"dur":1.5,"sc":1.4})
 	var st: Dictionary = P.st
 	var aoe := func(r: float, dmg: float, col: Color):
 		burst(o.x, o.y, col, 40, r); shake = maxf(shake, 5)
@@ -1820,13 +1821,13 @@ func shrine_fx(o: Dictionary, L: int) -> void:
 				toast(S.n + " · " + gm.n)
 			return
 		19:
-			aoe.call(4.0, 8.0 + L * 6.0, Color("#ff8a3a")); spawn_fx("fireball", o.x, o.y, {"sc":2.0})
+			aoe.call(4.0, 8.0 + L * 6.0, Color("#ff8a3a")); Sfx.play("boom", 3); spawn_fx("fireball", o.x, o.y, {"sc":2.0})
 			if _d(pl, {"x":o.x,"y":o.y}) < 4.0: hurt(0, 5.0 + L * 3.0)
 		20:
 			var list := zone_mons(zone_at_a(area, o.x, o.y))
 			if not list.is_empty(): spawn_group(area, list[randi() % list.size()], 1, Vector2(o.x + 3, o.y + 1), zone_at_a(area, o.x, o.y))
-		21: aoe.call(5.0, 10.0 + L * 5.0, Color("#ffd27a")); spawn_fx("blast", o.x, o.y, {"sc":2.0})
-		22: aoe.call(5.0, 6.0 + L * 4.0, Color("#7ad04a")); spawn_fx("dark_mist", o.x, o.y, {"sc":2.0})
+		21: aoe.call(5.0, 10.0 + L * 5.0, Color("#ffd27a")); Sfx.play("boom", 3); spawn_fx("blast", o.x, o.y, {"sc":2.0})
+		22: aoe.call(5.0, 6.0 + L * 4.0, Color("#7ad04a")); Sfx.play("poison", 3); spawn_fx("dark_mist", o.x, o.y, {"sc":2.0})
 		_: P.shr = {"k":k,"t":float(S.t),"n":S.n}; recalc()
 	toast(S.n + " · " + S.d)
 
@@ -1894,7 +1895,7 @@ func interact() -> void:
 				var n := 0
 				for it in P.inv + P.eq.values():
 					if identify(it, true): n += 1
-				if n: toast(NPC_NAME.elder + " · 아이템 %d개를 무료로 감정했습니다" % n); Sfx.play("lvl")
+				if n: toast(NPC_NAME.elder + " · 아이템 %d개를 무료로 감정했습니다" % n); Sfx.play("scroll")
 				open_panel.emit("sage")
 			elif k == "captain": claim_quests("captain"); open_panel.emit("merc")
 			elif k == "smith": claim_quests("smith"); open_panel.emit("smith")
@@ -1915,18 +1916,18 @@ func stash_gold(dep: bool) -> void:
 		var n: int = mini(int(P.gold), STASH_GOLD - int(P.sgold)); P.gold -= n; P.sgold = int(P.sgold) + n
 	else:
 		var n: int = mini(int(P.sgold), gold_cap() - int(P.gold)); P.sgold = int(P.sgold) - n; P.gold += n
-	Sfx.play("gold")
+	Sfx.play("coin")
 
 func pick_up(l: Dictionary) -> void:
 	if l.kind == "gold":
 		var cap: int = gold_cap() - int(P.gold)
 		if cap <= 0: toast("금화를 더 들 수 없습니다 (레벨 × 10000)"); return
-		if l.amt > cap: l.amt -= cap; P.gold += cap; float_txt(l.x, l.y-.4, "+" + str(cap) + " 금화", Color("#cfa765")); Sfx.play("gold"); return
-		P.gold += l.amt; float_txt(l.x, l.y-.4, "+" + str(l.amt) + " 금화", Color("#cfa765")); Sfx.play("gold")
+		if l.amt > cap: l.amt -= cap; P.gold += cap; float_txt(l.x, l.y-.4, "+" + str(cap) + " 금화", Color("#cfa765")); Sfx.play("coin"); return
+		P.gold += l.amt; float_txt(l.x, l.y-.4, "+" + str(l.amt) + " 금화", Color("#cfa765")); Sfx.play("coin")
 	elif l.kind == "scroll":
 		if not P.has("scr"): P.scr = {"tsc": 0, "isc": 0}
 		if int(P.scr.get(l.sc, 0)) >= 50: toast("주문서는 50장까지"); return
-		P.scr[l.sc] = int(P.scr.get(l.sc, 0)) + 1; Sfx.play("pick")
+		P.scr[l.sc] = int(P.scr.get(l.sc, 0)) + 1; Sfx.play("scroll")
 		float_txt(l.x, l.y-.4, "감정 주문서" if l.sc == "isc" else "귀환 주문서", Color("#c8d4ff"))
 	elif l.kind == "key":
 		if int(P.get("keys", 0)) >= 12: toast("열쇠를 더 들 수 없습니다"); return
@@ -1934,9 +1935,9 @@ func pick_up(l: Dictionary) -> void:
 	elif l.kind == "pot":
 		_belt_make_room(l.code)
 		if not get_pot(l.code): return
-		Sfx.play("pick"); float_txt(l.x, l.y-.4, DB.base_name(l.code), loot_col(l))
+		Sfx.play("potion"); float_txt(l.x, l.y-.4, DB.base_name(l.code), loot_col(l))
 	elif is_cube(l.it):
-		P.cube = 1; Sfx.play("lvl"); toast("녹임솥 획득 · 가방 위에 솥 탭이 생겼습니다")
+		P.cube = 1; Sfx.play("quest"); toast("녹임솥 획득 · 가방 위에 솥 탭이 생겼습니다")
 	elif stack_kind(l.it) != "" and int(shared[stack_kind(l.it)].get(l.it.d2.code, 0)) < 99:
 		var sk := stack_kind(l.it)                                   # 보석·룬은 재료 주머니(보관함 보석·룬 탭)로 바로
 		shared[sk][l.it.d2.code] = int(shared[sk].get(l.it.d2.code, 0)) + 1
@@ -1961,7 +1962,7 @@ func identify(it: Dictionary, free := false) -> bool:
 	if not free:
 		if int(P.get("scr", {}).get("isc", 0)) <= 0: toast("감정 주문서가 없습니다"); return false
 		P.scr.isc = int(P.scr.isc) - 1
-	it.d2.id = true; D.refresh_d2(it); recalc(); Sfx.play("pick")
+	it.d2.id = true; D.refresh_d2(it); recalc(); Sfx.play("scroll")
 	return true
 
 func loot_col(l: Dictionary) -> Color:
@@ -2075,6 +2076,7 @@ func update(dt: float) -> void:
 			var ux: float = (g.x-pl.x)/d; var uy: float = (g.y-pl.y)/d; var sp := speed*dt; var ox: float = pl.x; var oy: float = pl.y
 			try_move(pl, ux*sp, uy*sp); pl.fx = ux; pl.fy = uy; pl.walk += sp*3; pl.mvT = time
 			if Vector2(pl.x-ox, pl.y-oy).length() < sp*.2: pl.goto = null
+	if time - pl.mvT < .05 and pl.leap == null: Sfx.steps(pl.walk, A.th != "field")
 	if inp.atk: act("atk")
 	_update_mons(A, dt)
 	up_merc(dt)
@@ -2083,7 +2085,7 @@ func update(dt: float) -> void:
 		p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt
 		if tile_at(p.x, p.y) == 0:
 			p.life = 0
-			if p.kind == "fire" or p.kind == "water": burst(p.x, p.y, Color("#ff8a3c" if p.kind == "fire" else "#7fd6e8"), 6, 2)
+			if p.kind == "fire" or p.kind == "water": Sfx.at("boom" if p.kind == "fire" else "water", p.x, p.y, -6); burst(p.x, p.y, Color("#ff8a3c" if p.kind == "fire" else "#7fd6e8"), 6, 2)
 			continue
 		if p.get("own") == "pl":
 			for m in A.mons:
@@ -2102,8 +2104,8 @@ func update(dt: float) -> void:
 			parts.append({"x":p.x,"y":p.y,"vx":D.R(-.5,.5),"vy":D.R(-.5,.5),"t":0.0,"life":.3,"col":Color("#ffb867"),"sz":2.5})
 		if Vector2(p.x-pl.x, p.y-pl.y).length() < p.r + pl.r and pl.leap == null:
 			p.life = 0
-			if p.kind == "fire": hurt(0, D.R(p.d[0], p.d[1])); burst(pl.x, pl.y, Color("#ff8a3c"), 10, 2.5)
-			elif p.kind == "water": hurt(D.R(p.d[0], p.d[1]) * (1 - P.st.res.c / 100.0), 0); add_buff("chill", 1.5); burst(pl.x, pl.y, Color("#7fd6e8"), 10, 2.5)      # 찬물: 추위 저항으로 막음
+			if p.kind == "fire": hurt(0, D.R(p.d[0], p.d[1])); Sfx.play("boom"); burst(pl.x, pl.y, Color("#ff8a3c"), 10, 2.5)
+			elif p.kind == "water": hurt(D.R(p.d[0], p.d[1]) * (1 - P.st.res.c / 100.0), 0); add_buff("chill", 1.5); Sfx.play("water"); burst(pl.x, pl.y, Color("#7fd6e8"), 10, 2.5)      # 찬물: 추위 저항으로 막음
 			elif p.kind == "voice": hurt(D.R(p.d[0], p.d[1]) * (1 - P.st.res.l / 100.0), 0); burst(pl.x, pl.y, Color("#e8c8ff"), 10, 2.5)      # 목소리: 번개 저항으로 막음
 			else: mon_attack(p.src, p.d)
 	A.proj = A.proj.filter(func(p): return p.life > 0)
@@ -2130,7 +2132,7 @@ func update(dt: float) -> void:
 		if last_zone != -1 and zn > 0: toast(DB.area_name(zn))
 		last_zone = zn
 		if zn == 83 and int(P.q.get("hands", 0)) == 0: P.q.hands = 1
-		if zn in [44, 45] and int(P.q.get("sun", 0)) == 0: P.q.sun = 1; shake = 5; toast("해가 꺼졌습니다 · 북쪽 비늘 골짜기에서 누군가 밤을 빌었습니다"); Sfx.play("lvl")
+		if zn in [44, 45] and int(P.q.get("sun", 0)) == 0: P.q.sun = 1; shake = 5; toast("해가 꺼졌습니다 · 북쪽 비늘 골짜기에서 누군가 밤을 빌었습니다"); Sfx.play("quest")
 	save_t += dt
 	if save_t > 30: save_t = 0; save_game()
 
@@ -2178,6 +2180,8 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 			continue
 		if not m.aggro and d < (10.0 if m.rank == 3 else 8.0):
 			m.aggro = true; m.atkT = maxf(m.atkT, .6)
+			if m.rank == 3 or k_boss(m): Sfx.at("boss", m.x, m.y, 2, Sfx.mon(m)[2])
+			elif randf() < .4 and Sfx.mon(m)[0] != "swing" and Sfx.mon(m)[0] != "": Sfx.at(Sfx.mon(m)[0], m.x, m.y, -5, Sfx.mon(m)[2])
 			for o in A.mons:
 				if o.gid == m.gid and _d(o, m) < 4.5: o.aggro = true
 		if not m.aggro:
@@ -2209,7 +2213,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 			if k == "boss":
 				if m.get("id", "") == "maw":                       # 사하르 왕: 멀어지면 배를 앞세워 달려듦
 					m.rushT = m.get("rushT", 3.0) - dt
-					if m.rushT <= 0 and d2 > 2.6 and d2 < 9.0 and m.swing <= 0: m.rushT = D.R(4.5, 6.5); m.rush = .7; Sfx.play("hit")
+					if m.rushT <= 0 and d2 > 2.6 and d2 < 9.0 and m.swing <= 0: m.rushT = D.R(4.5, 6.5); m.rush = .7; Sfx.at("boss", m.x, m.y, 0, .85)
 					if m.get("rush", 0.0) > 0:
 						m.rush -= dt; try_move(m, ux * 8.5 * dt, uy * 8.5 * dt); m.mvT = time; m.walk += dt * 8
 						if randf() < .5: parts.append({"x":m.x,"y":m.y,"vx":D.R(-1,1),"vy":D.R(-1,1),"t":0.0,"life":.5,"col":Color("#7fd6e8"),"sz":3.0})
@@ -2222,7 +2226,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 							for i in 3: var ang := i * TAU / 3 + 1.0; for mm in spawn_group(area, "zealot3", 0, Vector2(m.x + cos(ang) * 5, m.y + sin(ang) * 5), 102, 1.5): mm.aggro = true
 				m.bossT -= dt
 				if m.bossT <= 0:
-					m.bossT = D.R(4, 6); shake = maxf(shake, 5)
+					m.bossT = D.R(4, 6); shake = maxf(shake, 5); Sfx.at({"maw": "water", "gaon": "voice"}.get(m.get("id", ""), "boom"), m.x, m.y)
 					for i in 10:
 						var a := i/10.0*TAU
 						A.proj.append({"x":m.x,"y":m.y,"vx":cos(a)*4.5,"vy":sin(a)*4.5,"r":.22,"life":3.0,"kind":{"maw": "water", "gaon": "voice"}.get(m.get("id", ""), "fire"),"d":[m.d[0]*.7, m.d[1]*.7],"src":m})
@@ -2244,7 +2248,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 					m.bossT = maxf(2.0, (m.tm.cast[0] + m.tm.dl) * 100.0 / maxf(20, m.tm.res[0]))
 					for o in A.mons:
 						if o.dead and o.deadT < 60 and _d(o, m) < 7 and str(o.get("id", "")).begins_with("cinder") and not str(o.id).begins_with("cindershaman"):
-							o.dead = false; o.hp = o.maxhp; o.deadT = 0.0; o.aggro = true; o.flee = 0.0
+							o.dead = false; o.hp = o.maxhp; o.deadT = 0.0; o.aggro = true; o.flee = 0.0; Sfx.at("cast", m.x, m.y, -2)
 							spawn_fx("heal", o.x, o.y, {"sc":.8}); m.swing = m.tm.cast[0]; m.swMax = m.swing; m.atkT = m.swing
 							break
 			# 피의 까마귀: 주변에 좀비를 불러냄
@@ -2254,7 +2258,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 					m.bossT = D.R(6, 9)
 					for i in 2:
 						var z := spawn_d2(A, "zombie1", 0, m.x + D.R(-2, 2), m.y + D.R(-2, 2), m.gid, 17)
-						z.aggro = true; spawn_fx("dark_mist", z.x, z.y, {"sc":.8})
+						z.aggro = true; Sfx.at("undead_a", z.x, z.y, -2); spawn_fx("dark_mist", z.x, z.y, {"sc":.8})
 		if m.swing > 0 and not m.get("mvatk", false): mv = 0      # 공격 동작 중 정지 (원칙)
 		if mv == 1 and k != "boss" and m.rank != 3:               # 다가가기: ap% 로 걷고, 아니면 dl 만큼 머뭇거림
 			m.apT = m.get("apT", 0.0) - dt
@@ -2282,10 +2286,11 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 	A.mons = A.mons.filter(func(m): return not m.dead or m.deadT < 120)   # 원칙처럼 시체가 남음 (시체 스킬용)
 
 ## 공격 동작 시작: 길이와 타격 순간은 원칙 동작 프레임 그대로
+func k_boss(m: Dictionary) -> bool: return m.t.kind == "boss"
 func _mon_swing(m: Dictionary, an: String, how: String, tm: bool) -> void:
 	var t: Array = m.tm.get(an, m.tm.get("a1", [.6, .3]))
 	m.swing = t[0] / m.asp; m.swMax = m.swing; m.pend = maxf(.04, t[1] / m.asp); m.hitF = clampf(t[1] / t[0], .1, .9)
-	m.atkT = m.swing + m.tm.dl / m.asp; m.how = how; m.an = an
+	m.atkT = m.swing + m.tm.dl / m.asp; m.how = how; m.an = an; Sfx.mon_atk(m, how)
 func _mon_hit(m: Dictionary, T: Dictionary, tm: bool, d2: float, ux: float, uy: float) -> void:
 	m.pend = 0.0
 	var dr: Array = m.d2 if m.an == "a2" and m.d2[1] > 0 else m.d
@@ -2425,9 +2430,9 @@ func pig_feed(list: Array) -> Array:
 		var v := pig_value(it); P.inv.erase(it); g.fed = int(g.fed) + v; g.belly = int(g.belly) + v
 	while int(g.belly) >= PIG_FULL: g.belly = int(g.belly) - PIG_FULL; got.append(_pig_gift(n))
 	if n != null: n.eatT = time; burst(n.x, n.y, Color("#c88a5a"), 10, 2.0)
-	Sfx.play("equip")
+	Sfx.play("pig")
 	if pig_stage() > before:
-		Sfx.play("lvl"); toast(["", "돼지 등에 쇠가 돋았습니다", "돼지가 온몸에 쇠를 둘렀습니다"][pig_stage()])
+		Sfx.play("quest"); toast(["", "돼지 등에 쇠가 돋았습니다", "돼지가 온몸에 쇠를 둘렀습니다"][pig_stage()])
 		if n != null: burst(n.x, n.y, Color("#ffb867"), 40, 4.0)
 	if pig_stage() == 2 and not bool(g.open):
 		g.open = true; toast("돼지가 야영지 울타리 밑에 큰 굴을 팠습니다")
@@ -2546,7 +2551,7 @@ func repair_all() -> void:
 	P.gold -= c
 	for it in P.eq.values() + P.inv:
 		if it.has("d2") and it.d2.has("dur"): it.d2.dur[0] = it.d2.dur[1]
-	recalc(); Sfx.play("equip"); toast("모두 수리했습니다 · %d 금화" % c)
+	recalc(); Sfx.play("anvil"); toast("모두 수리했습니다 · %d 금화" % c)
 
 ## 원칙 상점 가격: 베이스 cost × 품질 + 접사 비용(magicprefix/suffix의 multiply/1024 · add), 내구도 반영.
 ## 미감정 아이템은 베이스 값으로만 친다. 판매가 = 구매가의 1/4
@@ -2597,7 +2602,7 @@ func insert_sock(sock: Dictionary, it: Dictionary) -> void:
 			it.rw = rw.Name
 			for i in range(1, 8):
 				if rw.has("T1Code%d" % i): it.sockprops.append_array(DB.roll_prop(str(rw["T1Code%d" % i]), rw.get("T1Param%d" % i), rw.get("T1Min%d" % i), rw.get("T1Max%d" % i)))
-			toast("룬 새김 완성 · " + DB.nm("runeword", rw.Name)); Sfx.play("lvl")
+			toast("룬 새김 완성 · " + DB.nm("runeword", rw.Name)); Sfx.play("anvil"); Sfx.play("altar", -3)
 	D.refresh_d2(it)
 	var rq := 1
 	for c in it.socks: rq = maxi(rq, int(DB.base(c).get("levelreq", 1)))
@@ -2626,7 +2631,7 @@ func insert_rune(rune: Dictionary, it: Dictionary) -> void:
 		var g: String = D.SG[D.BASES[it.b].slot]
 		for w in RWD:
 			if w.sl == g and w.r.size() == it.sk and w.r == it.so:
-				it.rw = w.n; it.n = w.n; _add_m(it, w.m, 1); toast("룬 새김 완성 · " + w.n); Sfx.play("lvl"); break
+				it.rw = w.n; it.n = w.n; _add_m(it, w.m, 1); toast("룬 새김 완성 · " + w.n); Sfx.play("anvil"); Sfx.play("altar", -3); break
 	Sfx.play("equip"); recalc()
 
 func strip_runes(it: Dictionary) -> void:
@@ -2741,7 +2746,7 @@ func _cube_make(r: Dictionary, first: Dictionary, sel: Array, box: Array, bw: in
 			res.sk = mini(int(res.get("sk", 0)) + socks, maxi(1, mx))
 			if not res.has("so"): res.so = []
 		D.refresh_d2(res)
-		toast(res.n + " · 솥에서 녹여 냈습니다"); Sfx.play("lvl"); recalc(); return true
+		toast(res.n + " · 솥에서 녹여 냈습니다"); Sfx.play("anvil"); recalc(); return true
 	var code: String = first.d2.code if o.base == "usetype" else str(o.base)
 	if DB.base(code).is_empty(): return false
 	var q := {"mag": "Magic", "rar": "Rare", "crf": "Rare"}
@@ -2764,7 +2769,7 @@ func _cube_make(r: Dictionary, first: Dictionary, sel: Array, box: Array, bw: in
 	if socks > 0: n.sk = mini(socks, maxi(1, int(DB.base(code).get("gemsockets", 2)))); n.so = []
 	for it in sel: box.erase(it)
 	if not place(box, bw, bh, n) and not place(P.inv, INV.x, INV.y, n): drop(pl.x, pl.y, {"kind":"item","it":n})
-	toast(n.n + " · 솥에서 녹여 냈습니다"); Sfx.play("lvl")
+	toast(n.n + " · 솥에서 녹여 냈습니다"); Sfx.play("anvil")
 	return true
 
 func cube(sel: Array, box: Array = [], bw := 0, bh := 0) -> void:
@@ -2781,21 +2786,21 @@ func cube(sel: Array, box: Array = [], bw := 0, bh := 0) -> void:
 		else: nxt = str(DB.base(c).get("BetterGem", ""))
 		if nxt != "" and nxt != "non" and not DB.base(nxt).is_empty():
 			for x in d2s: box.erase(x)
-			var it := D.from_d2(DB.make_item(nxt, 1)); place(box, bw, bh, it); toast(it.n + " 완성"); Sfx.play("lvl"); return
+			var it := D.from_d2(DB.make_item(nxt, 1)); place(box, bw, bh, it); toast(it.n + " 완성"); Sfx.play("anvil"); return
 	var runes := sel.filter(func(i): return i.b == "rune"); var its := sel.filter(func(i): return i.b != "rune")
 	if its.is_empty() and runes.size() == 3 and runes.all(func(r): return r.rn == runes[0].rn):
 		if runes[0].rn >= D.RUNES.size() - 1: toast("가장 높은 룬입니다"); return
 		for x in runes: box.erase(x)
-		var n := D.mk_rune(runes[0].rn + 1); place(box, bw, bh, n); toast(n.n + " 완성"); Sfx.play("lvl"); return
+		var n := D.mk_rune(runes[0].rn + 1); place(box, bw, bh, n); toast(n.n + " 완성"); Sfx.play("anvil"); return
 	if its.size() == 1:
 		var it: Dictionary = its[0]
 		if it.r == 1 and not it.has("sk") and runes.size() == 3:
 			for x in runes: box.erase(x)
 			box.erase(it); var n := D.mk_item(it.b, 1, it.il); n.erase("sk"); n.erase("so"); place(box, bw, bh, n)
-			toast(n.n + " (으)로 바뀌었습니다"); Sfx.play("lvl"); return
+			toast(n.n + " (으)로 바뀌었습니다"); Sfx.play("anvil"); return
 		if it.r == 0 and not it.has("sk") and D.BASES[it.b].has("slot") and D.SOCKETABLE.has(D.BASES[it.b].slot) and runes.size() == 2:
 			for x in runes: box.erase(x)
-			it.sk = D.RI(1, mini(D.BASES[it.b].w * D.BASES[it.b].h, 4)); it.so = []; toast("홈 " + str(it.sk) + "개를 뚫었습니다"); Sfx.play("lvl"); return
+			it.sk = D.RI(1, mini(D.BASES[it.b].w * D.BASES[it.b].h, 4)); it.so = []; toast("홈 " + str(it.sk) + "개를 뚫었습니다"); Sfx.play("anvil"); return
 		if it.has("so") and not it.so.is_empty() and runes.size() == 1 and runes[0].rn == 0:
 			for x in runes: box.erase(x)
 			strip_runes(it); toast("박힌 룬을 제거했습니다"); Sfx.play("equip"); return
@@ -2816,7 +2821,7 @@ func vendor_tabs(k: String) -> Dictionary:
 	return trade[k]
 ## 원칙: 상인에게 판 물건은 그 상인 진열대에 올라가 다시 살 수 있음 (마을을 나갔다 오면 사라짐)
 func sell_to(k: String, it: Dictionary) -> void:
-	P.gold += item_val(it); P.inv.erase(it); Sfx.play("gold")
+	P.gold += item_val(it); P.inv.erase(it); Sfx.play("coin")
 	if it.has("d2"): it.d2.id = true      # 원칙: 상인에게 판 물건은 감정되어 되사기 목록에 오른다
 	if not trade.has(k): return
 	var tk := vtab_of(it); it.vtab = tk; it.sold = true
@@ -2849,19 +2854,19 @@ func gamble(it: Dictionary) -> void:
 	var n := D.from_d2(DB.gamble_roll(it.d2.code, P.lvl))
 	var t: Array = P.inv.duplicate()
 	if not place(t, INV.x, INV.y, n): toast("가방에 자리가 없습니다"); return
-	P.inv = t; P.gold -= pr; Sfx.play("gold")
+	P.inv = t; P.gold -= pr; Sfx.play("coin")
 	toast("도박 · " + n.n + (" !!" if n.r >= 2 else ""))
-	if n.r >= 3: Sfx.play("lvl")
+	if n.r >= 3: Sfx.play("rare")
 func buy_key() -> void:
 	if int(P.get("keys", 0)) >= 12: toast("열쇠는 12개까지"); return
 	if P.gold < 45: toast("금화가 부족합니다"); return
-	P.gold -= 45; P.keys = int(P.get("keys", 0)) + 1; Sfx.play("gold")
+	P.gold -= 45; P.keys = int(P.get("keys", 0)) + 1; Sfx.play("coin")
 func buy_scroll(k: String) -> void:
 	var pr := 100 if k == "tsc" else 80        # misc.txt cost
 	if not P.has("scr"): P.scr = {"tsc": 0, "isc": 0}
 	if int(P.scr.get(k, 0)) >= 50: toast("50장까지 가질 수 있습니다"); return
 	if P.gold < pr: toast("금화가 부족합니다"); return
-	P.gold -= pr; P.scr[k] = int(P.scr.get(k, 0)) + 1; Sfx.play("gold")
+	P.gold -= pr; P.scr[k] = int(P.scr.get(k, 0)) + 1; Sfx.play("coin")
 ## 레벨에 맞는 물약 단계 (원칙 hpot1~5 TC 근사)
 func pot_tier(kind: String, lvl: int) -> String: return kind + str(clampi(1 + int(lvl / 12), 1, 5))
 func pot_price(c: String) -> int: return int(DB.base(c).get("cost", 30))      # misc.txt cost
@@ -2869,7 +2874,7 @@ func buy_pot(c: String) -> void:
 	var p := pot_price(c)
 	if P.gold < p: toast("금화가 부족합니다"); return
 	if not get_pot(c): return
-	P.gold -= p; Sfx.play("gold")
+	P.gold -= p; Sfx.play("coin")
 func can_learn(i: int) -> Array:
 	var s: Dictionary = D.SK[i]
 	if P.sk[i] >= 20: return [false, "최대 레벨"]
@@ -2942,25 +2947,25 @@ func _quest_reward(k: String) -> String:
 			return gi.n + (" · 왕궁 문이 열렸습니다" if k == "sun" else " · 물이 도시로 돌아왔습니다")
 	return ""
 func claim_quests(npc: String) -> void:
-	if npc == "chief" and int(P.qf.get("shell", 0)) == 1: P.qf.shell = 2; toast("온다 · \"조개등이군. 불씨만 붙으면 살아날 텐데. 루마에게 보여 주시오.\""); Sfx.play("lvl"); save_game(); return
-	if npc == "magic3" and int(P.qf.get("shell", 0)) == 2: P.qf.shell = 3; toast("루마 · \"불은 붙였는데 기름이 특이해요. 노야 할아버지가 약으로 쓰실 거예요.\""); Sfx.play("lvl")
+	if npc == "chief" and int(P.qf.get("shell", 0)) == 1: P.qf.shell = 2; toast("온다 · \"조개등이군. 불씨만 붙으면 살아날 텐데. 루마에게 보여 주시오.\""); Sfx.play("quest"); save_game(); return
+	if npc == "magic3" and int(P.qf.get("shell", 0)) == 2: P.qf.shell = 3; toast("루마 · \"불은 붙였는데 기름이 특이해요. 노야 할아버지가 약으로 쓰실 거예요.\""); Sfx.play("quest")
 	if npc == "potion3" and int(P.qf.get("shell", 0)) == 3: P.qf.shell = 4; P.q.shell = 2
 	for q in QUESTS2 + QUESTS3:
 		if q.k == "shell" and int(P.q.get("shell", 0)) == 0 and npc != "": continue
 		if q.npc == "" or (npc != "" and q.npc != npc): continue
 		if q.has("need") and int(P.q.get(q.need, 0)) < 2 and int(P.q.get(q.k, 0)) == 0: continue
 		if P.q.get(q.k, 0) == 0: P.q[q.k] = 1
-		if P.q[q.k] == 2: P.q[q.k] = 3; toast(q.n + " 완료 · " + _quest_reward(q.k)); Sfx.play("lvl")
+		if P.q[q.k] == 2: P.q[q.k] = 3; toast(q.n + " 완료 · " + _quest_reward(q.k)); Sfx.play("quest")
 	if npc == "smith2" and int(P.q.get("hstaff", 0)) < 3 and int(P.qf.get("shaft", 0)) and int(P.qf.get("eye", 0)):
 		if not int(P.get("cube", 0)): toast("하산 · \"녹임솥이 있어야 하오. 이름 없는 회당 맨 아래요.\"")
-		else: P.qf.staff = 1; P.q.hstaff = 3; toast("하산이 자루와 눈돌을 솥에 녹여 열쇠대를 만들었습니다"); Sfx.play("lvl")
+		else: P.qf.staff = 1; P.q.hstaff = 3; toast("하산이 자루와 눈돌을 솥에 녹여 열쇠대를 만들었습니다"); Sfx.play("quest")
 	if npc == "healer" and int(P.qf.get("scroll", 0)) and int(P.qf.get("decoded", 0)) == 0:
-		P.qf.decoded = 1; toast("나린이 나무패를 읽었습니다 · 돌무더기 언덕의 굴뚝돌 다섯 개를 건드리세요"); Sfx.play("lvl")
+		P.qf.decoded = 1; toast("나린이 나무패를 읽었습니다 · 돌무더기 언덕의 굴뚝돌 다섯 개를 건드리세요"); Sfx.play("quest")
 	for q in QUESTS:
 		if npc != "" and q.npc != npc: continue
 		if P.q.get(q.k, 0) == 0: P.q[q.k] = 1
 		if P.q[q.k] == 2:
-			P.q[q.k] = 3; toast(q.n + " 완료 · " + _quest_reward(q.k)); Sfx.play("lvl")
+			P.q[q.k] = 3; toast(q.n + " 완료 · " + _quest_reward(q.k)); Sfx.play("quest")
 	save_game()
 
 func imbue(o: Dictionary) -> void:
@@ -2972,7 +2977,7 @@ func imbue(o: Dictionary) -> void:
 		d.id = true; n = D.from_d2(d); n.erase("sk"); n.erase("so")
 	else: n = D.mk_item(o.b, 2, maxi(P.lvl + 4, o.il)); n.erase("sk"); n.erase("so")
 	n.gx = o.gx; n.gy = o.gy
-	P.inv[P.inv.find(o)] = n; P.imbue = 0; toast(n.n + " · 쇠심장 조각을 박았습니다"); Sfx.play("lvl")
+	P.inv[P.inv.find(o)] = n; P.imbue = 0; toast(n.n + " · 쇠심장 조각을 박았습니다"); Sfx.play("anvil")
 
 # ================= mercenary (D2 rogue-style archer) =================
 signal merc_changed
@@ -3037,7 +3042,7 @@ func hire(c: Dictionary) -> void:
 	P.gold -= c.price
 	if int(c.get("act", 1)) != merc_act(): keep_eq = {}       # 다른 액트 용병은 장비가 다름 (활 ↔ 창)
 	P.merc = {"hired":1,"dead":0,"hp":null,"eq":keep_eq,"name":c.name,"id":c.id,"lvl":c.lvl,"act":int(c.get("act", 1)),"exp":merc_exp_for_l(c.id, c.lvl, int(c.get("act", 1)))}
-	merc_list.erase(c); mk_merc(); toast(merc.name + "을(를) 고용했습니다"); Sfx.play("gold")
+	merc_list.erase(c); mk_merc(); toast(merc.name + "을(를) 고용했습니다"); Sfx.play("coin")
 func merc_exp_for_l(id: int, lvl: int, act := 0) -> int: return int(merc_base(id, lvl, act).xpl) * lvl * lvl * (lvl + 1)
 func merc_gain(x: int) -> void:
 	if merc.is_empty() or merc.dead or P.merc == null: return
@@ -3126,9 +3131,9 @@ func merc_hit(m: Dictionary, sk := false) -> void:
 		di += roundi(el)
 		if M.skill == "서리깃 화살":
 			if not m.has("spd0"): m.spd0 = m.spd; m.spd *= .5
-			m.chillT = 3.0; burst(m.x, m.y, Color("#9ad0ff"), 6, 2)
-		else: burst(m.x, m.y, Color("#ff8a3a"), 6, 2)
-	m.hp -= di
+			m.chillT = 3.0; Sfx.at("ice", m.x, m.y, -8); burst(m.x, m.y, Color("#9ad0ff"), 6, 2)
+		else: Sfx.at("fire", m.x, m.y, -8); burst(m.x, m.y, Color("#ff8a3a"), 6, 2)
+	Sfx.at("hit", m.x, m.y, -7, 1.12); m.hp -= di
 	if M.leech: M.hp = minf(M.maxhp, M.hp + di*M.leech/100.0)
 	m.hitT = .15; float_txt(m.x, m.y-.6, str(di), Color("#b8c4ff")); burst(m.x, m.y-.2, Color("#8a1f22"), 4, 2)
 	if m.hp <= 0: M.kills = M.get("kills", 0) + 1; kill(m)
@@ -3138,4 +3143,4 @@ func hire_merc() -> void:
 func revive_merc() -> void:
 	if P.gold < merc_revive_cost(): toast("금화가 부족합니다"); return
 	P.gold -= merc_revive_cost(); merc.dead = false; merc.hp = merc.maxhp; P.merc.dead = 0; merc.x = pl.x + .7; merc.y = pl.y
-	toast(merc.name + "이(가) 다시 일어섰습니다"); Sfx.play("lvl")
+	toast(merc.name + "이(가) 다시 일어섰습니다"); Sfx.play("quest")

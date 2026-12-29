@@ -158,7 +158,7 @@ func btn(t: String, cb: Callable, pri := false, h := 34.0, w := 0.0) -> UBtn:
 	b.maxw = (w if w > 0 else minf(paneL.size.x, paneR.size.x) - 40)
 	b.pressed.connect(func():
 		if _dragged: return       # 끌어서 스크롤한 손가락이 버튼 위에서 떨어진 경우
-		Sfx.play("pick"); cb.call())
+		Sfx.play("ui"); cb.call())
 	return b
 func kv(a: String, b: String, sz := 14) -> Control:
 	var h := HBoxContainer.new(); h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -177,7 +177,7 @@ func tabstrip(items: Array, cur: String, cb: Callable, fs := 14) -> Control:
 		if it.size() > 2: t.disabled = not it[2]
 		t.pressed.connect(func():
 			if _dragged or k == cur: return
-			Sfx.play("pick"); cb.call(k))
+			Sfx.play("ui"); cb.call(k))
 		h.add_child(t)
 	return h
 
@@ -347,7 +347,7 @@ func _build_tabs() -> void:
 		var k: String = t[0]
 		if t[0] in ["char", "skills"]: b.badge = int(G.P.sp if t[0] == "char" else G.P.kp) > 0
 		b.pressed.connect(func():
-			if k != page: Sfx.play("pick"); _close_tip(); page = k; cube_sel.clear(); render())
+			if k != page: Sfx.play("ui"); _close_tip(); page = k; cube_sel.clear(); render())
 		body.add_child(b)
 	var x := Button.new(); x.flat = true; x.focus_mode = Control.FOCUS_NONE; x.position = Vector2(size.x - 82, 16); x.size = Vector2(56, 48)
 	x.draw.connect(func(): Art.draw(x, "btn_small", Rect2(6, 6, 42, 37), Color(1.2, 1.1, 1.05)); Art.icon(x, "ico_x", Vector2(27, 24.5), 23))
@@ -405,7 +405,7 @@ func _page_stash() -> void:
 	var gc := GridContainer.new(); gc.columns = 2; gc.add_theme_constant_override("h_separation", 4); gc.add_theme_constant_override("v_separation", 4); v.add_child(gc)
 	for e in [["p", "개인"], ["s1", "공유 1"], ["s2", "공유 2"], ["s3", "공유 3"], ["s4", "공유 4"], ["s5", "공유 5"], ["gems", "보석"], ["runes", "룬"], ["cons", "소모품"], ["mats", "재료"]]:
 		var k: String = e[0]; var t := UTile.new(e[1], k == stash_tab, "tab"); t.fsize = 14; t.custom_minimum_size = Vector2((SIDE_W - 4) / 2, 35)
-		t.pressed.connect(func(): if k != stash_tab: Sfx.play("pick"); stash_tab = k; _close_tip(); render()); gc.add_child(t)
+		t.pressed.connect(func(): if k != stash_tab: Sfx.play("ui"); stash_tab = k; _close_tip(); render()); gc.add_child(t)
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sp)
 	v.add_child(ctext("맡긴 금화 %s" % _num(int(P.get("sgold", 0))), 14, Color("#f0cf7a")))
 	var gr := hbox(); gr.add_theme_constant_override("separation", 4); v.add_child(gr)
@@ -521,7 +521,7 @@ func _sage_id() -> void:
 	var n := 0
 	for it in G.P.inv:
 		if G.identify(it, true): n += 1
-	G.toast("%d개 감정 완료" % n); Sfx.play("lvl"); render()
+	G.toast("%d개 감정 완료" % n); Sfx.play("scroll"); render()
 
 func _cube_back() -> void:
 	for it in G.P.cubebox.duplicate():
@@ -538,7 +538,7 @@ func _sell_all() -> void:
 	var g := 0; var n := 0
 	for it in _junk(): g += G.item_val(it); n += 1; G.P.inv.erase(it)
 	G.P.gold += g
-	if g: Sfx.play("gold"); G.toast("일반 장비 %d개를 팔아 %s 금화를 얻었습니다" % [n, _num(g)])
+	if g: Sfx.play("coin"); G.toast("일반 장비 %d개를 팔아 %s 금화를 얻었습니다" % [n, _num(g)])
 	render()
 
 ## 왼쪽 가장자리의 상인 자리: 얼굴 · 이름 · 한마디. 남은 세로 상자를 돌려줌
@@ -571,7 +571,7 @@ func _merc_info() -> void:
 				b.draw_string(font_b, Vector2(14, 23), "%s  레벨 %d" % [cc.name, cc.lvl], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f0c27a"))
 				b.draw_string(font, Vector2(14, 42), "%s · 생명력 %d · 피해 %d-%d" % [G.MERC_SK.get(B2.skill, B2.skill), B2.hp, B2.dmin, B2.dmax], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#d8ccb0"))
 				b.draw_string(font_b, Vector2(0, 33), _num(cc.price), HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 14, 16, Color("#f0cf7a") if ok else Color("#e2554a")))
-			b.pressed.connect(func(): if not _dragged: Sfx.play("pick"); G.hire(cc); render()); lv.add_child(b)
+			b.pressed.connect(func(): if not _dragged: Sfx.play("ui"); G.hire(cc); render()); lv.add_child(b)
 		return
 	v.add_child(ctext("\"%s, 잘 따라다니고 있나?\"" % M.name, 14, Color("#d8c8a0")))
 	v.add_child(cdim("가방에서 %s·투구·갑옷을 누르면 길동무에게 입힐 수 있습니다." % ("창" if M.get("melee", false) else "활")))
@@ -691,7 +691,7 @@ func _page_skills() -> void:
 		var sc := SkillCell.new(); sc.idx = i; sc.sel = i == sel_skill; sc.can = P.kp > 0 and G.can_learn(i)[0]
 		sc.position = cellpos.call(i) - Vector2(isz, isz) / 2; sc.size = Vector2(isz, isz)
 		var ii := i
-		sc.pressed.connect(func(): sel_skill = ii; Sfx.play("pick"); render()); tree.add_child(sc)
+		sc.pressed.connect(func(): sel_skill = ii; Sfx.play("ui"); render()); tree.add_child(sc)
 	# 오른쪽: 고른 기술
 	var i := sel_skill; var s: Dictionary = D.SK[i]; var lv: int = P.sk[i]; var ok := G.can_learn(i); var el := G.sk_lv(i)
 	var R := _box(Rect2(paneR.position + Vector2(14, 12), paneR.size - Vector2(28, 24)), 8)
@@ -722,7 +722,7 @@ func _page_skills() -> void:
 					P.slots[kk] = i
 				render(), on, 40, 54); sb.pad = 12; sb.fsize = 17; hb.add_child(sb)
 	var lb := btn("배우기" if lv == 0 else "한 단계 올리기", func():
-		P.sk[i] += 1; P.kp -= 1; G.recalc(); Sfx.play("equip")
+		P.sk[i] += 1; P.kp -= 1; G.recalc(); Sfx.play("altar", -6, 1.3)
 		if P.slots.count(i) == 0 and not s.passive and P.sk[i] == 1:
 			var fr: int = P.slots.find(-1)
 			if fr >= 0: P.slots[fr] = i
@@ -752,7 +752,7 @@ func _page_quest() -> void:
 		t.col = Color("#6e604c") if ex else [Color("#a89878"), Color("#f4ead2"), Color("#ffc070"), Color("#a8c088")][st]
 		var row := 2 if ex else n / 3; var col: int = (n - QL.size()) % 3 if ex else n % 3
 		t.position = Vector2(paneL.position.x + 8 + col * (gw + 6), gy + mini(row, 2) * (gh + 6)); t.size = Vector2(gw, gh * (.72 if ex else 1.0)); t.custom_minimum_size = t.size
-		t.pressed.connect(func(): if not _dragged: Sfx.play("pick"); sel_quest = k; render())
+		t.pressed.connect(func(): if not _dragged: Sfx.play("ui"); sel_quest = k; render())
 		body.add_child(t); n += 1
 	var R := _box(Rect2(paneR.position + Vector2(18, 18), paneR.size - Vector2(36, 36)), 12)
 	if sel_quest >= 100:
@@ -794,7 +794,7 @@ func _page_wp() -> void:
 			if on: b.draw_circle(Vector2(20, gh / 2), 5, Color("#ffb040") if here else Color("#58d0e8")); b.draw_circle(Vector2(20, gh / 2), 9, Color(.35, .8, .95, .2))
 			b.draw_string(font_b, Vector2(38, gh / 2 + 6), DB.area_name(w), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f4ead2") if on else Color("#6a5e4e"))
 			b.draw_string(font, Vector2(0, gh / 2 + 5), "여기" if here else ("" if on else "못 찾음"), HORIZONTAL_ALIGNMENT_RIGHT, gw - 14, 13, Color("#ffb867") if here else Color("#6a5e4e")))
-		b.pressed.connect(func(): if not _dragged: Sfx.play("pick"); close(); G.wp_go(w)); body.add_child(b)
+		b.pressed.connect(func(): if not _dragged: Sfx.play("ui"); close(); G.wp_go(w)); body.add_child(b)
 	var R := _box(Rect2(paneR.position + Vector2(18, 18), paneR.size - Vector2(36, 36)), 10); R.alignment = BoxContainer.ALIGNMENT_CENTER
 	var tx := Control.new(); tx.custom_minimum_size = Vector2(0, 120); R.add_child(tx); tx.draw.connect(func(): Art.icon(tx, "wp_icon", tx.size / 2, 150))
 	R.add_child(head(DB.area_name(cur))); R.add_child(ctext("갈 곳을 누르면 바로 이동합니다.\n길에서 화로를 밟으면 여기에 새로 열립니다.", 15, Color("#d8ccb0")))
@@ -807,7 +807,7 @@ func _page_cfg() -> void:
 		var l := lab(r[1], 16); l.custom_minimum_size = Vector2(96, 32); l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; h.add_child(l)
 		var s := HSlider.new(); s.min_value = r[2]; s.max_value = r[3]; s.step = 1; s.value = G.cfg.get(key, r[4]); s.custom_minimum_size = Vector2(120, 32); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; skin_slider(s); h.add_child(s)
 		var vl := lab(str(int(s.value)), 16, Color("#f0c27a")); vl.custom_minimum_size.x = 28; vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; vl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; vl.size_flags_vertical = Control.SIZE_FILL; h.add_child(vl)
-		s.value_changed.connect(func(x): G.cfg[key] = int(x); G.save_cfg(); vl.text = str(int(x)); if key == "sfx": Sfx.play("pick"))
+		s.value_changed.connect(func(x): G.cfg[key] = int(x); G.save_cfg(); vl.text = str(int(x)); if key == "sfx": Sfx.play("ui"))
 	for r in [["persp", "원근감", "먼 곳이 조금 작게 보입니다"], ["shadow", "그림자와 조명", "불빛에 따라 그림자가 움직입니다"], ["hq", "고화질", "끄면 발열과 배터리 소모가 줄어듭니다"], ["fps", "프레임 표시", "지역 이름 아래에 초당 프레임을 보여 줍니다"]]:
 		var key: String = r[0]; var on: bool = G.cfg.get(key, 1) == 1
 		var h := hbox(); L.add_child(h); var iv := vbox(); iv.add_theme_constant_override("separation", 0); iv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(iv)
@@ -995,7 +995,7 @@ func show_tip(it: Dictionary, src: String, slot: String) -> void:
 			var t: Array = P.inv.duplicate()
 			if P.gold < pr: G.toast("금화가 부족합니다")
 			elif G.place(t, G.INV.x, G.INV.y, it):
-				P.inv = t; P.gold -= pr; Sfx.play("gold")
+				P.inv = t; P.gold -= pr; Sfx.play("coin")
 				if G.trade.has(page): G.trade[page][it.get("vtab", "w")].erase(it)
 				it.erase("vtab"); it.erase("sold")
 			else: G.toast("가방이 가득 찼습니다"), true, P.gold >= pr)
@@ -1117,7 +1117,7 @@ func _bag_side() -> void:
 	if int(P.get("cube", 0)): tabs.append(["cube", "솥"])
 	for t in tabs:
 		var k: String = t[0]; var b := UTile.new(t[1], k == inv_tab, "tab"); b.fsize = 14; b.custom_minimum_size = Vector2(74, 32)
-		b.pressed.connect(func(): if k != inv_tab: Sfx.play("pick"); _close_tip(); inv_tab = k; render()); bar.add_child(b)
+		b.pressed.connect(func(): if k != inv_tab: Sfx.play("ui"); _close_tip(); inv_tab = k; render()); bar.add_child(b)
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; bar.add_child(sp)
 	if page in ["shop", "smith", "gamble", "magic"]:
 		var jv: int = _junk().reduce(func(a, i): return a + G.item_val(i), 0)
@@ -1155,7 +1155,7 @@ func _buy_tile(icon: String, t: String, sub: String, cb: Callable, on := true) -
 		b.draw_string(font_b, Vector2(36, 28), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#f0cf7a") if on else Color("#8a7a60"))
 		b.draw_string(font, Vector2(0, 50), sub, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 12, Color("#e8dcc0")))
 	b.button_down.connect(b.queue_redraw); b.button_up.connect(b.queue_redraw)
-	b.pressed.connect(func(): if not _dragged: Sfx.play("pick"); cb.call(); render())
+	b.pressed.connect(func(): if not _dragged: Sfx.play("ui"); cb.call(); render())
 	return b
 
 ## 돼지: 왼쪽에 큰 그림과 자란 정도, 오른쪽은 가방. 두 번 누르면 먹음
@@ -1230,7 +1230,7 @@ static func toggle(on: bool, cb: Callable) -> Button:
 		var f: Font = UTile.font
 		Art.draw(b, "win_tab", Rect2(0, 4, 92, 32), Color(.55, .5, .46)); Art.draw(b, "btn_menu" if on else "btn_small", Rect2(46 if on else 0, 2, 46, 36), Color(1.6, 1.3, 1.1) if on else Color(.9, .85, .8))
 		b.draw_string(f, Vector2(0, 26), "켬" if on else "", HORIZONTAL_ALIGNMENT_CENTER, 138 if on else 46, 15, Color("#ffe0a0")); b.draw_string(f, Vector2(0, 26), "" if on else "끔", HORIZONTAL_ALIGNMENT_CENTER, 46, 15, Color("#b5a486")))
-	b.pressed.connect(func(): Sfx.play("pick"); cb.call())
+	b.pressed.connect(func(): Sfx.play("ui"); cb.call())
 	return b
 
 static func skin_slider(s: HSlider) -> void:

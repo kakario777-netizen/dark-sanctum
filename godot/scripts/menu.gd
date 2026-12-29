@@ -230,7 +230,7 @@ func _btn(label: String, cb: Callable, pri := false, h := 46.0, w := 220.0, fs :
 	var b := UBtn.new(label, pri, h)
 	b.custom_minimum_size.x = w; b.fsize = fs
 	b.set_meta("label", label)
-	b.pressed.connect(func(): Sfx.play("pick"); cb.call())
+	b.pressed.connect(func(): Sfx.play("ui"); cb.call())
 	return b
 
 func _lab(s: String, sz := 15, col := Color("#e8dcc0"), wrap := false) -> Label:
@@ -277,7 +277,7 @@ func show_page(p: String) -> void:
 func _mbtn(label: String, cb: Callable, w := 260.0, h := 52.0, fs := 19, slot := "btn_menu") -> Button:
 	var b := Button.new(); b.flat = true; b.custom_minimum_size = Vector2(w, h); b.focus_mode = Control.FOCUS_ALL
 	b.set_meta("label", label)
-	b.pressed.connect(func(): Sfx.play("pick"); cb.call())
+	b.pressed.connect(func(): Sfx.play("ui"); cb.call())
 	for sg in ["focus_entered", "focus_exited", "mouse_entered", "mouse_exited", "button_down", "button_up"]: b.connect(sg, b.queue_redraw)
 	b.draw.connect(func():
 		var hot := (b.has_focus() and G.has_meta("pad")) or b.is_pressed()
@@ -343,7 +343,7 @@ func _char_card(c: Dictionary, w: float) -> Control:
 	var id: String = c.id
 	b.pressed.connect(func():
 		if sel_char == id: show_page("diff")
-		else: sel_char = id; Sfx.play("pick"); show_page("chars"))
+		else: sel_char = id; Sfx.play("ui"); show_page("chars"))
 	b.focus_entered.connect(func(): b.queue_redraw()); b.focus_exited.connect(func(): b.queue_redraw())
 	b.draw.connect(func():
 		var on := sel_char == id
@@ -390,7 +390,7 @@ func _p_create() -> void:
 		b.position = Vector2(p.x - hh * .25, p.y - hh); b.size = Vector2(hh * .5, hh)
 		var cc: String = c
 		b.pressed.connect(func():
-			if sel_cls != cc: sel_cls = cc; Sfx.play("pick"); show_page("create"))
+			if sel_cls != cc: sel_cls = cc; Sfx.play("ui"); show_page("create"))
 		b.draw.connect(func(): if b.has_focus(): b.draw_rect(Rect2(Vector2.ZERO, b.size), Color(1, .8, .4, .5), false, 1.0))
 		b.focus_entered.connect(b.queue_redraw); b.focus_exited.connect(b.queue_redraw)
 		root.add_child(b)
@@ -582,7 +582,7 @@ func _p_options() -> void:
 		P.skin_slider(s); h.add_child(s)
 		var vl := _lab(str(int(s.value)), 17, Color("#f0c27a")); vl.custom_minimum_size.x = 34; vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(vl)
 		var key: String = r[0]
-		s.value_changed.connect(func(x): G.cfg[key] = int(x); G.save_cfg(); vl.text = str(int(x)); if key == "sfx": Sfx.play("pick"))
+		s.value_changed.connect(func(x): G.cfg[key] = int(x); G.save_cfg(); vl.text = str(int(x)); if key == "sfx": Sfx.play("ui"))
 	var gc := GridContainer.new(); gc.columns = 2; gc.add_theme_constant_override("h_separation", 34); gc.add_theme_constant_override("v_separation", 10); v.add_child(gc)
 	for r in [["persp", "원근감", "먼 곳이 작게 보임"], ["shadow", "그림자와 조명", "불빛 따라 움직임"], ["hq", "고화질", "끄면 발열이 줄어듦"], ["safe", "안전 모드", "튕길 때 켜세요"], ["fps", "프레임 표시", "지역 이름 아래 숫자"]]:
 		var h := HBoxContainer.new(); h.size_flags_horizontal = Control.SIZE_EXPAND_FILL; gc.add_child(h)

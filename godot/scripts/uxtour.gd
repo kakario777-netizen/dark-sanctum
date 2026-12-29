@@ -9,7 +9,7 @@ func run(m, dir: String, only: String) -> void:
 	G.toast_msg.connect(func(t): print("UX TOAST ", t))
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
-	var steps := {"play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
+	var steps := {"sfx": s_sfx, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
 		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "pig": s_pig, "port": s_port, "act2q": s_act2q, "act3": s_act3, "act3q": s_act3q, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "story": s_story, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
@@ -588,3 +588,34 @@ func s_act3q() -> void:
 	kg.hp = kg.maxhp * .5; await gsecs(1.0); await snap("k13_신도부름"); G.kill(kg); await gsecs(1.0); await snap("k14_쓰러짐"); say.call("가온")
 	G.travel(75, "start"); for k in ["chief", "netgran", "chief"]: talk.call(k); G._update_ctx(G.area); G.interact(); await gsecs(.2); main.panel.close()
 	say.call("끝"); G.travel(75, "start"); await gsecs(2.4); await snap("k15_비그침"); main.panel.open("quest"); main.panel.sel_quest = 5; main.panel.render(); await gsecs(.4); await snap("k16_임무창")
+
+## 소리 점검: 지역마다 배경 소리, 몬스터 종류마다 공격·쓰러짐, 물건 떨어짐, 불문·성소·상자. 섞인 소리를 녹음해 크기를 잰다
+func s_sfx() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; var P: Dictionary = G.P
+	var rec := AudioEffectRecord.new(); AudioServer.add_bus_effect(0, rec)
+	var seen := {}; var fell := {}
+	for f in [0, 38, 18, 40, 41, 49, 60, 64, 74, 75, 78, 85, 90, 94, 100, 102]:
+		G.travel(f, "start"); P.st.maxLife = 90000; P.life = 90000; await gsecs(.6)
+		print("UXS 지역 ", G.zone_now(), " ", G.area.get("name", ""), " 배경=", Sfx.amb_k, " 소리중=", Sfx.amb[0].playing)
+		for m in G.area.mons:
+			if seen.has(m.id): continue
+			seen[m.id] = Sfx.mon(m); var hit := false
+			for k in Sfx.MON: if str(m.id).begins_with(k): hit = true
+			if not hit: fell[m.id] = m.type
+	for b in ["crowbride", "smith", "matron", "embalmer", "summoner", "maw", "gaon"]:
+		var m = G.spawn_d2(G.area, b, 3, G.pl.x + 2, G.pl.y + 1, G.GID, 102); G.GID += 1; seen[b] = Sfx.mon(m)
+	print("UXS 몬스터 ", seen.size(), "종 · 따로 안 정한 것 ", fell)
+	G.area.mons.clear()
+	for id in ["zombie1", "skeleton1", "cinder1", "brute2", "wraith1", "goatman1", "clawviper1", "scarab1", "vampire1", "batdemon1", "arach1", "doll1", "frogdemon1", "zealot1", "corruptrogue1", "maw", "gaon"]:
+		var m = G.spawn_d2(G.area, id, 0, G.pl.x + 1.6, G.pl.y + 1, G.GID, 78); G.GID += 1; m.aggro = true
+		rec.set_recording_active(true); G._mon_swing(m, "a1", "mel", false); Sfx.at(Sfx.mon(m)[0] if Sfx.mon(m)[0] != "" else "swing", m.x, m.y); await gsecs(.7); P.life = 90000; G.strike(m, 1, {"arb": 9999}); await gsecs(.4)
+		if not m.dead: G.kill(m)
+		await gsecs(.9); rec.set_recording_active(false); rec.get_recording().save_to_wav("%s/%s.wav" % [out, id]); G.area.mons.clear()
+	G.travel(3 if G.LV.has(3) else 0, "start"); rec.set_recording_active(true)
+	for c in ["r01", "gcv", "hax"]: G.drop(G.pl.x, G.pl.y, {"kind":"item","it":D.from_d2(DB.make_item(c, 1))}); await gsecs(.6)
+	G.drop(G.pl.x, G.pl.y, {"kind":"gold","amt":30}); G.drop(G.pl.x, G.pl.y, {"kind":"pot","code":"hp1"}); G.drop(G.pl.x, G.pl.y, {"kind":"scroll","sc":"isc"}); await gsecs(.6)
+	for o in [{"k":"chest"}, {"k":"crate"}, {"k":"bones"}, {"k":"well"}, {"k":"shrine","sk":22}, {"k":"shrine","sk":19}]:
+		o.merge({"x":G.pl.x + 1, "y":G.pl.y, "used":false}); G.use_obj(o); await gsecs(.7); P.life = 90000
+	G.open_portal(); await gsecs(1.0); G.gain_exp(200000); await gsecs(1.0); Sfx.play("bell"); await gsecs(1.0); Sfx.play("rare"); await gsecs(1.0)
+	rec.set_recording_active(false); rec.get_recording().save_to_wav(out + "/objs.wav")
+	print("UXS 횟수 ", Sfx.count); print("UXS 안난소리 ", Sfx.S.keys().filter(func(k): return not Sfx.count.has(k)))
