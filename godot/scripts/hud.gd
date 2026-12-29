@@ -27,6 +27,7 @@ var pad_prev := {}
 var atk_pick := false
 func _atk_opts() -> Array:
 	var o := [-1]
+	if str(G.P.st.get("rng", "")) == "throw": o.append(-2)       # 던지기
 	for i in D.SK.size():
 		if G.sk_lv(i) > 0 and not D.SK[i].passive: o.append(i)
 	return o.slice(0, 11)
@@ -110,7 +111,7 @@ func _draw() -> void:
 	var l := L()
 	_draw_status(l)
 	_draw_actions(l)
-	_draw_ctx(l)
+	if not atk_pick: _draw_ctx(l)
 	_draw_minimap(l)
 	if not big_map: _draw_menu(l)
 	# 경험치: 화면 맨 아래 얇은 줄
@@ -244,7 +245,11 @@ func _draw_actions(l: Dictionary) -> void:
 	var down := atk_id >= 0
 	_ring("ring_attack", a, ar, Color(1.35, 1.1, .8) if down else Color.WHITE)
 	var wp = P.eq.get("weapon"); var ik := ar * (1.18 if down else 1.3)
-	if wp != null: ItemCell.draw_icon(self, wp, Rect2(a - Vector2(ik, ik) / 2, Vector2(ik, ik)))
+	var cx = G.atk_ctx()
+	if cx != null:                                                  # 적이 없고 앞에 할 일이 있으면 버튼이 그 일로 바뀜
+		var gl := .5 + .5 * sin(G.time * 5.0); draw_arc(a, ar * .98, 0, TAU, 48, Color(1, .82, .4, .35 + .4 * gl), 3.0)
+		_act_icon(cx, a, ar)
+	elif wp != null: ItemCell.draw_icon(self, wp, Rect2(a - Vector2(ik, ik) / 2, Vector2(ik, ik)))
 	else: Art.icon(self, "item_gauntlets", a, ik)
 	for k in 4:
 		var c: Vector2 = l.sk[k]; var i: int = P.slots[k] if P.has("slots") and k < P.slots.size() else -1
@@ -268,14 +273,17 @@ func _draw_actions(l: Dictionary) -> void:
 	var as_: Vector2 = l.atksel; var ai: int = G.atk_skill()
 	_ring("ring_skill", as_, pr * .8)
 	if ai >= 0: Art.skill(self, ai, Rect2(as_ - Vector2(pr, pr) * .52, Vector2(pr, pr) * 1.04))
+	elif G.atk_throw(): ItemCell.draw_icon(self, wp, Rect2(as_ - Vector2(pr, pr) * .5, Vector2(pr, pr)))
 	else: Art.icon(self, "ico_axe", as_, pr * .95)
 	if atk_pick:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, .6)); _str(Vector2(size.x / 2, 34*u), "공격 버튼에 넣을 기술을 고르세요", int(4.4*u), Color("#ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
 		var op := _atk_opts()
 		for k in op.size():
 			var q := _atk_opt_pos(l, k, op.size()); var i: int = op[k]
-			_ring("ring_skill", q, pr * 1.1, Color(1.6, 1.3, .8) if i == ai else Color.WHITE)
+			_ring("ring_skill", q, pr * 1.1, Color(1.6, 1.3, .8) if i == ai and (i != -1 or not G.atk_throw()) or (i == -2 and G.atk_throw()) else Color.WHITE)
 			if i >= 0: Art.skill(self, i, Rect2(q - Vector2(pr, pr) * .74, Vector2(pr, pr) * 1.48))
-			else: Art.icon(self, "ico_axe", q, pr * 1.3)
+			else: Art.icon(self, "ico_axe", q, pr * 1.3) if i == -1 else ItemCell.draw_icon(self, P.eq.weapon, Rect2(q - Vector2(pr, pr) * .7, Vector2(pr, pr) * 1.4))
+			if i < 0: _str(q + Vector2(0, pr * 1.75), "기본" if i == -1 else "던지기", int(3.2*u), Color("#ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
 	# 물약 · 귀환
 	for j in 5:
 		var c: Vector2 = l.pots[j] if j < 4 else l.tp; var n := 0
@@ -289,6 +297,29 @@ func _draw_actions(l: Dictionary) -> void:
 			n = col.size(); var id: String = "item_" + str(Art.ITEM_FAM.get(col[0], "pot_hp_s"))
 			Art.icon(self, id, c, pr * 1.25)
 		_str(c + Vector2(pr * .95, pr * .92), str(n), int(3.6*u), Color("#fff0d0") if n > 0 else Color("#ff6a58"), HORIZONTAL_ALIGNMENT_RIGHT, font_num, 5)
+
+## 공격 버튼 안의 그림과 글: 말 걸기 · 열기 · 줍기 · 들어가기
+func _act_icon(c: Dictionary, a: Vector2, r: float) -> void:
+	var t := "말 걸기"; var u := size.y / 100.0
+	match c.type:
+		"npc":
+			if c.n.k == "wp": t = "화로"; Art.icon(self, "ico_portal", a - Vector2(0, r * .16), r * .95)
+			else:
+				if c.n.k == "pig": t = "쓰다듬기"
+				var b := a - Vector2(0, r * .2); var w := r * .5                 # 말풍선
+				draw_rect(Rect2(b - Vector2(w + 2, r * .34 + 2), Vector2(w * 2 + 4, r * .62 + 4)), Color("#1a100c")); draw_rect(Rect2(b - Vector2(w, r * .34), Vector2(w * 2, r * .62)), Color("#f0e2c0"))
+				draw_colored_polygon(PackedVector2Array([b + Vector2(-w * .5, r * .27), b + Vector2(-w * .05, r * .27), b + Vector2(-w * .55, r * .52)]), Color("#f0e2c0"))
+				for k in 3: draw_rect(Rect2(b + Vector2((k - 1) * r * .27 - r * .06, -r * .08), Vector2(r * .12, r * .12)), Color("#5a3a24"))
+		"loot":
+			t = "줍기"
+			if c.l.kind == "item": ItemCell.draw_icon(self, c.l.it, Rect2(a - Vector2(r * .5, r * .72), Vector2(r, r)))
+			else: Art.icon(self, "item_" + str(Art.ITEM_FAM.get(c.l.code, "pot_hp_s")), a - Vector2(0, r * .18), r * .9)
+		"link", "portal": t = "들어가기"; Art.icon(self, "ico_portal", a - Vector2(0, r * .16), r * .95)
+		"obj":
+			t = {"chest": "열기", "gchest": "열기", "lchest": "열기", "cage": "열기", "barrel": "부수기", "crate": "부수기", "rportal": "들어가기", "shrine": "기도", "well": "마시기", "bportal": "들어가기", "corpse": "되찾기"}.get(c.o.k, "살피기")
+			if c.o.k in ["chest", "gchest", "lchest"]: texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; Art.icon(self, "obj_" + c.o.k, a - Vector2(0, r * .16), r * 1.05)
+			else: Art.icon(self, "ico_portal" if c.o.k in ["bportal", "rportal"] else ("ico_quest" if c.o.k == "shrine" else "ico_inv"), a - Vector2(0, r * .16), r * .95)
+	_str(a + Vector2(0, r * .66), t, int(4.0*u), Color("#ffe6b4"), HORIZONTAL_ALIGNMENT_CENTER, font_b, 5)
 
 static func lootview_icon(c: String) -> String:
 	if c.begins_with("mp"): return "mp_potion"
@@ -346,8 +377,9 @@ func _draw_world_text() -> void:
 		if l.kind == "item" and G.D_plain(l): plain.append(l)
 	plain.sort_custom(func(a, b): return Vector2(a.x - pl.x, a.y - pl.y).length() < Vector2(b.x - pl.x, b.y - pl.y).length())
 	plain = [] if busy else plain.slice(0, 4)
+	var pick = G.ctx_act.l if G.ctx_act != null and G.ctx_act.type == "loot" else null      # 줍기를 누르면 집을 바로 그 물건
 	for l in A.loot:
-		if l.kind != "item" or (G.D_plain(l) and not l in plain): continue
+		if not is_same(l, pick) and (l.kind != "item" or (G.D_plain(l) and not l in plain)): continue
 		if Vector2(l.x - pl.x, l.y - pl.y).length() > 11: continue
 		var p: Vector2 = main.to_screen(l.x, l.y)
 		ls.append({"l":l, "p":p + Vector2(0, -18*sc/2.5), "t":G.loot_name(l)})
@@ -364,7 +396,11 @@ func _draw_world_text() -> void:
 			y = hit.y - 23
 		placed.append({"x":o.p.x, "y":y, "w":w})
 		var rr := Rect2(o.p.x - w/2, y - 11, w, 21)
-		draw_rect(rr, Color(0, 0, 0, .8)); draw_rect(rr, Color(G.loot_col(o.l), .45), false, 1.0)
+		if is_same(o.l, pick):                       # 밝은 이름표 + 물건 둘레 고리
+			var lc: Color = G.loot_col(o.l); var gp: Vector2 = main.to_screen(o.l.x, o.l.y); var pu := .5 + .5 * sin(G.time * 6.0)
+			draw_set_transform(gp, 0, Vector2(1, .5)); draw_arc(Vector2.ZERO, (15.0 + 3.0 * pu) * sc, 0, TAU, 32, Color(lc, .9), 2.5); draw_set_transform(Vector2.ZERO)
+			rr = rr.grow(3); draw_rect(rr, lc.darkened(.62)); draw_rect(rr, lc.lightened(.25), false, 2.0)
+		else: draw_rect(rr, Color(0, 0, 0, .8)); draw_rect(rr, Color(G.loot_col(o.l), .45), false, 1.0)
 		_str(Vector2(o.p.x, y + 5), o.t, 14, G.loot_col(o.l), HORIZONTAL_ALIGNMENT_CENTER, font, 0)
 		label_rects.append({"r":rr.grow(4), "l":o.l})
 	for n in A.npcs:
@@ -373,6 +409,15 @@ func _draw_world_text() -> void:
 		_str(p + Vector2(0, -((74.0 if Art.has("npc_" + str(n.k)) else 40.0) if n.k != "pig" else [58.0, 76.0, 104.0][G.pig_stage()]) * sc), n.n, 15, Color("#f4e4c0"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
 		var qs := G.quest_sign(n) if G.in_town() else 0          # 새 의뢰 !, 끝낸 의뢰 보고 ?
 		if qs > 0: _str(p + Vector2(0, -94.0 * sc - 8.0 + 3.0 * sin(G.time * 4.0)), "!" if qs == 1 else "?", 30, Color("#ffd34a") if qs == 1 else Color("#9af07a"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
+	for q in A.map.get("signs", []):              # 갈림목 팻말: 어디로 가는 길인지
+		if Vector2(q[0] - pl.x, q[1] - pl.y).length() > 9: continue
+		if q.size() < 5: q.append(_sign_to(A, q))
+		if q[4] is int: q[4] = DB.area_name(q[4])
+		if q[4] == "": continue
+		var v := D.iso(q[2] - q[0], q[3] - q[1]).normalized(); var p: Vector2 = main.to_screen(q[0], q[1]) + Vector2(0, -46.0 * sc)
+		var tx: String = q[4]; var tw := font_b.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		_str(p, tx, 15, Color("#e8d0a0"), HORIZONTAL_ALIGNMENT_CENTER, font_b); var c0 := p + Vector2((tw / 2 + 14) * (1.0 if v.x >= 0 else -1.0), -5)
+		draw_colored_polygon(PackedVector2Array([c0 + v * 9, c0 - v * 5 + v.orthogonal() * 6, c0 - v * 5 - v.orthogonal() * 6]), Color("#ffcf5a"))
 	for f in G.floats:
 		var p: Vector2 = main.to_screen(f.x, f.y)
 		var c: Color = f.col; c = c.lightened(.25); c.a = clampf(1.6 - f.t * 1.6, 0, 1)
@@ -390,6 +435,17 @@ func _draw_world_text() -> void:
 		if t.rank == 2 and not t.mods.is_empty(): nm += "  ·  " + ", ".join(t.mods)
 		_bar(r, maxf(0, t.hp/t.maxhp), Color("#8a1418"))
 		_str(r.get_center() + Vector2(0, 5), nm, 14, Color("#ffd890") if t.rank >= 2 else Color("#f4ead2"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
+
+func _sign_to(A: Dictionary, q: Array) -> String:
+	var b := 0; var bd := 14.0
+	for l in A.map.get("links", []):
+		var d := Vector2(l.x - q[2], l.y - q[3]).length()
+		if d < bd: bd = d; b = int(l.get("z", l.to))
+	if b > 0: return DB.area_name(b)
+	for k in A.map.get("spots", {}):
+		var v = A.map.spots[k]
+		if v is Vector2 and v.distance_to(Vector2(q[2], q[3])) < 14: return {"tree": "그을린 고목", "cairn": "굴뚝돌"}.get(k, "")
+	return ""
 
 func _draw_minimap(l: Dictionary) -> void:
 	var A: Dictionary = G.area; var mp: Dictionary = A.map
@@ -420,6 +476,7 @@ func _draw_minimap(l: Dictionary) -> void:
 	var px := int(G.pl.x); var py := int(G.pl.y)
 	var W: int = mp.W; var t: PackedByteArray = mp.t; var ex: PackedByteArray = A.exp
 	var dw := IW*k; var dh := IH*k
+	var rd_pts := PackedVector2Array(); var rd: PackedByteArray = mp.get("road", PackedByteArray())
 	var fl_pts := PackedVector2Array(); var ed_pts := PackedVector2Array()
 	for y in range(maxi(0, py - lim), mini(mp.H, py + lim)):
 		for x in range(maxi(0, px - lim), mini(W, px + lim)):
@@ -427,7 +484,9 @@ func _draw_minimap(l: Dictionary) -> void:
 			if ex[i] == 0: continue
 			var c: Vector2 = P2.call(x + .5, y + .5)
 			if not inner.has_point(c): continue
-			if t[i] != 0: fl_pts.append(c)
+			if t[i] != 0:
+				fl_pts.append(c)
+				if not rd.is_empty() and rd[i] != 0 and mp.has("zone"): rd_pts.append(c)
 			else:
 				var e := false
 				for o in [Vector2i(1,0), Vector2i(-1,0), Vector2i(0,1), Vector2i(0,-1)]:
@@ -435,6 +494,7 @@ func _draw_minimap(l: Dictionary) -> void:
 					if xx >= 0 and yy >= 0 and xx < W and yy < mp.H and t[yy*W + xx] != 0: e = true; break
 				if e: ed_pts.append(c)
 	for c in fl_pts: draw_rect(Rect2(c.x - dw, c.y - dh/2, dw * 2, dh), Color(.62, .5, .36, .5 if big_map else .34))
+	for c in rd_pts: draw_rect(Rect2(c.x - dw, c.y - dh/2, dw * 2, dh), Color(.98, .84, .56, .34))      # 지도에도 길이 보이게
 	for c in ed_pts: draw_rect(Rect2(c.x - dw/2, c.y - dh/2, dw, dh), Color(.95, .8, .55, .95))
 	var dot := func(x: float, y: float, col: Color, rr: float) -> void:
 		var c: Vector2 = P2.call(x, y)
@@ -570,7 +630,7 @@ func _touch_down(id: int, p: Vector2) -> void:
 			if p.distance_to(_atk_opt_pos(l, k, op.size())) < l.potr * 1.2: G.set_atk_skill(op[k]); break
 		atk_pick = false; return
 	if p.distance_to(l.atksel) < l.potr * .9 + 4: atk_pick = true; return
-	if p.distance_to(l.atk) < l.atkr + 8: atk_id = id; return
+	if p.distance_to(l.atk) < l.atkr + 8: atk_id = id; atk_tap = true; return
 	for i in 4:
 		if p.distance_to(l.sk[i]) < l.skr + 6: G.act(i); return
 	for i in 4:
@@ -590,6 +650,9 @@ func _touch_up(id: int) -> void:
 	if id == joy_id: joy_id = -1
 	if id == atk_id: atk_id = -1
 
+var atk_tap := false      # 아주 짧게 눌렀다 떼도 한 번은 들어가게
+var atk_was := false
+var atk_did := false
 func poll_input() -> void:
 	var jx := 0.0; var jy := 0.0
 	if joy_id >= 0:
@@ -602,7 +665,7 @@ func poll_input() -> void:
 		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): jx += 1
 		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): jy -= 1
 		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): jy += 1
-	var atk := atk_id >= 0 or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_J)
+	var atk := atk_id >= 0 or atk_tap or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_J)
 	# gamepad (wired / bluetooth — Godot reads Android gamepads natively)
 	var pads := Input.get_connected_joypads()
 	if not pads.is_empty():
@@ -648,7 +711,12 @@ func poll_input() -> void:
 			if pr.call(JOY_BUTTON_BACK): panel.open("char")
 			if pr.call(JOY_BUTTON_RIGHT_STICK): G.swap_weapons()
 		pad_prev = cur
+	atk_tap = false
 	if _modal(): jx = 0; jy = 0; atk = false; joy_id = -1; atk_id = -1
+	if not atk: atk_did = false
+	elif not atk_was and mode == "play" and dead_lost < 0 and not wp_open and G.atk_ctx() != null: atk_did = true; G.interact()      # 새로 누른 순간에만. 누르고 있는 동안 공격으로 이어지지 않음
+	atk_was = atk
+	if atk_did: atk = false
 	G.inp.jx = jx; G.inp.jy = jy; G.inp.atk = atk and mode == "play" and dead_lost < 0
 
 func _bar(r: Rect2, k: float, col: Color, txt := "", fs := 12) -> void:

@@ -471,7 +471,7 @@ static func gen_act1() -> Dictionary:
 			var p := a.lerp(b, k / d)
 			p += Vector2(-(b - a).y, (b - a).x).normalized() * sin(k * .045 + wob) * 9.0 * sin(PI * k / d)       # 끝점은 정확히(정문과 이어짐)
 			g.disc(p.x, p.y, 4.2 + sin(k * .21) * 1.2)
-			var rw := 1.5 + .45 * sin(k * .13 + wob)          # 폭이 넓어졌다 좁아짐
+			var rw := 2.1 + .4 * sin(k * .13 + wob)          # 폭이 넓어졌다 좁아짐
 			for yy in range(int(p.y) - 3, int(p.y) + 4):
 				for xx in range(int(p.x) - 3, int(p.x) + 4):
 					if g.inb(xx, yy) and Vector2(xx + .5, yy + .5).distance_to(p) < rw: g.road[yy * W + xx] = 1
@@ -507,17 +507,20 @@ static func gen_act1() -> Dictionary:
 	PM.cave(m, Vector2(cave1.cx + .5, cave1.cy + .5))
 	var crypts := PM.graveyard(m, rooms)
 	PM.wild(m, rooms, path)
-	# 6) 굴 앞에서 가장 가까운 길까지 트기
-	for c in [den, cave1]:
-		var q := Vector2(c.cx + 3.5, c.cy + 3.5); var best: Vector2 = path[0]
-		for p in path: if p.distance_to(q) < best.distance_to(q): best = p
-		var d2 := q.distance_to(best); var k2 := 0.0
-		while k2 <= d2:
-			var p := q.lerp(best, k2 / maxf(d2, .01)) + Vector2(sin(k2 * .11), cos(k2 * .09)) * 3.0 * sin(PI * k2 / maxf(d2, .01)); k2 += 1.0
-			for yy in range(int(p.y) - 2, int(p.y) + 3):
-				for xx in range(int(p.x) - 2, int(p.x) + 3):
-					if not m.pxb.has(Vector2i(xx, yy)): g.s(xx, yy, 1)
-			m.yards.append([p.x, p.y, .75, 3])           # 굴로 가는 희미한 발자국 길
+	# 6) 굴·묘역으로 갈라지는 오솔길과 팻말
+	for c in [den, cave1]: _trail(g, m, path, Vector2(c.cx + 3.5, c.cy + 3.5))
+	var fork := Vector2(x317, 142); var up := Vector2(x317, 96)
+	_trail(g, m, path, fork); _trail(g, m, [up], fork, false); _trail(g, m, [up], Vector2(440, 58), false)
+	for q in m.signs: if Vector2(q[2], q[3]).distance_to(fork) < 2: q[2] = 440.0; q[3] = 50.0; q.append(17)
+	var wpr := Vector2.ZERO; var wbd := 1e9                    # 서리 벌판 화로는 길가에
+	for i in range(8, path.size() - 8):
+		var p: Vector2 = path[i]; var nn: Vector2 = (path[i + 4] - path[i - 4]).normalized().orthogonal() * (4.4 if i % 2 else -4.4); var c := (p + nn).floor() + Vector2(.5, .5)
+		if zone[int(c.y) * W + int(c.x)] != 3 or not m.vacant(c.x, c.y, 2.4) or absf(c.x - 450) >= wbd: continue
+		if m.signs.any(func(q): return Vector2(q[0], q[1]).distance_to(c) < 5): continue
+		wbd = absf(c.x - 450); wpr = c
+	if wpr != Vector2.ZERO:
+		m.used.append([wpr.x, wpr.y, 2.4]); g.disc(wpr.x, wpr.y, 3.4); m.yards.append([wpr.x, wpr.y, 2.4, 5])
+		for y in range(-2, 3): for x in range(-2, 3): m.clr[Vector2i(int(wpr.x) + x, int(wpr.y) + y)] = true
 	# 7) 연결 확인 (야영지에서 닿지 않는 곳은 막음)
 	var sx: int = int(F.x) - 3; var sy: int = int(F.y) + 3
 	var dist := bfs(g.t, W, H, sx, sy)
@@ -544,7 +547,7 @@ static func gen_act1() -> Dictionary:
 		"start": Vector2(sx + .5, sy + .5), "fire": F, "portal": F + Vector2(4.4, -3.6), "stash": F + Vector2(0, -5.6), "npc_at": npcs, "path": path,
 		"px": m.px, "pxb": m.pxb, "clr": m.clr, "yards": m.yards, "scenes": m.used,
 		"town_wp": F + Vector2(6.3, 5.6), "stairs": Vector2(ex.x + .5, ex.y + .5), "entr": Vector2(sx + .5, sy + .5),
-		"wpPos": Vector2(wp3.cx + .5, wp3.cy + .5), "far": bg, "dist": dist,
+		"wpPos": wpr if wpr != Vector2.ZERO else Vector2(wp3.cx + .5, wp3.cy + .5), "signs": m.signs, "far": bg, "dist": dist,
 		"crypts": crypts.filter(func(c): return dist[c.y * W + c.x] >= 0),
 		"caves": [{"x": den.cx + .5, "y": den.cy + .5, "to": 8}, {"x": cave1.cx + .5, "y": cave1.cy + .5, "to": 9}],
 		"raven": Vector2(bg.cx + .5, bg.cy + .5) if not bg.is_empty() else Vector2(440, 60)}
@@ -654,7 +657,7 @@ static func _road(g: Grid, pts: Array, wide := 2.6, path := []) -> Array:
 		var d := a.distance_to(b); var k := 0.0; var wob := randf() * 10.0
 		while k <= d:
 			var p := a.lerp(b, k / d) + Vector2(-(b - a).y, (b - a).x).normalized() * sin(k * .045 + wob) * 8.0 * sin(PI * k / d)   # 끝점은 정확히
-			g.disc(p.x, p.y, wide + (sin(k * .21) * 1.2 if wide > 3 else 0.0)); path.append(p); var rw := 1.5 + .45 * sin(k * .13 + wob)
+			g.disc(p.x, p.y, wide + (sin(k * .21) * 1.2 if wide > 3 else 0.0)); path.append(p); var rw := 2.1 + .4 * sin(k * .13 + wob)
 			for yy in range(int(p.y) - 3, int(p.y) + 4):
 				for xx in range(int(p.x) - 3, int(p.x) + 4):
 					if g.inb(xx, yy) and (Vector2(xx + .5, yy + .5).distance_to(p) < rw if wide > 3 else absi(xx - int(p.x)) < 2 and absi(yy - int(p.y)) < 2): g.road[yy * W + xx] = 1
@@ -715,17 +718,26 @@ static func _link(m: Dictionary, x: float, y: float, to: int, tile := 4) -> void
 	g_t[int(y) * W + int(x)] = tile
 	m.links.append({"x": int(x) + .5, "y": int(y) + .5, "to": to})
 
-## 굴 입구로 가는 희미한 오솔길: 가장 가까운 큰길에서 이어짐
-static func _trail(g: Grid, m, path: Array, q: Vector2) -> void:
+## 굴 입구로 가는 오솔길: 가장 가까운 큰길에서 갈라져 나감. 갈림목에는 어디로 가는 길인지 적은 팻말(m.signs)
+static func _trail(g: Grid, m, path: Array, q: Vector2, sign := true) -> void:
 	var best: Vector2 = path[0]
 	for p in path: if p.distance_to(q) < best.distance_to(q): best = p
 	var d := q.distance_to(best); var k := 0.0
 	while k <= d:
-		var p := q.lerp(best, k / maxf(d, .01)) + Vector2(sin(k * .11), cos(k * .09)) * 3.0 * sin(PI * k / maxf(d, .01)); k += 1.0
+		var p := q.lerp(best, k / maxf(d, .01)) + Vector2(sin(k * .11), cos(k * .09)) * 3.0 * sin(PI * k / maxf(d, .01)); k += .5
 		for yy in range(int(p.y) - 2, int(p.y) + 3):
 			for xx in range(int(p.x) - 2, int(p.x) + 3):
-				if not m.pxb.has(Vector2i(xx, yy)): g.s(xx, yy, 1)
-		m.yards.append([p.x, p.y, .8, 4])
+				if m.pxb.has(Vector2i(xx, yy)): continue
+				g.s(xx, yy, 1)
+				if g.inb(xx, yy) and Vector2(xx + .5, yy + .5).distance_to(p) < 1.35: g.road[yy * g.W + xx] = 1
+	if not sign or d < 9: return
+	var dir := (q - best) / d; var nm := "signold" if m.ft.has("signold") else ("lampost" if m.ft.has("lampost") else "skulls")
+	for o in [3.4, 4.6, 6.0]:
+		for sd in [2.3, -2.3, 3.2, -3.2]:
+			var c: Vector2 = best + dir * o + dir.orthogonal() * sd
+			var ci := Vector2i(int(c.x), int(c.y))
+			if g.inb(ci.x, ci.y) and not m.pxb.has(ci) and not m.clr.has(ci) and g.road[ci.y * g.W + ci.x] == 0:
+				g.s(ci.x, ci.y, 1); m.put(ci.x + .5, ci.y + .5, nm); m.signs.append([ci.x + .5, ci.y + .5, q.x, q.y]); return
 
 ## 특별한 자리: 길에서 떨어지고, 이미 놓은 것과 겹치지 않는 공터
 static func _site(o: Out, m, z: int, near: Vector2, r: float, path: Array) -> Vector2:

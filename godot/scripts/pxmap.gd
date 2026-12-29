@@ -164,6 +164,7 @@ class M:
 	var pxb := {}
 	var clr := {}
 	var yards := []
+	var signs := []       # [x, y, 가리키는 곳 x, y] 갈림목 팻말
 	var used := []        # [x, y, r] 장면끼리 겹치지 않게
 	func put(x: float, y: float, n: String, block := true) -> void:
 		var k := Vector2i(int(floorf(x)), int(floorf(y)))
@@ -374,7 +375,7 @@ static func land(o, m: M, path: Array, start: Vector2, res: Dictionary, set_: St
 	var G_ = load("res://scripts/mapgen.gd"); var d: PackedInt32Array = G_.bfs(o.g.t, o.W, o.H, int(start.x), int(start.y))
 	for i in o.g.t.size(): if o.g.t[i] != 0 and d[i] < 0: o.g.t[i] = 0
 	o.rooms = o.rooms.filter(func(r): return d[r.cy * o.W + r.cx] >= 0)
-	res.t = o.g.t; res.rooms = o.rooms; res.dist = d; res.px = m.px; res.pxb = m.pxb; res.clr = m.clr; res.yards = m.yards; res.scenes = m.used; res.path = path; res.pxset = set_
+	res.road = o.g.road; res.signs = m.signs; res.t = o.g.t; res.rooms = o.rooms; res.dist = d; res.px = m.px; res.pxb = m.pxb; res.clr = m.clr; res.yards = m.yards; res.scenes = m.used; res.path = path; res.pxset = set_
 
 ## 불탄 마을: 가로 골목 둘과 세로 큰길. 집은 길을 바라보고 줄지어 섬(가로 길 북쪽 = 왼쪽 아래를 봄, 세로 길 서쪽 = 뒤집어 오른쪽 아래를 봄)
 static func village(m: M, X: float, rows: Array, x0: float, x1: float, y0: float, y1: float, keep: Array) -> void:

@@ -31,9 +31,11 @@ func k_px() -> float: return get_window().size.x / main.hud.size.x
 var JO := Vector2(420, 830)
 func stick(v: Vector2) -> void: drag(1, JO + v.normalized() * 60.0 * k_px())
 func grab(name: String) -> void:
+	var was := get_tree().paused; get_tree().paused = true
 	RenderingServer.render_loop_enabled = true; await fr(); await fr(); await fr(); await fr(); await fr(); await fr()
 	await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image(); im.resize(1560, 720, Image.INTERPOLATE_BILINEAR); im.save_jpg("%s/%s.jpg" % [dir, name], .9)
+	get_tree().paused = was
 	RenderingServer.render_loop_enabled = false
 
 func one(l: String) -> void:
@@ -89,6 +91,19 @@ func one(l: String) -> void:
 				var r := ""
 				for xx in range(-5, 6): r += "#" if not G.tile_at(int(G.pl.x) + xx, int(G.pl.y) + yy) else "."
 				log_.append(r)
+		"learn":           # learn <기술 이름…> <칸>
+			var nm := " ".join(a.slice(1, a.size() - 1))
+			for i in D.SK.size():
+				if D.SK[i].key == nm: G.P.sk[i] = 3; G.P.slots[int(a[-1])] = i; G.recalc(); log_.append("익힘 %d lv %d" % [i, G.sk_lv(i)])
+		"sign":            # sign n : n번째 팻말 옆으로
+			if G.area.map.get("signs", []).size() <= int(a[1]): log_.append("팻말 없음"); return
+			var q: Array = G.area.map.signs[int(a[1])]; G.pl.x = q[0] + .3; G.pl.y = q[1] + 1.6; G.cam = Vector2(G.pl.x, G.pl.y); G.area.mons = G.area.mons.filter(func(m): return G._d(m, G.pl) > 12); await secs(1); log_.append("팻말 %s / 모두 %d" % [str(q), G.area.map.signs.size()])
+		"chest":           # chest : 가까운 상자 옆으로
+			for o in G.area.objs:
+				if o.k in ["chest", "gchest"] and not o.used: G.pl.x = o.x + .9; G.pl.y = o.y + .9; G.cam = Vector2(G.pl.x, G.pl.y); await secs(.3); break
+		"foe":             # foe dx dy : 앞에 튼튼한 적 하나
+			for m in G.area.mons: m.dead = true
+			var f: Dictionary = G.spawn_d2(G.area, "zombie1", 0, G.pl.x + float(a[1]), G.pl.y + float(a[2]), 9999, 2); f.hp = 9999.0; f.maxhp = 9999.0; f.spd = 0.0
 		"quit": get_tree().quit()
 		_: log_.append("모르는 명령 " + l)
 ## 메뉴·창은 마우스(폰에서는 엔진이 터치를 마우스로 바꿔 줌), 놀 때는 터치

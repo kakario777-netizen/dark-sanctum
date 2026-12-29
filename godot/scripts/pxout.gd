@@ -37,9 +37,10 @@ void fragment() {
 	if (x.a + n > 0.5) k = 1;
 	if (x.g + n * 0.6 > 0.45) k = 2;
 	if (x.b + n * 0.6 > 0.45) k = 3;
-	float edge = texture(m1, (t + j * 1.7) / msize).r;
+	float edge = texture(m1, (t + j * 0.9) / msize).r;
 	if (edge > 0.28) { k = 3; mu = 0.94; }
-	if (x.r + n * 0.5 > 0.5) { k = 4; mu = 1.0; }
+	float rd = texture(m1, (t + j * 0.5) / msize).r;             // 길은 끊기지 않고 또렷하게
+	if (rd + n * 0.35 > 0.5) { k = 4; mu = 1.1; }
 	if (y.g + n * 0.7 > 0.5) { k = 6; mu = 1.0; }
 	if (y.r + n * 0.5 > 0.5) { k = 5; mu = 1.0; }
 	float wa = texture(m2, (t + j * 0.35) / msize).b;

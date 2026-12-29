@@ -416,6 +416,8 @@ func set_mods() -> Dictionary:
 
 ## 원칙 무기 바꾸기 (Ⅰ/Ⅱ): 무기·방패 두 벌
 ## 공격 버튼 기술(원칙 왼쪽 클릭 기술) — 무기 세트 Ⅰ·Ⅱ마다 따로 기억. -1 = 기본 공격
+## 공격 버튼을 "던지기"로 골랐는지 (투창·던지는 도끼·칼을 들었을 때)
+func atk_throw() -> bool: return int(P.get("atk_sk", [-1, -1])[clampi(int(P.get("wset", 0)), 0, 1)]) == -2 and str(P.st.get("rng", "")) == "throw"
 func atk_skill() -> int:
 	var a: Array = P.get("atk_sk", [-1, -1])
 	var i := int(a[clampi(int(P.get("wset", 0)), 0, 1)])
@@ -424,7 +426,7 @@ func set_atk_skill(i: int) -> void:
 	var a: Array = P.get("atk_sk", [-1, -1]).duplicate()
 	a[clampi(int(P.get("wset", 0)), 0, 1)] = i
 	P.atk_sk = a
-	Sfx.play("pick"); toast("공격 버튼: " + (D.SK[i].n if i >= 0 else "기본 공격"))
+	Sfx.play("pick"); toast("공격 버튼: " + (D.SK[i].n if i >= 0 else ("던지기" if i == -2 else "기본 공격")))
 
 ## 스킬 4칸 묶음 1·2 바꾸기 (무기 세트와 별개)
 func swap_skill_page() -> void:
@@ -453,15 +455,16 @@ func ammo_item():
 	if wb.has("throw"): return P.eq.weapon
 	if wb.has("ranged") and P.eq.has("shield") and P.eq.shield.has("d2") and P.eq.shield.d2.code == wb.ranged: return P.eq.shield
 	return null
-func ranged_attack(m: Dictionary) -> bool:
+func ranged_attack(m: Dictionary, o := {}, turn := 0.0) -> bool:
 	var am = ammo_item()
 	if am == null or int(am.d2.get("qty", 0)) <= 0:
 		toast("화살이 없습니다" if P.st.rng == "bow" else "던질 것이 없습니다"); return false
 	am.d2.qty = int(am.d2.qty) - 1
 	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd
 	var a := atan2(m.y - pl.y, m.x - pl.x)
+	a += turn
 	var ah := clampf(_d(m, pl) - m.r - .1, 0.0, 36.0 / Vector2((cos(a) - sin(a)) * D.IW, (cos(a) + sin(a)) * D.IH).length())          # 몸 한가운데가 아니라 뻗은 손 앞에서 나감
-	area.proj.append({"x":pl.x + cos(a)*ah,"y":pl.y + sin(a)*ah,"vx":cos(a)*T2().arrow,"vy":sin(a)*T2().arrow,"r":.14,"life":T2().arrow_life,"kind":"arrow","own":"pl","h0":40.0,"trip":maxf(.3, (_d(m, pl) - ah) / T2().arrow),"age":0.0,"wait":P.st.aspd*.22,"look":str(DB.row("weapons", "code", str(P.eq.weapon.d2.code)).get("type", "")) if P.st.rng == "throw" and P.eq.weapon.has("d2") else ""})
+	area.proj.append({"x":pl.x + cos(a)*ah,"y":pl.y + sin(a)*ah,"vx":cos(a)*T2().arrow,"vy":sin(a)*T2().arrow,"r":.14,"life":T2().arrow_life,"kind":"arrow","own":"pl","o":o,"h0":40.0,"trip":maxf(.3, (_d(m, pl) - ah) / T2().arrow),"age":0.0,"wait":P.st.aspd*.22 + (.09 if turn > 0 else 0.0),"look":str(DB.row("weapons", "code", str(P.eq.weapon.d2.code)).get("type", "")) if P.st.rng == "throw" and P.eq.weapon.has("d2") else ""})
 	pl.atkk = "throw" if P.st.rng == "throw" else ""
 	Sfx.play("bow" if P.st.rng == "bow" else "swing")
 	if int(am.d2.qty) == 0: toast(am.n + " 다 떨어짐"); recalc()
@@ -1394,10 +1397,13 @@ func act(kind) -> void:
 		if i < 0: toast("기술 창에서 이 버튼에 기술을 넣으세요"); return
 		return use_skill(i)
 	if in_town(): return
+	pl.atkAt = time
 	var ask := atk_skill()
 	if ask >= 0: return use_skill(ask)
 	if str(P.st.get("rng", "")) != "":
 		var rm = nearest_mon(11)
+		if atk_throw():                          # 던지기: 붙어 있어도, 적이 없어도 던짐
+			ranged_attack(rm if rm != null else {"x": pl.x + pl.fx * 6, "y": pl.y + pl.fy * 6, "r": .3}); return
 		if rm != null and P.st.rng == "throw" and _d(rm, pl) <= reach(rm): do_act(kind, rm); return      # 던지는 무기도 붙은 적은 손에 쥐고 때림
 		if rm != null and ammo_item() != null and int(ammo_item().d2.get("qty", 0)) > 0: ranged_attack(rm); return
 	var m = nearest_mon(8)
@@ -1423,7 +1429,14 @@ func use_skill(i: int) -> void:
 		do_act(i, m)
 	elif key == "뛰어넘기" or key == "덮쳐 찍기": leap(i, l)
 	elif key == "불티 맴돌이": whirl(i, l)
-	elif key == "두 자루 던지기": toast("투척 무기가 필요합니다")
+	elif key == "두 자루 던지기":
+		if str(P.st.get("rng", "")) != "throw": toast("투창이나 던지는 도끼·칼을 들어야 합니다"); return
+		var tm = nearest_mon(11)
+		if tm == null: tm = {"x": pl.x + pl.fx * 6, "y": pl.y + pl.fy * 6, "r": .3}
+		var o := {"ed": sks.c(key, "calc1", l), "arb": sks.tohit(key, l)}
+		if ranged_attack(tm, o, -.09):
+			_pay(i, l)
+			if ammo_item() != null and int(ammo_item().d2.get("qty", 0)) > 0: ranged_attack(tm, o, .09)
 	elif key in CRY_SK: cry(i, l)
 	elif key in CORPSE_SK: corpse_skill(i, l)
 
@@ -2168,7 +2181,7 @@ func update(dt: float) -> void:
 			continue
 		if p.get("own") == "pl":
 			for m in A.mons:
-				if not m.dead and Vector2(p.x-m.x, p.y-m.y).length() < p.r + m.r: p.life = 0; strike(m, 1); break
+				if not m.dead and Vector2(p.x-m.x, p.y-m.y).length() < p.r + m.r: p.life = 0; strike(m, 1, p.get("o", {})); break
 			continue
 		if p.get("own") == "merc":
 			for m in A.mons:
@@ -2410,30 +2423,35 @@ func _update_ctx(A: Dictionary) -> void:
 			var lab: String = n.n
 			if n.k == "wp": lab = "화로" if P.wps.has(n.get("wid", 1)) else "꺼진 화로에 불 붙이기"
 			c = {"type":"npc","n":n,"label":lab}
-	if c == null:
+	if c == null:                                # 문·상자·물건은 가장 가까운 것
+		var bd := 9.0
 		for l in A.map.get("links", []):
-			if pp.distance_to(Vector2(l.x, l.y)) < (2.2 if l.get("portal", false) else 1.7):
-				c = {"type":"link","l":l,"label":("붉은 불문 · " if l.get("portal", false) else "") + D.jo(DB.area_name(int(l.get("z", l.to))), "로")}
-	if c == null:
-		var bo = null; var bd := 1.25
+			var d := pp.distance_to(Vector2(l.x, l.y))
+			if d < (2.2 if l.get("portal", false) else 1.7) and d < bd:
+				bd = d; c = {"type":"link","l":l,"label":("붉은 불문 · " if l.get("portal", false) else "") + D.jo(DB.area_name(int(l.get("z", l.to))), "로")}
 		for o in A.objs:
 			if o.used: continue
 			var d := pp.distance_to(Vector2(o.x, o.y))
-			if d < bd: bd = d; bo = o
-		if bo != null:
-			var lab: String
-			if bo.k == "shrine": var S := D.shrine(bo.sk); lab = S.n + " · " + S.d
-			elif bo.k == "bportal": lab = "불문 · " + ("마을로" if bo.dest == "town" else (D.jo(DB.area_name(zone_at_a(portal.area, portal.x, portal.y)), "로") if portal != null else "닫힘"))
-			else: lab = D.OBJ_LABEL[bo.k]
-			c = {"type":"obj","o":bo,"label":lab}
-	if c == null:
-		var bl = null; var bd := 1.5
+			if d < 1.9 and d < bd:
+				bd = d; var lab: String
+				if o.k == "shrine": var S := D.shrine(o.sk); lab = S.n + " · " + S.d
+				elif o.k == "bportal": lab = "불문 · " + ("마을로" if o.dest == "town" else (D.jo(DB.area_name(zone_at_a(portal.area, portal.x, portal.y)), "로") if portal != null else "닫힘"))
+				else: lab = D.OBJ_LABEL[o.k]
+				c = {"type":"obj","o":o,"label":lab}
 		for l in A.loot:
 			if l.kind != "item" and l.kind != "pot": continue
 			var d := pp.distance_to(Vector2(l.x, l.y))
-			if d < bd and not (l.kind == "pot" and pot_auto(l.code)): bd = d; bl = l
-		if bl != null: c = {"type":"loot","l":bl,"label":"줍기 · " + loot_name(bl)}
+			if d < 2.2 and d < bd and not (l.kind == "pot" and pot_auto(l.code)): bd = d; c = {"type":"loot","l":l,"label":"줍기 · " + loot_name(l)}
 	ctx_act = c
+
+## 공격 버튼이 지금 할 일: 둘레에 적이 있으면 늘 공격(null), 없으면 앞에 있는 사람·상자·물건·문
+func atk_ctx():
+	if ctx_act == null or area.is_empty() or pl.dead or time - float(pl.get("atkAt", -9.0)) < .7: return null
+	for m in area.mons:
+		if m.dead: continue
+		var d := _d(m, pl)
+		if d < 7.0 or (d < 9.0 and m.get("aggro", false)): return null
+	return ctx_act
 
 func up_parts(dt: float) -> void:
 	for f in fx: f.t += dt * f.spd

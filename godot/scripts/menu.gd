@@ -53,7 +53,7 @@ func _ready() -> void:
 	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	theme = th
 	bgm = AudioStreamPlayer.new()
-	var st = load("res://audio/menu.ogg")
+	var st = load("res://audio/intro.ogg")
 	if st is AudioStreamOggVorbis: st.loop = true
 	bgm.stream = st
 	add_child(bgm)
