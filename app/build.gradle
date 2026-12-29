@@ -10,7 +10,7 @@ android {
         versionName = "0.2." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
     }
     signingConfigs {
-        fixed { storeFile file('emberfall.keystore'); storePassword 'emberfall'; keyAlias 'emberfall'; keyPassword 'emberfall' }
+        fixed { storeFile file(System.getenv('KEYSTORE_PATH') ?: 'release.jks'); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias 'emberfall'; keyPassword System.getenv('KEYSTORE_PASSWORD') }
     }
     buildTypes {
         debug { signingConfig signingConfigs.fixed }
