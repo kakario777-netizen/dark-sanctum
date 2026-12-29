@@ -1,0 +1,21 @@
+name: 서명 키 확인
+on:
+  push:
+    branches: [ art-v1 ]
+    paths: [ '.github/workflows/keycheck.yml' ]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] && echo "KEY: base64 있음" || echo "KEY: base64 없음"
+          [ -n "$KEYSTORE_PASSWORD" ] && echo "KEY: 비밀번호 있음" || echo "KEY: 비밀번호 없음"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/k.jks"
+          cmp "$RUNNER_TEMP/k.jks" app/emberfall.keystore && echo "KEY: 같은 키"
+          keytool -list -keystore "$RUNNER_TEMP/k.jks" -storepass "$KEYSTORE_PASSWORD" -alias emberfall > /dev/null && echo "KEY: 열림"
