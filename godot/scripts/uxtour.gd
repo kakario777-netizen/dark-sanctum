@@ -9,7 +9,7 @@ func run(m, dir: String, only: String) -> void:
 	G.toast_msg.connect(func(t): print("UX TOAST ", t))
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
-	var steps := {"sfx": s_sfx, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
+	var steps := {"sfx": s_sfx, "gear": s_gear, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
 		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "pig": s_pig, "port": s_port, "act2q": s_act2q, "act3": s_act3, "act3q": s_act3q, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "story": s_story, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
@@ -619,3 +619,22 @@ func s_sfx() -> void:
 	G.open_portal(); await gsecs(1.0); G.gain_exp(200000); await gsecs(1.0); Sfx.play("bell"); await gsecs(1.0); Sfx.play("rare"); await gsecs(1.0)
 	rec.set_recording_active(false); rec.get_recording().save_to_wav(out + "/objs.wav")
 	print("UXS 횟수 ", Sfx.count); print("UXS 안난소리 ", Sfx.S.keys().filter(func(k): return not Sfx.count.has(k)))
+
+## 장비 겉모습 점검: 무기 종류 × 서 있기·공격, 갑옷 단계, 투구·방패
+func s_gear() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; main.hud.visible = false; G.travel(3, "start"); G.area.mons.clear(); G.merc = {}; await gsecs(.8)
+	var P: Dictionary = G.P; var mk := func(c): return D.from_d2(DB.make_item(c, 1))
+	var W := [["", "맨손"], ["hax", "손도끼"], ["lax", "큰도끼"], ["ssd", "칼"], ["2hs", "양손칼"], ["mac", "철퇴"], ["mau", "양손망치"], ["spr", "창"], ["hal", "미늘창"], ["dgr", "단검"], ["sst", "지팡이"], ["sbw", "활"], ["jav", "투창"]]
+	var A := [["", "맨몸"], ["lea", "가죽"], ["chn", "사슬"], ["plt", "판금"]]
+	for w in W:
+		P.eq = {"armor": mk.call("lea")}
+		if w[0] != "": P.eq["weapon"] = mk.call(w[0])
+		for q in [["서기", 0.0], ["공격", .55]]:
+			G.pl.fx = 1.0; G.pl.fy = 0.0; G.paused = true; G.pl.swing = 0.0; G.pl.swingMax = 1.0
+			if q[1] > 0: G.pl.swing = 1.0 - q[1]
+			await snap("w_%s_%s" % [w[1], q[0]])
+	for a in A:
+		P.eq = {}; G.pl.swing = 0.0; G.pl.fx = 1.0; G.pl.fy = 1.0
+		if a[0] != "": P.eq["armor"] = mk.call(a[0])
+		await snap("a_%s" % a[1])
+	P.eq = {"armor": mk.call("lea"), "helm": mk.call("ghm"), "shield": mk.call("kit"), "weapon": mk.call("ssd")}; await snap("a_투구방패")
