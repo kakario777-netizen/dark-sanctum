@@ -455,7 +455,8 @@ func ranged_attack(m: Dictionary) -> bool:
 	am.d2.qty = int(am.d2.qty) - 1
 	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd
 	var a := atan2(m.y - pl.y, m.x - pl.x)
-	area.proj.append({"x":pl.x,"y":pl.y-.1,"vx":cos(a)*T2().arrow,"vy":sin(a)*T2().arrow,"r":.14,"life":T2().arrow_life,"kind":"arrow","own":"pl"})
+	area.proj.append({"x":pl.x,"y":pl.y-.1,"vx":cos(a)*T2().arrow,"vy":sin(a)*T2().arrow,"r":.14,"life":T2().arrow_life,"kind":"arrow","own":"pl","look":str(DB.row("weapons", "code", str(P.eq.weapon.d2.code)).get("type", "")) if P.st.rng == "throw" and P.eq.weapon.has("d2") else ""})
+	pl.atkk = "throw" if P.st.rng == "throw" else ""
 	Sfx.play("bow" if P.st.rng == "bow" else "swing")
 	if int(am.d2.qty) == 0: toast(am.n + " 다 떨어짐"); recalc()
 	return true
@@ -1352,10 +1353,11 @@ func act(kind) -> void:
 	if ask >= 0: return use_skill(ask)
 	if str(P.st.get("rng", "")) != "":
 		var rm = nearest_mon(11)
+		if rm != null and P.st.rng == "throw" and _d(rm, pl) <= reach(rm): do_act(kind, rm); return      # 던지는 무기도 붙은 적은 손에 쥐고 때림
 		if rm != null and ammo_item() != null and int(ammo_item().d2.get("qty", 0)) > 0: ranged_attack(rm); return
 	var m = nearest_mon(8)
 	if m == null:
-		pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd
+		pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd; pl.atkk = ""
 		return
 	face(m)
 	if _d(m, pl) > reach(m): pl.chase = m; pl.chaseAct = kind; return
@@ -1383,7 +1385,7 @@ func use_skill(i: int) -> void:
 func _pay(i: int, l: int) -> void: P.mana -= sks.mana(i, l)
 
 func do_act(kind, m: Dictionary) -> void:
-	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd; Sfx.play("swing")
+	face(m); pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd; Sfx.play("swing"); pl.atkk = ""
 	if not kind is int:
 		strike(m, 1); return
 	var i: int = kind; var key: String = D.SK[i].key; var l := sk_lv(i)
