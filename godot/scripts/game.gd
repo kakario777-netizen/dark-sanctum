@@ -1360,7 +1360,7 @@ func act(kind) -> void:
 		if rm != null and ammo_item() != null and int(ammo_item().d2.get("qty", 0)) > 0: ranged_attack(rm); return
 	var m = nearest_mon(8)
 	if m == null:
-		pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd; pl.atkk = ""
+		pl.swing = P.st.aspd; pl.swingMax = pl.swing; pl.actT = P.st.aspd; pl.atkk = ""; pl.aim = null
 		return
 	face(m)
 	if _d(m, pl) > reach(m): pl.chase = m; pl.chaseAct = kind; return
@@ -1392,6 +1392,7 @@ func do_act(kind, m: Dictionary) -> void:
 	if kind is int:
 		if P.mana < sks.mana(kind, sk_lv(kind)): kind = "atk"
 		else: _pay(kind, sk_lv(kind))
+	pl.aim = D.iso(m.x - pl.x, m.y - pl.y)
 	pl.hit = {"t": P.st.aspd * HIT_AT, "kind": kind, "m": m}
 
 ## 피해는 무기가 닿는 그림(공격 셋째 칸)이 나올 때 들어감. 그새 죽었으면 곁의 다른 적이 맞음

@@ -21,11 +21,11 @@ def _s(t_, f): return ["bow3_set|shoot_" + t_, f] + J0
 C6 = [1, 2, 3, 4, 6, 0]; L6 = [2, 3, 4, 5, 7, 0]
 PICK = {"1": {
  "fist":  {"attack": {"south": _a("b", [1, 2, 3, 4, 4, 0]), SE: _a("c", [1, 2, 4, 4, 5, 0]), E: _a("b", [1, 3, 4, 5, 6, 0]), NE: _a("a", [1, 3, 5, 5, 6, 0]), "north": _a("C", [1, 2, 4, 5, 6, 0])}},
- "axe":   {"attack": {"south": _a("u", [1, 2, 3, 4, 6, 0]), SE: _a("a", C6), E: _a("a", C6), NE: _a("j", [1, 2, 3, 4, 7, 0]), "north": _a("q", [1, 5, 6, 7, 8, 0])}},
- "sword": {"attack": {"south": _a("w", [1, 2, 3, 4, 6, 0]), SE: _a("b", C6), E: _a("c", C6), NE: _a("g", [1, 2, 3, 4, 5, 0]), "north": _a("l", [1, 5, 6, 7, 8, 0])}},
- "mace":  {"attack": {"south": _a("v", [1, 2, 3, 4, 6, 0]), SE: _a("c", L6), E: _a("a", L6), NE: _a("j", [1, 2, 3, 4, 5, 0]), "north": _a("p", [1, 4, 7, 8, 8, 0])}},
- "axe2":  {"attack": {"south": ["attack_m", [1, 2], "attack_n", [3], "attack_m", [6, 7, 0]], SE: _a("c", C6), E: _a("c", C6), NE: _a("g", [1, 2, 3, 4, 5, 0]), "north": _a("j", [0, 1, 3, 4, 7, 0])}},
- "sword2":{"attack": {"south": _a("a", [2, 4, 5, 7, 8, 0]), SE: _a("b", [2, 5, 6, 7, 8, 0]), E: _a("a", [2, 4, 5, 6, 7, 0]), NE: _a("b", [2, 4, 5, 6, 7, 0]), "north": _a("c", [1, 4, 5, 6, 7, 0])}},
+ "axe":   {"attack": {"south": _a("u", [1, 2, 3, 4, 6, 0]), SE: _a("a", C6), E: _a("a", C6), NE: ["chop_a", [1, 3, 4, 5, 7, 0]], "north": ["chop_d", [1, 3], "chop_a", [4, 5, 7, 0]]}},
+ "sword": {"attack": {"south": _a("w", [1, 2, 3, 4, 6, 0]), SE: _a("b", C6), E: _a("c", C6), NE: ["chop_e", [1, 3, 4, 5, 7, 0]], "north": ["chop_c", [1, 3], "chop_b", [4, 5, 7, 0]]}},
+ "mace":  {"attack": {"south": _a("v", [1, 2, 3, 4, 6, 0]), SE: _a("c", L6), E: _a("a", L6), NE: ["chop_b", [1, 3, 4, 5, 7, 0]], "north": ["chop_a", [1, 2, 3, 4, 6, 0]]}},
+ "axe2":  {"attack": {"south": ["attack_m", [1, 2], "attack_n", [3], "attack_m", [6, 7, 0]], SE: _a("c", C6), E: _a("c", C6), NE: ["chop_a", [1, 3, 4, 5, 7, 0]], "north": ["chop_a", [1, 2, 5, 6, 8, 0]]}},
+ "sword2":{"attack": {"south": _a("a", [2, 4, 5, 7, 8, 0]), SE: _a("b", [2, 5, 6, 7, 8, 0]), E: _a("a", [2, 4, 5, 6, 7, 0]), NE: ["chop_e", [1, 3, 4, 5, 7, 0]], "north": ["chop_b", [1, 3, 4], "chop_d", [5, 8, 0]]}},
  "spear": {"attack": {"south": _a("a", [0, 1, 8, 8, 8, 0]), SE: _a("c", [1, 1, 6, 6, 7, 0]), E: _a("c", [1, 4, 6, 6, 7, 0]), NE: ["attack_b", [1, 2], "attack_a", [6, 6, 7, 0]], "north": ["attack_c", [1, 2, 8, 8], "attack_b", [1, 0]]}},
  "jav":   {"attack": {"south": _a("d", [1, 2, 3, 4, 6]) + J0, SE: _a("a", [1, 2, 3, 4, 7]) + J0, E: _a("b", [1, 2, 3, 4, 6]) + J0, NE: _a("c", [1, 2, 3, 4, 6]) + J0, "north": _a("d", [1, 2, 3, 3, 4]) + J0},
            "throw": {"south": _t("a", [0, 1, 6, 7, 8]), SE: _t("d", [2, 3, 5, 6, 8]), E: _t("d", [2, 3, 5, 6, 8]), NE: _t("d", [2, 3, 5, 6, 8]), "north": _t("c", [1, 3, 6, 7, 8])}},
@@ -55,7 +55,7 @@ for p in sorted(glob.glob(f"{O}g{t}_*_anim/info.json")):
     for ai, a in enumerate(J["animations"]):
         n = a["display_name"]
         if w == "fist" and n != "punch": continue
-        if n.startswith(("attack", "throw", "s3_", "punch")) and w in PICK.get(t, {}) or n.startswith(("attackc", "attack_", "throw_", "s3_")): continue                 # attackc? = 한 방향만 다시 만든 것
+        if n.startswith(("attack", "throw", "s3_", "punch")) and w in PICK.get(t, {}) or n.startswith(("attackc", "attack_", "throw_", "s3_", "chop_")): continue                 # attackc? = 한 방향만 다시 만든 것
         g = {d["direction"]: (ai, i, d["frame_count"]) for i, d in enumerate(a["directions"])}
         if n == "attack": g |= {d["direction"]: (bi, i, d["frame_count"]) for bi, b in enumerate(J["animations"]) if b["display_name"].startswith("attackc") for i, d in enumerate(b["directions"])}
         if [d for d in D[:5] if d not in g]: print("!! 방향 빠짐", w, n, [d for d in D if d not in g]); continue

@@ -54,7 +54,14 @@ func _layers(parts: Dictionary, an: String, dir: int, idx: int, p: Vector2, col:
 func step() -> Vector2:
 	var pl: Dictionary = G.pl
 	if pl.swing <= 0 or pl.spin > 0 or pl.dead or pl.castA > 0 or gear(G.P.eq) == "bow" or pl.get("atkk", "") == "throw": return Vector2.ZERO
-	return (D.iso(pl.fx, pl.fy).normalized() * [0.0, -2.5, 6.25, 5.0, 2.5, 0.0][atk_frame(1 - pl.swing / pl.swingMax, 6)]).snapped(Vector2(1.25, 1.25))
+	var fi := atk_frame(1 - pl.swing / pl.swingMax, 6); var o: Vector2 = D.iso(pl.fx, pl.fy).normalized() * [0.0, -2.5, 6.25, 5.0, 2.5, 0.0][fi]
+	var a = pl.get("aim")
+	if a is Vector2:                                 # 그림은 여덟 쪽뿐 → 무기 줄이 적 한가운데를 지나도록 옆으로 조금 비켜섬
+		var d := Art.dir8(pl.fx, pl.fy); var u := Vector2.from_angle(deg_to_rad(ART_ANG[d])); var side := Vector2(float(SIDE_N.get(gear(G.P.eq), 0.0)), 0) if d == 4 else Vector2.ZERO
+		o += (a - u * a.dot(u) - side).limit_length(16.0) * [0.0, .5, 1.0, 1.0, .5, 0.0][fi]
+	return o.snapped(Vector2(1.25, 1.25))
+const ART_ANG := [90.0, 30.0, 0.0, -30.0, -90.0, -150.0, 180.0, 150.0]      # 방향마다 그림 속 무기가 가리키는 화면 각도
+const SIDE_N := {"spear": 11.0, "jav": 20.0, "fist": 13.0}                      # 뒷모습에서 무기가 몸 가운데보다 오른쪽에 있는 만큼
 
 func _draw() -> void:
 	var pl: Dictionary = G.pl
