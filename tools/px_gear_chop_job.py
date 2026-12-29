@@ -1,0 +1,14 @@
+"""위·오른쪽 위 공격을 다른 방향과 같은 '머리 위에서 내려찍기'로. 사용: python3 tools/px_gear_chop_job.py <갑옷> <글자>"""
+import json, sys
+from px_gear_atk_job import O, B, ALL
+t = int(sys.argv[1]); tags = sys.argv[2]; T = []; ids = {}
+N = {"axe": ("the hand axe", "his right hand", "axe head"), "sword": ("the sword", "his right hand", "sword point"), "mace": ("the mace", "his right hand", "spiked iron ball"),
+     "axe2": ("the big battle axe", "both hands", "axe blade"), "sword2": ("the greatsword", "both hands", "sword point")}
+S = " Seen from behind in every frame, he never turns around, his face stays hidden. Same clothes, hair, colors and size."
+def north(a, h, e): return f"Seen exactly from behind. The enemy stands beyond him at the top center of the picture. Overhead chop like splitting a log, straight along the center line of his body: with {h} he raises {a} high above the middle of his head, so the whole weapon stands upright over his head, his arm up. Then he chops it straight over the top, forward and away from the viewer, onto the enemy: one straight vertical white streak right above the middle of his head, with a small yellow spark at the top end of the streak. At the hit he leans forward, and the {e} is visible above the top of his head, at the top center, pointing up. Never a sideways swing, never to the left or right, never down to his feet. Then he stands as at the start." + S
+def ne(a, h, e): return f"Seen from behind, he faces the upper right. The enemy stands at the upper right of the picture. Overhead chop: with {h} he raises {a} high above his head, tilted back to the left behind him. Then he chops it over the top toward the upper right: a tall white crescent arc goes up over his head from the left and comes down on the right side, ending with a small yellow spark at the {e}. At the hit his arm is stretched to the upper right and the {e} is at the height of his shoulder, right of his body. Not a flat sideways sweep, not a swing from below. Then he stands as at the start." + S
+for w, v in N.items():
+    c = ids[w] = json.load(open(f"{O}/g{t}_{w}_anim/info.json"))["id"]; P = {d: north(*v) if d == "north" else ne(*v).replace("upper right", "upper left") if d == "north-west" else ne(*v) for d in ALL}; assert max(map(len, P.values())) <= 1000, (w, max(map(len, P.values())))
+    for g in tags: T.append({"name": f"tmp12_{w}_{g}", "path": "/animate-character", "body": {"character_id": c, "mode": "pixminimax", "animation_name": f"chop_{g}", "frame_count": 8, "directions": ["north", "north-east"], "action_description": "chops overhead", "direction_prompts": P, "seed": 97000 + ord(g) * 13}})
+for w, c in ids.items(): T.append({"name": f"g{t}_{w}_anim", "fetch": c, "stage": 2})
+json.dump({"par": 5, "tasks": T}, open(f"{B}/pixellab/job.json", "w"), ensure_ascii=False, indent=0); print(len(T))
