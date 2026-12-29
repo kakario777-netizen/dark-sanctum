@@ -11,7 +11,7 @@ var panel: Control
 var talk: Control
 func _open_panel(k: String) -> void:
 	var q: Array = G.talk_q; G.talk_q = []
-	if q.is_empty() or Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--playtest")):
+	if q.is_empty() or Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--playtest") or a.begins_with("--ux")):
 		if k != "": panel.open(k)
 		return
 	talk.start(q)          # 가게 창은 다시 말을 걸면 열림

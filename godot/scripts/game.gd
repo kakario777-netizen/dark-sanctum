@@ -163,6 +163,7 @@ func start(cont: bool) -> void:
 	for k in ["raven","smith","den","boss","keeper","tower","embalmer","hstaff","sun","arcane","summoner","tombs","shell","sotdae","flute","bell","hands","gaon"]:
 		if not P.q.has(k): P.q[k] = 0
 	_fit_skills(); recalc()
+	if float(P.life) < 1.0: P.life = P.st.maxLife; P.mana = P.st.maxMana      # 쓰러진 채 껐다 켜면 마을에서 온전히 일어남
 	running = true
 	merc = {}
 	if P.merc != null and P.merc.get("hired"): mk_merc()
@@ -1955,7 +1956,7 @@ func _interact() -> void:
 			elif k == "gambler": open_panel.emit("gamble")
 			elif k == "caravan":
 				claim_quests("caravan")
-				if int(P.q.get("boss", 0)) >= 2 or P.get("sandbox", false):
+				if (int(P.q.get("boss", 0)) >= 2 or P.get("sandbox", false)) and talk_q.is_empty():      # 고맙다는 말을 들은 다음, 한 번 더 말을 걸면 떠남
 					P.act = 2
 					if not P.wps.has(40): P.wps.append(40)
 					travel(40, "start"); toast("소금 수레를 타고 모래항구 사하르로")
@@ -2990,7 +2991,7 @@ const QUESTS := [
 const QUESTS2 := [
 	{"k":"embalmer","n":"물길의 염쟁이","npc":"dye","giver":"염색집 살마","d":["도시 밑 물길에서 죽은 사람을 감아 모으는 자가 있어요. 우리 식구도 거기 있어요. 데려와 달라곤 안 해요. 그 손만 멈춰 주세요.","모래항구 사하르의 도시 밑 물길 3층에서 염쟁이를 쓰러뜨리세요.","염쟁이가 쓰러졌습니다. 살마에게 돌아가세요.","완료 · 보상: 기술 점수 +1"]},
 	{"k":"hstaff","n":"일곱 문의 열쇠대","npc":"smith2","giver":"유리장이 하산","d":["잠든 왕의 문은 우리 할아버지가 만든 열쇠대로만 열리오. 다시는 못 열게 두 쪽을 내서 멀리 버렸다더군. 하나는 벌레들이, 하나는 뱀을 모시는 자들이 갖고 있소.","애벌레 굴 3층의 자루와 비늘 신전 2층의 눈돌을 찾고, 이름 없는 회당 3층의 녹임솥을 챙겨 하산에게 가져가세요.","하산에게 가져가세요.","완료 · 보상: 잠긴 방을 여는 열쇠대"]},
-	{"k":"sun","n":"낮이 오지 않는 날","npc":"magic","giver":"별자리꾼 마딘","d":["북쪽 골짜기에 뱀을 모시는 사제가 있소. 늙는 게 무서워 허물을 벗게 해 달라고 빌었지. 허물은 밤에만 벗을 수 있다오. 언젠가 낮을 없애 버릴 거요.","해가 꺼졌습니다. 비늘 골짜기의 비늘 신전 2층에서 허물 벗는 사제를 쓰러뜨리세요.","해가 돌아왔습니다. 마딘에게 알려 주세요.","완료 · 보상: 별빛이 든 보석, 왕궁 문이 열림"]},
+	{"k":"sun","n":"낮이 오지 않는 날","npc":"magic","giver":"별자리꾼 마딘","d":["북쪽 골짜기에 뱀을 모시는 사제가 있소. 늙는 게 무서워 허물을 벗게 해 달라고 빌었지. 허물은 밤에만 벗을 수 있다오. 언젠가 낮을 없애 버릴 거요.","비늘 골짜기의 비늘 신전 2층에서 허물 벗는 사제를 쓰러뜨리세요.","해가 돌아왔습니다. 마딘에게 알려 주세요.","완료 · 보상: 별빛이 든 보석, 왕궁 문이 열림"]},
 	{"k":"arcane","n":"뜬 서고","npc":"water","need":"sun","giver":"물 배급관 나딤","d":["우물이 하루에 한 뼘씩 줄고 있소. 왕궁 밑에서 물 넘기는 소리가 난다는데, 내려간 사람은 안 돌아오오. 까닭을 적은 책이 땅에 닿지 않는 서고에 있다 하오.","모래항구 사하르의 왕궁으로 들어가 왕궁 밑 3층의 붉은 불문을 찾으세요.","","완료 · 보상: 뜬 서고로 가는 길"]},
 	{"k":"summoner","n":"서고의 미치광이","npc":"","giver":"뜬 서고 벽에 적힌 글","d":["\"세상의 책을 모두 읽게 해 주세요.\" 유진은 소원대로 읽기 시작했다. 다 읽어 갈 때마다 책이 늘어난다. 다 읽기 전에는 죽을 수도 없다.","뜬 서고의 네 갈래 길 가운데 하나의 끝에서 유진을 쓰러뜨리고, 펼쳐진 책을 읽으세요.","유진 뒤에 펼쳐진 책을 읽으세요.","완료 · 보상: 왕이 잠든 무덤의 이름, 일곱 문 골짜기로 가는 불문"]},
 	{"k":"tombs","n":"물을 다 마신 왕","npc":"water","need":"summoner","giver":"물 배급관 나딤","d":["이 도시 이름이 왜 사하르인 줄 아오? 사막에 우물을 판 첫 왕 이름이오.","사하르 왕은 다시는 목마르지 않게 해 달라고 빌었습니다. 그래서 지금도 마시고 있습니다. 일곱 문 골짜기에서 진짜 무덤을 찾아 열쇠대로 잠긴 방을 여세요.","왕이 쓰러지고 물이 돌아옵니다. 나딤에게 돌아가세요.","완료 · 보상: 희귀 목걸이, 젖은 나루로 가는 뱃길"]},
@@ -3064,7 +3065,7 @@ func _quest_reward(k: String) -> String:
 			if merc.dead: merc.dead = false; merc.hp = merc.maxhp; P.merc.dead = 0; merc.x = pl.x + .7; merc.y = pl.y
 			return "길동무 회복"
 		"smith": P.imbue = 1; return "보석 박기 1회 (땜장이 창에서 사용)"
-		"boss": return "고갯길이 열렸습니다 · 소금장수 바릭과 이야기하면 모래항구 사하르로"
+		"boss": return "고갯길이 열렸습니다 · 이제 모래항구 사하르로 갈 수 있습니다"
 		"embalmer": P.kp += 1; return "기술 점수 +1"
 		"shell": recalc(); P.life = P.st.maxLife; return "최대 생명력 +22"
 		"flute": P.sp += 5; return "능력 점수 +5"
