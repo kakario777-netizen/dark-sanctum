@@ -10,11 +10,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.ref_name }}" }      # 기다렸다 돌 때도 가장 새 상태에서 시작
+      - name: 옷 갈아입히기 주문 만들기 (job.json에 outfit이 있을 때만)
+        run: |
+          O=$(python3 -c "import json;print(json.load(open('pixellab/job.json')).get('outfit',''))")
+          if [ -n "$O" ]; then pip install -q pillow numpy scipy; python3 tools/px_outfit.py job $O; echo OUTFIT=1 >> $GITHUB_ENV; fi
       - name: 그림 뽑기
         env: { PIXELLAB_TOKEN: '${{ secrets.PIXELLAB_TOKEN }}' }
         run: python3 pixellab/gen.py pixellab/job.json pixellab/out
       - name: 결과 올리기
+        if: always()
         run: |
+          if [ -n "$OUTFIT" ]; then python3 tools/px_outfit.py pack; git checkout pixellab/job.json; git add pixellab/outfit_index.json; fi
           git config user.name "github-actions"; git config user.email "actions@github.com"
           git add pixellab/out
           git diff --cached --quiet || { git commit -m "픽셀랩 결과 [skip ci]"; git pull --rebase -q -X theirs; git push; }

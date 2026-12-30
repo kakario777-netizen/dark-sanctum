@@ -16,7 +16,9 @@ def box(f):                                        # 몸이 한가운데 오는 
 def b64(im): z = io.BytesIO(); im.save(z, "PNG"); return {"base64": base64.b64encode(z.getvalue()).decode()}
 def lst(names):                                    # (키, 장면) 차례. fx는 나중에 코드로 다시 만듦
     ks = [k for k in sorted(S) if k.startswith("px_bar_g1_") and not k.endswith("_fx") and (names == ["all"] or k[10:] in names)]
-    return [(k, x) for k in ks for x in range(S[k]["frames"])]
+    return [(k, x) for k in ks for x in range(S[k]["frames"]) if x == use(k, x)]
+def use(k, x):                                     # 숨쉬기·함성은 두 장에 한 장만 뽑음 (크레딧 아끼기). 빠진 장면은 앞 장면을 씀
+    return x // 2 * 2 if k.endswith(("_breathe", "_cast")) else x
 def uniq(d, L):                                    # 똑같은 장면은 한 번만
     seen = {}; out = []
     for k, x in L:
@@ -24,10 +26,12 @@ def uniq(d, L):                                    # 똑같은 장면은 한 번
         if h not in seen: seen[h] = 1; out.append((k, x))
     return out
 if __name__ == "__main__" and sys.argv[1] == "job":
-    T = []; idx = {}
+    T = []; idx = {}; DONE = []
+    for n in os.listdir(f"{B}/pixellab/out"):       # 이미 뽑아 둔 것은 빼기
+        if n.startswith("o") and n[1:2] in "0123" and n[2:3] == "_" and os.path.exists(f"{B}/pixellab/outfit_index.json"): DONE += [[int(n[1]), int(n[3]), k, x] for k, x in json.load(open(f"{B}/pixellab/outfit_index.json")).get(n.replace(".png", ""), [])]
     for t in map(int, sys.argv[2].split(",")):
         for d in (range(5) if len(sys.argv) < 5 else map(int, sys.argv[4].split(","))):
-            L = uniq(d, lst(sys.argv[3].split(","))); ref = cells(f"px_bar_t{t}_idle", d)[0]
+            L = [q for q in uniq(d, lst(sys.argv[3].split(","))) if [t, d, q[0], q[1]] not in DONE]; ref = cells(f"px_bar_t{t}_idle", d)[0]
             for i in range(0, len(L), 15):
                 g = L[i:i + 15]; g += g[:1] if len(g) == 1 else []; fr = []
                 for k, x in g: f = cells(k, d)[x]; bx = box(f); fr.append(f.crop((*bx, bx[0] + 64, bx[1] + 64)))
@@ -36,3 +40,12 @@ if __name__ == "__main__" and sys.argv[1] == "job":
                     "additional_instructions": f"Every frame shows the man {VIEW[d]}. Change only his clothes to: {WEAR[t]}. Keep every pose, the position in the frame, the body size, the face, the hair and the weapon exactly as they are. Pixel art with dark outline."}})
     p = f"{B}/pixellab/outfit_index.json"; old = json.load(open(p)) if os.path.exists(p) else {}; old.update(idx); json.dump(old, open(p, "w"))
     json.dump({"par": 5, "tasks": T}, open(f"{B}/pixellab/job.json", "w")); print(len(T), "번 요청", sum(len(v) for v in idx.values()), "장")
+if __name__ == "__main__" and sys.argv[1] == "pack":       # 낱장 → 한 줄 그림 하나로 (저장소가 불어나지 않게)
+    import glob, shutil
+    for q in glob.glob(f"{B}/pixellab/out/o[0-3]_[0-4]_*/"):
+        L = sorted(glob.glob(q + "job_images_*.png"), key=lambda p: int(p[:-4].split("_")[-1]))
+        if L:
+            o = Image.new("RGBA", (64 * len(L), 64))
+            for i, p in enumerate(L): o.paste(Image.open(p).convert("RGBA"), (i * 64, 0))
+            o.save(q.rstrip("/") + ".png")
+        shutil.rmtree(q)

@@ -48,7 +48,7 @@ def save(obj, out, pre=""):
     if isinstance(obj, dict):
         if obj.get("type") == "base64" and obj.get("base64"):
             open(f"{out}/{pre or 'img'}.png", "wb").write(base64.b64decode(obj["base64"])); return 1
-        for k, v in obj.items(): n += save(v, out, f"{pre}_{k}" if pre else k)
+        for k, v in obj.items(): n += 0 if k == "quantized_images" else save(v, out, f"{pre}_{k}" if pre else k)
     elif isinstance(obj, list):
         for i, v in enumerate(obj): n += save(v, out, f"{pre}_{i}")
     elif isinstance(obj, str) and obj.startswith("http") and any(x in obj.lower() for x in (".png", ".gif", "image", "storage", "blob")):
