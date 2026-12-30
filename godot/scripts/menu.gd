@@ -32,7 +32,7 @@ const CLS_DESC := {
 }
 const HV := preload("res://scripts/heroview.gd")
 const PLAYABLE := ["bar"]   # 순서대로 추가 (2단계 광전사부터)
-const NAMES := ["카일", "로웬", "브람", "세린", "하둔", "에이라", "토르빈", "미라", "가렌", "엘다", "오른", "시엘"]
+const NAMES := ["카일", "로웬", "브람", "하둔", "토르빈", "가렌", "오른", "바르크", "우드렌", "헤몬"]          # 지금 고를 수 있는 직업이 남자뿐이라 남자 이름만
 const SIM_MONS := ["cinder1", "zombie1", "quillrat1", "cindershaman1", "corruptrogue1", "skeleton1", "goatman1", "crowbride", "smith", "matron"]
 
 func _ready() -> void:
