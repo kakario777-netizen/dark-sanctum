@@ -9,7 +9,7 @@ func run(m, dir: String, only: String) -> void:
 	G.toast_msg.connect(func(t): print("UX TOAST ", t))
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
-	var steps := {"sfx": s_sfx, "gear": s_gear, "aim": s_aim, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
+	var steps := {"bgm": s_bgm, "sfx": s_sfx, "gear": s_gear, "aim": s_aim, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
 		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "pig": s_pig, "port": s_port, "act2q": s_act2q, "act3": s_act3, "act3q": s_act3q, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "story": s_story, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
@@ -590,6 +590,28 @@ func s_act3q() -> void:
 	say.call("끝"); G.travel(75, "start"); await gsecs(2.4); await snap("k15_비그침"); main.panel.open("quest"); main.panel.sel_quest = 5; main.panel.render(); await gsecs(.4); await snap("k16_임무창")
 
 ## 소리 점검: 지역마다 배경 소리, 몬스터 종류마다 공격·쓰러짐, 물건 떨어짐, 불문·성소·상자. 섞인 소리를 녹음해 크기를 잰다
+## 배경음악 점검: 지역마다 어떤 곡인지, 우두머리와 싸울 때·쓰러뜨린 뒤 바뀌는지
+func s_bgm() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; var P: Dictionary = G.P; var used := {}; var none := []
+	var fl: Array = G.LV.keys(); fl.append(0); fl.sort()
+	for f in fl:
+		if f >= 103: continue
+		G.travel(f, "start"); P.st.maxLife = 90000; P.life = 90000; await get_tree().process_frame; await get_tree().process_frame
+		var z: int = G.zone_now(); used[Music.key] = used.get(Music.key, []) + [DB.area_name(z)]
+		if not Music.pls[0].playing: none.append(z)
+	for k in used: print("UXB ", k if k != "" else "(없음)", " ← ", used[k])
+	print("UXB 안 나오는 곳 ", none)
+	for f in [28, 37, 73, 102]:
+		G.travel(f, "start"); await gsecs(1.0); var log := [Music.key]
+		var b = null
+		for m in G.area.mons:
+			if str(m.get("su", "")) != "" and (b == null or m.rank > b.rank): b = m
+		if b == null: print("UXB 우두머리 없음 ", f); continue
+		P.life = 90000; G.pl.x = b.x - 3; G.pl.y = b.y; b.aggro = true; await gsecs(1.0); log.append(Music.key); P.life = 90000
+		if not b.dead: G.kill(b)
+		await gsecs(1.0); log.append("쓰러뜨림:" + Music.key); G.area.mons.clear(); await gsecs(5.5); log.append(Music.key); P.life = 90000
+		print("UXB 싸움 ", f, " ", b.name, " ", log)
+
 func s_sfx() -> void:
 	G.safe_gfx = false; G.cfg["safe"] = 0; var P: Dictionary = G.P
 	var rec := AudioEffectRecord.new(); AudioServer.add_bus_effect(0, rec)
