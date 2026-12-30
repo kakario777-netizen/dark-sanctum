@@ -49,3 +49,40 @@ if __name__ == "__main__" and sys.argv[1] == "pack":       # 낱장 → 한 줄 
             for i, p in enumerate(L): o.paste(Image.open(p).convert("RGBA"), (i * 64, 0))
             o.save(q.rstrip("/") + ".png")
         shutil.rmtree(q)
+def weapon(f):                                     # 가죽 원본의 쇠·흰 궤적·불꽃 (+검은 테두리): 늘 원본 그대로 위에 얹음
+    from scipy import ndimage
+    a = np.array(f); c = a[..., :3].astype(int); al = a[..., 3] > 0; hi, lo = c.max(-1), c.min(-1)
+    k = al & (((hi - lo < 42) & (hi > 88)) | ((c[..., 0] > 225) & (c[..., 1] > 95) & (c[..., 2] < 150) & (c[..., 0] - c[..., 2] > 105)))
+    L, n = ndimage.label(k, np.ones((3, 3))); sz = np.bincount(L.ravel()); k &= sz[L] >= 12
+    return k
+if __name__ == "__main__" and sys.argv[1] == "build":
+    t = int(sys.argv[2]); I = json.load(open(f"{B}/pixellab/outfit_index.json")); got = {}
+    for n, g in I.items():
+        p = f"{B}/pixellab/out/{n}.png"
+        if int(n[1]) != t or not os.path.exists(p): continue
+        im = Image.open(p).convert("RGBA")
+        for i, (k, x) in enumerate(g):
+            if i * 64 >= im.width: continue
+            f = cells(k, int(n[3]))[x]; b = box(f); got[(int(n[3]), f.crop((*b, b[0] + 64, b[1] + 64)).tobytes())] = im.crop((i * 64, 0, i * 64 + 64, 64))
+    miss = []; made = {}
+    for k in sorted(k for k in S if k.startswith("px_bar_g1_") and not k.endswith("_fx")):
+        s = S[k]; c = s["cell"]; nk = k.replace("_g1_", f"_g{t}_"); o = Image.new("RGBA", (c * s["frames"], c * 8)); rows = []
+        for d in range(5):
+            src = cells(k, d); r = []
+            for x in range(s["frames"]):
+                f = src[use(k, x)]; b = box(f); q = got.get((d, f.crop((*b, b[0] + 64, b[1] + 64)).tobytes()))
+                if q is None: miss.append((k, d, x)); r.append(f); continue
+                g = np.array(f); w = weapon(f); z = np.array(q); z[z[..., 3] < 128] = 0; z[z[..., 3] > 0, 3] = 255; y0, x0 = b[1], b[0]; part = g[y0:y0 + 64, x0:x0 + 64].copy(); wm = w[y0:y0 + 64, x0:x0 + 64]
+                z[wm] = part[wm]; g[y0:y0 + 64, x0:x0 + 64] = z; r.append(Image.fromarray(g))
+            rows.append(r)
+        rows += [[f.transpose(Image.FLIP_LEFT_RIGHT) for f in rows[j]] for j in (3, 2, 1)]
+        for y, r in enumerate(rows):
+            for x, f in enumerate(r): o.paste(f, (x * c, y * c))
+        o.save(A + nk + ".png"); S[nk] = dict(s); made[k] = o
+    for k in sorted(k for k in S if k.startswith("px_bar_g1_") and k.endswith("_fx")):      # 적 위에 덧그리는 무기: 가죽 것과 같은 자리의 점을 새 그림에서 떠 옴
+        s = S[k]; c = s["cell"]; m = made[k[:-3]]; C = S[k[:-3]]["cell"]; F = Image.open(A + k + ".png").convert("RGBA"); o = Image.new("RGBA", F.size); h = (C - c) // 2
+        for y in range(8):
+            for x in range(s["frames"]):
+                a = np.array(F.crop((x * c, y * c, x * c + c, y * c + c))); n = np.array(m.crop((x * C + h, y * C + h, x * C + h + c, y * C + h + c))); n[a[..., 3] == 0] = 0; o.paste(Image.fromarray(n), (x * c, y * c))
+        nk = k.replace("_g1_", f"_g{t}_"); o.save(A + nk + ".png"); S[nk] = dict(s)
+    json.dump(S, open(A + "slots.json", "w"), ensure_ascii=False, indent=1); print("갑옷", t, "빠진 장면", len(miss), miss[:6])
