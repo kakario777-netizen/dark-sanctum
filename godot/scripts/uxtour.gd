@@ -9,7 +9,7 @@ func run(m, dir: String, only: String) -> void:
 	G.toast_msg.connect(func(t): print("UX TOAST ", t))
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
-	var steps := {"act5q": s_act5q, "act4q": s_act4q, "bgm": s_bgm, "sfx": s_sfx, "gear": s_gear, "aim": s_aim, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
+	var steps := {"tales": s_tales, "act5q": s_act5q, "act4q": s_act4q, "bgm": s_bgm, "sfx": s_sfx, "gear": s_gear, "aim": s_aim, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
 		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "pig": s_pig, "port": s_port, "act2q": s_act2q, "act3": s_act3, "act3q": s_act3q, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "story": s_story, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
@@ -768,3 +768,28 @@ func s_act5q() -> void:
 		main.talk.t = 99.0; await get_tree().process_frame; await get_tree().process_frame; await snap("v_34_끝%d" % i); main.talk.next(); await get_tree().process_frame
 	_q5say("이야기 끝"); G.travel(164, "start"); await gsecs(1.5); await snap("v_35_아침"); await _q4talk("chief"); G.travel(164, "wp", 165); await gsecs(1.5); await snap("v_36_아침들")
 	var was: Array = P.wps.duplicate(); G.swap_diff(1); print("UX5 둘째 난이도 ", P.diff, " 막 ", P.act, " 임무 ", P.q, " 화로 ", P.wps, " 조개 ", G.times_done("shell"), " 저항 ", G.times_done("yeoni")); G.swap_diff(0); print("UX5 되돌림 ", P.diff, " 막 ", P.act, " 화로 그대로 ", P.wps == was, " 임무 ", P.q.oven)
+
+## 세상 이야기: 다섯 마을 혼잣말, 기록 스물넷 줍기, 들판의 이름난 적
+func s_tales() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; var P: Dictionary = G.P; main.hud.visible = true; P.sandbox = false; G.slot = ""; P.memo = []
+	for z in G.TOWN_Z: if z > 1 and not P.wps.has(z): P.wps.append(z)
+	for q in G.QUESTS + G.QUESTS2 + G.QUESTS3 + G.QUESTS4 + G.QUESTS5: P.q[q.k] = 3
+	for z in G.TOWN_Z:
+		P.act = G.TOWN_Z.find(z) + 1; G.travel(0 if z == 1 else z, "start"); await gsecs(.6); var miss := []; var k := 0
+		for n in G.area.npcs: if not n.k in ["stash", "fire", "pig"] and G.say_of(n) == "": miss.append(n.k)
+		print("UX이야기 마을 ", z, " 말 없는 사람 ", miss)
+		for n in G.area.npcs:
+			if n.k in ["stash", "fire", "pig"] or k >= 2: continue
+			_q4go(n.x + .6, n.y + 1.6); main.hud.mut.n = null; main.hud.mut.last = null; main.hud.mut.wait = 0.0; await gsecs(.9); await snap("t%d_%s" % [z, n.k]); k += 1
+	for f in [103, 140, 107, 164, 167, 170]: G.travel(f, "start"); await gsecs(.3); print("UX이야기 들판 ", f, " 이름난 적 ", G.area.mons.filter(func(m): return m.rank == 2 and m.has("su")).map(func(m): return [m.name, G.zone_at_a(G.area, m.x, m.y)]), " 기록 ", G.area.objs.filter(func(o): return o.k == "memo").map(func(o): return o.z))
+	var first := true
+	for z in G.Tales.MEMO:
+		var f: int = z
+		for m in G.ZSET: if G.ZSET[m].has(z): f = m
+		G.travel(f, "start"); G.area.mons.clear(); var o: Array = G.area.objs.filter(func(q): return q.k == "memo" and q.z == z)
+		if o.is_empty(): print("UX이야기 기록 없음 ", z); continue
+		if first or z == 190: _q4go(o[0].x - .2, o[0].y + 1.5); await gsecs(.7); await snap("m%d_놓인" % z); print("UX이야기 단추 ", G.ctx_act.label if G.ctx_act != null else "없음")
+		G.talk_q = []; G.use_obj(o[0])
+		if first or z == 161 or z == 190: main.talk.start(G.talk_q); main.talk.t = 99.0; await get_tree().process_frame; await get_tree().process_frame; await snap("m%d_글" % z); main.talk.visible = false; main.talk.pages = []; G.paused = false
+		first = false; G.talk_q = []
+	print("UX이야기 모은 기록 ", P.memo.size()); main.panel.open("quest"); main.panel.q_act = 6; main.panel.sel_quest = 11; main.panel.render(); await gsecs(.5); await snap("p_기록"); P.memo = ["a1", "b3"]; main.panel.render(); await gsecs(.3); await snap("p_기록_조금"); main.panel.close()

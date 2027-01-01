@@ -425,6 +425,7 @@ func _draw_world_text() -> void:
 		_str(p + Vector2(0, -((74.0 if Art.has("npc_" + str(n.k)) else 40.0) if n.k != "pig" else [58.0, 76.0, 104.0][G.pig_stage()]) * sc), n.n, 15, Color("#f4e4c0"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
 		var qs := G.quest_sign(n) if G.in_town() else 0          # 새 의뢰 !, 끝낸 의뢰 보고 ?
 		if qs > 0: _str(p + Vector2(0, -94.0 * sc - 8.0 + 3.0 * sin(G.time * 4.0)), "!" if qs == 1 else "?", 30, Color("#ffd34a") if qs == 1 else Color("#9af07a"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
+	_draw_mutter(A, pl, sc)
 	for q in A.map.get("signs", []):              # 갈림목 팻말: 어디로 가는 길인지
 		if Vector2(q[0] - pl.x, q[1] - pl.y).length() > 9: continue
 		if q.size() < 5: q.append(_sign_to(A, q))
@@ -451,6 +452,36 @@ func _draw_world_text() -> void:
 		if t.rank == 2 and not t.mods.is_empty(): nm += "  ·  " + ", ".join(t.mods)
 		_bar(r, maxf(0, t.hp/t.maxhp), Color("#8a1418"))
 		_str(r.get_center() + Vector2(0, 5), nm, 14, Color("#ffd890") if t.rank >= 2 else Color("#f4ead2"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
+
+## 마을 사람 혼잣말: 지나가다 가까이 선 한 사람 머리 위에 5초. 임무 표시가 떠 있거나 싸움·창이 열렸을 때는 안 나옴
+var mut := {"n": null, "t": 0.0, "L": [], "wait": 2.0}
+func _mutter_step(dt: float) -> void:
+	if not G.in_town() or G.paused: mut.n = null; return
+	mut.t -= dt; mut.wait -= dt
+	if mut.n != null and (mut.t <= 0 or not G.area.npcs.has(mut.n) or Vector2(mut.n.x - G.pl.x, mut.n.y - G.pl.y).length() > 7.5): mut.n = null; mut.wait = randf_range(5.0, 9.0)
+	if mut.n != null or mut.wait > 0: return
+	mut.wait = .5; var b = null; var bd := 5.0
+	for n in G.area.npcs:
+		var d := Vector2(n.x - G.pl.x, n.y - G.pl.y).length()
+		if d < bd and G.quest_sign(n) == 0 and not is_same(n, mut.get("last")) and G.Tales.SAY.get(G.TOWN_Z.find(G.zone_now()) + 1, {}).has(str(n.k)): b = n; bd = d
+	if b == null: mut.last = null; return
+	var s: String = G.say_of(b); if s == "": return
+	mut.n = b; mut.last = b; mut.L = []; var ln := ""                # 낱말 사이에서만, 한 줄 15자 안팎
+	for w in s.split(" "):
+		var c: String = w if ln == "" else ln + " " + w
+		if ln != "" and font.get_string_size(c, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > 220: mut.L.append(ln); ln = w
+		else: ln = c
+	mut.L.append(ln); mut.t = 3.2 + s.length() * .07
+func _draw_mutter(A: Dictionary, pl: Dictionary, sc: float) -> void:
+	_mutter_step(get_process_delta_time()); if mut.n == null: return
+	var n: Dictionary = mut.n; var w := 0.0
+	for l in mut.L: w = maxf(w, font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x)
+	var h: float = mut.L.size() * 21.0 + 12; w += 24; var al := clampf(mut.t * 3.0, 0, 1)
+	var p: Vector2 = main.to_screen(n.x, n.y) + Vector2(0, -((74.0 if Art.has("npc_" + str(n.k)) else 40.0) * sc) - 24)
+	var r := Rect2(clampf(p.x - w / 2, 8, size.x - w - 8), maxf(8, p.y - h), w, h); p.y = r.end.y
+	draw_rect(r, Color(.93, .88, .76, .95 * al)); draw_rect(r, Color(.3, .2, .12, al), false, 2.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(p.x - 7, p.y - 1), Vector2(p.x + 7, p.y - 1), Vector2(p.x, p.y + 8)]), Color(.93, .88, .76, .95 * al))
+	for i in mut.L.size(): draw_string(font, Vector2(r.position.x + 12, r.position.y + 22 + i * 21), mut.L[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(.16, .1, .06, al))
 
 func _sign_to(A: Dictionary, q: Array) -> String:
 	var b := 0; var bd := 14.0

@@ -743,8 +743,9 @@ const EXTRA_Q := [["긴급 임무", "아직 없음 · 나중에 열립니다"], 
 var q_act := 0
 func _page_quest() -> void:
 	if q_act == 0: q_act = int(G.P.get("act", 1))
-	var ts := tabstrip([["1", "1막"], ["2", "2막", G.P.wps.has(40)], ["3", "3막", G.P.wps.has(75)], ["4", "4막", G.P.wps.has(103)], ["5", "5막", G.P.wps.has(164)]], str(q_act), func(k: String): q_act = int(k); sel_quest = 0; render(), 15)
+	var ts := tabstrip([["1", "1막"], ["2", "2막", G.P.wps.has(40)], ["3", "3막", G.P.wps.has(75)], ["4", "4막", G.P.wps.has(103)], ["5", "5막", G.P.wps.has(164)], ["6", "기록", G.P.get("memo", []).size() > 0]], str(q_act), func(k: String): q_act = int(k); sel_quest = 0; render(), 15)
 	ts.position = paneL.position + Vector2(8, 8); ts.size = Vector2(paneL.size.x - 16, 34); body.add_child(ts)
+	if q_act == 6: _page_memo(); return
 	var QL: Array = G.act_quests(q_act); var tags := ["시작 전", "진행 중", "보고하세요", "완료"]
 	var gw := (paneL.size.x - 16 - 12) / 3.0; var gy := paneL.position.y + 50; var gh := (paneL.end.y - gy - 8 - 12) / 2.72
 	var n := 0
@@ -753,7 +754,7 @@ func _page_quest() -> void:
 		var st: int = 0 if ex else int(G.P.q.get(e.k, 0))
 		var t := UTile.new(e[0] if ex else e.n, sel_quest == k, "sq"); t.sub = "준비 중" if ex else tags[st]; t.fsize = 14 if ex else 16; t.mark = -1 if ex else st
 		t.edge = Color("#3a2e20") if ex else [Color("#4a3a26"), Color("#b08a4a"), Color("#f0a040"), Color("#6a8a4a")][st]
-		t.col = Color("#6e604c") if ex else [Color("#a89878"), Color("#f4ead2"), Color("#ffc070"), Color("#a8c088")][st]
+		t.col = Color("#94846a") if ex else [Color("#a89878"), Color("#f4ead2"), Color("#ffc070"), Color("#a8c088")][st]
 		var row := 2 if ex else n / 3; var col: int = (n - QL.size()) % 3 if ex else n % 3
 		t.position = Vector2(paneL.position.x + 8 + col * (gw + 6), gy + mini(row, 2) * (gh + 6)); t.size = Vector2(gw, gh * (.72 if ex else 1.0)); t.custom_minimum_size = t.size
 		t.pressed.connect(func(): if not _dragged: Sfx.play("ui"); sel_quest = k; render())
@@ -1316,3 +1317,19 @@ func _what(it: Dictionary) -> String:
 	for e in [["hp", "생명력을 서서히 채웁니다."], ["mp", "마나를 서서히 채웁니다."], ["rv", "생명력과 마나를 바로 채웁니다."], ["vps", "잠시 지치지 않고 달립니다."], ["yps", "독을 풀고 독 저항을 올립니다."], ["wms", "얼어붙은 몸을 녹이고 추위 저항을 올립니다."], ["cm", "부적 주머니에 넣어 두면 효과가 납니다."]]:
 		if c.begins_with(e[0]): return "[color=#d8c8a0]%s[/color]\n" % e[1]
 	return ""
+
+## 기록: 4·5막에서 주운 글 다시 읽기. 못 찾은 것은 어느 지역에 있는지만 보임
+func _page_memo() -> void:
+	var K: Array = G.Tales.MEMO.keys(); var got: Array = G.P.get("memo", []); var n := 0
+	var gw := (paneL.size.x - 16 - 12) / 3.0; var gy := paneL.position.y + 50; var gh := (paneL.end.y - gy - 8 - 7 * 5) / 8.0
+	if sel_quest >= K.size(): sel_quest = 0
+	for z in K:
+		var M: Array = G.Tales.MEMO[z]; var has: bool = got.has(M[0]); var k := n
+		var t := UTile.new(M[1] if has else DB.area_name(z), sel_quest == k, "sq"); t.fsize = 15
+		t.edge = Color("#b08a4a") if has else Color("#3a2e20"); t.col = Color("#f4ead2") if has else Color("#94846a")
+		t.position = Vector2(paneL.position.x + 8 + (n % 3) * (gw + 6), gy + (n / 3) * (gh + 5)); t.size = Vector2(gw, gh); t.custom_minimum_size = t.size
+		t.pressed.connect(func(): if not _dragged: Sfx.play("ui"); sel_quest = k; render())
+		body.add_child(t); n += 1
+	var R := _box(Rect2(paneR.position + Vector2(18, 18), paneR.size - Vector2(36, 36)), 12); var m: Array = G.Tales.MEMO[K[sel_quest]]; var h: bool = got.has(m[0])
+	var hl := head(m[1] if h else "아직 못 찾은 기록"); hl.add_theme_font_size_override("font_size", 21); R.add_child(hl); R.add_child(ctext(DB.area_name(K[sel_quest]), 15, Color("#b5a486"))); R.add_child(HSeparator.new())
+	var ml := lab(m[2] if h else "이 지역 어딘가에 떨어져 있습니다.", 17, Color("#f4ead2") if h else Color("#a89878")); ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; R.add_child(ml)

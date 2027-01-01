@@ -32,6 +32,8 @@ func _lines(s: String, w: float) -> Array:      # 낱말 사이에서만 줄 바
 		else: ln = c
 	out.append(ln); return out
 func _face(r: Rect2, n: Dictionary) -> void:
+	if n.get("k", "") == "memo":                              # 기록: 얼굴 대신 종이
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; var pp: Texture2D = Art.tex("ico_quest"); var ps := pp.get_size() * floorf(minf((r.size.x - 12) / pp.get_width(), (r.size.y - 12) / pp.get_height())); draw_texture_rect(pp, Rect2(r.get_center() - ps / 2, ps), false); return
 	var act := int(n.get("act", 1)); if n.get("home", 0) == 3: act = 3
 	var k := str(n.get("k", "")); texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var pn := ("px_npc_" if act == 1 or k == "caravan" or (k == "elder" and act != 5) else "px_npc%d_" % act) + k

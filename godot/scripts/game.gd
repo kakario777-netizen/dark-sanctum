@@ -643,6 +643,24 @@ const SU := {173: ["굴 파는 어미", "iceworm1", "굴을 파는 어미", "막
 	65: ["모래 밑 노인", "darkelder", "모래 밑 노인", "막 2 이름 B"], 43: ["불꽃 등딱지", "scarab2", "불꽃 등딱지", "막 2 이름 B"],
 	59: ["붕대 끄는 이", "mummy2", "붕대 끄는 이", "막 2 이름 A"]}
 
+const Tales := preload("res://scripts/tales.gd")
+const ZSET := {103: [104, 105], 140: [140, 141, 106], 107: [142, 108], 164: [165, 166], 167: [167, 168, 169], 170: [170, 171]}      # 들판 지도 한 장에 든 지역들
+## 지금 마을에서 그 사람이 할 만한 말. 끝낸 임무 가운데 가장 나중 것의 말을 먼저, 가끔 늘 하는 말도
+func say_of(n: Dictionary) -> String:
+	var act := TOWN_Z.find(zone_now()) + 1; var S: Array = Tales.SAY.get(act, {}).get(str(n.k), [])
+	if S.is_empty(): return ""
+	var on := S.filter(func(q): return q[0] == "" or int(P.q.get(q[0], 0)) >= 3); var L: Array = on[-1][1] if randf() < .7 else on[randi() % on.size()][1]
+	return L[randi() % L.size()]
+func read_memo(z: int) -> void:
+	var M: Array = Tales.MEMO[z]; if not P.has("memo"): P.memo = []
+	talk_q.append({"n": {"k":"memo"}, "who": M[1], "t": M[2], "sub": DB.area_name(z), "goal": false})
+	if P.memo.has(M[0]): return
+	P.memo.append(M[0]); gain_exp(40 * maxi(1, int(DB.row("levels", "Id", z).get("MonLvlEx", 1)))); var set_: Array = Tales.MEMO.values().filter(func(q): return q[0][0] == M[0][0]); var got: int = set_.filter(func(q): return P.memo.has(q[0])).size()
+	toast("기록 %d/%d · 임무 창의 '기록'에서 다시 읽을 수 있습니다" % [got, set_.size()])
+	if got == set_.size():
+		drop(pl.x, pl.y, {"kind":"item","it":D.mk_rune(mini(D.RUNES.size() - 1, 13 if M[0][0] == "a" else 17))}); Sfx.play("rune")
+		talk_q.append({"n": {"k":"memo"}, "who": "%s의 기록을 모두 모았습니다" % ("재의 땅" if M[0][0] == "a" else "눈 덮인 산"), "t": "종이 사이에 끼워져 있던 룬 하나가 발밑에 떨어집니다.", "sub": "", "goal": true})
+
 func mk_area(kind: String, f := 0) -> Dictionary:
 	var a := {"kind":kind,"floor":f,"mons":[],"loot":[],"proj":[],"npcs":[],"objs":[],"decals":[],"noExit":false,"wp":false}
 	if f == AREA_OUT:
@@ -1078,6 +1096,20 @@ func populate_d2(a: Dictionary) -> void:
 		if mp.has("far") and mp.far is Dictionary and mp.far.has("cx"): return Vector2(mp.far.cx + .5, mp.far.cy + .5)
 		var rr: Dictionary = mp.rooms[randi() % mp.rooms.size()] if not mp.rooms.is_empty() else {"cx": mp.start.x, "cy": mp.start.y}
 		return Vector2(rr.cx + .5, rr.cy + .5)
+	for q in Tales.FOES.get(f, []):                          # 들판의 이름난 적: 그 지역의 빈터 하나(들머리에서 떨어진 곳)
+		var rz: Array = mp.rooms.filter(func(r): return int(r.get("z", 0)) == q[0] and Vector2(r.cx, r.cy).distance_to(mp.start) > 30 and tile_at_a(a, r.cx + .5, r.cy + .5) == 1)
+		if rz.is_empty(): continue
+		var ro: Dictionary = rz[randi() % rz.size()]; var gg := spawn_group(a, q[2], 2, Vector2(ro.cx + .5, ro.cy + .5), q[0])
+		if gg.size(): gg[0].name = q[3]; gg[0].su = q[1]; gg[0].tc = q[4]
+	for zz in (ZSET.get(f, [f]) as Array):                   # 흩어진 기록
+		if not Tales.MEMO.has(zz) or P.get("memo", []).has(Tales.MEMO[zz][0]): continue
+		var rm: Array = mp.rooms.filter(func(r): return int(r.get("z", zz)) == zz and Vector2(r.cx, r.cy).distance_to(mp.start) > 12)
+		if rm.is_empty(): rm = mp.rooms
+		for t in 60:
+			var re: Dictionary = rm[randi() % rm.size()]; var ex: float = D.RI(re.x + 1, re.x + re.w - 2) + .5; var ey: float = D.RI(re.y + 1, re.y + re.h - 2) + .5
+			var ok: bool = not mp.get("clr", {}).has(Vector2i(int(ex), int(ey)))
+			for q9 in 9: if tile_at_a(a, ex + q9 % 3 - 1, ey + q9 / 3 - 1) != 1: ok = false
+			if ok: a.objs.append({"k":"memo","x":ex,"y":ey,"z":zz,"used":false}); break
 	if SU.has(f):
 		var su: Array = SU[f]
 		var sp: Vector2 = spot_of.call()
@@ -1970,6 +2002,7 @@ func use_obj(o: Dictionary) -> void:
 		var bl := beacons_left()
 		if bl.is_empty(): P.q.beacon = maxi(int(P.q.beacon), 2)
 		toast("봉화가 꺼지자 둘레의 재가 일어섭니다 · " + ("남은 봉화: " + ", ".join(bl.map(func(b): return b[1])) if bl.size() else "화로터로 가는 길이 식었습니다 · 해인에게 알려 주세요"))
+	elif o.k == "memo": Sfx.play("scroll"); read_memo(int(o.z))
 	elif o.k == "ovennote":
 		P.qf.note = 1; Sfx.play("scroll"); toast("\"불씨들은 내가 가져가네. 딸아이가 산 위에서 아직 떨고 있어. 미안하네.\""); toast("쪽지 옆에 산으로 가는 불문이 남아 있습니다"); _open_snow(area); area_entered.emit.call_deferred()
 	elif o.k == "hooks5" or o.k == "ropes5":
@@ -2112,7 +2145,10 @@ func _interact() -> void:
 					"potion": open_panel.emit("shop")
 					"gambler": open_panel.emit("gamble")
 					"captain": open_panel.emit("merc")
-					_: open_panel.emit("quest")
+					_:
+						var sv := say_of(c.n) if talk_q.is_empty() else ""
+						if sv != "": _say(sv)
+						open_panel.emit("quest")
 				return
 			if c.n.get("act", 1) == 2:
 				match k:
@@ -2129,7 +2165,7 @@ func _interact() -> void:
 						travel(75, "start"); toast("배를 타고 젖은 나루로")
 					"ferry": _say("바다 건너 젖은 나루로 가는 배요. 여기 일이 끝나면 태워 드리지."); open_panel.emit("")
 					"elder":
-						claim_quests("elder")
+						claim_quests("elder"); if talk_q.is_empty(): _say(say_of(c.n))
 						var n2 := 0
 						for it in P.inv + P.eq.values():
 							if identify(it, true): n2 += 1
@@ -2149,7 +2185,7 @@ func _interact() -> void:
 				else: open_panel.emit("")
 			elif k == "stash": open_panel.emit("stash")
 			elif k == "elder":
-				claim_quests("elder")
+				claim_quests("elder"); if talk_q.is_empty(): _say(say_of(c.n))
 				var n := 0
 				for it in P.inv + P.eq.values():
 					if identify(it, true): n += 1
