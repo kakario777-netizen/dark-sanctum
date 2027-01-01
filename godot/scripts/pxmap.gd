@@ -128,18 +128,35 @@ const CSC := {
 	"railyard": {"r": 5.6, "g": [[0, 0, 4.8, 4]], "p": [[-4.0, 0, "rails~"], [-2.0, 0, "rails~"], [0, 0, "rails~"], [2.0, 0, "rails~"], [4.0, 0, "rails~"], [-1.4, 0, "minecart"], [2.8, .1, "minecart"], [-.4, -3.4, "support"], [2.6, -2.8, "tools"], [-3.2, -2.6, "rubble"], [-2.6, 2.8, "crate"], [-1.5, 2.8, "crate"], [1.8, 2.6, "skeleton"], [3.4, 2.8, "rock_c"], [.2, 3.6, "corpse"]]},
 	"fallen": {"r": 5.4, "g": [[0, 0, 4.6, 1]], "p": [[-2.4, -2.8, "rubble"], [1.2, -3.2, "rubble~"], [-3.6, .4, "rubble"], [3.4, -.6, "support~"], [.2, .2, "minecart"], [-1.4, 1.4, "corpse"], [1.8, 1.4, "skeleton"], [-2.6, 2.8, "rock_c"], [2.6, 2.8, "low_b"], [.4, 3.2, "tools"], [-.8, -1.2, "rock_c"]]},
 	"pnook": {"r": 3.2, "g": [[0, 0, 2.4, 4]], "p": [[-.8, -1.2, "rubble"], [1.4, -.5, "tools"], [-1.2, 1.0, "skeleton"], [1.0, 1.3, "rock_c"], [-1.7, -.1, "torch"]]},
+	"glasshall": {"r": 5.6, "g": [[0, 0, 4.8, 1]], "p": [[-2.6, -2.6, "glasspillar"], [2.4, -3.0, "glasspillar~"], [-.2, -1.0, "glassbloom"], [-3.4, 1.0, "glassbloom~"], [3.2, .8, "glassbloom"], [-1.2, 2.6, "skeleton"], [1.6, 3.0, "bones"]]},
+	"glassgarden": {"r": 5.2, "g": [[0, 0, 4.4, 1]], "p": [[-1.8, -2.0, "glassbloom"], [1.4, -2.4, "glassbloom~"], [3.0, 0, "glasspillar"], [-3.0, .6, "glassbloom"], [0, 1.0, "corpse"], [1.8, 2.4, "glassbloom~"], [-1.4, 3.0, "swords"]]},
+	"tearpool": {"r": 5.2, "g": [[0, 0, 4.2, 2]], "p": [[0, -.6, "glasstears"], [-2.8, -2.2, "glasspillar"], [2.8, -2.2, "glasspillar~"], [-2.8, 1.8, "glassbloom"], [2.6, 2.0, "skeleton"]]},
+	"gl1": {"r": 3.2, "g": [[0, 0, 2.4, 1]], "p": [[-.8, -.9, "glassbloom"], [1.4, .2, "glasspillar"], [-1.0, 1.4, "bones"]]},
+	"gl2": {"r": 3.2, "g": [[0, 0, 2.4, 2]], "p": [[.2, -1.0, "glasspillar"], [-1.3, .6, "glassbloom"], [1.2, 1.2, "skulls"]]},
+	"tearheart": {"r": 6.6, "g": [[0, 0, 5.6, 1], [0, -1, 3.2, 2]], "p": [[0, -4.0, "glasspillar"], [-3.4, -3.0, "glassbloom"], [3.4, -3.0, "glassbloom~"], [-4.6, 0, "glasspillar"], [4.6, 0, "glasspillar~"], [-3.2, 3.2, "glassbloom"], [3.2, 3.2, "glassbloom~"], [-1.4, 2.6, "skeleton"], [1.6, 2.2, "corpse"]]},
+	"lavahall": {"r": 5.8, "g": [[0, 0, 4.8, 3]], "p": [[-.4, -.4, "lavapool"], [-3.4, -2.2, "lavacol"], [3.2, -2.6, "lavacol~"], [3.4, 1.4, "firecyst"], [-3.0, 2.0, "charskel"], [.6, 3.2, "bones"]]},
+	"cysts": {"r": 5.2, "g": [[0, 0, 4.2, 3]], "p": [[-1.8, -1.8, "firecyst"], [1.6, -2.2, "firecyst~"], [3.0, .6, "firecyst"], [-2.8, 1.0, "lavacol"], [0, .8, "charskel"], [1.2, 2.8, "skulls"]]},
+	"charredrow": {"r": 5.2, "g": [[0, 0, 4.2, 4]], "p": [[-2.0, -1.8, "charskel"], [1.2, -1.6, "charskel~"], [-.6, .6, "charskel"], [2.6, 1.0, "swords"], [-2.8, 1.8, "shields"], [3.0, -2.8, "lavacol"]]},
+	"lv1": {"r": 3.2, "g": [[0, 0, 2.4, 3]], "p": [[-.6, -.8, "firecyst"], [1.4, .8, "charskel"], [-1.4, 1.2, "rock_c"]]},
+	"lv2": {"r": 3.2, "g": [[0, 0, 2.4, 3]], "p": [[0, -.6, "lavapool"], [-1.5, 1.4, "bones"]]},
+	"beaconcave": {"r": 6.6, "g": [[0, 0, 5.6, 4]], "p": [[-4.0, -3.0, "lavacol"], [4.0, -3.0, "lavacol~"], [-4.6, .8, "firecyst"], [4.6, .8, "firecyst~"], [-3.0, 3.4, "lavapool"], [3.2, 3.4, "charskel"], [-1.4, -3.8, "shields"], [1.6, 2.6, "swords"]]},
 	"descent": {"r": 4.4, "g": [[0, .4, 3.2, 4]], "p": [[0, -.9, "down"], [-2.4, -1.4, "torch"], [2.4, -1.6, "crate"], [2.6, .2, "barrel"], [-2.6, 1.6, "bones"], [1.8, 2.2, "skulls"]], "door": [0, .7]},
 	"ascent": {"r": 4.4, "g": [[0, .4, 3.2, 4]], "p": [[0, -1.0, "ladder"], [-2.4, -.8, "crate"], [-2.4, .4, "sacks"], [2.4, -1.0, "torch"], [2.0, 1.8, "bones"]], "door": [0, .5]},
 }
 const CSOFT := ["ember", "ice_b", "rails", "moss", "ritual", "fur", "rock_c", "candles", "mush_b"]
 ## 지역별: 길가에 번갈아 나올 장면 / 길에서 떨어진 볼거리
-const ROADSIDE := {76: ["wreck3", "webs3", "glade3", "pitchers", "gallows3", "webs3"], 77: ["bogpool", "rotten", "frogbog", "wreck3", "bogpool", "pitchers"], 78: ["totems", "glade3", "dollcamp", "head3", "pitchers", "gallows3"],
+const ROADSIDE := {104: ["frozenmarch", "coldfire", "warline", "lastcart", "vents", "ashgraves"], 105: ["sighcamp", "ashgraves", "emberpits", "lastcart", "coldfire", "vents"], 140: ["glasspeople", "glassgrove", "glasswaves", "lastcart", "glassgrove"], 141: ["bonegate", "skullrest", "spinefield", "warline", "bonegate"],
+	106: ["burnstreet", "judgesquare", "prisonroad", "burnstreet", "drysquare", "prisonroad"], 107: ["siege", "lavapits", "basaltrow", "ashgraves", "siege"], 142: ["warline", "basaltrow"], 108: ["shards", "gencamp", "frozenmarch"],
+	76: ["wreck3", "webs3", "glade3", "pitchers", "gallows3", "webs3"], 77: ["bogpool", "rotten", "frogbog", "wreck3", "bogpool", "pitchers"], 78: ["totems", "glade3", "dollcamp", "head3", "pitchers", "gallows3"],
 	79: ["drowned", "prayers", "rotten", "wreck3", "gallows3", "drowned"], 80: ["bazaar", "prayers", "drowned", "bazaar", "gallows3", "stupas"], 81: ["prayers", "stupas", "bazaar", "head3", "drowned"], 82: ["prayers", "wreck3", "gallows3"], 83: ["prayers", "stupas"], 46: ["thirst", "diggers", "needles", "bound", "head", "thirst"], 41: ["wagon", "camel", "bound", "nomads", "vultures", "head", "dead", "cactus"], 42: ["bound", "archway", "needles", "dead", "hunters", "camel", "sunken", "vultures"],
 	43: ["camel", "palms", "wagon", "wormpit", "vultures", "nomads"], 44: ["street", "court", "head", "tower2", "sunken", "bound", "street"], 45: ["serpents", "bound"],
 	26: ["carts", "queue", "gibbet", "graves", "carts", "cross"], 27: ["fount", "herbyard"],
 	4: ["rockfall", "goats", "dolmen", "gibbet", "crows", "battle", "stones", "cross"], 5: ["glade", "kilns", "gibbet", "webs", "ambush", "graves", "glade", "battle"], 6: ["boats", "bog", "gibbet", "roots", "stilts", "crows", "ambush", "bog"], 7: ["rockfall", "crows", "battle", "gibbet", "stones", "raiders", "cross", "goats"],
 	2: ["ambush", "gibbet", "graves", "lumber", "battle", "camp", "cross", "redtree"], 3: ["sledwreck", "bandits", "frozenarmy", "cross", "icepond", "tower", "gibbet", "wolves"]}
-const WILD := {76: ["webs3", "glade3", "pitchers", "webs3", "wreck3", "glade3", "head3", "webs3", "pitchers", "glade3", "gallows3", "webs3", "wreck3", "pitchers"], 77: ["bogpool", "frogbog", "bogpool", "rotten", "frogbog", "bogpool", "pitchers", "wreck3", "bogpool", "frogbog", "rotten", "head3", "bogpool", "frogbog"],
+const WILD := {104: ["coldfire", "vents", "frozenmarch", "ashgraves", "warline", "vents", "lastcart", "coldfire", "emberpits", "frozenmarch", "ashgraves", "vents"], 105: ["sighcamp", "vents", "emberpits", "ashgraves", "sighcamp", "coldfire", "emberpits", "warline", "sighcamp", "vents", "lastcart"],
+	140: ["glassgrove", "glasswaves", "glasspeople", "glassgrove", "vents", "glasswaves", "glassgrove", "glasspeople", "glasswaves"], 141: ["skullrest", "spinefield", "bonegate", "emberpits", "skullrest", "spinefield", "bonegate", "ashgraves", "spinefield"], 106: ["burnstreet", "drysquare", "judgesquare", "burnstreet", "prisonroad", "burnstreet", "judgesquare", "burnstreet", "drysquare", "prisonroad", "burnstreet"],
+	107: ["lavapits", "siege", "basaltrow", "lavapits", "warline", "basaltrow", "lavapits", "siege", "vents", "lavapits"], 142: ["basaltrow", "warline"], 108: ["shards", "gencamp", "shards", "frozenmarch", "basaltrow", "shards"],
+	76: ["webs3", "glade3", "pitchers", "webs3", "wreck3", "glade3", "head3", "webs3", "pitchers", "glade3", "gallows3", "webs3", "wreck3", "pitchers"], 77: ["bogpool", "frogbog", "bogpool", "rotten", "frogbog", "bogpool", "pitchers", "wreck3", "bogpool", "frogbog", "rotten", "head3", "bogpool", "frogbog"],
 	78: ["dollcamp", "totems", "glade3", "dollcamp", "pitchers", "head3", "dollcamp", "totems", "glade3", "dollcamp", "gallows3", "pitchers", "dollcamp", "webs3"], 79: ["drowned", "rotten", "prayers", "drowned", "wreck3", "stupas", "gallows3", "drowned", "rotten", "prayers"],
 	80: ["bazaar", "prayers", "bazaar", "stupas", "drowned", "bazaar", "gallows3", "prayers", "bazaar", "drowned", "head3"], 81: ["stupas", "prayers", "bazaar", "drowned", "stupas", "prayers", "head3", "gallows3", "bazaar"], 82: ["prayers", "wreck3", "stupas"], 83: ["stupas", "prayers", "head3", "prayers"], 46: ["thirst", "needles", "beetles", "diggers", "hunters", "archway", "bound", "wormpit", "thirst", "dead", "vultures", "head", "needles", "court"], 41: ["hunters", "beetles", "vultures", "nomads", "camel", "archway", "cactus", "head", "hunters", "wagon", "beetles", "dead", "cactus", "bound", "nomads", "camel"],
 	42: ["archway", "needles", "hunters", "vultures", "sunken", "bound", "beetles", "head", "archway", "wagon", "hunters", "dead", "needles", "camel"],
@@ -153,7 +170,8 @@ const SOFT := ["clothheap", "lily", "orchid", "jfern", "mossrock_b", "candles", 
 
 const S5 := preload("res://scripts/pxsand.gd").SC
 const S6 := preload("res://scripts/pxwet.gd").SC
-static func of(k: String) -> Dictionary: return S6[k] if S6.has(k) else S5[k] if S5.has(k) else SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])
+const S7 := preload("res://scripts/pxash.gd").SC
+static func of(k: String) -> Dictionary: return S7[k] if S7.has(k) else S6[k] if S6.has(k) else S5[k] if S5.has(k) else SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])
 
 class M:
 	var g
@@ -178,7 +196,7 @@ class M:
 				if ov >= .38 or (xx == k.x and yy == k.y): g.s(xx, yy, 0); pxb[Vector2i(xx, yy)] = true; clr[Vector2i(xx, yy)] = true
 	func vacant(x: float, y: float, r: float) -> bool: return used.all(func(u): return Vector2(u[0] - x, u[1] - y).length() > u[2] + r + 1.5)
 	func scene(k: String, x: float, y: float) -> void:
-		var S: Dictionary = (S6[k] if S6.has(k) else S5[k] if S5.has(k) else SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])) if not cv else CSC[k]; used.append([x, y, S.r])
+		var S: Dictionary = (S7[k] if S7.has(k) else S6[k] if S6.has(k) else S5[k] if S5.has(k) else SC4[k] if SC4.has(k) else (SC3[k] if SC3.has(k) else SC[k])) if not cv else CSC[k]; used.append([x, y, S.r])
 		for yy in range(int(y - S.r) - 1, int(y + S.r) + 2):
 			for xx in range(int(x - S.r) - 1, int(x + S.r) + 2):
 				if Vector2(xx + .5 - x, yy + .5 - y).length() <= S.r + .4 and not pxb.has(Vector2i(xx, yy)): g.s(xx, yy, 1); clr[Vector2i(xx, yy)] = true
@@ -295,6 +313,8 @@ static func door(m: M, k: String, x: float, y: float) -> Vector2:
 
 ## 굴마다 다른 차림새: [큰 장면, 작은 장면, 맨 끝 방]
 const THEME := {
+	"glass": [["glasshall", "glassgarden", "tearpool", "glasshall", "glassgarden", "grotto", "glasshall"], ["gl1", "gl2", "gl1", "gl2"], "tearheart"],
+	"lava": [["lavahall", "cysts", "charredrow", "lavahall", "cysts", "larder", "lavahall"], ["lv1", "lv2", "lv1", "lv2"], "beaconcave"],
 	"web": [["silkhall", "eggyard", "preyrow", "silkhall", "eggyard", "preyrow", "silkhall"], ["wb1", "wb2", "wb3", "wb1"], "mothernest"],
 	"bog": [["mudhall", "rootgrove", "sunken", "idolpit", "mudhall", "rootgrove", "sunken"], ["bn1", "bn2", "bn3", "bn2"], "bogheart"],
 	"worm": [["brood", "burrows", "slimehall", "huskyard", "pantry", "brood", "burrows", "slimehall"], ["wn1", "wn2", "wn3", "wn1"], "queennest"],
@@ -356,7 +376,7 @@ static func den(g, res: Dictionary, th := "den", down := false, out := false) ->
 
 ## 야외 한 판에 도트 장면 입히기. 문·특별한 자리를 먼저 놓고, 길가 → 들판 순서. 끝나면 길이 이어졌는지 다시 막음
 ## 우거진 땅: 빈터마다 나무 무더기 (구역 → [무더기 이름들, 몇 번 시도, 길에서 띄울 칸])
-const GROVE := {76: [["grove_a", "grove_b", "grove_c"], 420, 8.0], 77: [["grove_d", "grove_d", "grove_b"], 200, 8.5], 78: [["grove_a", "grove_b", "grove_c"], 420, 8.0], 79: [["grove_b", "grove_c"], 60, 9.0], 81: [["grove_a", "grove_c"], 50, 9.0]}
+const GROVE := {104: [["grove_h", "grove_i", "grove_h"], 110, 8.0], 105: [["grove_i", "grove_h"], 70, 8.5], 140: [["grove_j", "grove_j", "grove_i"], 200, 8.0], 141: [["grove_i", "grove_k"], 90, 8.5], 106: [["grove_h"], 40, 9.0], 107: [["grove_k", "grove_k", "grove_i"], 170, 8.0], 108: [["grove_k", "grove_h"], 50, 9.0], 76: [["grove_a", "grove_b", "grove_c"], 420, 8.0], 77: [["grove_d", "grove_d", "grove_b"], 200, 8.5], 78: [["grove_a", "grove_b", "grove_c"], 420, 8.0], 79: [["grove_b", "grove_c"], 60, 9.0], 81: [["grove_a", "grove_c"], 50, 9.0]}
 static func groves(o, m: M, path: Array) -> void:
 	var box := {}
 	for y in range(0, o.H, 4): for x in range(0, o.W, 4): var zz := int(o.zone[y * o.W + x]); if GROVE.has(zz): box[zz] = (box[zz] as Rect2).expand(Vector2(x, y)) if box.has(zz) else Rect2(x, y, 0, 0)
@@ -403,6 +423,41 @@ static func village(m: M, X: float, rows: Array, x0: float, x1: float, y0: float
 # ================================================================ 벽돌로 지은 던전
 ## 방 종류: n 북쪽 벽에 줄지어(왼쪽 아래를 봄), w 서쪽 벽에(뒤집어 오른쪽 아래를 봄), g 방 안에 줄 맞춰 [그림, 가로 간격, 세로 간격], c 가운데, k 구석, s 바닥에 조금, f 바닥 [종류, 반지름]
 const HK := {
+	# 4막 · 참호
+	"bunkroom": {"n": ["bunks", "supplyshelf", "bunks"], "w": ["bunks", "crate"], "g": ["bunks", 3.6, 3.2], "k": ["torch", "barrel"], "s": ["corpse", "swords"], "f": [3, 3.0]},
+	"command": {"n": ["supplyshelf", "torch", "supplyshelf"], "w": ["warrack", "crate"], "c": "maptable", "k": ["torch", "genbanner"], "s": ["corpse", "skulls"], "f": [1, 2.8]},
+	"dugfall": {"n": ["trenchprop", "barrow", "trenchprop"], "w": ["barrow", "sandbags"], "k": ["torch", "crate"], "s": ["charskel", "bones", "skeleton"], "f": [2, 3.2]},
+	"rations": {"n": ["supplyshelf", "crate", "sacks", "barrel"], "w": ["supplyshelf", "sacks"], "c": "crate", "k": ["torch", "barrel"], "s": ["bones"]},
+	"ashward": {"n": ["campbed", "supplyshelf", "campbed"], "w": ["campbed", "blanketman"], "g": ["campbed", 3.4, 3.0], "k": ["torch", "blanketpile"], "s": ["corpse", "candles"], "f": [1, 3.0]},
+	"seedend": {"n": ["supplyshelf", "torch", "bunks", "torch", "supplyshelf"], "w": ["sandbags", "crate"], "k": ["barrow", "trenchprop"], "s": ["charskel", "corpse", "swords"], "f": [1, 3.4]},
+	# 한숨의 우물
+	"winchroom": {"n": ["bucketpile", "winch", "bucketpile"], "w": ["winch", "bucketpile"], "k": ["torch", "pillarb"], "s": ["bones", "skeleton"], "f": [7, 2.4]},
+	"sighhall": {"n": ["sighface", "candles", "sighface"], "w": ["sighface", "chainbound"], "c": "coldpool", "k": ["chainbound", "candles"], "s": ["skulls", "bones"], "f": [1, 3.2]},
+	"medalroom": {"n": ["medals", "torch", "medals"], "w": ["chainbound", "medals"], "g": ["helmgrave", 2.8, 2.8], "k": ["torch", "chainbound"], "s": ["swords", "shields"], "f": [2, 3.0]},
+	"chainhall": {"n": ["chainbound", "sighface", "chainbound"], "w": ["chainbound", "bucketpile"], "g": ["chainbound", 3.4, 3.2], "k": ["torch", "winch"], "s": ["chains", "bones"], "f": [1, 2.8]},
+	"seohanend": {"n": ["sighface", "chainbound", "medals", "chainbound", "sighface"], "w": ["chainbound", "sighface"], "k": ["coldpool", "candles"], "s": ["chains", "swords", "skulls"], "f": [7, 2.2]},
+	# 뼈 창고
+	"boneracks": {"n": ["boneshelf", "tuskrack", "boneshelf"], "w": ["boneshelf", "bonecol"], "g": ["bonecol", 3.4, 3.2], "k": ["torch", "bonepile"], "s": ["skulls", "bones"], "f": [2, 3.0]},
+	"marrowroom": {"n": ["marrowvat", "tuskrack", "marrowvat"], "w": ["marrowvat", "barrel"], "c": "marrowvat", "k": ["torch", "bonepile"], "s": ["corpse", "bones"], "f": [5, 2.6]},
+	"tuskhall": {"n": ["tuskrack", "bonecol", "tuskrack"], "w": ["tuskrack", "boneshelf"], "c": "ribs", "k": ["torch", "bonecol"], "s": ["bones", "skeleton", "skulls"], "f": [3, 3.0]},
+	"boneend": {"n": ["boneshelf", "bonecol", "bonethrone", "bonecol", "boneshelf"], "w": ["tuskrack", "marrowvat"], "k": ["bonepile", "torch"], "s": ["skulls", "bones", "ribs"], "f": [1, 3.6]},
+	# 큰 재판소
+	"courtroom": {"n": ["fileshelf", "judgebench", "fileshelf"], "w": ["fileshelf", "ironlamp"], "g": ["jurybench", 3.8, 2.6], "k": ["dock", "ironlamp"], "s": ["corpse", "chains"], "f": [4, 3.0]},
+	"records": {"n": ["fileshelf", "paperhill", "fileshelf"], "w": ["fileshelf", "paperhill"], "g": ["paperhill", 3.6, 3.2], "k": ["ironlamp", "fileshelf"], "s": ["books", "books~", "skeleton"], "f": [2, 3.0]},
+	"waiting": {"n": ["jurybench", "ironlamp", "jurybench"], "w": ["jurybench", "dock"], "c": "bigscale", "k": ["ironlamp", "dock"], "s": ["corpse", "chains", "bones"], "f": [4, 2.8]},
+	"branding": {"n": ["cage", "brandfire", "cage"], "w": ["cage", "pillory"], "c": "brandfire", "k": ["dock", "pillory"], "s": ["chains", "corpse", "skulls"], "f": [5, 2.6]},
+	"judgeend": {"n": ["fileshelf", "ironlamp", "bigscale", "judgebench", "bigscale", "ironlamp", "fileshelf"], "w": ["paperhill", "dock"], "k": ["dock", "jurybench"], "s": ["books", "chains", "corpse", "skulls"], "f": [4, 4.0]},
+	# 식지 않는 대장간
+	"furnaces": {"n": ["foundry", "ironingots", "foundry"], "w": ["foundry", "helmpile"], "c": "crucible", "k": ["brandfire", "ironingots"], "s": ["shields", "chains"], "f": [2, 3.0]},
+	"helmroom": {"n": ["helmpile", "warrack", "helmpile"], "w": ["helmpile", "ironingots"], "g": ["helmpile", 3.4, 3.0], "k": ["brandfire", "warrack"], "s": ["swords", "shields", "charskel"], "f": [1, 3.0]},
+	"forgeend": {"n": ["foundry", "brandfire", "crucible", "brandfire", "foundry"], "w": ["foundry", "ironingots"], "k": ["helmpile", "warrack"], "s": ["charskel", "chains", "swords"], "f": [5, 3.0]},
+	# 화로 속
+	"emberhall": {"n": ["bronzewall", "emberlamp", "bronzewall"], "w": ["bronzewall", "emberlamp"], "g": ["blanketman", 3.0, 3.0], "k": ["emberlamp", "cinderheap"], "s": ["charskel", "bones"], "f": [4, 3.0]},
+	"blankets": {"n": ["blanketpile", "emberlamp", "blanketpile"], "w": ["blanketpile", "campbed"], "g": ["blanketrow", 4.0, 3.0], "k": ["emberlamp", "blanketpile"], "s": ["charskel"], "f": [1, 3.2]},
+	"gencamp2": {"n": ["campbed", "maptable", "warrack"], "w": ["campbed", "genbanner"], "c": "blanketrow", "k": ["emberlamp", "genbanner"], "s": ["swords", "shields", "charskel"], "f": [4, 3.0]},
+	"cinders": {"n": ["cinderheap", "bronzewall", "cinderheap"], "w": ["cinderheap", "lavacol"], "c": "lavapool", "k": ["emberlamp", "cinderheap"], "s": ["charskel", "skulls"], "f": [5, 3.0]},
+	"emberend": {"n": ["bronzewall", "emberlamp", "blanketrow", "emberlamp", "bronzewall"], "w": ["bronzewall", "blanketpile"], "k": ["emberlamp", "cinderheap"], "s": ["charskel", "swords"], "f": [4, 3.4]},
+	"mujinhall": {"n": ["bronzewall", "emberlamp", "blanketrow", "hearthseat", "blanketrow", "emberlamp", "bronzewall"], "w": ["bronzewall", "emberlamp", "blanketpile"], "k": ["blanketpile", "emberlamp"], "s": ["charskel", "swords"], "f": [5, 4.0]},
 	"dollbeds": {"n": ["maskrack", "dollbed", "skullpole"], "w": ["dollbed", "minicage"], "g": ["dollbed", 3.6, 3.0], "k": ["skullpole", "drums"], "s": ["bones", "skulls"], "f": [3, 3.0]},
 	"maskroom": {"n": ["maskrack", "skullpole", "maskrack"], "w": ["maskrack", "tikipole"], "c": "dollpot", "k": ["tikipole", "skullpole"], "s": ["skulls", "bones"], "f": [4, 3.0]},
 	"dollkitchen": {"n": ["dollpot", "spit", "jars"], "w": ["spit", "minicage"], "c": "dollpot", "k": ["drums", "skullpole"], "s": ["corpse", "bones", "skulls"], "f": [5, 2.6]},
@@ -502,7 +557,10 @@ const HK := {
 	"snakeend": {"n": ["snakestat", "brazier", "skinrack", "snakethrone", "skinrack", "brazier", "snakestat"], "w": ["snakepole", "snakejar"], "k": ["snakealtar", "snakeeggs"], "s": ["bones", "skulls", "corpse"], "f": [4, 3.8]},
 }
 ## 층마다: [벽 종류, 바닥, 처음 나올 방, 섞을 방들, 맨 끝 방]
-const HALL := {88: ["doll", "doll", ["dollbeds", "maskroom", "dollkitchen", "dollpens", "drumroom"], "dollking"], 92: ["drain", "drain", ["wharf", "canal3", "netroom", "smugglers3", "canal3"], "canalend"],
+const HALL := {143: ["trench", "trench", ["bunkroom", "command", "dugfall", "rations", "bunkroom"], "seedend"], 145: ["trench", "trench", ["ashward", "bunkroom", "rations"], "ashward"], 146: ["well", "well", ["winchroom", "sighhall", "medalroom", "chainhall", "sighhall"], "seohanend"],
+	151: ["bone", "bone", ["boneracks", "marrowroom", "tuskhall", "boneracks"], "boneend"], 153: ["court", "court", ["waiting", "courtroom", "records", "branding", "records"], "judgeend"], 156: ["ember", "forge", ["furnaces", "helmroom", "furnaces"], "forgeend"], 159: ["trench", "trench", ["bunkroom", "command", "rations"], "command"],
+	163: ["well", "well", ["medalroom", "chainhall", "winchroom"], "medalroom"], 160: ["ember", "ember", ["emberhall", "blankets", "gencamp2", "cinders", "emberhall"], "emberend"], 162: ["ember", "ember", ["emberhall"], "mujinhall"],
+	88: ["doll", "doll", ["dollbeds", "maskroom", "dollkitchen", "dollpens", "drumroom"], "dollking"], 92: ["drain", "drain", ["wharf", "canal3", "netroom", "smugglers3", "canal3"], "canalend"],
 	94: ["temple", "temple", ["bellroom", "eyehall", "offerroom", "matroom"], "relicend"], 100: ["faith", "faith", ["kneelroom", "bloodroom", "clothroom", "sermon", "kneelroom"], "sermon"], 102: ["faith", "faith", ["kneelhall"], "gaonhall"], 51: ["palace", "palace", ["salon", "chamber", "banquet", "holdout", "salon"], "banquet"], 52: ["vault", "vault", ["cellar", "armory", "lockup", "larder2", "cellar"], "gateroom"], 66: ["king", "king", ["jarroom", "basins", "treasury", "coffinhall", "jarroom"], "kingend"], 73: ["king", "king", ["jarroom"], "kinghall"], 74: ["void", "void", ["landing", "stacks", "skyroom", "readers", "scrolls", "stacks"], "readerend"],
 	47: ["sewer", "sewer", ["canal", "smugglers", "saltroom", "sluices", "canal", "wrapping"], "embalmlair"], 55: ["tomb", "tomb", ["coffinhall", "looted", "offerings", "sanded", "coffinhall"], "tombend"], 56: ["lost", "lost", ["seats", "council", "toppled", "smelter", "seats"], "namesend"],
 	65: ["road", "road", ["waystop", "cavein", "lostcaravan", "walledup", "waystop"], "elderend"], 58: ["scale", "scale", ["serpentine", "hatchery", "shedding", "offered", "serpentine"], "snakeend"],
@@ -512,8 +570,8 @@ const HALL := {88: ["doll", "doll", ["dollbeds", "maskroom", "dollkitchen", "dol
 static func hall_of(f: int) -> int:
 	if f >= 67 and f <= 72: return 66
 	if f >= 94 and f <= 99: return 94
-	return {89: 88, 91: 88, 93: 92, 101: 100, 53: 52, 54: 52, 48: 47, 49: 47, 59: 55, 57: 56, 60: 56, 61: 58, 19: 18, 22: 21, 23: 21, 24: 21, 30: 29, 31: 29, 35: 34, 36: 34}.get(f, f)
-const HSOFT := ["clothheap", "prayermats", "jfern", "fishbones", "rugs", "bandages", "candles", "chains", "books", "starcircle", "ritual", "skulls", "bones", "corpse", "skeleton", "swords", "shields", "crow", "grass_a", "fern", "deadbush"]
+	return {144: 143, 147: 146, 148: 146, 152: 151, 154: 153, 155: 153, 161: 160, 89: 88, 91: 88, 93: 92, 101: 100, 53: 52, 54: 52, 48: 47, 49: 47, 59: 55, 57: 56, 60: 56, 61: 58, 19: 18, 22: 21, 23: 21, 24: 21, 30: 29, 31: 29, 35: 34, 36: 34}.get(f, f)
+const HSOFT := ["charskel", "clothheap", "prayermats", "jfern", "fishbones", "rugs", "bandages", "candles", "chains", "books", "starcircle", "ritual", "skulls", "bones", "corpse", "skeleton", "swords", "shields", "crow", "grass_a", "fern", "deadbush"]
 
 ## 막는 물건을 놓아도 길이 끊기지 않을 때만 놓음: 차지할 칸 둘레를 한 바퀴 돌아 트인 칸이 한 줄로 이어지면 안전
 static func safe(m: M, x: float, y: float, n: String, hold := {}) -> bool:
@@ -579,7 +637,7 @@ static func furnish(m: M, r: Dictionary, k: String, hold: Dictionary, lamps: int
 	for q in S.get("s", []):
 		for t in 6: if safe(m, randf_range(r.x + 1.5, r.x + r.w - 1.5), randf_range(r.y + 2.0, r.y + r.h - 1.2), q, hold): break
 
-static func atlas_of(f: int) -> String: return "px_hall" if f < 40 else "px_dim" if f >= 88 else ("px_king" if f in [51, 52, 53, 54, 73, 74] or (f >= 66 and f <= 72) else "px_deep")
+static func atlas_of(f: int) -> String: return "px_hall" if f < 40 else "px_deep4" if f >= 103 else "px_dim" if f >= 88 else ("px_king" if f in [51, 52, 53, 54, 73, 74] or (f >= 66 and f <= 72) else "px_deep")
 static func hall(g, res: Dictionary, f: int, down: bool) -> void:
 	var m := M.new(atlas_of(f)); m.cv = true; g.t = res.t; m.g = g; var W: int = res.W; var T: Array = HALL[hall_of(f)]; var hold := {}
 	var s: Vector2 = res.entr; var sx := int(s.x); var sy := int(s.y); var up: bool = g.t[(sy - 1) * W + sx] == 0
@@ -590,7 +648,7 @@ static func hall(g, res: Dictionary, f: int, down: bool) -> void:
 	hold[Vector2i(int(res.start.x), int(res.start.y))] = true
 	for q in range(-1, 2): for v in range(-1, 3): hold[Vector2i(int(res.wpPos.x) + q, int(res.wpPos.y) + v)] = true          # 화로 둘레
 	m.yards.append([s.x, s.y, 1.8, 4])
-	if f in [25, 28, 37, 49, 54, 60, 61, 65, 73, 91, 93]:                                     # 우두머리 방: 입구에서 떨어진 가장 넓은 방, 네모반듯하게 넓힘
+	if f in [25, 28, 37, 49, 54, 60, 61, 65, 73, 91, 93, 144, 148, 152, 155, 156, 159, 163]:                                     # 우두머리 방: 입구에서 떨어진 가장 넓은 방, 네모반듯하게 넓힘
 		var ba := -1
 		for r in res.rooms:
 			var ds := Vector2(r.cx, r.cy).distance_to(s)
@@ -599,7 +657,7 @@ static func hall(g, res: Dictionary, f: int, down: bool) -> void:
 		for yy in range(b.y, b.y + b.h): for xx in range(b.x, b.x + b.w): if g.t[yy * W + xx] == 0: g.t[yy * W + xx] = 1
 	var far: Dictionary = res.far; var fk: String = T[3]
 	if f in [54, 74] or f >= 66: for q in range(-1, 2): for v in range(-1, 3): hold[Vector2i(int(far.cx) + q, int(far.cy) + v)] = true      # 불문·열쇠 자리·우두머리 자리는 비움
-	if f in [47, 48, 51, 52, 53, 55, 56, 57, 58, 88, 89, 92, 100, 101]: fk = T[2][1]          # 내려가는 층의 끝 방은 보통 방
+	if f in [47, 48, 51, 52, 53, 55, 56, 57, 58, 88, 89, 92, 100, 101, 143, 146, 147, 151, 153, 154, 160]: fk = T[2][1]          # 내려가는 층의 끝 방은 보통 방
 	if f == 35 or f == 36: fk = ["nest", "vats"][f - 35]
 	if down:                                                 # 내려가는 계단: 맨 끝 방 가운데쯤, 앞 칸이 들어가는 자리
 		var os: Vector2 = res.stairs; g.t[int(os.y) * W + int(os.x)] = 1; var done := false
@@ -620,6 +678,13 @@ static func hall(g, res: Dictionary, f: int, down: bool) -> void:
 		if r.x <= sx and sx < r.x + r.w and r.y - 1 <= sy and sy < r.y + r.h: k = L[0]
 		elif r != far: i += 1
 		furnish(m, r, k, hold, n); n += 1
+	if f == 162:                                             # 장군의 자리: 담요를 두른 재 사람들이 불씨 길 양옆에 앉아 있고, 맨 끝 화로 조각에 장군
+		m.yards = m.yards.filter(func(q): return q[2] < 4.0)
+		for x in range(6, 73): m.yards.append([x + .5, 23.5, 1.5, 4])
+		m.yards.append([62.5, 22.5, 4.6, 1])
+		for q in [[22, 20.0], [27, 20.0], [32, 20.0], [37, 20.0], [22, 27.0], [27, 27.0], [32, 27.0], [37, 27.0], [54.6, 18.6], [54.6, 28.0], [69.8, 18.6], [69.8, 28.0]]: safe(m, q[0], q[1], "blanketrow", hold)
+		for q in [[19.6, 21.4], [19.6, 25.8], [42, 21.4], [42, 25.8], [58.0, 17.4], [67.0, 17.4], [58.0, 29.4], [67.0, 29.4]]: safe(m, q[0], q[1], "emberlamp", hold)
+		for q in [[52.6, 32], [72, 32], [52.6, 14.4], [72, 14.4]]: safe(m, q[0], q[1], "blanketpile", hold)
 	if f == 102:                                             # 사제의 자리: 가운데 붉은 길, 양옆에 엎드린 사람들과 핏물, 맨 끝에 자리
 		m.yards = m.yards.filter(func(q): return q[2] < 4.0)
 		for x in range(6, 73): m.yards.append([x + .5, 23.5, 1.7, 4])

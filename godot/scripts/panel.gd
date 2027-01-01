@@ -564,7 +564,7 @@ func _merc_info() -> void:
 		if not M.is_empty():
 			v.add_child(ctext("\"%s, 쓰러졌더군. 다시 일으켜 세울까?\"" % M.name, 14, Color("#d8c8a0")))
 			var rb := btn("되살리기 %s" % _num(G.merc_revive_cost()), func(): G.revive_merc(); render(), true, 42, SIDE_W); rb.fsize = 15; rb.disabled = G.P.gold < G.merc_revive_cost(); v.add_child(rb)
-		else: v.add_child(ctext("\"사막에서 잔뼈가 굵은 창잡이들이다. 골라 봐.\"" if act2() else "\"둑을 지키던 녀석들이오. 비에는 이골이 났지.\"" if int(G.P.act) == 3 else "\"활 좀 쏘는 애들이야. 마음에 드는 애를 골라.\"", 14, Color("#d8c8a0")))
+		else: v.add_child(ctext("\"사막에서 잔뼈가 굵은 창잡이들이다. 골라 봐.\"" if act2() else "\"남은 병사가 이게 다야. 데려가서, 꼭 데리고 와.\"" if int(G.P.act) == 4 else "\"둑을 지키던 녀석들이오. 비에는 이골이 났지.\"" if int(G.P.act) == 3 else "\"활 좀 쏘는 애들이야. 마음에 드는 애를 골라.\"", 14, Color("#d8c8a0")))
 		var sc := ScrollContainer.new(); sc.position = r.position; sc.size = r.size; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scrolls.append(sc); body.add_child(sc)
 		var lv := vbox(); lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(lv)
 		for m in G.merc_list:
@@ -743,7 +743,7 @@ const EXTRA_Q := [["긴급 임무", "아직 없음 · 나중에 열립니다"], 
 var q_act := 0
 func _page_quest() -> void:
 	if q_act == 0: q_act = int(G.P.get("act", 1))
-	var ts := tabstrip([["1", "1막"], ["2", "2막", G.P.wps.has(40)], ["3", "3막", G.P.wps.has(75)], ["4", "4막", false], ["5", "5막", false]], str(q_act), func(k: String): q_act = int(k); sel_quest = 0; render(), 15)
+	var ts := tabstrip([["1", "1막"], ["2", "2막", G.P.wps.has(40)], ["3", "3막", G.P.wps.has(75)], ["4", "4막", G.P.wps.has(103)], ["5", "5막", false]], str(q_act), func(k: String): q_act = int(k); sel_quest = 0; render(), 15)
 	ts.position = paneL.position + Vector2(8, 8); ts.size = Vector2(paneL.size.x - 16, 34); body.add_child(ts)
 	var QL: Array = G.act_quests(q_act); var tags := ["시작 전", "진행 중", "보고하세요", "완료"]
 	var gw := (paneL.size.x - 16 - 12) / 3.0; var gy := paneL.position.y + 50; var gh := (paneL.end.y - gy - 8 - 12) / 2.72
@@ -778,6 +778,10 @@ func _page_quest() -> void:
 	if q.k == "bell" and st2 < 3:
 		for b in G.BELL.values(): var dn2 := int(G.P.qf.get(b[0], 0)) > 0; R.add_child(lab(("완료  " if dn2 else "할 일  ") + "%s (%s)" % [b[1], b[2]], 15, Color("#9ac07a") if dn2 else Color("#e8dcc0")))
 		for stp in [[int(G.P.qf.get("ham", 0)), "종 공이 (닫힌 사당 앞 원로 셋)"], [int(G.P.get("cube", 0)), "녹임솥"]]: R.add_child(lab(("완료  " if stp[0] else "할 일  ") + stp[1], 15, Color("#9ac07a") if stp[0] else Color("#e8dcc0")))
+	if q.k == "anvil" and st2 < 3:
+		for stp in [[int(G.P.qf.get("tear", 0)), "굳은 눈물 (유리 굴 2층)"], [int(G.P.qf.get("anvil", 0)), "식지 않는 모루 (벌 받는 도시의 대장간)"]]: R.add_child(lab(("완료  " if stp[0] else "할 일  ") + stp[1], 15, Color("#9ac07a") if stp[0] else Color("#e8dcc0")))
+	if q.k == "beacon" and st2 < 3:
+		for b in G.BEACON.values(): var dn3 := int(G.P.qf.get(b[0], 0)) > 0; R.add_child(lab(("꺼짐  " if dn3 else "타는 중  ") + b[1], 15, Color("#9ac07a") if dn3 else Color("#e8dcc0")))
 	if q.k == "tombs" and st2 == 1 and int(G.P.qf.get("book", 0)):
 		R.add_child(lab("책에 적힌 곳  " + DB.area_name(G.tomb_id()), 16, Color("#ffd27a"))); R.add_child(lab(("완료  " if int(G.P.qf.get("staff", 0)) else "할 일  ") + "일곱 문의 열쇠대", 15, Color("#9ac07a") if int(G.P.qf.get("staff", 0)) else Color("#e8dcc0")))
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; R.add_child(sp)
@@ -786,7 +790,7 @@ func _page_quest() -> void:
 var wp_act := 0
 func _page_wp() -> void:
 	if wp_act == 0: wp_act = int(G.P.get("act", 1))
-	var ts := tabstrip([["1", "1막"], ["2", "2막", G.P.wps.has(40)], ["3", "3막", G.P.wps.has(75)], ["4", "4막", false], ["5", "5막", false]], str(wp_act), func(k: String): wp_act = int(k); render(), 15)
+	var ts := tabstrip([["1", "1막"], ["2", "2막", G.P.wps.has(40)], ["3", "3막", G.P.wps.has(75)], ["4", "4막", G.P.wps.has(103)], ["5", "5막", false]], str(wp_act), func(k: String): wp_act = int(k); render(), 15)
 	ts.position = paneL.position + Vector2(8, 8); ts.size = Vector2(paneL.size.x - 16, 34); body.add_child(ts)
 	var cur: int = G.zone_now(); var ids: Array = G.WP_ACT[wp_act]
 	var gw := (paneL.size.x - 22) / 2.0; var gy := paneL.position.y + 50; var rows := ceili(ids.size() / 2.0); var gh := minf(58, (paneL.end.y - gy - 8) / rows - 6)
@@ -1215,7 +1219,7 @@ func _page_vendor() -> void:
 			v = _npc_side("npc_gambler", npc_n("gambler").get_slice(" ", 2) if npc_n("gambler").get_slice_count(" ") > 2 else npc_n("gambler"), "\"운을 시험해 보겠소? 사 보기 전엔 뭐가 나올지 아무도 모르지.\"")
 			v.add_child(cdim("무엇이 나올지 모릅니다. 가끔 희귀 장비가, 아주 드물게 고유 장비가 나옵니다."))
 		_:
-			v = _npc_side("npc_elder", npc_n("elder") if int(G.P.act) != 1 else "", "\"별이 이상하게 움직이고 있소. 골라 보시오.\"" if act2() else "\"등대에 떠밀려 온 것들이에요. 골라 보세요.\"")
+			v = _npc_side("npc_elder", npc_n("elder") if int(G.P.act) != 1 else "", "\"별이 이상하게 움직이고 있소. 골라 보시오.\"" if act2() else "\"유리에 불씨를 가둬 봤어요. 조심히 들어요.\"" if int(G.P.act) == 4 else "\"등대에 떠밀려 온 것들이에요. 골라 보세요.\"")
 	_vendor_grid(page, page == "gamble")
 
 func _page_sage() -> void:

@@ -66,6 +66,7 @@ func at(k: String, x: float, y: float, db := 0.0, pitch := 1.0) -> void:
 
 ## 몬스터 종류 → [공격 소리, 쓰러지는 소리, 높낮이]
 const MON := {
+	"vilechild":["beast_a","beast_d",1.25], "vilemother":["beast_a","beast_d",.7], "fingermage":["ghost","ghost",.8], "regurgitator":["bug_a","beast_d",.7], "doomknight":["man_a","man_d",.75], "megademon":["ogre_a","ogre_d",.9], "glass":["swing","crate",1.4], "convict":["undead_a","man_d",.9], "seohan":["man_a","boss_d",1.0], "judge":["ogre_a","boss_d",.9], "forgeman":["ogre_a","boss_d",.75], "mujin":["boss","boss_d",.75],
 	"skeleton":["swing","bone_d",.9], "sk_archer":["","bone_d",1.05], "skmage":["cast","bone_d",1.0], "bonedoll":["imp_a","bone_d",1.15], "zombie":["undead_a","undead_d",1.0], "mummy":["undead_a","undead_d",.88], "unraveler":["undead_a","undead_d",.76],
 	"foulcrow":["bat","bug_d",1.15], "vulture":["bat","beast_d",.85], "bird":["bat","beast_d",1.2], "batdemon":["bat","bug_d",1.0], "bat":["bat","bug_d",1.15], "vampire":["man_a","man_d",.8],
 	"cindershaman":["cast","imp_d",.85], "cinder":["imp_a","imp_d",1.0], "dollshaman":["cast","imp_d",1.1], "dollblow":["imp_a","imp_d",1.35], "doll":["imp_a","imp_d",1.3], "frogdemon":["imp_a","imp_d",.62],
@@ -122,6 +123,8 @@ func _amb_want() -> String:
 	if not G.running or G.area.is_empty(): return ""
 	var z: int = G.zone_now(); var th := str(G.area.get("th", ""))
 	if z == 1 or z == 38: return "amb_fire"
+	if z == 103: return "amb_fire"
+	if z >= 104 and z <= 142 and th == "field": return "amb_desert" if int(G.P.q.get("mujin", 0)) < 2 else "amb_field"
 	if z == 40: return "amb_harbor"
 	if z >= 75 and z <= 83: return "amb_rain" if int(G.P.q.get("gaon", 0)) < 2 else "amb_harbor"
 	if z in [100, 101, 102]: return "amb_chant"

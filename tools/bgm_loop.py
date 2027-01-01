@@ -7,7 +7,7 @@ import sys, os, json, subprocess, re
 import numpy as np
 from scipy.signal import butter, sosfiltfilt
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = R + '/godot/audio/bgm'; SR = 44100
-LU = {'town': -20, 'field': -20, 'cave': -21, 'crypt': -20, 'abbey': -20, 'tomb': -20, 'library': -20.5, 'temple': -20, 'named': -17.5, 'boss': -17}
+LU = {'town': -20, 'field': -20, 'cave': -21, 'crypt': -20, 'abbey': -20, 'tomb': -20, 'library': -20.5, 'temple': -20, 'ember': -20, 'named': -17.5, 'boss': -17}
 def load(f):
     b = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
     return np.frombuffer(b, 'f4').reshape(-1, 2).astype('f8')
@@ -29,7 +29,7 @@ def onset(m, h=88):                                              # 2ms 간격으
 def go(name, src):
     x = load(src); x = sosfiltfilt(butter(2, 45, 'high', fs=SR, output='sos'), x, axis=0); x0 = x
     low = sosfiltfilt(butter(1, 260, 'low', fs=SR, output='sos'), x, axis=0); hp = butter(4, 300, 'high', fs=SR, output='sos')
-    for cut in (0, 3, 6, 9, 12):                                # 폰 스피커에서 들리게: 낮은 소리가 너무 많으면 그만큼 눌러 줌
+    for cut in (0, 3, 6, 9, 12, 16, 20):                                # 폰 스피커에서 들리게: 낮은 소리가 너무 많으면 그만큼 눌러 줌
         x = x0 - low * (1 - 10 ** (-cut / 20)); tg = LU[re.match('[a-z]+', name)[0]]
         if 20 * np.log10(np.sqrt((sosfiltfilt(hp, x, axis=0) ** 2).mean()) + 1e-9) + tg - lufs(x) > -28.5: break
     cut_db = cut
