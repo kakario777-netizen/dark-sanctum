@@ -33,4 +33,7 @@ srt = lambda q: sorted(glob.glob(f"{B}/pixellab/out/{q}/*.png"), key=lambda s: i
 exec(_h[_h.index("def E(T, k"):_h.index("sl = lambda")])
 _w = open(f"{B}/tools/px_wet_build.py").read(); exec(_w[_w.index("def lum("):_w.index("for k, G_ in SET.items()")])
 Q = lambda F, ks, s=.6, c=.7, t=(1, 1, 1): [E(F, k, 1, s, t, c) for k in ks]
-@@GROUND@@
+wod = Q(TC, (0, 1, 2), .6, .7); ice = Q(TC, (3, 4, 5), .7, .6); cob = Q(TC, (6, 7, 8), .5, .7); mat = Q(TC, (9, 10), .55, .5); gld = Q(TC, (11, 12), .8, .7); snw = Q(TC, (13, 14, 15), .5, .5); slb = Q(TB, (0, 1, 2), .5, .6); rok = Q(TB, (6, 7, 8), .55, .6); plk = Q(TB, (9, 10, 11), .55, .6); gla = Q(TB, (3, 4, 5), .7, .6); wat = Q(HA, (9, 9), .5, .4, (.85, 1, 1.25)); bld = Q(HB, (12, 14, 15), .85, .7)
+SET = {"shrine": ([wod, snw, slb, mat, mat, bld, slb, wat], (54, 78, 48, 62, 66, 42, 90, 42)), "mine": ([ice, rok, snw, plk, rok, bld, slb, wat], (48, 44, 74, 52, 58, 40, 90, 42)), "giant": ([cob, snw, rok, slb, slb, bld, slb, wat], (56, 80, 46, 50, 70, 44, 92, 44)),
+       "post": ([plk, snw, rok, slb, slb, bld, slb, wat], (56, 80, 46, 50, 64, 42, 90, 42)), "sky": ([cob, slb, rok, mat, gld, bld, slb, wat], (56, 64, 46, 66, 72, 46, 96, 46))}
+for k, (G_, L_) in SET.items(): unseam(ground([lum(level(t), v) for t, v in zip(G_, L_)], f"px_hg_{k}.png"), (1, 2, 3, 5)).save(OUTD + f"px_hg_{k}.png")
