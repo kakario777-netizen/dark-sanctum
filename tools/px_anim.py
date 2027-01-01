@@ -11,6 +11,10 @@ SRC |= {f"m_{k}": f"m7_{k}_anim" for k in ("bat", "embalmer", "darkelder", "quee
 SRC |= {f"m_{k}": f"m8_{k}_anim" for k in ("reader", "king")}
 SRC |= {f"m_{k}": f"m9_{k}_anim" for k in ("mosquito", "hulk", "blow", "dshaman", "frog", "zealot", "cantor", "bonedoll")} | {f"npc3_{k}": f"n3_{k}_anim" for k in ("smith", "potion", "gambler", "captain", "magic", "chief", "netgran")}
 SRC |= {f"m_{k}": f"m10_{k}_anim" for k in ("council", "gaon")}
+SRC |= {f"m_{k}": f"m11_{k}_anim" for k in ("hound", "houndma", "weeper", "spitter", "knight", "shoulder", "glass", "convict", "seohan", "judge", "forgeman", "mujin")} | {f"npc4_{k}": f"n4_{k}_anim" for k in ("smith", "potion", "gambler", "captain", "magic", "chief", "watch")}
+def cape(i):                                              # 재기사 뒷모습 하나만 주황 망토로 나온 것 → 다른 방향과 같은 검붉은색
+    import numpy as np
+    a = np.array(i).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = (a[..., 3] > 0) & (r > 60) & (r < 205) & (g > r * .38) & (g < r * .72) & (b < g * .75); a[m, 1] = r[m] * .16; a[m, 2] = r[m] * .26; a[m, 0] *= .9; return Image.fromarray(a.clip(0, 255).astype("uint8"))
 def ember(o):                                             # 붉은 악마: 잿빛 살 → 검붉은 재 빛 (px_actors.py 와 같은 값)
     a = np.array(o).astype(float); r = a[..., :3]; g = (r.max(-1) - r.min(-1) < 26) & (r.max(-1) > 40) & (r.max(-1) < 185); a[g, :3] = r[g] * (.98, .66, .60)
     return Image.fromarray(a.clip(0, 255).astype("uint8"))
@@ -44,6 +48,7 @@ def run():
                 if d in fix: src_a, i, c = fix[d]
                 fr = [clean(Image.open(f"{p}/c_animations_{src_a}_directions_{i}_frames_{q}.png").convert("RGBA")) for q in range(c)]
                 if n == "walk" and len(fr) == 9: fr = fr[1:]        # 첫 장은 서 있는 기본 그림 → 걷기 반복에서는 뺌
+                if k == "m_knight" and d == "north-east": fr = [cape(f) for f in fr]
                 rows.append(fr)
             w = max(f.width for r in rows for f in r); m = max(map(len, rows)); o = Image.new("RGBA", (w * m, w * 8))
             for y, r in enumerate(rows):

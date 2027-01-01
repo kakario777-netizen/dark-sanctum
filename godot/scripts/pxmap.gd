@@ -376,7 +376,7 @@ static func den(g, res: Dictionary, th := "den", down := false, out := false) ->
 
 ## 야외 한 판에 도트 장면 입히기. 문·특별한 자리를 먼저 놓고, 길가 → 들판 순서. 끝나면 길이 이어졌는지 다시 막음
 ## 우거진 땅: 빈터마다 나무 무더기 (구역 → [무더기 이름들, 몇 번 시도, 길에서 띄울 칸])
-const GROVE := {104: [["grove_h", "grove_i", "grove_h"], 110, 8.0], 105: [["grove_i", "grove_h"], 70, 8.5], 140: [["grove_j", "grove_j", "grove_i"], 200, 8.0], 141: [["grove_i", "grove_k"], 90, 8.5], 106: [["grove_h"], 40, 9.0], 107: [["grove_k", "grove_k", "grove_i"], 170, 8.0], 108: [["grove_k", "grove_h"], 50, 9.0], 76: [["grove_a", "grove_b", "grove_c"], 420, 8.0], 77: [["grove_d", "grove_d", "grove_b"], 200, 8.5], 78: [["grove_a", "grove_b", "grove_c"], 420, 8.0], 79: [["grove_b", "grove_c"], 60, 9.0], 81: [["grove_a", "grove_c"], 50, 9.0]}
+const GROVE := {104: [["grove_h", "grove_h2", "grove_i3", "grove_h3", "grove_i2", "grove_h4"], 90, 8.0], 105: [["grove_i", "grove_h3", "grove_i2", "grove_i3", "grove_h2"], 60, 8.5], 140: [["grove_j", "grove_j2", "grove_j4", "grove_i2", "grove_j3"], 170, 8.0], 141: [["grove_i", "grove_k", "grove_i2", "grove_k2"], 80, 8.5], 106: [["grove_h3", "grove_h4"], 30, 9.0], 107: [["grove_k", "grove_k4", "grove_k2", "grove_i2", "grove_k3"], 140, 8.0], 108: [["grove_k2", "grove_h4", "grove_k3"], 40, 9.0], 76: [["grove_a", "grove_b", "grove_c"], 420, 8.0], 77: [["grove_d", "grove_d", "grove_b"], 200, 8.5], 78: [["grove_a", "grove_b", "grove_c"], 420, 8.0], 79: [["grove_b", "grove_c"], 60, 9.0], 81: [["grove_a", "grove_c"], 50, 9.0]}
 static func groves(o, m: M, path: Array) -> void:
 	var box := {}
 	for y in range(0, o.H, 4): for x in range(0, o.W, 4): var zz := int(o.zone[y * o.W + x]); if GROVE.has(zz): box[zz] = (box[zz] as Rect2).expand(Vector2(x, y)) if box.has(zz) else Rect2(x, y, 0, 0)

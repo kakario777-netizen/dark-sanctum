@@ -3,8 +3,11 @@ import json, os
 from PIL import Image
 B = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); A = f"{B}/godot/art/"; P = f"{B}/pixellab/pick/"; S = json.load(open(A + "slots.json"))
 DIR = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
+def cape(i):                                              # 재기사 뒷모습 하나만 주황 망토로 나온 것 → 다른 방향과 같은 검붉은색
+    import numpy as np
+    a = np.array(i).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = (a[..., 3] > 0) & (r > 60) & (r < 205) & (g > r * .38) & (g < r * .72) & (b < g * .75); a[m, 1] = r[m] * .16; a[m, 2] = r[m] * .26; a[m, 0] *= .9; return Image.fromarray(a.clip(0, 255).astype("uint8"))
 def sheet(src, dst):
-    im = [Image.open(f"{B}/pixellab/out/{src}/c_rotation_urls_{d}.png").convert("RGBA") for d in DIR]; c = max(i.width for i in im); o = Image.new("RGBA", (c, c * 8))
+    im = [Image.open(f"{B}/pixellab/out/{src}/c_rotation_urls_{d}.png").convert("RGBA") for d in DIR]; im[3] = cape(im[3]) if dst == "px_m_knight" else im[3]; c = max(i.width for i in im); o = Image.new("RGBA", (c, c * 8))
     for k, i in enumerate(im): o.paste(i, ((c - i.width) // 2, k * c + c - i.height))
     if dst == "px_m_imp":                                 # 잿빛 살을 검붉은 재 빛으로
         import numpy as np
@@ -23,6 +26,8 @@ for k in ("reader", "king"): sheet("m8_" + k, "px_m_" + k)
 for k in ("smith", "potion", "gambler", "captain", "magic", "chief", "netgran"): sheet("n3_" + k, "px_npc3_" + k)
 for k in ("mosquito", "hulk", "blow", "dshaman", "frog", "zealot", "cantor", "bonedoll"): sheet("m9_" + k, "px_m_" + k)
 for k in ("council", "gaon"): sheet("m10_" + k, "px_m_" + k)
+for k in ("smith", "potion", "gambler", "captain", "magic", "chief", "watch"): sheet("n4_" + k, "px_npc4_" + k)
+for k in ("hound", "houndma", "weeper", "spitter", "knight", "shoulder", "glass", "convict", "seohan", "judge", "forgeman", "mujin"): sheet("m11_" + k, "px_m_" + k)
 def put(n, src, fr=1): i = Image.open(P + src + ".png"); i.save(A + n + ".png"); S[n] = {"kind": "prop", "size": list(i.size), "frames": fr, "native": 1}
 for n, s in {"obj_chest": "chest", "obj_chest_used": "chest_open", "obj_lchest": "chest", "obj_lchest_used": "chest_open", "obj_gchest": "gchest", "obj_gchest_used": "gchest_open", "obj_hchest": "chest", "obj_hchest_used": "chest_open", "obj_crate": "crate", "obj_barrel": "barrel", "obj_barrel_used": "barrel_open", "obj_urn": "urn",
              "obj_shrine": "shrine", "obj_well": "well", "obj_bones": "bones", "obj_cage": "cage", "obj_corpse": "corpse", "obj_stash": "stash", "obj_wp": "wp"}.items(): put(n, s)

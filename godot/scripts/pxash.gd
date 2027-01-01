@@ -6,6 +6,17 @@ const SC := {
 	"grove_i": {"r": 3.8, "g": [[0, 0, 3.4, 3]], "p": [[0, -1.8, "ashtree_b"], [-2.2, .2, "basalt_b"], [1.8, .6, "ashrock_a"], [-.4, 1.8, "emberbush"]]},
 	"grove_j": {"r": 3.8, "g": [[0, 0, 3.2, 6]], "p": [[-1.0, -1.4, "glass_a"], [1.8, -.6, "glass_b"], [-2.2, 1.0, "glass_b~"], [.8, 1.6, "glassorb"]]},
 	"grove_k": {"r": 3.8, "g": [[0, 0, 3.4, 3]], "p": [[-1.2, -1.4, "basalt_a"], [1.8, -.8, "basalt_b"], [-1.8, 1.4, "lavarock"], [1.4, 1.6, "ashrock_b"]]},
+	"grove_h2": {"r": 3.6, "g": [[0, 0, 3.0, 2]], "p": [[1.2, -1.4, "ashtree_b~"], [-1.6, -.6, "ashrock_a"], [.2, 1.4, "ashbush"], [2.2, 1.2, "ashgrass"]]},
+	"grove_h3": {"r": 3.2, "g": [[.4, 0, 2.6, 1]], "p": [[-.8, -1.2, "charpine"], [1.0, -.6, "charpine~"], [-1.4, 1.0, "ashgrass"], [.6, 1.4, "ashrock_b"]]},
+	"grove_h4": {"r": 3.6, "g": [[0, 0, 2.8, 2]], "p": [[0, -1.2, "ashtree_a~"], [-1.8, .8, "ashstump"], [1.8, .6, "log"], [2.2, 1.8, "ashgrass"]]},
+	"grove_i2": {"r": 3.4, "g": [[0, 0, 2.8, 3]], "p": [[-1.0, -1.0, "ashrock_a~"], [1.2, -.8, "basalt_b"], [0, 1.0, "ashrock_b~"], [1.8, 1.2, "ashbush"]]},
+	"grove_i3": {"r": 3.4, "g": [[0, 0, 2.6, 1]], "p": [[.6, -1.4, "ashtree_b"], [-1.4, .2, "ashbush"], [1.4, 1.0, "ashgrass"], [-.4, 1.6, "ashgrass~"]]},
+	"grove_j2": {"r": 3.6, "g": [[0, 0, 2.8, 6]], "p": [[.8, -1.4, "glasstree"], [-1.6, -.2, "glass_b"], [1.8, 1.0, "glass_b~"], [-.6, 1.4, "glassorb"]]},
+	"grove_j3": {"r": 3.6, "g": [[0, 0, 2.6, 6]], "p": [[-.6, -.8, "glasswave"], [1.8, .6, "glass_a~"], [-1.6, 1.4, "glassorb"]]},
+	"grove_j4": {"r": 3.2, "g": [[0, 0, 2.4, 2]], "p": [[0, -.8, "glass_a~"], [-1.6, .6, "ashrock_b"], [1.4, 1.2, "glass_b"]]},
+	"grove_k2": {"r": 3.6, "g": [[0, 0, 2.8, 2]], "p": [[1.0, -1.2, "basalt_a~"], [-1.4, -.4, "slagrock"], [0, 1.4, "basalt_b~"]]},
+	"grove_k3": {"r": 3.4, "g": [[0, 0, 2.6, 3]], "p": [[-1.0, -1.0, "basalt_b"], [1.2, -.6, "ashrock_a"], [-.2, 1.2, "emberpit"]]},
+	"grove_k4": {"r": 3.4, "g": [[0, 0, 2.6, 2]], "p": [[0, -1.2, "ashtree_a"], [1.8, .6, "lavarock"], [-1.6, .8, "ashrock_b"]]},
 	# 재의 벌판
 	"frozenmarch": {"r": 6.0, "g": [[0, 0, 4.8, 1]], "p": [[-1.0, -2.2, "ashline"], [1.8, 1.0, "ashline"], [-3.6, .8, "ashcart"], [3.8, -2.0, "ashman_a"], [-1.2, 2.8, "ashman_c"], [3.6, 3.0, "bundles"]]},
 	"coldfire": {"r": 5.6, "g": [[0, 0, 4.4, 3]], "p": [[0, 0, "ashring"], [-3.2, -2.4, "ashtent_b"], [2.8, -2.8, "ashtent_a"], [-3.4, 1.8, "bundles"], [3.2, 1.8, "ashman_b"], [0, 3.2, "sledge"]]},
@@ -60,7 +71,7 @@ const ITEMS := [[0, 0, "townfire"],
 	[18.6, -7.6, "sandbags~"], [18.8, 5.6, "sandbags~"], [18.4, -12.6, "crate"], [18.6, -3.6, "ironlamp"], [18.6, 4.0, "ironlamp"],
 	[-12.6, 15.0, "glasskiln"], [-16.0, 17.6, "crate"], [-8.4, 17.4, "barrel"], [-3.2, 15.6, "sickbed"], [3.2, 16.4, "sickbed"], [9.0, 17.2, "clothline"], [-6.0, 10.6, "woodstack"], [5.6, 11.6, "bundles"],
 	[6.0, -6.0, "ironlamp"], [-6.0, -6.4, "ironlamp"], [-6.2, 6.2, "ironlamp"], [7.4, 4.4, "bench"], [-1.4, 11.4, "ironlamp"], [9.6, 13.6, "ironlamp"], [-10.6, 11.4, "ironlamp"], [3.0, -11.6, "ironlamp"], [-11.0, -11.6, "ironlamp"],
-	[-4.0, -11.8, "ashman_b"], [16.4, .8, "genbanner~"], [-14.0, -12.4, "ashbush"], [12.6, -13.8, "ashbush"], [-14.2, 11.6, "ashbush"], [17.6, -14.8, "ashrock_b"]]
+	[-4.0, -11.8, "ashman_b"], [-13.0, -8.0, "ashtent_a~"], [-12.6, -4.6, "bundles"], [-13.0, 9.4, "ashtent_a~"], [5.4, -13.6, "crate"], [12.6, -17.2, "ashtent_b"], [-6.4, -13.8, "warrack"], [-2.0, 19.0, "ashtent_a"], [2.6, 19.4, "ashtent_b"], [6.4, 18.8, "bundles"], [12.8, 18.4, "ashtent_a"], [-13.4, 19.0, "ashtent_b"], [17.4, -9.6, "warrack~"], [17.0, 8.0, "crate"], [7.0, 8.6, "helmgrave"], [-7.4, -9.4, "woodstack"], [3.4, 9.2, "bench"], [-4.6, 9.0, "barrel"], [-4.0, 8.0, "crate"], [13.8, 2.8, "ironlamp"], [-14.6, 2.6, "ironlamp"], [15.6, -12.4, "ironlamp"], [16.4, .8, "genbanner~"], [-14.0, -12.4, "ashbush"], [12.6, -13.8, "ashbush"], [-14.2, 11.6, "ashbush"], [17.6, -14.8, "ashrock_b"]]
 const NPC := {"potion": Vector2(9.4, -6.6), "gambler": Vector2(-8.0, 2.0), "smith": Vector2(10.8, 11.2), "captain": Vector2(16.4, -2.4), "magic": Vector2(-10.2, 13.4), "chief": Vector2(4.4, -3.8), "watch": Vector2(13.2, -14.6), "elder": Vector2(-4.4, 3.6),
 	"stash": Vector2(5.0, 3.6), "wp": Vector2(-5.5, -3.5), "fire": Vector2(0, 0), "portal": Vector2(1.5, 7.9), "start": Vector2(3.4, 5.8)}
 const FACE := {"potion": Vector2(-.3, 1), "gambler": Vector2(1, .2), "smith": Vector2(-.2, 1), "captain": Vector2(-1, .3), "magic": Vector2(1, .2), "chief": Vector2(.4, 1), "watch": Vector2(-.6, 1), "elder": Vector2(.4, 1)}
@@ -83,8 +94,10 @@ static func fort(m, o, F: Vector2) -> Dictionary:
 	for i in 5: var w: float = [22, 22, 52, 22, 22][i] / 25.6; m.put(F.x + R, F.y + at + w / 2, "pg%d~" % i, false); at += w
 	for y in range(-1, 2):
 		for x in range(R - 1, R + 7): var k := Vector2i(fx + x, fy + y); g.s(k.x, k.y, 1); m.pxb.erase(k); m.clr[k] = true
-	var q0 := -R + 1.6; var i0 := 0                       # 왼쪽 아래 변: 모래 자루와 무너진 벽 토막
-	while q0 < R - 1: m.put(F.x + q0, F.y + R, ["sandbags", "sandbags", "citywall", "sandbags", "ashrock_b"][i0 % 5], false); q0 += [2.5, 2.5, 3.4, 2.5, 2.2][i0 % 5]; i0 += 1
+	for i in n + 1:                                         # 왼쪽 아래 변: 두 군데가 무너져 바위와 모래 자루로 막음
+		var c := -R + (i + .5) * (R * 2.0 / (n + 1))
+		if absf(c + 9.0) > 3.2 and absf(c - 7.0) > 2.6: m.put(F.x + c, F.y + R, "pw%d" % (i % 3), false)
+	for q in [[-11.0, -.4, "ashrock_a"], [-9.2, .3, "sandbags"], [-7.6, -.2, "sandbags"], [-9.6, 1.6, "ashrock_b"], [5.6, 0, "sandbags"], [7.2, .2, "ashrock_a"], [8.6, -.2, "sandbags"], [6.4, 1.6, "ashrock_b"]]: m.put(F.x + q[0], F.y + R + q[1], q[2], false)
 	for q in ITEMS: m.put(F.x + q[0], F.y + q[1], q[2])
 	for q in [[24.8, -2.8, "torch"], [24.8, 3.8, "torch"], [26.0, -5.6, "ashtree_a"], [27.0, 6.6, "ashtree_b"], [28.4, -4.0, "ashcart"], [29.0, 5.2, "ashman_a"]]: m.put(F.x + q[0], F.y + q[1], q[2])
 	for q in [[4, .5, 26, .5, 1.5], [-4, .5, -14, .5, 1.3], [.5, 4, .5, 14, 1.3], [.5, -4, .5, -14, 1.3], [-14, -13.6, 17, -13.6, 1.4], [-13.8, -13, -13.8, 14, 1.3], [-12, 12.6, 14, 12.8, 1.3], [9, 0, 9.4, -7.0, 1.2], [10, .5, 10.8, 9, 1.2], [-8, 1, -8.0, 5, 1.1], [13, -13, 16, -14.6, 1.1]]:
