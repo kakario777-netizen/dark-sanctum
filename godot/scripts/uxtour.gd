@@ -566,7 +566,7 @@ func _q4talk(k: String) -> void:
 func _q4obj(k: String, pic: String) -> void:
 	var L: Array = G.area.objs.filter(func(o): return o.k == k)
 	if L.is_empty(): print("UX4 !! 없음 ", k, " ", G.area.floor); return
-	G.area.mons.clear(); _q4go(L[0].x + .9, L[0].y + 1.9); await gsecs(.8); print("UX4  물건 [", G.ctx_act.get("label", "") if G.ctx_act != null else "없음", "]"); await snap("v_" + pic); G.use_obj(L[0]); await gsecs(.5); await snap("v_" + pic + "_뒤"); _q4say(pic)
+	G.area.mons.clear(); _q4go(L[0].x + .5, L[0].y + 1.3); await gsecs(.8); print("UX4  물건 [", G.ctx_act.get("label", "") if G.ctx_act != null else "없음", "]"); await snap("v_" + pic); G.use_obj(L[0]); await gsecs(.5); await snap("v_" + pic + "_뒤"); _q4say(pic)
 func _q4kill(su: String, pic: String) -> void:
 	var L: Array = G.area.mons.filter(func(m): return str(m.get("su", "")) == su)
 	if L.is_empty(): print("UX4 !! 없음 ", su, " ", G.area.floor); return

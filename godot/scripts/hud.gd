@@ -358,13 +358,29 @@ func _draw_ctx(l: Dictionary) -> void:
 		_str(r.get_center() + Vector2(0, fs2*.36 + (i - (lines.size() - 1) / 2.0) * 5.2*u), lines[i], fs2, col if i == lines.size() - 1 else Color("#d8c8a8"), HORIZONTAL_ALIGNMENT_CENTER, font_b)
 	if G.has_meta("pad"): _str(Vector2(r.end.x + 8, r.get_center().y + 6), "R2", 13, Color("#9ab0ff"), HORIZONTAL_ALIGNMENT_LEFT, font_num)
 
+## 알림 한 줄이 오른쪽 지역 이름까지 닿으면 " · " 나 낱말 사이에서 두 줄로 나눔
+func _toast_lines(t: String, fs: int) -> Array:
+	var wd := func(q): return font_b.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if wd.call(t) <= size.x * .5: return [t]
+	var best := -1; var bd := 1e9
+	for sep in [" · ", " "]:
+		var k := t.find(sep)
+		while k >= 0:
+			var m: float = maxf(wd.call(t.left(k)), wd.call(t.substr(k + sep.length())))
+			if m < bd and (sep == " · " or best < 0 or m < size.x * .5 and bd > size.x * .56): bd = m; best = k
+			k = t.find(sep, k + 1)
+		if best >= 0 and bd <= size.x * .56: break
+	if best < 0: return [t]
+	return [t.left(best), t.substr(best).trim_prefix(" · ").strip_edges()]
 func _draw_toasts() -> void:
-	var u := size.y / 100.0; var y := 22*u
+	var u := size.y / 100.0; var y := 22*u; var fs := int(4.2*u)
 	for t in toasts:
-		var a := clampf(3.2 - t.time, 0, 1); var w := font_b.get_string_size(t.t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(4.2*u)).x + 12*u
-		draw_rect(Rect2(size.x/2 - w/2, y - 4.8*u, w, 7*u), Color(0, 0, 0, .6 * a)); draw_rect(Rect2(size.x/2 - w/2, y - 4.8*u, w, 1), Color("#a07848", .8 * a)); draw_rect(Rect2(size.x/2 - w/2, y + 2.2*u, w, 1), Color("#a07848", .8 * a))
-		_str(Vector2(size.x/2, y + .3*u), t.t, int(4.2*u), Color(1, .9, .68, a), HORIZONTAL_ALIGNMENT_CENTER, font_b)
-		y += 8*u
+		if not t.has("L"): t.L = _toast_lines(t.t, fs)
+		var a := clampf(3.2 - t.time, 0, 1); var w := 0.0; var n: int = t.L.size(); var h := (7 + (n - 1) * 5.4) * u
+		for q in t.L: w = maxf(w, font_b.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12*u)
+		draw_rect(Rect2(size.x/2 - w/2, y - 4.8*u, w, h), Color(0, 0, 0, .6 * a)); draw_rect(Rect2(size.x/2 - w/2, y - 4.8*u, w, 1), Color("#a07848", .8 * a)); draw_rect(Rect2(size.x/2 - w/2, y - 4.8*u + h, w, 1), Color("#a07848", .8 * a))
+		for q in n: _str(Vector2(size.x/2, y + .3*u + q * 5.4*u), t.L[q], fs, Color(1, .9, .68, a), HORIZONTAL_ALIGNMENT_CENTER, font_b)
+		y += h + u
 
 func _draw_world_text() -> void:
 	var A: Dictionary = G.area; var pl: Dictionary = G.pl
