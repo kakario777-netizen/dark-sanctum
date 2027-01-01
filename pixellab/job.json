@@ -2,13 +2,13 @@
 "par": 1,
 "tasks": [
 {
-"name": "x1_cliffrock2",
+"name": "x1_snowgrass2",
 "path": "/create-image-pixen",
 "body": {
-"description": "natural tall jagged sharp mountain rock crag, irregular dark grey stone, one pointed peak leaning to the side, snow on ledges, not a building, no steps, no bricks, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "small tuft of long dry yellow brown grass blades with a little snow on the tips, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
-"width": 96,
-"height": 140
+"width": 36,
+"height": 32
 },
 "outline": "single color black outline",
 "detail": "highly detailed",
@@ -18,12 +18,12 @@
 }
 },
 {
-"name": "x1_drift2",
+"name": "x1_snowrock_b2",
 "path": "/create-image-pixen",
 "body": {
-"description": "low smooth mound of white snow, soft rounded heap, plain snow pile, no water, no wave, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "small cluster of three dark grey rocks with white snow caps, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
-"width": 104,
+"width": 60,
 "height": 44
 },
 "outline": "single color black outline",
@@ -34,13 +34,77 @@
 }
 },
 {
-"name": "x1_sleepman_a2",
+"name": "x1_icespike2",
 "path": "/create-image-pixen",
 "body": {
-"description": "one person in a thick brown fur coat and fur hat lying on the side curled up asleep on snow, face visible with closed eyes, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "small cluster of short sharp pale blue ice spikes, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
-"width": 68,
-"height": 44
+"width": 60,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 42000
+}
+},
+{
+"name": "x1_icearch2",
+"path": "/create-image-pixen",
+"body": {
+"description": "natural arch of pale blue glacier ice, rough, thin, wide open in the middle, long icicles hanging, front view, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 156,
+"height": 124
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 42000
+}
+},
+{
+"name": "x1_cairnflag2",
+"path": "/create-image-pixen",
+"body": {
+"description": "stack of flat grey stones with a wooden pole on top and small red, blue and yellow cloth strips tied to it, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 64,
+"height": 104
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 42000
+}
+},
+{
+"name": "x1_snowsign2",
+"path": "/create-image-pixen",
+"body": {
+"description": "wooden trail sign post with two blank arrow boards and white snow on top, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 48,
+"height": 72
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 42000
+}
+},
+{
+"name": "x1_snowsled2",
+"path": "/create-image-pixen",
+"body": {
+"description": "wooden cargo sled loaded with tied brown bundles, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 92,
+"height": 56
 },
 "outline": "single color black outline",
 "detail": "highly detailed",
@@ -50,12 +114,12 @@
 }
 },
 {
-"name": "x1_sleepman_b2",
+"name": "x1_snowshoes2",
 "path": "/create-image-pixen",
 "body": {
-"description": "two people in thick fur coats sitting side by side asleep leaning against each other, faces visible with closed eyes, a little snow on the hats, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "pair of old woven wooden snowshoes crossed with two walking poles, standing upright, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
-"width": 68,
+"width": 48,
 "height": 64
 },
 "outline": "single color black outline",
@@ -66,10 +130,122 @@
 }
 },
 {
+"name": "x1_climbtent2",
+"path": "/create-image-pixen",
+"body": {
+"description": "small low orange canvas ridge tent with white snow on the roof, open front flap, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 112,
+"height": 80
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_deadcamp2",
+"path": "/create-image-pixen",
+"body": {
+"description": "cold dead campfire, ring of stones with burnt black logs and white snow on them, a tipped iron pot, no fire, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 64,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_trapjaw2",
+"path": "/create-image-pixen",
+"body": {
+"description": "rusty open iron bear trap with sharp teeth, chain, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 56,
+"height": 36
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_snowcradle2",
+"path": "/create-image-pixen",
+"body": {
+"description": "empty wooden baby cradle with a small folded blanket, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 52,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_boat_ice2",
+"path": "/create-image-pixen",
+"body": {
+"description": "small old wooden rowing boat, tilted, filled with white snow, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 60
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_fishhole2",
+"path": "/create-image-pixen",
+"body": {
+"description": "round hole in ice seen from above, dark blue water, white ice rim, tiny wooden stool next to it, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 72,
+"height": 52
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_icefish2",
+"path": "/create-image-pixen",
+"body": {
+"description": "giant silver fish frozen inside a long block of clear pale blue ice, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 104,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
 "name": "x1_icehand2",
 "path": "/create-image-pixen",
 "body": {
-"description": "broken wooden ship mast with torn sail sticking up out of flat cracked ice, leaning, only the mast, no water, no waves, no hull, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "broken wooden ship mast with torn grey sail, leaning, single mast, cut out, no ground, no floor tile, no base, no water, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
 "width": 92,
 "height": 124
@@ -82,13 +258,13 @@
 }
 },
 {
-"name": "x1_giant_sit2",
+"name": "x1_ropebridge2",
 "path": "/create-image-pixen",
 "body": {
-"description": "colossal ancient stone statue of an old bearded man sitting asleep with head bowed and eyes closed, arms around the knees, weathered rough stone, snow on head and shoulders, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "two thick wooden posts with torn thick ropes and a few broken hanging planks, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
-"width": 176,
-"height": 184
+"width": 92,
+"height": 84
 },
 "outline": "single color black outline",
 "detail": "highly detailed",
@@ -98,55 +274,234 @@
 }
 },
 {
-"name": "x1_hearthpiece2",
+"name": "x1_ropepile2",
 "path": "/create-image-pixen",
 "body": {
-"description": "one single huge curved broken fragment of a golden bronze plate standing upright in snow like a monolith, jagged broken top edge, glowing orange spiral lines carved on it, not a pot, not a bowl, not a wheel, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "big coil of thick brown rope with an iron hook, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
-"width": 116,
-"height": 124
+"width": 68,
+"height": 44
 },
 "outline": "single color black outline",
 "detail": "highly detailed",
 "no_background": true,
-"view": "side",
+"view": "low top-down",
 "seed": 42000
 }
 },
 {
-"name": "x2_giantface2",
+"name": "x1_minecart2",
 "path": "/create-image-pixen",
 "body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, huge ancient stone relief face of a sleeping old man with both eyes closed, square stone block, cracked, frost, front view",
-"image_size": {
-"width": 112,
-"height": 112
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 42000
-}
-},
-{
-"name": "m12_wisp2",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. floating empty tattered dark blue hooded cloak with nothing inside, pitch black hood with no face, no legs, one skeletal sleeve holding an old iron lantern with cold blue flame, ghostly, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
+"description": "old wooden mine cart with iron wheels full of pale blue ice blocks, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
 "width": 76,
+"height": 60
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_goldcrack2",
+"path": "/create-image-pixen",
+"body": {
+"description": "thin jagged crack with bright golden light shining out, seen from above, flat, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 92,
+"height": 48
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_emberjar2",
+"path": "/create-image-pixen",
+"body": {
+"description": "three brown clay jars with glowing orange embers inside, standing close together, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 76,
+"height": 44
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_toypile2",
+"path": "/create-image-pixen",
+"body": {
+"description": "small wooden horse toy, a wooden doll and a red knitted mitten lying together on a folded cloth, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 60,
+"height": 40
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_smallgrave2",
+"path": "/create-image-pixen",
+"body": {
+"description": "small stone grave marker with burnt out candles and a small wooden doll leaning on it, white snow on top, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 68,
+"height": 56
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_teakettle2",
+"path": "/create-image-pixen",
+"body": {
+"description": "big iron kettle steaming on a small round stone stove with orange fire, small low wooden table with cups beside it, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 84,
+"height": 68
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_frostcircle2",
+"path": "/create-image-pixen",
+"body": {
+"description": "small round grey stone pedestal with an open old book on top, pale blue frost patterns on the stone, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 88,
 "height": 76
 },
-"view": "low top-down"
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
 }
 },
 {
-"name": "tmp_m12_sleeper_walk",
+"name": "x1_woodsnow2",
+"path": "/create-image-pixen",
+"body": {
+"description": "neat stack of split firewood logs with white snow on top, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 80,
+"height": 48
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_snowbench2",
+"path": "/create-image-pixen",
+"body": {
+"description": "simple wooden bench with a brown fur blanket on it, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 68,
+"height": 40
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_hotspring2",
+"path": "/create-image-pixen",
+"body": {
+"description": "round pool of steaming turquoise hot water ringed with grey stones, white steam, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 124,
+"height": 76
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "x1_sledges2",
+"path": "/create-image-pixen",
+"body": {
+"description": "two empty wooden sleds leaning upright against each other, one single object only, cut out, no ground, no floor tile, no base, no mountains, no scenery, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 60,
+"height": 64
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "side",
+"seed": 42000
+}
+},
+{
+"name": "x2_face_giant2",
+"path": "/create-image-pixen",
+"body": {
+"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, massive ancient plain grey stone blocks, big rough cut, worn simple spiral and wave lines carved shallow on a few blocks, frost in the joints, no faces, no eyes",
+"image_size": {
+"width": 256,
+"height": 128
+},
+"outline": "lineless",
+"detail": "highly detailed",
+"no_background": false,
+"view": "side",
+"seed": 42000
+}
+},
+{
+"name": "x2_icebloom2",
+"path": "/create-image-pixen",
+"body": {
+"description": "burst of long thin sharp pale blue ice blades spreading outwards like a flower, one single object only, cut out, no ground, no floor tile, no base, no grass, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"image_size": {
+"width": 84,
+"height": 60
+},
+"outline": "single color black outline",
+"detail": "highly detailed",
+"no_background": true,
+"view": "low top-down",
+"seed": 42000
+}
+},
+{
+"name": "tmp_m12_wisp2_walk",
 "path": "/animate-character",
 "body": {
-"character_id": "0f13e216-527d-48a9-ad22-f4cf93f6d46e",
+"character_id": "2a41f77e-4e5a-4363-8a76-ad737bd4749f",
 "mode": "pixminimax",
 "animation_name": "walk",
 "frame_count": 8,
@@ -160,14 +515,14 @@
 "west",
 "south-west"
 ],
-"action_description": "sleepwalks forward in place with arms stretched, eyes closed. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"action_description": "glides forward in place, cloak trailing. Looping cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "tmp_m12_sleeper_attack",
+"name": "tmp_m12_wisp2_attack",
 "path": "/animate-character",
 "body": {
-"character_id": "0f13e216-527d-48a9-ad22-f4cf93f6d46e",
+"character_id": "2a41f77e-4e5a-4363-8a76-ad737bd4749f",
 "mode": "pixminimax",
 "animation_name": "attack",
 "frame_count": 8,
@@ -181,14 +536,14 @@
 "west",
 "south-west"
 ],
-"action_description": "swings both stiff arms down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"action_description": "raises the lantern high and thrusts it forward, then returns to the starting pose. No magic effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "tmp_m12_sleeper_die",
+"name": "tmp_m12_wisp2_die",
 "path": "/animate-character",
 "body": {
-"character_id": "0f13e216-527d-48a9-ad22-f4cf93f6d46e",
+"character_id": "2a41f77e-4e5a-4363-8a76-ad737bd4749f",
 "mode": "pixminimax",
 "animation_name": "die",
 "frame_count": 8,
@@ -202,942 +557,12 @@
 "west",
 "south-west"
 ],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+"action_description": "fades down and ends as an empty flat cloak and a lantern on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m12_sleeper_anim",
-"fetch": "0f13e216-527d-48a9-ad22-f4cf93f6d46e",
-"stage": 2
-},
-{
-"name": "tmp_m12_yeti_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "4d7c2c3a-66e5-49b3-93db-c397b11867a2",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place on two legs and knuckles, heavy. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_yeti_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "4d7c2c3a-66e5-49b3-93db-c397b11867a2",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "slams both huge fists down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_yeti_die",
-"path": "/animate-character",
-"body": {
-"character_id": "4d7c2c3a-66e5-49b3-93db-c397b11867a2",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_yeti_anim",
-"fetch": "4d7c2c3a-66e5-49b3-93db-c397b11867a2",
-"stage": 2
-},
-{
-"name": "tmp_m12_icewolf_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "ccb367f7-a404-448c-b89b-fd628c1daee6",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "runs forward in place on four legs. Looping run cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_icewolf_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "ccb367f7-a404-448c-b89b-fd628c1daee6",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "lunges and bites forward, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_icewolf_die",
-"path": "/animate-character",
-"body": {
-"character_id": "ccb367f7-a404-448c-b89b-fd628c1daee6",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_icewolf_anim",
-"fetch": "ccb367f7-a404-448c-b89b-fd628c1daee6",
-"stage": 2
-},
-{
-"name": "tmp_m12_iceworm_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "3b6352a1-5b8f-4ae4-ba96-b97895eeaf5e",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "crawls forward in place, body waving. Looping cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_iceworm_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "3b6352a1-5b8f-4ae4-ba96-b97895eeaf5e",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "rears back and strikes forward with the round mouth, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_iceworm_die",
-"path": "/animate-character",
-"body": {
-"character_id": "3b6352a1-5b8f-4ae4-ba96-b97895eeaf5e",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, collapses and lies flat on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_iceworm_anim",
-"fetch": "3b6352a1-5b8f-4ae4-ba96-b97895eeaf5e",
-"stage": 2
-},
-{
-"name": "tmp_m12_owl_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "8f44befc-3c90-4f64-a99d-a4062bb320e9",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "flies forward in place flapping the wings. Looping cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_owl_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "8f44befc-3c90-4f64-a99d-a4062bb320e9",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "dives and strikes forward with both claws, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_owl_die",
-"path": "/animate-character",
-"body": {
-"character_id": "8f44befc-3c90-4f64-a99d-a4062bb320e9",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, falls and lies flat on the ground with wings spread. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_owl_anim",
-"fetch": "8f44befc-3c90-4f64-a99d-a4062bb320e9",
-"stage": 2
-},
-{
-"name": "tmp_m12_icicle_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "2c8e363f-8ac0-4343-ba7d-18f6ffbc0186",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "runs forward in place with quick small steps. Looping run cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_icicle_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "2c8e363f-8ac0-4343-ba7d-18f6ffbc0186",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "stabs the icicle forward, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_icicle_die",
-"path": "/animate-character",
-"body": {
-"character_id": "2c8e363f-8ac0-4343-ba7d-18f6ffbc0186",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, shatters and ends as a small flat pile of ice pieces on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_icicle_anim",
-"fetch": "2c8e363f-8ac0-4343-ba7d-18f6ffbc0186",
-"stage": 2
-},
-{
-"name": "tmp_m12_stag_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "f1d2d0be-83bb-4f91-b4c0-162a74abeb49",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place on four legs. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_stag_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "f1d2d0be-83bb-4f91-b4c0-162a74abeb49",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "lowers the head and thrusts the antlers forward, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_stag_die",
-"path": "/animate-character",
-"body": {
-"character_id": "f1d2d0be-83bb-4f91-b4c0-162a74abeb49",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_stag_anim",
-"fetch": "f1d2d0be-83bb-4f91-b4c0-162a74abeb49",
-"stage": 2
-},
-{
-"name": "tmp_m12_golem_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "87b133d1-b544-45bd-bb7c-cdbebe86c860",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place with very heavy steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_golem_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "87b133d1-b544-45bd-bb7c-cdbebe86c860",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "punches down in front with a huge fist, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_golem_die",
-"path": "/animate-character",
-"body": {
-"character_id": "87b133d1-b544-45bd-bb7c-cdbebe86c860",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, breaks apart and ends as a flat pile of stone blocks on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_golem_anim",
-"fetch": "87b133d1-b544-45bd-bb7c-cdbebe86c860",
-"stage": 2
-},
-{
-"name": "tmp_m12_doran_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "ce34495b-8cbf-4f06-9d86-0b8a36f19677",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_doran_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "ce34495b-8cbf-4f06-9d86-0b8a36f19677",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "cups both hands around the mouth, leans back and shouts forward, then returns to the starting pose. No effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_doran_die",
-"path": "/animate-character",
-"body": {
-"character_id": "ce34495b-8cbf-4f06-9d86-0b8a36f19677",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_doran_anim",
-"fetch": "ce34495b-8cbf-4f06-9d86-0b8a36f19677",
-"stage": 2
-},
-{
-"name": "tmp_m12_nuri_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "53d8ba1c-cd5f-4376-a884-310118f13877",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place slowly, quilts trailing. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_nuri_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "53d8ba1c-cd5f-4376-a884-310118f13877",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "raises the drumstick and strikes down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_nuri_die",
-"path": "/animate-character",
-"body": {
-"character_id": "53d8ba1c-cd5f-4376-a884-310118f13877",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "slowly sits down, lies on the side and ends sleeping flat on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_nuri_anim",
-"fetch": "53d8ba1c-cd5f-4376-a884-310118f13877",
-"stage": 2
-},
-{
-"name": "tmp_m12_garam_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "d53eee51-30f4-409c-b599-8782e6482fb7",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place with very heavy slow steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_garam_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "d53eee51-30f4-409c-b599-8782e6482fb7",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "swings the massive hammer down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_garam_die",
-"path": "/animate-character",
-"body": {
-"character_id": "d53eee51-30f4-409c-b599-8782e6482fb7",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "staggers, breaks apart and ends as a big flat pile of stone blocks on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_garam_anim",
-"fetch": "d53eee51-30f4-409c-b599-8782e6482fb7",
-"stage": 2
-},
-{
-"name": "tmp_m12_oven_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "b1f86c62-315d-4755-8dac-f31cd937b386",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place with slow tired steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_oven_attack",
-"path": "/animate-character",
-"body": {
-"character_id": "b1f86c62-315d-4755-8dac-f31cd937b386",
-"mode": "pixminimax",
-"animation_name": "attack",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "swings the long iron tongs down in front, then returns to the starting pose. No fire effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "tmp_m12_oven_die",
-"path": "/animate-character",
-"body": {
-"character_id": "b1f86c62-315d-4755-8dac-f31cd937b386",
-"mode": "pixminimax",
-"animation_name": "die",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "drops the tongs, kneels down on both knees, then lies down on the side flat on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "m12_oven_anim",
-"fetch": "b1f86c62-315d-4755-8dac-f31cd937b386",
-"stage": 2
-},
-{
-"name": "tmp_n5_smith_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "8bf3746b-fbc1-4459-af36-e9e133ddb636",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "n5_smith_anim",
-"fetch": "8bf3746b-fbc1-4459-af36-e9e133ddb636",
-"stage": 2
-},
-{
-"name": "tmp_n5_potion_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "8f0b177b-0a18-4db6-9091-bdabfe28e3f7",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "n5_potion_anim",
-"fetch": "8f0b177b-0a18-4db6-9091-bdabfe28e3f7",
-"stage": 2
-},
-{
-"name": "tmp_n5_gambler_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "24715637-cae0-41e6-b0e7-63bf8697d9e4",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "n5_gambler_anim",
-"fetch": "24715637-cae0-41e6-b0e7-63bf8697d9e4",
-"stage": 2
-},
-{
-"name": "tmp_n5_captain_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "deb86545-68d7-443a-ad2f-ae7cf72e3fbc",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "n5_captain_anim",
-"fetch": "deb86545-68d7-443a-ad2f-ae7cf72e3fbc",
-"stage": 2
-},
-{
-"name": "tmp_n5_magic_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "573b0521-ac13-4df1-b7ea-8aa231791c2b",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "n5_magic_anim",
-"fetch": "573b0521-ac13-4df1-b7ea-8aa231791c2b",
-"stage": 2
-},
-{
-"name": "tmp_n5_chief_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "fd898fe5-980c-4260-b4e4-844d2713a10a",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "n5_chief_anim",
-"fetch": "fd898fe5-980c-4260-b4e4-844d2713a10a",
-"stage": 2
-},
-{
-"name": "tmp_n5_rope_walk",
-"path": "/animate-character",
-"body": {
-"character_id": "1d972bec-c3c0-4bd8-b3a4-a128af49b936",
-"mode": "pixminimax",
-"animation_name": "walk",
-"frame_count": 8,
-"directions": [
-"south",
-"south-east",
-"east",
-"north-east",
-"north",
-"north-west",
-"west",
-"south-west"
-],
-"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
-}
-},
-{
-"name": "n5_rope_anim",
-"fetch": "1d972bec-c3c0-4bd8-b3a4-a128af49b936",
+"name": "m12_wisp2_anim",
+"fetch": "2a41f77e-4e5a-4363-8a76-ad737bd4749f",
 "stage": 2
 }
 ]

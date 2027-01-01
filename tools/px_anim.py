@@ -31,7 +31,17 @@ def clean(f):                                             # 몸에서 떨어진 
             if z[i] < 14 and i != z.argmax(): a[L == i] = 0
     return Image.fromarray(a)
 # 방향 하나가 잘못 나온 것(등에 입이 생김, 주먹이 화면만 해짐, 시체가 칸 밖으로 잘림) → 비슷한 방향 그림을 빌려 씀. (이름, 동작): {방향: (빌릴 방향, 좌우 뒤집기)}
-LEND = {("m_spitter", "attack"): {4: (5, 0)}, ("m_shoulder", "attack"): {4: (5, 0)}, ("m_judge", "die"): {6: (2, 1), 7: (1, 1), 3: (4, 0), 5: (4, 0)}, ("m_shoulder", "die"): {6: (2, 1)}}
+LEND = {("m_icicle", "die"): {0: (1, 0)}, ("m_iceworm", "attack"): {4: (3, 0)}, ("m_golem", "die"): {3: (5, 0)}, ("m_haesol", "attack"): {5: (4, 0)}, ("m_spitter", "attack"): {4: (5, 0)}, ("m_shoulder", "attack"): {4: (5, 0)}, ("m_judge", "die"): {6: (2, 1), 7: (1, 1), 3: (4, 0), 5: (4, 0)}, ("m_shoulder", "die"): {6: (2, 1)}}
+def faceless(f):                                          # 길 잃은 등불: 두건 속에 앳된 얼굴이 보임 → 까만 빈 두건과 파란 눈빛
+    a = np.array(f.convert("RGBA")); r, g, b = [a[..., k].astype(int) for k in range(3)]; h = a.shape[0]; ys0 = np.where(a[..., 3].any(1))[0]
+    if not len(ys0): return f
+    top = ys0[0]; hh = ys0[-1] - top; m = (a[..., 3] > 0) & (r > 165) & (g > 110) & (r > b + 18) & (np.arange(h)[:, None] < top + hh * .55); L, n = ndimage.label(ndimage.binary_dilation(m, np.ones((3, 3)), 2))
+    if n == 0 or m.sum() < 10: return f
+    z = ndimage.sum(m, L, range(1, n + 1)); k = int(np.argmax(z)) + 1; ys, xs = np.where((L == k) & m); y0, y1, x0, x1 = ys.min() - 3, ys.max() + 1, xs.min() - 1, xs.max() + 1; cy, cx = (y0 + y1) / 2, (x0 + x1) / 2; yy, xx = np.mgrid[:h, :a.shape[1]]
+    e = (((yy - cy) / max(1, (y1 - y0) / 2 + .6)) ** 2 + ((xx - cx) / max(1, (x1 - x0) / 2 + .6)) ** 2 <= 1.08) & (a[..., 3] > 0); a[e, :3] = (12, 13, 24)
+    if x1 - x0 >= 5:
+        for ex in (cx - (x1 - x0) * .2, cx + (x1 - x0) * .2): a[int(cy), int(round(ex)), :3] = (150, 220, 255); a[int(cy) + 1, int(round(ex)), :3] = (70, 130, 210)
+    return Image.fromarray(a)
 def cinder(f):                                            # 장군의 마지막: 새까만 덩어리 → 결이 보이는 잿더미
     a = np.array(f).astype(float); m = a[..., 3] > 0; L = a[..., :3].max(-1); k = m & (L < 62)
     if not k.any(): return f
@@ -58,6 +68,7 @@ def run():
                 fr = [clean(Image.open(f"{p}/c_animations_{src_a}_directions_{i}_frames_{q}.png").convert("RGBA")) for q in range(c)]
                 if n == "walk" and len(fr) == 9: fr = fr[1:]        # 첫 장은 서 있는 기본 그림 → 걷기 반복에서는 뺌
                 if k == "m_knight" and d == "north-east": fr = [cape(f) for f in fr]
+                if k == "m_wisp5": fr = [faceless(f) for f in fr]
                 rows.append(fr)
             for d, (e, fl) in LEND.get((k, n), {}).items(): rows[d] = [f.transpose(Image.FLIP_LEFT_RIGHT) if fl else f for f in rows[e]]
             if (k, n) == ("m_mujin", "die"): rows = [r[:6] + [cinder(f) for f in r[6:]] for r in rows]
