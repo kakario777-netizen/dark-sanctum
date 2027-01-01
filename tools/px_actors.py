@@ -7,7 +7,7 @@ def cape(i):                                              # 재기사 뒷모습 
     import numpy as np
     a = np.array(i).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = (a[..., 3] > 0) & (r > 60) & (r < 205) & (g > r * .38) & (g < r * .72) & (b < g * .75); a[m, 1] = r[m] * .16; a[m, 2] = r[m] * .26; a[m, 0] *= .9; return Image.fromarray(a.clip(0, 255).astype("uint8"))
 def sheet(src, dst):
-    im = [Image.open(f"{B}/pixellab/out/{src}/c_rotation_urls_{d}.png").convert("RGBA") for d in DIR]; im[3] = cape(im[3]) if dst == "px_m_knight" else im[3]; im = [__import__("px_anim").faceless(i) for i in im] if dst == "px_m_wisp5" else im; c = max(i.width for i in im); o = Image.new("RGBA", (c, c * 8))
+    im = [Image.open(f"{B}/pixellab/out/{src}/c_rotation_urls_{d}.png").convert("RGBA") for d in DIR]; im[3] = cape(im[3]) if dst == "px_m_knight" else im[3]; im = [__import__("px_anim").faceless(i) if q_ not in (3, 4, 5) else i for q_, i in enumerate(im)] if dst == "px_m_wisp5" else im; c = max(i.width for i in im); o = Image.new("RGBA", (c, c * 8))
     for k, i in enumerate(im): o.paste(i, ((c - i.width) // 2, k * c + c - i.height))
     if dst == "px_m_imp":                                 # 잿빛 살을 검붉은 재 빛으로
         import numpy as np

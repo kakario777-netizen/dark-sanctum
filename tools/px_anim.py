@@ -68,7 +68,7 @@ def run():
                 fr = [clean(Image.open(f"{p}/c_animations_{src_a}_directions_{i}_frames_{q}.png").convert("RGBA")) for q in range(c)]
                 if n == "walk" and len(fr) == 9: fr = fr[1:]        # 첫 장은 서 있는 기본 그림 → 걷기 반복에서는 뺌
                 if k == "m_knight" and d == "north-east": fr = [cape(f) for f in fr]
-                if k == "m_wisp5": fr = [faceless(f) for f in fr]
+                if k == "m_wisp5" and d not in D[3:6]: fr = [faceless(f) for f in fr]
                 rows.append(fr)
             for d, (e, fl) in LEND.get((k, n), {}).items(): rows[d] = [f.transpose(Image.FLIP_LEFT_RIGHT) if fl else f for f in rows[e]]
             if (k, n) == ("m_mujin", "die"): rows = [r[:6] + [cinder(f) for f in r[6:]] for r in rows]
