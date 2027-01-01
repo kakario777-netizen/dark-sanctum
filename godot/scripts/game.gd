@@ -3161,7 +3161,7 @@ func quest_sign(n: Dictionary) -> int:
 			if q.npc == k:
 				if v == 2: return 2
 				if q.k == "keeper": prev = int(P.q.get("den", 0))
-				if v == 0 and q.k != "shell" and prev >= 2 and int(P.q.get(q.get("need", ""), 3)) >= 2: out = 1
+				if v == 0 and q.k != "shell" and (prev >= 2 or n.get("home", 0) == 4) and int(P.q.get(q.get("need", ""), 3)) >= 2: out = 1
 			if q.npc != "": prev = v
 	return out
 ## 의뢰를 마치고 돌아왔을 때 하는 말
@@ -3270,6 +3270,7 @@ const MERC_NAMES := ["세린", "하나", "도란", "미르", "아린", "리라",
 func merc_act() -> int: return int(P.merc.get("act", 1)) if P.merc != null else int(P.get("act", 1))
 func hire_row(id: int, lvl: int, act := 0) -> Dictionary:
 	if act == 0: act = merc_act()
+	if act == 4: act = 3                                    # 4막 요새의 병사는 3막 길동무 표를 같이 씀
 	var diff := clampi(int(P.get("diff", 0)), 0, 2) + 1
 	var rows: Array = DB.tab("hireling").filter(func(r): return int(r.get("Version", 0)) == 100 and int(r.get("Act", 0)) == act)
 	var dr: Array = rows.filter(func(r): return int(r.get("Difficulty", 0)) == diff)
@@ -3286,6 +3287,7 @@ func hire_row(id: int, lvl: int, act := 0) -> Dictionary:
 		if int(r.Level) <= lvl and (best.is_empty() or int(r.Level) > int(best.Level)): best = r
 	return best if not best.is_empty() else low
 func merc_types(act: int) -> int:
+	if act == 4: act = 3
 	var diff := clampi(int(P.get("diff", 0)), 0, 2) + 1
 	var ids := {}
 	for r in DB.tab("hireling"):

@@ -106,6 +106,7 @@ const PXM := {"vilechild": ["px_m_hound", 1.0, 1.0, .62], "vilemother": ["px_m_h
 	"ironpig": ["px_m_pigs", 1.0, 1.0, .6], "ironhog": ["px_m_pigh", 1.0, 1.4, .56], "ironboar": ["px_m_pigi", 1.0, 1.8, .5], "hollow": ["px_m_hollow", 1.0, 1.4, .66]}
 var _lp := Vector2(-1e6, 0); var _dist := 0.0
 const STINT := {2: Color(1.1, .94, .88), 3: Color(.82, .88, 1.2), 4: Color(1.16, .87, .8), 5: Color(1.2, 1.0, .78), 6: Color(.85, .82, 1.15)}      # 사막: 붉은·밤·불·모래
+const ATINT := {2: Color(1.14, .96, .86), 3: Color(.86, .8, .84)}      # 재의 땅: 달군 빛·숯 빛 (불붙은 몸이 파래지지 않게)
 const PXTINT := {1: Color.WHITE, 2: Color(.8, .95, 1.25), 3: Color(1.2, 1.05, .7), 4: Color(1.1, .75, 1.2), 5: Color(.75, 1.15, .8)}
 func _draw_px_mon() -> bool:
 	var mid := str(m.get("id", "")); var q = PXM.get(mid.rstrip("0123456789"))
@@ -115,6 +116,7 @@ func _draw_px_mon() -> bool:
 	var sc: float = q[1] * (1.3 if m.type == "boss" or m.rank == 3 else (1.12 if m.rank else 1.0)); var dir := Art.dir8(m.fx, m.fy)
 	var tint: Color = PXTINT.get(int(mid.right(1)), Color.WHITE)
 	if G.zone_now() >= 40: tint = STINT.get(int(mid.right(1)), tint)
+	if G.zone_now() >= 103: tint = ATINT.get(int(mid.right(1)), Color.WHITE)
 	if mid.begins_with("vampire") or mid.begins_with("sandraider"): tint = Color(.94, .98, 1.04) if mid[0] == "s" else Color.WHITE
 	if mid.begins_with("ironpig"): tint = Color(.86, .72, .7)     # 굴속 새끼는 녹물이 들어 칙칙함
 	if m.rank == 1: tint = tint * Color(.75, .85, 1.4)

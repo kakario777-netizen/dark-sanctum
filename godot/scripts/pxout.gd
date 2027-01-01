@@ -17,6 +17,7 @@ uniform bool ice = true;       // 물 = 밟을 수 있는 얼음
 uniform sampler2D m3 : filter_linear, repeat_disable;   // r 서리, g 묘역
 uniform vec2 msize;
 uniform bool hot = false;
+uniform bool snowy = false;    // 4막이 끝난 뒤: 재 위에 눈이 쌓임
 varying vec2 wp;
 void vertex() { wp = VERTEX; }
 vec3 lay2(int k, ivec2 p, int s) { ivec2 q = ivec2(((p.x % 832) + 832) % 832, ((p.y % 416) + 416) % 416); return s == 0 ? texelFetch(ground2, q + ivec2((k % 2) * 832, (k / 2) * 416), 0).rgb : texelFetch(ground3, q + ivec2((k % 2 + off3) * 832, (k / 2) * 416), 0).rgb; }
@@ -54,6 +55,10 @@ void fragment() {
 		c += vec3(0.02, 0.05, 0.06);
 		float s = sin(w.y * 0.35 + w.x * 0.06 + TIME * 0.8 + a.r * 9.0);
 		if (s > 0.93 && a.g > 0.05) c += vec3(0.10, 0.15, 0.16);
+	}
+	if (snowy && k != 7) {
+		float l = dot(c, vec3(0.34, 0.4, 0.26)); float dep = (k == 0 || k == 1 || k == 4) ? 0.86 : 0.42; float pat = smoothstep(-0.25, 0.12, n + sin(w.x * 0.011) * 0.10 + cos(w.y * 0.017) * 0.10);
+		c = mix(c, vec3(0.50, 0.56, 0.66) + (l - 0.3) * vec3(0.7, 0.7, 0.66), dep * mix(0.55, 1.0, pat));
 	}
 	COLOR = vec4(c, 1.0);
 }
@@ -112,7 +117,7 @@ func setup(w, map: Dictionary) -> void:
 		elif S[5] and zone[i] == S[5]: z3[i * 2 + 1] = 255
 	mat = ShaderMaterial.new(); var sh := Shader.new(); sh.code = SHADER; mat.shader = sh
 	if S[3]: mat.set_shader_parameter("ground2", Art.tex(S[2])); mat.set_shader_parameter("ground3", Art.tex(S[4] if S[4] != "" else S[2]))
-	mat.set_shader_parameter("off3", 2 if out1 else 0); mat.set_shader_parameter("ice", out1); mat.set_shader_parameter("hot", str(mp.get("pxset", "")).begins_with("ash")); mat.set_shader_parameter("m3", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RG8, z3)))
+	mat.set_shader_parameter("off3", 2 if out1 else 0); mat.set_shader_parameter("ice", out1); mat.set_shader_parameter("snowy", str(mp.get("pxset", "")).begins_with("ash") and int(G.P.q.get("mujin", 0)) >= 2); mat.set_shader_parameter("hot", str(mp.get("pxset", "")).begins_with("ash")); mat.set_shader_parameter("m3", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RG8, z3)))
 	mat.set_shader_parameter("ground", Art.tex(S[1])); mat.set_shader_parameter("noise", Art.tex("px_noise")); mat.set_shader_parameter("msize", Vector2(W, H))
 	mat.set_shader_parameter("m1", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, a))); mat.set_shader_parameter("m2", ImageTexture.create_from_image(Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, b)))
 
