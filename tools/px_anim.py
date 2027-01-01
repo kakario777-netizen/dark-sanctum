@@ -29,6 +29,14 @@ def clean(f):                                             # 몸에서 떨어진 
         for i in range(1, n + 1):
             if z[i] < 14 and i != z.argmax(): a[L == i] = 0
     return Image.fromarray(a)
+# 방향 하나가 잘못 나온 것(등에 입이 생김, 주먹이 화면만 해짐, 시체가 칸 밖으로 잘림) → 비슷한 방향 그림을 빌려 씀. (이름, 동작): {방향: (빌릴 방향, 좌우 뒤집기)}
+LEND = {("m_spitter", "attack"): {4: (5, 0)}, ("m_shoulder", "attack"): {4: (5, 0)}, ("m_judge", "die"): {6: (2, 1), 7: (1, 1), 3: (4, 0), 5: (4, 0)}, ("m_shoulder", "die"): {6: (2, 1)}}
+def cinder(f):                                            # 장군의 마지막: 새까만 덩어리 → 결이 보이는 잿더미
+    a = np.array(f).astype(float); m = a[..., 3] > 0; L = a[..., :3].max(-1); k = m & (L < 62)
+    if not k.any(): return f
+    up = ndimage.distance_transform_edt(np.pad(m, 1))[1:-1, 1:-1]; h, w = m.shape; top = np.where(m.any(0), m.argmax(0), h); y = np.arange(h)[:, None] - top[None, :]
+    n = np.random.RandomState(7).rand(h // 2 + 1, w // 2 + 1).repeat(2, 0).repeat(2, 1)[:h, :w]; v = np.clip(132 - y * 3.2, 62, 132) + np.floor(n * 4) * 9 - 14 + L * .5
+    v = np.where(up <= 1, 34, v); c = np.stack([v, v * .95, v * .92], -1); a[k, :3] = c[k]; e = k & (up > 2) & (n > .93); a[e, :3] = (214, 96, 34); return Image.fromarray(a.clip(0, 255).astype("uint8"))
 def run():
     S = json.load(open(A + "slots.json"))
     for k, src in SRC.items():
@@ -50,6 +58,8 @@ def run():
                 if n == "walk" and len(fr) == 9: fr = fr[1:]        # 첫 장은 서 있는 기본 그림 → 걷기 반복에서는 뺌
                 if k == "m_knight" and d == "north-east": fr = [cape(f) for f in fr]
                 rows.append(fr)
+            for d, (e, fl) in LEND.get((k, n), {}).items(): rows[d] = [f.transpose(Image.FLIP_LEFT_RIGHT) if fl else f for f in rows[e]]
+            if (k, n) == ("m_mujin", "die"): rows = [r[:6] + [cinder(f) for f in r[6:]] for r in rows]
             w = max(f.width for r in rows for f in r); m = max(map(len, rows)); o = Image.new("RGBA", (w * m, w * 8))
             for y, r in enumerate(rows):
                 for x in range(m):

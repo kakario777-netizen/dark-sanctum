@@ -11669,8 +11669,8 @@
  "obj_beacon_used": {
   "kind": "prop",
   "size": [
-   60,
-   90
+   66,
+   102
   ],
   "frames": 1,
   "native": 1
@@ -11919,5 +11919,478 @@
   "cell": 124,
   "base": 64,
   "foot": 119
+ },
+ "px_m_hound_die": {
+  "kind": "px",
+  "size": [
+   720,
+   640
+  ],
+  "frames": 9,
+  "cell": 80,
+  "base": 64,
+  "foot": 68
+ },
+ "px_m_hound_attack": {
+  "kind": "px",
+  "size": [
+   720,
+   640
+  ],
+  "frames": 9,
+  "cell": 80,
+  "base": 64,
+  "foot": 68
+ },
+ "px_m_hound_walk": {
+  "kind": "px",
+  "size": [
+   640,
+   640
+  ],
+  "frames": 8,
+  "cell": 80,
+  "base": 64,
+  "foot": 68
+ },
+ "px_m_houndma_die": {
+  "kind": "px",
+  "size": [
+   1116,
+   992
+  ],
+  "frames": 9,
+  "cell": 124,
+  "base": 64,
+  "foot": 105
+ },
+ "px_m_houndma_attack": {
+  "kind": "px",
+  "size": [
+   1116,
+   992
+  ],
+  "frames": 9,
+  "cell": 124,
+  "base": 64,
+  "foot": 105
+ },
+ "px_m_houndma_walk": {
+  "kind": "px",
+  "size": [
+   992,
+   992
+  ],
+  "frames": 8,
+  "cell": 124,
+  "base": 64,
+  "foot": 105
+ },
+ "px_m_weeper_walk": {
+  "kind": "px",
+  "size": [
+   832,
+   832
+  ],
+  "frames": 8,
+  "cell": 104,
+  "base": 64,
+  "foot": 88
+ },
+ "px_m_weeper_die": {
+  "kind": "px",
+  "size": [
+   936,
+   832
+  ],
+  "frames": 9,
+  "cell": 104,
+  "base": 64,
+  "foot": 88
+ },
+ "px_m_weeper_attack": {
+  "kind": "px",
+  "size": [
+   936,
+   832
+  ],
+  "frames": 9,
+  "cell": 104,
+  "base": 64,
+  "foot": 88
+ },
+ "px_m_spitter_attack": {
+  "kind": "px",
+  "size": [
+   936,
+   832
+  ],
+  "frames": 9,
+  "cell": 104,
+  "base": 64,
+  "foot": 89
+ },
+ "px_m_spitter_die": {
+  "kind": "px",
+  "size": [
+   936,
+   832
+  ],
+  "frames": 9,
+  "cell": 104,
+  "base": 64,
+  "foot": 89
+ },
+ "px_m_spitter_walk": {
+  "kind": "px",
+  "size": [
+   832,
+   832
+  ],
+  "frames": 8,
+  "cell": 104,
+  "base": 64,
+  "foot": 89
+ },
+ "px_m_knight_die": {
+  "kind": "px",
+  "size": [
+   936,
+   832
+  ],
+  "frames": 9,
+  "cell": 104,
+  "base": 64,
+  "foot": 89
+ },
+ "px_m_knight_attack": {
+  "kind": "px",
+  "size": [
+   936,
+   832
+  ],
+  "frames": 9,
+  "cell": 104,
+  "base": 64,
+  "foot": 89
+ },
+ "px_m_knight_walk": {
+  "kind": "px",
+  "size": [
+   832,
+   832
+  ],
+  "frames": 8,
+  "cell": 104,
+  "base": 64,
+  "foot": 89
+ },
+ "px_m_shoulder_die": {
+  "kind": "px",
+  "size": [
+   1188,
+   1056
+  ],
+  "frames": 9,
+  "cell": 132,
+  "base": 64,
+  "foot": 113
+ },
+ "px_m_shoulder_attack": {
+  "kind": "px",
+  "size": [
+   1188,
+   1056
+  ],
+  "frames": 9,
+  "cell": 132,
+  "base": 64,
+  "foot": 113
+ },
+ "px_m_shoulder_walk": {
+  "kind": "px",
+  "size": [
+   1056,
+   1056
+  ],
+  "frames": 8,
+  "cell": 132,
+  "base": 64,
+  "foot": 113
+ },
+ "px_m_glass_die": {
+  "kind": "px",
+  "size": [
+   936,
+   832
+  ],
+  "frames": 9,
+  "cell": 104,
+  "base": 64,
+  "foot": 88
+ },
+ "px_m_glass_attack": {
+  "kind": "px",
+  "size": [
+   936,
+   832
+  ],
+  "frames": 9,
+  "cell": 104,
+  "base": 64,
+  "foot": 88
+ },
+ "px_m_glass_walk": {
+  "kind": "px",
+  "size": [
+   832,
+   832
+  ],
+  "frames": 8,
+  "cell": 104,
+  "base": 64,
+  "foot": 88
+ },
+ "px_m_convict_die": {
+  "kind": "px",
+  "size": [
+   864,
+   768
+  ],
+  "frames": 9,
+  "cell": 96,
+  "base": 64,
+  "foot": 82
+ },
+ "px_m_convict_walk": {
+  "kind": "px",
+  "size": [
+   768,
+   768
+  ],
+  "frames": 8,
+  "cell": 96,
+  "base": 64,
+  "foot": 82
+ },
+ "px_m_convict_attack": {
+  "kind": "px",
+  "size": [
+   864,
+   768
+  ],
+  "frames": 9,
+  "cell": 96,
+  "base": 64,
+  "foot": 82
+ },
+ "px_m_seohan_die": {
+  "kind": "px",
+  "size": [
+   1188,
+   1056
+  ],
+  "frames": 9,
+  "cell": 132,
+  "base": 64,
+  "foot": 112
+ },
+ "px_m_seohan_attack": {
+  "kind": "px",
+  "size": [
+   1188,
+   1056
+  ],
+  "frames": 9,
+  "cell": 132,
+  "base": 64,
+  "foot": 112
+ },
+ "px_m_seohan_walk": {
+  "kind": "px",
+  "size": [
+   1056,
+   1056
+  ],
+  "frames": 8,
+  "cell": 132,
+  "base": 64,
+  "foot": 112
+ },
+ "px_m_judge_die": {
+  "kind": "px",
+  "size": [
+   1224,
+   1088
+  ],
+  "frames": 9,
+  "cell": 136,
+  "base": 64,
+  "foot": 115
+ },
+ "px_m_judge_attack": {
+  "kind": "px",
+  "size": [
+   1224,
+   1088
+  ],
+  "frames": 9,
+  "cell": 136,
+  "base": 64,
+  "foot": 115
+ },
+ "px_m_judge_walk": {
+  "kind": "px",
+  "size": [
+   1088,
+   1088
+  ],
+  "frames": 8,
+  "cell": 136,
+  "base": 64,
+  "foot": 115
+ },
+ "px_m_forgeman_die": {
+  "kind": "px",
+  "size": [
+   1260,
+   1120
+  ],
+  "frames": 9,
+  "cell": 140,
+  "base": 64,
+  "foot": 119
+ },
+ "px_m_forgeman_attack": {
+  "kind": "px",
+  "size": [
+   1260,
+   1120
+  ],
+  "frames": 9,
+  "cell": 140,
+  "base": 64,
+  "foot": 119
+ },
+ "px_m_forgeman_walk": {
+  "kind": "px",
+  "size": [
+   1120,
+   1120
+  ],
+  "frames": 8,
+  "cell": 140,
+  "base": 64,
+  "foot": 119
+ },
+ "px_m_mujin_attack": {
+  "kind": "px",
+  "size": [
+   1440,
+   1280
+  ],
+  "frames": 9,
+  "cell": 160,
+  "base": 64,
+  "foot": 137
+ },
+ "px_m_mujin_die": {
+  "kind": "px",
+  "size": [
+   1440,
+   1280
+  ],
+  "frames": 9,
+  "cell": 160,
+  "base": 64,
+  "foot": 137
+ },
+ "px_m_mujin_walk": {
+  "kind": "px",
+  "size": [
+   1280,
+   1280
+  ],
+  "frames": 8,
+  "cell": 160,
+  "base": 64,
+  "foot": 137
+ },
+ "px_npc4_smith_walk": {
+  "kind": "px",
+  "size": [
+   704,
+   704
+  ],
+  "frames": 8,
+  "cell": 88,
+  "base": 64,
+  "foot": 75
+ },
+ "px_npc4_potion_walk": {
+  "kind": "px",
+  "size": [
+   672,
+   672
+  ],
+  "frames": 8,
+  "cell": 84,
+  "base": 64,
+  "foot": 72
+ },
+ "px_npc4_gambler_walk": {
+  "kind": "px",
+  "size": [
+   672,
+   672
+  ],
+  "frames": 8,
+  "cell": 84,
+  "base": 64,
+  "foot": 72
+ },
+ "px_npc4_captain_walk": {
+  "kind": "px",
+  "size": [
+   736,
+   736
+  ],
+  "frames": 8,
+  "cell": 92,
+  "base": 64,
+  "foot": 77
+ },
+ "px_npc4_magic_walk": {
+  "kind": "px",
+  "size": [
+   672,
+   672
+  ],
+  "frames": 8,
+  "cell": 84,
+  "base": 64,
+  "foot": 72
+ },
+ "px_npc4_chief_walk": {
+  "kind": "px",
+  "size": [
+   704,
+   704
+  ],
+  "frames": 8,
+  "cell": 88,
+  "base": 64,
+  "foot": 75
+ },
+ "px_npc4_watch_walk": {
+  "kind": "px",
+  "size": [
+   672,
+   672
+  ],
+  "frames": 8,
+  "cell": 84,
+  "base": 64,
+  "foot": 72
  }
 }

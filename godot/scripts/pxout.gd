@@ -196,6 +196,9 @@ func _tuft(x: int, y: int, h: int, near: bool) -> String:
 	var z: int = mp.zone[i]; var c3 := kind[(y * 3 % H) * W + x * 3 % W]
 	if TUFT.has(z):                                         # 지역 풀: 무리로만, 숲 가까이는 조금 더
 		var T: Array = TUFT[z]
+		if z >= 103:                                          # 재의 땅은 비어 있는 것이 맛: 좁은 무리로만 빽빽하게, 나머지는 거의 비움
+			if near and r < 9: return T[(h >> 7) % 6]
+			return T[(h >> 7) % 3] if c3 > .67 and r < 30 else (T[(h >> 7) % 6] if r < 1 and h % 3 == 0 else "")
 		if near and r < (16 if z >= 103 else 30 if z < 40 or z >= 75 else 14): return T[(h >> 7) % 6]
 		return T[(h >> 7) % 3] if c3 > .62 and r < (34 if z == 6 else (24 if z in [76, 77, 78] else 12 if z == 38 or z >= 40 else 22)) else (T[(h >> 7) % 6] if r < 1 or (r < 6 and c3 > .54) else "")
 	if z == 3:                                              # 눈밭은 비우고, 서리 풀은 무리로만

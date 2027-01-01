@@ -19,6 +19,10 @@ for n, (ft, c) in A1.items():
     if n == "beacon_out" and s == n: i = Image.new("RGBA", (60, 90), (90, 90, 90, 255))
     if c: i = unslab(i, c, 46)
     if not n.startswith(("glass", "g_glass", "sprout", "shard", "g_hearth")): i = ashen(i)
+    if n == "glasswave":                                  # 밑동의 풀빛 테두리 → 잿빛 유리 가루
+        a = np.array(i).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = (a[..., 3] > 0) & (g > b * 1.5) & (r > b * 1.15); v = (r * .3 + g * .5 + b * .2)[m]; a[m, 0] = v * .62; a[m, 1] = v * .72; a[m, 2] = v * .68; i = Image.fromarray(a.clip(0, 255).astype("uint8"))
+    if n == "shard_a":                                    # 나무 수레바퀴처럼 보임 → 그을린 청동, 빛나는 금만 남김
+        a = np.array(i).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = (a[..., 3] > 0) & ~((r > 205) & (g < r * .72)); v = (r * .4 + g * .45 + b * .15)[m]; a[m, 0] = v * .86; a[m, 1] = v * .80; a[m, 2] = v * .62; i = Image.fromarray(a.clip(0, 255).astype("uint8"))
     R[n] = i
 if os.environ.get("LOOK"):
     x = y = hh = 0; o = Image.new("RGB", (1900, 1100), (128, 122, 118))
@@ -28,7 +32,7 @@ if os.environ.get("LOOK"):
     o.save(os.environ["LOOK"]); raise SystemExit
 exec(_d[_d.index("items = []; LOWS"):_d.index("WARM = ")])
 DUST = (1.02, 1, .98); NOBOX = {"ashtree_a", "ashtree_b", "charpine", "ashstump", "ashbush", "ashgrass", "emberbush", "ashrock_a", "ashrock_b", "slagrock", "basalt_a", "basalt_b", "fumarole", "ashman_a", "ashman_b", "ashman_c", "genbanner", "helmgrave", "glass_a", "glass_b", "glasstree", "glassorb", "bonespike", "scalestatue", "ironlamp", "lavarock", "shard_a", "shard_c", "giantskull"}
-M_ = {"charpine": (.5, .18), "ashrock_a": (.84, .5), "ashman_a": (1.12, .3), "ashman_b": (1.12, .3), "ashman_c": (1.12, .3), "ashring": (1.1, .5), "ashline": (1.1, .3), "glasstree": (.8, .8), "glass_a": (.86, .9), "g_court": (.84, .5), "fortower": (.8, .7), "barrack_a": (.82, .75), "barrack_b": (.84, .7), "citywall": (.95, .8), "bonearch": (.9, .6), "giantskull": (.86, .7), "sproutbox": (1, 1), "townfire": (1, 1), "g_hearth": (1, 1), "shard_a": (1, 1), "emberpit": (1, 1), "wartent": (.86, .8), "ashtent_a": (.84, .6)}
+M_ = {"charpine": (.5, .18), "ashrock_a": (.84, .5), "ashman_a": (1.12, .3), "ashman_b": (1.12, .3), "ashman_c": (1.12, .3), "ashring": (.84, .4), "ashline": (1.1, .3), "glasstree": (.8, .8), "glass_a": (.86, .9), "g_court": (.84, .5), "fortower": (.8, .7), "barrack_a": (.82, .75), "barrack_b": (.84, .7), "citywall": (.95, .8), "bonearch": (.9, .6), "giantskull": (.86, .7), "sproutbox": (1, 1), "townfire": (1, 1), "g_hearth": (1, 1), "shard_a": (1, 1), "emberpit": (1, 1), "wartent": (.86, .8), "ashtent_a": (.84, .6)}
 for n, i in R.items():
     if n in ("beacon_lit", "beacon_out"): continue
     m, s = M_.get(n, (.9, .84)); i = tone(i, m, s, DUST); i = shear(i) if n in SHEAR else i
@@ -56,7 +60,15 @@ exec(_s[_s.index("W0 = 2048"):_s.index("# ---- 바닥")].replace("px_props", "px
 # 임무 물건
 SL = json.load(open(OUTD + "slots.json"))
 def obj(k, i): i.save(OUTD + f"obj_{k}.png"); SL["obj_" + k] = {"kind": "prop", "size": list(i.size), "frames": 1, "native": 1}
-obj("beacon", R["beacon_lit"]); obj("beacon_used", R["beacon_out"]); obj("ovennote", tone(R["bundles"], .9, .8))
+def douse(i):                                            # 꺼진 봉화: 켜진 그림에서 불꽃만 걷고 식은 재를 담음 (따로 뽑으면 자꾸 불이 붙어 나옴)
+    a = np.array(i).astype(float); h, w = a.shape[:2]; warm = (a[..., 3] > 0) & (a[..., 0] > a[..., 2] + 45); T = 35; a[:T, :, 3] = 0
+    l = a[..., :3].max(-1); v = np.clip(l * .42, 30, 92); a[warm & (np.arange(h)[:, None] >= T), :3] = np.stack([v, v * .97, v * .98], -1)[warm & (np.arange(h)[:, None] >= T)]
+    for x in range(19, 49):                               # 수북한 재
+        t = int(37 - 4.5 * (1 - ((x - 33.5) / 15) ** 2) ** .5)
+        a[t - 1, x] = (0, 0, 0, 255)
+        for y in range(t, 42 if 25 < x < 42 else 40): g = 118 - (y - t) * 7 + (x * 7 + y * 13) % 3 * 8; a[y, x] = (g, g * .97, g * .95, 255)
+    return Image.fromarray(a.clip(0, 255).astype("uint8"))
+obj("beacon", R["beacon_lit"]); obj("beacon_used", douse(R["beacon_lit"])); obj("ovennote", tone(R["bundles"], .9, .8))
 for k, s in (("seedjar", "seedjar"), ("teardrop", "glasstears"), ("coldanvil", "coldanvil")):
     a = alpha("l2_" + s); obj(k, a if k == "teardrop" else a if k == "seedjar" else ashen(a))
 json.dump(SL, open(OUTD + "slots.json", "w"), ensure_ascii=False, indent=1)
