@@ -1,283 +1,11 @@
 {
-"par": 6,
+"par": 1,
 "tasks": [
 {
-"name": "l1_ashtree_a",
+"name": "l1_ashring2",
 "path": "/create-image-pixen",
 "body": {
-"description": "tall burnt dead tree, charred black trunk with faint orange glowing cracks, bare broken branches, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 168
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31000
-}
-},
-{
-"name": "l1_ashtree_b",
-"path": "/create-image-pixen",
-"body": {
-"description": "leaning burnt dead tree half buried in grey ash, bare branches, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 116,
-"height": 144
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31001
-}
-},
-{
-"name": "l1_charpine",
-"path": "/create-image-pixen",
-"body": {
-"description": "burnt pine tree, black trunk with few charred needles, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 76,
-"height": 152
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31002
-}
-},
-{
-"name": "l1_ashstump",
-"path": "/create-image-pixen",
-"body": {
-"description": "burnt tree stump with glowing embers inside, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 56,
-"height": 48
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31003
-}
-},
-{
-"name": "l1_ashbush",
-"path": "/create-image-pixen",
-"body": {
-"description": "dry brittle grey bush covered in ash, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 56,
-"height": 44
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31004
-}
-},
-{
-"name": "l1_ashgrass",
-"path": "/create-image-pixen",
-"body": {
-"description": "small tuft of dry pale grey grass in ash, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 36,
-"height": 32
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31005
-}
-},
-{
-"name": "l1_emberbush",
-"path": "/create-image-pixen",
-"body": {
-"description": "small burnt thorn bush with tiny glowing embers on the twigs, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 52,
-"height": 44
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31006
-}
-},
-{
-"name": "l1_ashrock_a",
-"path": "/create-image-pixen",
-"body": {
-"description": "big dark grey rock covered with white ash on top, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31007
-}
-},
-{
-"name": "l1_ashrock_b",
-"path": "/create-image-pixen",
-"body": {
-"description": "small group of dark rocks covered with ash, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 44
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31008
-}
-},
-{
-"name": "l1_slagrock",
-"path": "/create-image-pixen",
-"body": {
-"description": "black volcanic rock with glowing orange lava cracks, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 76,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31009
-}
-},
-{
-"name": "l1_basalt_a",
-"path": "/create-image-pixen",
-"body": {
-"description": "cluster of tall hexagonal black basalt columns of different heights, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 96,
-"height": 120
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31010
-}
-},
-{
-"name": "l1_basalt_b",
-"path": "/create-image-pixen",
-"body": {
-"description": "low broken hexagonal basalt columns, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 76,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31011
-}
-},
-{
-"name": "l1_fumarole",
-"path": "/create-image-pixen",
-"body": {
-"description": "small ash mound vent with thin white smoke rising, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 68,
-"height": 84
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31012
-}
-},
-{
-"name": "l1_emberpit",
-"path": "/create-image-pixen",
-"body": {
-"description": "shallow pit of glowing embers ringed with black stones, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 76,
-"height": 48
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31013
-}
-},
-{
-"name": "l1_ashman_a",
-"path": "/create-image-pixen",
-"body": {
-"description": "statue like standing person made completely of grey ash, hugging own shoulders, cracked, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 44,
-"height": 80
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31014
-}
-},
-{
-"name": "l1_ashman_b",
-"path": "/create-image-pixen",
-"body": {
-"description": "two adults made completely of grey ash embracing each other, standing, cracked statue, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 56,
-"height": 80
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31015
-}
-},
-{
-"name": "l1_ashman_c",
-"path": "/create-image-pixen",
-"body": {
-"description": "kneeling person made completely of grey ash reaching both hands forward to warm them, cracked statue, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31016
-}
-},
-{
-"name": "l1_ashring",
-"path": "/create-image-pixen",
-"body": {
-"description": "four people made completely of grey ash sitting around a dead campfire warming their hands, statues, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "four hunched people made completely of pale grey ash sitting around a cold dead pile of black burnt wood, statues, no flames, no fire, everything grey, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
 "width": 116,
 "height": 80
@@ -286,190 +14,14 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "low top-down",
-"seed": 31017
+"seed": 32000
 }
 },
 {
-"name": "l1_ashline",
+"name": "l1_glasstree2",
 "path": "/create-image-pixen",
 "body": {
-"description": "row of five people made completely of grey ash walking in a line carrying bundles, cracked statues, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 148,
-"height": 80
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31018
-}
-},
-{
-"name": "l1_ashcart",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden refugee handcart half buried in grey ash, loaded with bundles and pots, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 100,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31019
-}
-},
-{
-"name": "l1_ashtent_a",
-"path": "/create-image-pixen",
-"body": {
-"description": "torn grey canvas refugee tent covered with ash, patched, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 124,
-"height": 92
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31020
-}
-},
-{
-"name": "l1_ashtent_b",
-"path": "/create-image-pixen",
-"body": {
-"description": "collapsed canvas tent buried in ash with broken poles, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 108,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31021
-}
-},
-{
-"name": "l1_genbanner",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall tattered dark red army banner on a spear planted in the ground, plain symbol of a flame in two hands, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 52,
-"height": 116
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31022
-}
-},
-{
-"name": "l1_sledge",
-"path": "/create-image-pixen",
-"body": {
-"description": "broken wooden snow sledge with blankets and rope, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31023
-}
-},
-{
-"name": "l1_bundles",
-"path": "/create-image-pixen",
-"body": {
-"description": "pile of refugee bundles, rolled blankets and cooking pots, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31024
-}
-},
-{
-"name": "l1_helmgrave",
-"path": "/create-image-pixen",
-"body": {
-"description": "soldier grave mound with a helmet hanging on a spear, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 52,
-"height": 84
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31025
-}
-},
-{
-"name": "l1_shieldwall",
-"path": "/create-image-pixen",
-"body": {
-"description": "line of four big rectangular iron shields planted in ash, scorched, front view, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31026
-}
-},
-{
-"name": "l1_glass_a",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall cluster of sharp translucent dark green black volcanic glass spikes, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 116
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31027
-}
-},
-{
-"name": "l1_glass_b",
-"path": "/create-image-pixen",
-"body": {
-"description": "small cluster of dark glass shards sticking out of the ground, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31028
-}
-},
-{
-"name": "l1_glasstree",
-"path": "/create-image-pixen",
-"body": {
-"description": "dead tree completely coated in dark green glass, glossy, dripping glass branches, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "leafless dead bare tree, trunk and branches made of smooth dark bottle green glass, pointed glass branches, no leaves, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
 "width": 108,
 "height": 148
@@ -478,14 +30,14 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 31029
+"seed": 32000
 }
 },
 {
-"name": "l1_glasswave",
+"name": "l1_glasswave2",
 "path": "/create-image-pixen",
 "body": {
-"description": "big frozen wave of molten sand turned into dark green glass, curling, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "jagged curved ridge of black and dark green obsidian rock rising from the ground like a blade, sharp glossy edges, no water, no foam, no white, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
 "width": 132,
 "height": 88
@@ -494,334 +46,14 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 31030
+"seed": 32000
 }
 },
 {
-"name": "l1_glassorb",
+"name": "l1_shard_a2",
 "path": "/create-image-pixen",
 "body": {
-"description": "pile of smooth round dark glass drops like tears, glossy, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 44
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31031
-}
-},
-{
-"name": "l1_glassman",
-"path": "/create-image-pixen",
-"body": {
-"description": "person trapped inside a block of translucent dark green glass, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 56,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31032
-}
-},
-{
-"name": "l1_bonearch",
-"path": "/create-image-pixen",
-"body": {
-"description": "giant curved rib bones of a colossal beast forming an arch, weathered, ash, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 164,
-"height": 132
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31033
-}
-},
-{
-"name": "l1_giantskull",
-"path": "/create-image-pixen",
-"body": {
-"description": "huge horned skull of a colossal beast half buried in ash, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 136,
-"height": 96
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31034
-}
-},
-{
-"name": "l1_spine",
-"path": "/create-image-pixen",
-"body": {
-"description": "long line of giant vertebrae bones half buried in ash, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 132,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31035
-}
-},
-{
-"name": "l1_bonespike",
-"path": "/create-image-pixen",
-"body": {
-"description": "giant broken bone sticking up out of the ground, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31036
-}
-},
-{
-"name": "l1_burnhouse_a",
-"path": "/create-image-pixen",
-"body": {
-"description": "burnt two floor stone and timber town house, roof collapsed, black beams, glowing embers inside windows, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 152,
-"height": 164
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31037
-}
-},
-{
-"name": "l1_burnhouse_b",
-"path": "/create-image-pixen",
-"body": {
-"description": "burnt small stone house with half of the walls fallen, charred door, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 140,
-"height": 120
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31038
-}
-},
-{
-"name": "l1_burnhouse_c",
-"path": "/create-image-pixen",
-"body": {
-"description": "narrow tall burnt stone house, broken chimney, soot on walls, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 116,
-"height": 168
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31039
-}
-},
-{
-"name": "l1_scalestatue",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone statue of a blindfolded judge holding a scale with both pans, soot covered, on a pedestal, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 128
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31040
-}
-},
-{
-"name": "l1_pillory",
-"path": "/create-image-pixen",
-"body": {
-"description": "empty wooden pillory stocks on a small platform, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 76,
-"height": 76
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31041
-}
-},
-{
-"name": "l1_cagewagon",
-"path": "/create-image-pixen",
-"body": {
-"description": "prison wagon with iron bars cage and broken wheel, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31042
-}
-},
-{
-"name": "l1_dryfount",
-"path": "/create-image-pixen",
-"body": {
-"description": "dry broken round stone town fountain filled with ash, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 84
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31043
-}
-},
-{
-"name": "l1_ironlamp",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall black iron street lamp with a small flame, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 36,
-"height": 104
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31044
-}
-},
-{
-"name": "l1_accuseboard",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden notice board covered with many pinned blank papers, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 68,
-"height": 76
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31045
-}
-},
-{
-"name": "l1_citywall",
-"path": "/create-image-pixen",
-"body": {
-"description": "broken section of dark stone city wall, soot, front view, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 124,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31046
-}
-},
-{
-"name": "l1_warcata",
-"path": "/create-image-pixen",
-"body": {
-"description": "broken wooden and iron siege catapult, scorched, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 128,
-"height": 104
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31047
-}
-},
-{
-"name": "l1_warrack",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden weapon rack with spears and swords, front view, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31048
-}
-},
-{
-"name": "l1_wartent",
-"path": "/create-image-pixen",
-"body": {
-"description": "big dark red general army tent with gold trim, scorched edges, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 164,
-"height": 128
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31049
-}
-},
-{
-"name": "l1_lavarock",
-"path": "/create-image-pixen",
-"body": {
-"description": "black crusted lava boulder with bright orange glowing cracks and smoke, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31050
-}
-},
-{
-"name": "l1_shard_a",
-"path": "/create-image-pixen",
-"body": {
-"description": "huge curved fragment of a shattered giant bronze brazier bowl, carved with spiral lines glowing orange, standing upright in ash, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "one single huge curved broken plate of dark bronze standing upright in the ground like a monolith, jagged broken edge, glowing orange spiral lines carved on it, not a pot, not a bowl, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
 "width": 132,
 "height": 140
@@ -830,46 +62,14 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 31051
+"seed": 32000
 }
 },
 {
-"name": "l1_shard_b",
+"name": "l1_beacon_out2",
 "path": "/create-image-pixen",
 "body": {
-"description": "large broken piece of giant bronze bowl rim with carved glowing lines, lying tilted, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 116,
-"height": 76
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31052
-}
-},
-{
-"name": "l1_shard_c",
-"path": "/create-image-pixen",
-"body": {
-"description": "small jagged bronze fragments with glowing orange lines stuck in ash, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 68,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31053
-}
-},
-{
-"name": "l1_beacon_lit",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall iron tripod watch fire basket with a big roaring orange fire, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "tall iron tripod fire basket full of cold grey ash and burnt black logs, no flames, no fire, single isolated object on plain empty background, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
 "width": 68,
 "height": 116
@@ -878,318 +78,14 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "side",
-"seed": 31054
+"seed": 32000
 }
 },
 {
-"name": "l1_beacon_out",
+"name": "l1_g_sighwell2",
 "path": "/create-image-pixen",
 "body": {
-"description": "tall iron tripod watch fire basket, empty and cold, thin smoke, no fire, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 68,
-"height": 116
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31055
-}
-},
-{
-"name": "l1_townfire",
-"path": "/create-image-pixen",
-"body": {
-"description": "giant black iron cauldron brazier on a round stone base, big warm orange fire inside, bundles of wood around, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 152,
-"height": 156
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31056
-}
-},
-{
-"name": "l1_fortower",
-"path": "/create-image-pixen",
-"body": {
-"description": "round stone fortress watch tower with wooden top platform, damaged, small flag, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 128,
-"height": 208
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31057
-}
-},
-{
-"name": "l1_barrack_a",
-"path": "/create-image-pixen",
-"body": {
-"description": "long stone fortress barrack house with patched plank roof, warm light in windows, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 176,
-"height": 148
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31058
-}
-},
-{
-"name": "l1_barrack_b",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone fortress house with half the roof replaced by canvas, small chimney smoke, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 156,
-"height": 152
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31059
-}
-},
-{
-"name": "l1_fortstall",
-"path": "/create-image-pixen",
-"body": {
-"description": "small wooden shop stall with patched canvas roof and open front counter, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 124,
-"height": 112
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31060
-}
-},
-{
-"name": "l1_helmforge",
-"path": "/create-image-pixen",
-"body": {
-"description": "outdoor blacksmith forge with stone furnace, anvil, and many battered helmets hanging on a beam, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 148,
-"height": 116
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31061
-}
-},
-{
-"name": "l1_ashwash",
-"path": "/create-image-pixen",
-"body": {
-"description": "washing place with three wooden tubs of grey water and white cloth hanging on a line, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 132,
-"height": 84
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31062
-}
-},
-{
-"name": "l1_glasskiln",
-"path": "/create-image-pixen",
-"body": {
-"description": "brick glass blowing kiln glowing orange with shelf of colorful glass bottles, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 124,
-"height": 116
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31063
-}
-},
-{
-"name": "l1_dicetable",
-"path": "/create-image-pixen",
-"body": {
-"description": "round barrel table with bone dice, cups and two stools, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 76,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31064
-}
-},
-{
-"name": "l1_fortwall",
-"path": "/create-image-pixen",
-"body": {
-"description": "straight section of dark stone fortress wall with battlements, cracked, flat front view, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 128,
-"height": 92
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31065
-}
-},
-{
-"name": "l1_fortgate",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone fortress gate with open wooden doors, two square pillars and battlement arch, flat front view, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 192,
-"height": 144
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31066
-}
-},
-{
-"name": "l1_fortwell",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone water well with wooden roof and bucket, fortress courtyard, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 80,
-"height": 92
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31067
-}
-},
-{
-"name": "l1_sandbags",
-"path": "/create-image-pixen",
-"body": {
-"description": "low wall of stacked sandbags, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 44
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31068
-}
-},
-{
-"name": "l1_clothline",
-"path": "/create-image-pixen",
-"body": {
-"description": "rope line between two poles with patched blankets hanging, front view, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 124,
-"height": 76
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31069
-}
-},
-{
-"name": "l1_sproutbox",
-"path": "/create-image-pixen",
-"body": {
-"description": "small wooden box of dark soil with a few tiny green sprouts, carefully fenced, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 64,
-"height": 44
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31070
-}
-},
-{
-"name": "l1_sickbed",
-"path": "/create-image-pixen",
-"body": {
-"description": "two simple cots under a canvas awning with blankets, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 84
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31071
-}
-},
-{
-"name": "l1_woodstack",
-"path": "/create-image-pixen",
-"body": {
-"description": "stack of charred firewood logs, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 76,
-"height": 48
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31072
-}
-},
-{
-"name": "l1_g_trench",
-"path": "/create-image-pixen",
-"body": {
-"description": "soldier dugout entrance into an ash hill, charred timber frame, sandbags, dark opening in front, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 156,
-"height": 112
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31073
-}
-},
-{
-"name": "l1_g_sighwell",
-"path": "/create-image-pixen",
-"body": {
-"description": "very wide old round stone well with broken winch and stone steps spiraling down into darkness, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "very wide round old stone well seen from above at an angle, completely black deep dark hole inside, stone steps going down along the inner wall, broken wooden winch beam on top, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
 "width": 148,
 "height": 100
@@ -1198,14 +94,14 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "low top-down",
-"seed": 31074
+"seed": 32000
 }
 },
 {
-"name": "l1_g_glasscave",
+"name": "l1_g_glasscave2",
 "path": "/create-image-pixen",
 "body": {
-"description": "cave mouth in a mound of dark green volcanic glass, sharp spikes around a black opening in front, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "cave entrance made of big dark green obsidian crystals leaning together, tall black triangular opening in the middle at ground level, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
 "width": 160,
 "height": 128
@@ -1214,134 +110,14 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "low top-down",
-"seed": 31075
+"seed": 32000
 }
 },
 {
-"name": "l1_g_bonevault",
+"name": "l2_face_well2",
 "path": "/create-image-pixen",
 "body": {
-"description": "cave entrance through the open jaw of a colossal beast skull, black opening in front, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 168,
-"height": 136
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31076
-}
-},
-{
-"name": "l1_g_court",
-"path": "/create-image-pixen",
-"body": {
-"description": "grand soot covered stone courthouse front with four columns, wide steps, huge dark doorway, scale carved above, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 212,
-"height": 176
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31077
-}
-},
-{
-"name": "l1_g_bigforge",
-"path": "/create-image-pixen",
-"body": {
-"description": "squat stone foundry building with a glowing orange furnace doorway and tall chimneys, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 176,
-"height": 164
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31078
-}
-},
-{
-"name": "l1_g_lavacave",
-"path": "/create-image-pixen",
-"body": {
-"description": "cave mouth in black basalt rock with orange glow from inside, lava drips, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 160,
-"height": 128
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31079
-}
-},
-{
-"name": "l1_g_barrack",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone army barracks entrance built into a rock, iron door open, dark inside, two torches, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 160,
-"height": 132
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31080
-}
-},
-{
-"name": "l1_g_hearth",
-"path": "/create-image-pixen",
-"body": {
-"description": "colossal broken bronze brazier bowl half buried forming a gateway, wide black stone steps leading into a dark glowing orange doorway, grand, grey ash wasteland style, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 248,
-"height": 200
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31081
-}
-},
-{
-"name": "l1_tiles_a",
-"path": "/create-tiles-pro",
-"body": {
-"description": "1). pale grey volcanic ash ground, soft 2). dark grey ash with small charcoal bits 3). cracked dry burnt black earth 4). trodden dirt path in ash 5). bones and pebbles half buried in ash 6). bright orange molten lava with dark crust plates, muted grim dark fantasy, low contrast",
-"tile_type": "isometric",
-"tile_size": 52,
-"tile_view_angle": 30,
-"tile_depth_ratio": 0.0,
-"outline_mode": "segmentation"
-}
-},
-{
-"name": "l1_tiles_b",
-"path": "/create-tiles-pro",
-"body": {
-"description": "1). glossy dark green volcanic glass floor with cracks 2). soot covered grey stone paving slabs 3). black basalt hexagon stone floor 4). dark rough cooled lava crust with few faint orange cracks 5). worn fortress cobblestone 6). fresh white snow over grey ash, muted grim dark fantasy, low contrast",
-"tile_type": "isometric",
-"tile_size": 52,
-"tile_view_angle": 30,
-"tile_depth_ratio": 0.0,
-"outline_mode": "segmentation"
-}
-},
-{
-"name": "l2_face_trench",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, underground dugout wall of packed grey ash earth held by charred vertical timber planks and crossbeams, a few sandbags",
+"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, deep old well shaft wall of cold blue grey rough natural round stones of different sizes, no drawings, no faces, dark water stains running down, moss, cracks",
 "image_size": {
 "width": 256,
 "height": 128
@@ -1350,798 +126,14 @@
 "detail": "highly detailed",
 "no_background": false,
 "view": "side",
-"seed": 31200
+"seed": 32000
 }
 },
 {
-"name": "l2_face_well",
+"name": "l2_hearthseat2",
 "path": "/create-image-pixen",
 "body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, deep old well shaft wall of cold blue grey round stones, water stains, hundreds of faint hand prints in ash",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 31201
-}
-},
-{
-"name": "l2_face_bone",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, wall made of packed giant beast bones and ribs set in pale clay, dusty",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 31202
-}
-},
-{
-"name": "l2_face_court",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, dark stone courthouse wall with tall wooden panels, soot, iron nails, narrow half columns",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 31203
-}
-},
-{
-"name": "l2_face_ember",
-"path": "/create-image-pixen",
-"body": {
-"description": "flat front view seamless texture of a wall filling the whole image edge to edge, no sky, no ground, no objects, dark fantasy, muted, gritty, massive black basalt block wall with thin glowing orange cracks between the blocks, bronze bands",
-"image_size": {
-"width": 256,
-"height": 128
-},
-"outline": "lineless",
-"detail": "highly detailed",
-"no_background": false,
-"view": "side",
-"seed": 31204
-}
-},
-{
-"name": "l2_stairup",
-"path": "/create-image-pixen",
-"body": {
-"description": "dark stone archway doorway with stone steps leading up into pale grey ash light, standing alone, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31300
-}
-},
-{
-"name": "l2_stairdown",
-"path": "/create-image-pixen",
-"body": {
-"description": "rectangular opening in a black stone floor with steps going down into orange glow, low stone rim, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 96,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31301
-}
-},
-{
-"name": "l2_pillar",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall thick square black basalt column with bronze bands, square base, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31302
-}
-},
-{
-"name": "l2_pillarb",
-"path": "/create-image-pixen",
-"body": {
-"description": "broken stump of a black square stone column, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 48,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31303
-}
-},
-{
-"name": "l2_bunks",
-"path": "/create-image-pixen",
-"body": {
-"description": "rough wooden soldier bunk bed with two levels and thin blankets, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31304
-}
-},
-{
-"name": "l2_maptable",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden war table with a rough map, small stones and a candle, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31305
-}
-},
-{
-"name": "l2_supplyshelf",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden shelf with dented cans, jars and folded blankets, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31306
-}
-},
-{
-"name": "l2_trenchprop",
-"path": "/create-image-pixen",
-"body": {
-"description": "charred timber post frame holding a sagging ceiling, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 104
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31307
-}
-},
-{
-"name": "l2_barrow",
-"path": "/create-image-pixen",
-"body": {
-"description": "overturned wheelbarrow with shovels and ash, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31308
-}
-},
-{
-"name": "l2_seedjar",
-"path": "/create-image-pixen",
-"body": {
-"description": "clay jar with a cloth lid on a small stone, a tiny green sprout growing from it, soft glow, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 52,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31309
-}
-},
-{
-"name": "l2_winch",
-"path": "/create-image-pixen",
-"body": {
-"description": "big broken wooden winch with rope wheel, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 92,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31310
-}
-},
-{
-"name": "l2_sighface",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone wall panel with a carved sighing face, open mouth, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31311
-}
-},
-{
-"name": "l2_bucketpile",
-"path": "/create-image-pixen",
-"body": {
-"description": "pile of old wooden buckets and wet rope, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31312
-}
-},
-{
-"name": "l2_chainbound",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall iron post with heavy chains and an empty soldier armor bound to it, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 68,
-"height": 104
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31313
-}
-},
-{
-"name": "l2_coldpool",
-"path": "/create-image-pixen",
-"body": {
-"description": "round stone basin of still dark water reflecting pale light, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 92,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31314
-}
-},
-{
-"name": "l2_medals",
-"path": "/create-image-pixen",
-"body": {
-"description": "small stone altar covered with soldier medals, helmets and candles, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 72
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31315
-}
-},
-{
-"name": "l2_boneshelf",
-"path": "/create-image-pixen",
-"body": {
-"description": "shelves made of bone holding rows of skulls, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 100,
-"height": 88
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31316
-}
-},
-{
-"name": "l2_bonecol",
-"path": "/create-image-pixen",
-"body": {
-"description": "column made of stacked giant vertebrae, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 52,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31317
-}
-},
-{
-"name": "l2_bonethrone",
-"path": "/create-image-pixen",
-"body": {
-"description": "crude seat made of giant beast bones, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 88,
-"height": 92
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31318
-}
-},
-{
-"name": "l2_marrowvat",
-"path": "/create-image-pixen",
-"body": {
-"description": "big iron vat of boiling bone broth on fire, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 80,
-"height": 72
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31319
-}
-},
-{
-"name": "l2_tuskrack",
-"path": "/create-image-pixen",
-"body": {
-"description": "wooden rack with huge curved tusks, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 96,
-"height": 84
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31320
-}
-},
-{
-"name": "l2_judgebench",
-"path": "/create-image-pixen",
-"body": {
-"description": "very tall dark wooden judge bench desk with steps, looming, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 124,
-"height": 112
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31321
-}
-},
-{
-"name": "l2_dock",
-"path": "/create-image-pixen",
-"body": {
-"description": "round iron barred witness dock with a small gate, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 76,
-"height": 76
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31322
-}
-},
-{
-"name": "l2_jurybench",
-"path": "/create-image-pixen",
-"body": {
-"description": "long dark wooden bench with five empty seats and names scratched out, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 112,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31323
-}
-},
-{
-"name": "l2_paperhill",
-"path": "/create-image-pixen",
-"body": {
-"description": "huge heap of thousands of paper documents, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 100,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31324
-}
-},
-{
-"name": "l2_fileshelf",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall wooden shelf overflowing with paper bundles, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 104
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31325
-}
-},
-{
-"name": "l2_bigscale",
-"path": "/create-image-pixen",
-"body": {
-"description": "giant standing bronze balance scale, one pan full of stones, the other empty, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 108
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31326
-}
-},
-{
-"name": "l2_brandfire",
-"path": "/create-image-pixen",
-"body": {
-"description": "iron brazier with red hot branding irons, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 52,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31327
-}
-},
-{
-"name": "l2_coldanvil",
-"path": "/create-image-pixen",
-"body": {
-"description": "massive black anvil on a stone block glowing red hot on top, chains around, never cooling, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 96,
-"height": 76
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31328
-}
-},
-{
-"name": "l2_foundry",
-"path": "/create-image-pixen",
-"body": {
-"description": "huge iron furnace with open mouth full of orange molten metal, pipes, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 124,
-"height": 120
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31329
-}
-},
-{
-"name": "l2_crucible",
-"path": "/create-image-pixen",
-"body": {
-"description": "iron crucible pot hanging from a frame pouring glowing metal, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 100
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31330
-}
-},
-{
-"name": "l2_helmpile",
-"path": "/create-image-pixen",
-"body": {
-"description": "big pile of battered iron helmets, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 56
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31331
-}
-},
-{
-"name": "l2_ironingots",
-"path": "/create-image-pixen",
-"body": {
-"description": "stack of dark iron bars, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 68,
-"height": 44
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31332
-}
-},
-{
-"name": "l2_glasspillar",
-"path": "/create-image-pixen",
-"body": {
-"description": "stalagmite column of translucent dark green glass from floor to ceiling, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 56,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31333
-}
-},
-{
-"name": "l2_glassbloom",
-"path": "/create-image-pixen",
-"body": {
-"description": "flower like burst of thin dark glass blades on the ground, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31334
-}
-},
-{
-"name": "l2_glasstears",
-"path": "/create-image-pixen",
-"body": {
-"description": "stone hollow filled with glowing pale blue glass tear drops, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 80,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31335
-}
-},
-{
-"name": "l2_lavapool",
-"path": "/create-image-pixen",
-"body": {
-"description": "round pool of bright orange lava with a black crust rim, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 104,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31336
-}
-},
-{
-"name": "l2_lavacol",
-"path": "/create-image-pixen",
-"body": {
-"description": "black basalt column with lava dripping down glowing, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 60,
-"height": 124
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31337
-}
-},
-{
-"name": "l2_firecyst",
-"path": "/create-image-pixen",
-"body": {
-"description": "cluster of black rock eggs with orange glow inside, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 76,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31338
-}
-},
-{
-"name": "l2_charskel",
-"path": "/create-image-pixen",
-"body": {
-"description": "burnt black skeleton in melted armor lying down, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 72,
-"height": 44
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31339
-}
-},
-{
-"name": "l2_blanketpile",
-"path": "/create-image-pixen",
-"body": {
-"description": "big pile of many folded patched wool blankets in dull colors, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 60
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31340
-}
-},
-{
-"name": "l2_blanketman",
-"path": "/create-image-pixen",
-"body": {
-"description": "person made completely of grey ash sitting with a real wool blanket wrapped around the shoulders, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 52,
-"height": 64
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31341
-}
-},
-{
-"name": "l2_blanketrow",
-"path": "/create-image-pixen",
-"body": {
-"description": "four people made completely of grey ash sitting side by side, each wrapped in a real wool blanket, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 124,
-"height": 68
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31342
-}
-},
-{
-"name": "l2_emberlamp",
-"path": "/create-image-pixen",
-"body": {
-"description": "tall black iron floor lamp with a bowl of glowing embers, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 40,
-"height": 100
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31343
-}
-},
-{
-"name": "l2_bronzewall",
-"path": "/create-image-pixen",
-"body": {
-"description": "curved standing bronze wall fragment with glowing orange spiral lines, front view, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 124,
-"height": 104
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "side",
-"seed": 31344
-}
-},
-{
-"name": "l2_hearthseat",
-"path": "/create-image-pixen",
-"body": {
-"description": "rough seat cut into a giant glowing bronze shard, a folded general cloak on it, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
+"description": "throne made from one giant curved broken bronze plate with glowing orange spiral lines as a tall backrest, black stone seat, a folded old blanket lying on the seat, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
 "image_size": {
 "width": 124,
 "height": 124
@@ -2150,299 +142,1006 @@
 "detail": "highly detailed",
 "no_background": true,
 "view": "low top-down",
-"seed": 31345
+"seed": 32000
 }
 },
 {
-"name": "l2_campbed",
-"path": "/create-image-pixen",
+"name": "tmp_m11_hound_walk",
+"path": "/animate-character",
 "body": {
-"description": "simple army camp bed with a neatly folded blanket and a helmet, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31346
+"character_id": "95a8a8bf-930c-4550-bc27-a594483ff2aa",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "runs forward in place on four legs. Looping run cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "l2_cinderheap",
-"path": "/create-image-pixen",
+"name": "tmp_m11_hound_attack",
+"path": "/animate-character",
 "body": {
-"description": "heap of glowing cinders and ash, object only, no ground tile, no base plate, no grass, no letters, no text, dark fantasy game item sprite, isolated single object on empty background, no frame, no border, no scenery, weathered, muted dark colors, gritty shading",
-"image_size": {
-"width": 84,
-"height": 52
-},
-"outline": "single color black outline",
-"detail": "highly detailed",
-"no_background": true,
-"view": "low top-down",
-"seed": 31347
+"character_id": "95a8a8bf-930c-4550-bc27-a594483ff2aa",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "lunges and bites forward, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "l2_tiles_a",
-"path": "/create-tiles-pro",
+"name": "tmp_m11_hound_die",
+"path": "/animate-character",
 "body": {
-"description": "1). packed grey ash dirt floor with wooden planks pieces 2). cold blue grey round cobble floor, damp 3). floor of pale flat bones pressed in clay 4). dark wooden courtroom floor boards, scorched 5). black basalt slab floor with thin glowing orange cracks 6). worn dark red wool carpet, muted grim dark fantasy, low contrast",
-"tile_type": "isometric",
-"tile_size": 52,
-"tile_view_angle": 30,
-"tile_depth_ratio": 0.0,
-"outline_mode": "segmentation"
+"character_id": "95a8a8bf-930c-4550-bc27-a594483ff2aa",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, collapses and ends as a flat pile of grey ash on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "n4_smith",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. stocky bald helmet smith man with a burnt beard, thick leather apron, holding a battered iron helmet and a small hammer, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 64,
-"height": 64
+"name": "m11_hound_anim",
+"fetch": "95a8a8bf-930c-4550-bc27-a594483ff2aa",
+"stage": 2
 },
-"view": "low top-down"
+{
+"name": "tmp_m11_houndma_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "162b7a7c-92b0-40bb-b283-e242281bfa1c",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place on four legs heavily. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "n4_potion",
-"path": "/create-character-v3",
+"name": "tmp_m11_houndma_attack",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. small old ash washing granny, white head cloth, grey apron, carrying a wooden water bucket, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 64,
-"height": 64
-},
-"view": "low top-down"
+"character_id": "162b7a7c-92b0-40bb-b283-e242281bfa1c",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "rears up and slams both front paws down biting forward, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "n4_gambler",
-"path": "/create-character-v3",
+"name": "tmp_m11_houndma_die",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. lean soldier gambler man with an eye patch, open worn army coat, tossing bone dice, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 64,
-"height": 64
-},
-"view": "low top-down"
+"character_id": "162b7a7c-92b0-40bb-b283-e242281bfa1c",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, collapses and ends as a flat pile of grey ash on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "n4_captain",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. tough fortress guard captain woman in full dented plate armor and dark red cloak, short hair, long spear, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 64,
-"height": 64
+"name": "m11_houndma_anim",
+"fetch": "162b7a7c-92b0-40bb-b283-e242281bfa1c",
+"stage": 2
 },
-"view": "low top-down"
+{
+"name": "tmp_m11_weeper_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "134692f7-09e1-4a62-a329-14c4b12ec477",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "glides forward in place, rags trailing. Looping cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "n4_magic",
-"path": "/create-character-v3",
+"name": "tmp_m11_weeper_attack",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. glass blower man in heat proof brown robe and dark round goggles on the forehead, long glass blowing pipe with a glowing glass ball at the end, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 64,
-"height": 64
-},
-"view": "low top-down"
+"character_id": "134692f7-09e1-4a62-a329-14c4b12ec477",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "raises both long fingered hands and thrusts them forward, then returns to the starting pose. No magic effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "n4_chief",
-"path": "/create-character-v3",
+"name": "tmp_m11_weeper_die",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. calm tired army adjutant woman in a long dark red officer coat and boots, scorched cape, holding a folded blanket under one arm, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 64,
-"height": 64
-},
-"view": "low top-down"
+"character_id": "134692f7-09e1-4a62-a329-14c4b12ec477",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, collapses and ends as a flat pile of grey ash on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "n4_watch",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. skinny old smoke watcher man in a patched long grey coat, tall pointed hood, brass spyglass in hand, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 64,
-"height": 64
+"name": "m11_weeper_anim",
+"fetch": "134692f7-09e1-4a62-a329-14c4b12ec477",
+"stage": 2
 },
-"view": "low top-down"
+{
+"name": "tmp_m11_spitter_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "010c18b5-0cae-4df4-8473-7692c5315703",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place on short legs. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_hound",
-"path": "/create-character-v3",
+"name": "tmp_m11_spitter_attack",
+"path": "/animate-character",
 "body": {
-"description": "pixel art creature, stubby chunky proportions. gaunt wolf hound made of grey ash and charcoal, glowing orange eyes and ember cracks along the back, on four legs, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 60,
-"height": 60
-},
-"view": "low top-down"
+"character_id": "010c18b5-0cae-4df4-8473-7692c5315703",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "inflates the throat and opens the wide mouth forward spitting, then returns to the starting pose. No projectile drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_houndma",
-"path": "/create-character-v3",
+"name": "tmp_m11_spitter_die",
+"path": "/animate-character",
 "body": {
-"description": "pixel art creature, stubby chunky proportions. huge heavy wolf mother made of grey ash and charcoal, swollen glowing orange belly, ember mane, on four legs, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 92,
-"height": 92
-},
-"view": "low top-down"
+"character_id": "010c18b5-0cae-4df4-8473-7692c5315703",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, flips and ends lying flat dead on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_weeper",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. hunched figure wrapped in long trailing grey ash rags, very long thin pale fingers hanging to the ground, face hidden in the hood with two dim blue lights, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 76,
-"height": 76
+"name": "m11_spitter_anim",
+"fetch": "010c18b5-0cae-4df4-8473-7692c5315703",
+"stage": 2
 },
-"view": "low top-down"
+{
+"name": "tmp_m11_knight_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "e0a994f2-b4d5-4840-9e04-eb147f22ec22",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place holding the sword. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_spitter",
-"path": "/create-character-v3",
+"name": "tmp_m11_knight_attack",
+"path": "/animate-character",
 "body": {
-"description": "pixel art creature, stubby chunky proportions. fat toad like lizard beast with black rock skin and a glowing orange throat, wide mouth dripping lava, short legs, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 84,
-"height": 84
-},
-"view": "low top-down"
+"character_id": "e0a994f2-b4d5-4840-9e04-eb147f22ec22",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "swings the long sword down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_knight",
-"path": "/create-character-v3",
+"name": "tmp_m11_knight_die",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. burnt soldier knight in heavy black scorched plate armor with glowing orange cracks, closed helmet, tattered dark red cape, holding a long sword, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 76,
-"height": 76
-},
-"view": "low top-down"
+"character_id": "e0a994f2-b4d5-4840-9e04-eb147f22ec22",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_shoulder",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. hulking muscular brute with huge burning rocky shoulders, charred black skin, small head, glowing ember fists, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 96,
-"height": 96
+"name": "m11_knight_anim",
+"fetch": "e0a994f2-b4d5-4840-9e04-eb147f22ec22",
+"stage": 2
 },
-"view": "low top-down"
+{
+"name": "tmp_m11_shoulder_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "f9c47a71-05a4-4ce2-b4c9-81c9e4c3971a",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place with heavy steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_glass",
-"path": "/create-character-v3",
+"name": "tmp_m11_shoulder_attack",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. soldier made entirely of jagged dark green translucent glass shards, sharp glass blade arms, pale light inside the chest, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 76,
-"height": 76
-},
-"view": "low top-down"
+"character_id": "f9c47a71-05a4-4ce2-b4c9-81c9e4c3971a",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "punches forward with a huge fist, then returns to the starting pose. No fire effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_convict",
-"path": "/create-character-v3",
+"name": "tmp_m11_shoulder_die",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. burnt prisoner man in torn striped rags with an iron collar, dragging a heavy iron ball on a chain in one hand, empty white eyes, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 72,
-"height": 72
-},
-"view": "low top-down"
+"character_id": "f9c47a71-05a4-4ce2-b4c9-81c9e4c3971a",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_seohan",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. tall loyal captain ghost knight, pale blue grey burnt armor bound all over in broken iron chains, sad face visible under an open helmet, huge spear, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 92,
-"height": 92
+"name": "m11_shoulder_anim",
+"fetch": "f9c47a71-05a4-4ce2-b4c9-81c9e4c3971a",
+"stage": 2
 },
-"view": "low top-down"
+{
+"name": "tmp_m11_glass_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "8fc4d539-43a7-4149-aeb2-f4922db1d5fb",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place stiffly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_judge",
-"path": "/create-character-v3",
+"name": "tmp_m11_glass_attack",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. huge fat judge man in a black and grey robe with a tall black hat, blindfold over the eyes, giant iron gavel hammer in one hand and a small bronze scale in the other, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 100,
-"height": 100
-},
-"view": "low top-down"
+"character_id": "8fc4d539-43a7-4149-aeb2-f4922db1d5fb",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "stabs a glass blade arm forward, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_forgeman",
-"path": "/create-character-v3",
+"name": "tmp_m11_glass_die",
+"path": "/animate-character",
 "body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. enormous broad furnace keeper man, iron furnace door built into his belly glowing orange, leather hood, giant tongs, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 104,
-"height": 104
-},
-"view": "low top-down"
+"character_id": "8fc4d539-43a7-4149-aeb2-f4922db1d5fb",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, shatters and ends as a flat pile of glass shards on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
 },
 {
-"name": "m11_mujin",
-"path": "/create-character-v3",
-"body": {
-"description": "chibi pixel art, super deformed about 2 heads tall, big head, short stubby body. gigantic old general man burning from inside, charred black skin with glowing orange lava cracks, long burning white beard and hair, broken bronze and dark red armor, a small patched wool blanket over one shoulder, huge burning hands, sad face, dark fantasy, gritty, muted dark colors, clean dark outline",
-"n_directions": 8,
-"image_size": {
-"width": 124,
-"height": 124
+"name": "m11_glass_anim",
+"fetch": "8fc4d539-43a7-4149-aeb2-f4922db1d5fb",
+"stage": 2
 },
-"view": "low top-down"
+{
+"name": "tmp_m11_convict_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "f846ab8b-e7b1-4399-b1de-fbe0b5999609",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "runs forward in place dragging the iron ball. Looping run cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
 }
+},
+{
+"name": "tmp_m11_convict_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "f846ab8b-e7b1-4399-b1de-fbe0b5999609",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "swings the iron ball on the chain down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m11_convict_die",
+"path": "/animate-character",
+"body": {
+"character_id": "f846ab8b-e7b1-4399-b1de-fbe0b5999609",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "m11_convict_anim",
+"fetch": "f846ab8b-e7b1-4399-b1de-fbe0b5999609",
+"stage": 2
+},
+{
+"name": "tmp_m11_seohan_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "d415b438-acfe-48ce-ac33-5b2d1b21b2cb",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place slowly, chains hanging. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m11_seohan_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "d415b438-acfe-48ce-ac33-5b2d1b21b2cb",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "thrusts the huge spear forward, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m11_seohan_die",
+"path": "/animate-character",
+"body": {
+"character_id": "d415b438-acfe-48ce-ac33-5b2d1b21b2cb",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "drops the spear, kneels down, the armor falls apart and ends as an empty flat armor pile on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "m11_seohan_anim",
+"fetch": "d415b438-acfe-48ce-ac33-5b2d1b21b2cb",
+"stage": 2
+},
+{
+"name": "tmp_m11_judge_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "d8041704-b277-4599-9858-b78595a9bcf6",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place with heavy steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m11_judge_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "d8041704-b277-4599-9858-b78595a9bcf6",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "slams the giant gavel down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m11_judge_die",
+"path": "/animate-character",
+"body": {
+"character_id": "d8041704-b277-4599-9858-b78595a9bcf6",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "m11_judge_anim",
+"fetch": "d8041704-b277-4599-9858-b78595a9bcf6",
+"stage": 2
+},
+{
+"name": "tmp_m11_forgeman_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "aec49f9e-4ddd-4ded-bf15-1e046dc36e06",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place with very heavy steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m11_forgeman_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "aec49f9e-4ddd-4ded-bf15-1e046dc36e06",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "swings the giant tongs down in front, then returns to the starting pose. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m11_forgeman_die",
+"path": "/animate-character",
+"body": {
+"character_id": "aec49f9e-4ddd-4ded-bf15-1e046dc36e06",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "is hit, staggers, falls and ends lying flat motionless on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "m11_forgeman_anim",
+"fetch": "aec49f9e-4ddd-4ded-bf15-1e046dc36e06",
+"stage": 2
+},
+{
+"name": "tmp_m11_mujin_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "9cecbd52-fb71-4e7b-8b06-05457afa565d",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place with very heavy slow steps. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m11_mujin_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "9cecbd52-fb71-4e7b-8b06-05457afa565d",
+"mode": "pixminimax",
+"animation_name": "attack",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "raises both huge burning hands and slams them down in front, then returns to the starting pose. No fire effects drawn. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "tmp_m11_mujin_die",
+"path": "/animate-character",
+"body": {
+"character_id": "9cecbd52-fb71-4e7b-8b06-05457afa565d",
+"mode": "pixminimax",
+"animation_name": "die",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "staggers, kneels down on both knees, the glow fades and ends lying flat as a big dark ash figure on the ground. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "m11_mujin_anim",
+"fetch": "9cecbd52-fb71-4e7b-8b06-05457afa565d",
+"stage": 2
+},
+{
+"name": "tmp_n4_smith_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "b030619f-03eb-455c-94d0-bce80aa00b83",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "n4_smith_anim",
+"fetch": "b030619f-03eb-455c-94d0-bce80aa00b83",
+"stage": 2
+},
+{
+"name": "tmp_n4_potion_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "38fd0336-2477-4aad-9968-cdff5c94f8c1",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "n4_potion_anim",
+"fetch": "38fd0336-2477-4aad-9968-cdff5c94f8c1",
+"stage": 2
+},
+{
+"name": "tmp_n4_gambler_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "1cfae819-a57a-4621-8a8e-211058a0af18",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "n4_gambler_anim",
+"fetch": "1cfae819-a57a-4621-8a8e-211058a0af18",
+"stage": 2
+},
+{
+"name": "tmp_n4_captain_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "5398850d-7bca-43f1-a28a-c441fcfe51e7",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "n4_captain_anim",
+"fetch": "5398850d-7bca-43f1-a28a-c441fcfe51e7",
+"stage": 2
+},
+{
+"name": "tmp_n4_magic_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "83de0556-b3d0-48bd-9703-408f94038d50",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "n4_magic_anim",
+"fetch": "83de0556-b3d0-48bd-9703-408f94038d50",
+"stage": 2
+},
+{
+"name": "tmp_n4_chief_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "773ad8e2-cd1a-47c9-a0f0-34ee4d6094ee",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "n4_chief_anim",
+"fetch": "773ad8e2-cd1a-47c9-a0f0-34ee4d6094ee",
+"stage": 2
+},
+{
+"name": "tmp_n4_watch_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "15e327cc-ba8f-4469-b822-0318c96890b7",
+"mode": "pixminimax",
+"animation_name": "walk",
+"frame_count": 8,
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "walks forward in place calmly. Looping walk cycle. Keep the look, size and colors unchanged. Never turns around, always keeps facing the same direction."
+}
+},
+{
+"name": "n4_watch_anim",
+"fetch": "15e327cc-ba8f-4469-b822-0318c96890b7",
+"stage": 2
 }
 ]
 }

@@ -58,7 +58,7 @@ if not os.path.exists(f"{O}/m11_mujin/info.json"):
     T = [t for t in T0 if not os.path.exists(f"{O}/{t['name']}")] + [ch("n4_" + n, HU + d, 64) for n, d in N.items()] + [ch("m11_" + n, d, s) for n, (d, s) in C.items()]; par = 6
 else:
     par = 1; F_ = f"{B}/pixellab/redo6.json"; R = json.load(open(F_)) if os.path.exists(F_) else {}
-    T = [{**t, "name": t["name"] + "2", "body": {**t["body"], "description": R[t["name"]] + NB + ST, "seed": 32000}} for t in T0 if t["name"] in R and not os.path.exists(f"{O}/{t['name']}2")]
+    T = [{**t, "name": t["name"] + "2", "body": {**t["body"], "description": (W + R[t["name"]]) if "face" in t["name"] else R[t["name"]] + NB + ST, "seed": 32000}} for t in T0 if t["name"] in R and not os.path.exists(f"{O}/{t['name']}2")]
     for nm, q in [("m11_" + m, dict(zip(("walk", "attack", "die"), q))) for m, q in X.items()] + [("n4_" + n, {"walk": "walks forward in place calmly. Looping walk cycle."}) for n in N]:
         cid = json.load(open(f"{O}/{nm}/info.json"))["id"]; f = f"{O}/{nm}_anim/info.json"; have = {}; n0 = len(T)
         if os.path.exists(f): have = {a["display_name"]: (a["animation_group_id"], {z["direction"] for z in a["directions"]}) for a in json.load(open(f))["animations"]}
