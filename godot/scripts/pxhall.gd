@@ -31,7 +31,7 @@ func _wall_at(x: int, y: int, h: int, info: Dictionary, sh: Flat, lows: Array) -
 	if not _rock(x, y) or mp.clr.has(Vector2i(x, y)): return
 	var so := _open(x, y + 1); var ea := _open(x + 1, y); var nb := 0
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if _rock(x + d.x, y + d.y): nb += 1
-	if nb == 0: _put(("f" if th == "faith" else "") + ["pillar", "pillar", "pillar", "pillarb"][(h >> 5) % 4], iso(x + .5, y + .5), x, y, info, sh, lows); return      # 방 안 기둥
+	if nb == 0: _put({"giant": "gpillar", "sky": "spillar", "mine": "post", "post": "post", "shrine": "pillar"}.get(th, ("f" if th == "faith" else "") + ["pillar", "pillar", "pillar", "pillarb"][(h >> 5) % 4]), iso(x + .5, y + .5), x, y, info, sh, lows); return      # 방 안 기둥
 	if not so and not ea: return
 	var l := "l" if _hides(x, y) else ""; var p := iso(x + .5, y + .5)
 	if so: _face("%ss%s%d" % [th, l, posmod(x, 10)], iso(x, y + 1) + Vector2(0, 2), p, x, y, info)

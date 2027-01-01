@@ -53,8 +53,9 @@ if not os.path.exists(f"{O}/m12_oven/info.json"):
     ch = lambda n, d, s: {"name": n, "path": "/create-character-v3", "body": {"description": d + E, "n_directions": 8, "image_size": {"width": s, "height": s}, "view": "low top-down"}}
     T = [t for t in T0 if not os.path.exists(f"{O}/{t['name']}")] + [ch("n5_" + n, HU + d, 64) for n, d in N.items()] + [ch("m12_" + n, d, s) for n, (d, s) in C.items()]; par = 6
 else:
+    AGAIN = set(os.environ.get("AGAIN", "").split(","))      # 다시 그린 것을 또 다시 그리기
     par = 1; F_ = f"{B}/pixellab/redo7.json"; R = json.load(open(F_)) if os.path.exists(F_) else {}
-    T = [{**t, "name": t["name"] + "2", "body": {**t["body"], "description": (W + R[t["name"]]) if "face" in t["name"] else R[t["name"]] + NB + ST, "seed": 42000}} for t in T0 if t["name"] in R and not os.path.exists(f"{O}/{t['name']}2")]
+    T = [{**t, "name": t["name"] + "2", "body": {**t["body"], "description": (W + R[t["name"]]) if "_face_" in t["name"] else R[t["name"]] + NB + ST, "seed": 42000}} for t in T0 if t["name"] in R and (t["name"] in AGAIN or not os.path.exists(f"{O}/{t['name']}2"))]
     if not os.path.exists(f"{O}/m12_wisp2"): T.append({"name": "m12_wisp2", "path": "/create-character-v3", "body": {"description": HU + "floating empty tattered dark blue hooded cloak with nothing inside, pitch black hood with no face, no legs, one skeletal sleeve holding an old iron lantern with cold blue flame, ghostly" + E, "n_directions": 8, "image_size": {"width": 76, "height": 76}, "view": "low top-down"}}); X.pop("wisp")      # 처음 것은 아이 얼굴이 보여서 다시
     else: X["wisp2"] = X.pop("wisp")
     for nm, q in [("m12_" + m, dict(zip(("walk", "attack", "die"), q))) for m, q in X.items()] + [("n5_" + n, {"walk": "walks forward in place calmly. Looping walk cycle."}) for n in N]:

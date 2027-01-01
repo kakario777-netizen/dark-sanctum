@@ -108,7 +108,7 @@ const PXM := {"sleeper": ["px_m_sleeper", 1.0, 1.4, .62], "yeti": ["px_m_yeti", 
 	"ironpig": ["px_m_pigs", 1.0, 1.0, .6], "ironhog": ["px_m_pigh", 1.0, 1.4, .56], "ironboar": ["px_m_pigi", 1.0, 1.8, .5], "hollow": ["px_m_hollow", 1.0, 1.4, .66]}
 var _lp := Vector2(-1e6, 0); var _dist := 0.0
 const STINT := {2: Color(1.1, .94, .88), 3: Color(.82, .88, 1.2), 4: Color(1.16, .87, .8), 5: Color(1.2, 1.0, .78), 6: Color(.85, .82, 1.15)}      # 사막: 붉은·밤·불·모래
-const WTINT := {2: Color(.94, 1.0, 1.14), 3: Color(.82, .88, 1.1)}      # 5막: 더 시린 빛
+const WTINT := {2: Color(.95, 1.0, 1.1), 3: Color(.88, .92, 1.04), 5: Color(.55, .85, 1.5)}      # 5막: 더 시린 빛
 const ATINT := {2: Color(1.14, .96, .86), 3: Color(.86, .8, .84)}      # 재의 땅: 달군 빛·숯 빛 (불붙은 몸이 파래지지 않게)
 const PXTINT := {1: Color.WHITE, 2: Color(.8, .95, 1.25), 3: Color(1.2, 1.05, .7), 4: Color(1.1, .75, 1.2), 5: Color(.75, 1.15, .8)}
 func _draw_px_mon() -> bool:

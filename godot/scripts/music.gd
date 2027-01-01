@@ -32,7 +32,7 @@ func zone_track(z: int, th: String) -> String:
 	if z >= 190 and z <= 192: return "temple3"
 	if z >= 175 and z <= 177: return "abbey"
 	if z >= 186 and z <= 188: return "tomb2"
-	if z >= 165: return "field5" if th == "field" else "cave" if th == "cave" else "crypt1"
+	if z >= 165: return "field1" if th == "field" else "cave" if th == "cave" else "crypt1"
 	if z >= 160 and z <= 162 or z == 156: return "ember4"
 	if z in [143, 144, 145, 159] or (z >= 104 and z <= 108) or (z >= 140 and z <= 142): return "field4" if th == "field" else "crypt1"
 	if z == 146 or z == 147 or z == 148 or z == 163: return "abbey"

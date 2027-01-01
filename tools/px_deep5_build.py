@@ -10,6 +10,8 @@ def red(i, ang=None): return i
 for n, (a, b) in H5.items():
     s = n + "2" if os.path.exists(f"{B}/pixellab/out/x2_{n}2/image.png") else n; i = fr(png("x2_" + s)); FT[n] = (a, b)
     if min(a, b) > 1 and n not in ("gpillar", "giantguard", "papertree", "icepillar"): BOX.add(n)
+    if n != "papertree":                                  # 밑동에 같이 나온 풀빛 → 돌 부스러기 빛 (이불 더미는 맨 아래만)
+        a_ = np.array(i); h_ = a_.shape[0]; cut = int(h_ * .74) if n == "quiltpile" else 0; lo = np.array(ashen(Image.fromarray(a_[cut:]))); a_[cut:] = lo; i = Image.fromarray(a_)
     i = tone(i, {"stairup": .95, "firstseat": 1.0, "emberwall": 1.0}.get(n, .9), .86); S2[n] = shear(i) if n in SHEAR else i
 if os.environ.get("LOOK"):
     x = y = hh = 0; o = Image.new("RGB", (1500, 700), (84, 80, 74))

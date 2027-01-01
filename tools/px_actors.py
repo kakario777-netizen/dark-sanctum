@@ -30,7 +30,7 @@ for k in ("smith", "potion", "gambler", "captain", "magic", "chief", "watch"): s
 for k in ("hound", "houndma", "weeper", "spitter", "knight", "shoulder", "glass", "convict", "seohan", "judge", "forgeman", "mujin"): sheet("m11_" + k, "px_m_" + k)
 if os.path.exists(f"{B}/pixellab/out/m12_oven"):
     for k in ("smith", "potion", "gambler", "captain", "magic", "chief", "rope"): sheet("n5_" + k, "px_npc5_" + k)
-    for k, d in (("sleeper", "sleeper"), ("yeti", "yeti"), ("icewolf", "icewolf"), ("iceworm", "iceworm"), ("owl", "owl"), ("icicle", "icicle"), ("stag", "stag"), ("golem", "golem"), ("wisp2", "wisp5"), ("doran", "haesol"), ("nuri", "nuri"), ("garam", "garam"), ("oven", "oven")): sheet("m12_" + k, "px_m_" + d)
+    for k, d in (("sleeper", "sleeper"), ("yeti", "yeti"), ("icewolf", "icewolf"), ("iceworm", "iceworm"), ("owl", "owl"), ("icicle", "icicle"), ("stag", "stag"), ("golem", "golem"), ("wisp", "wisp5"), ("doran", "haesol"), ("nuri", "nuri"), ("garam", "garam"), ("oven", "oven")): sheet("m12_" + k, "px_m_" + d)
 def put(n, src, fr=1): i = Image.open(P + src + ".png"); i.save(A + n + ".png"); S[n] = {"kind": "prop", "size": list(i.size), "frames": fr, "native": 1}
 for n, s in {"obj_chest": "chest", "obj_chest_used": "chest_open", "obj_lchest": "chest", "obj_lchest_used": "chest_open", "obj_gchest": "gchest", "obj_gchest_used": "gchest_open", "obj_hchest": "chest", "obj_hchest_used": "chest_open", "obj_crate": "crate", "obj_barrel": "barrel", "obj_barrel_used": "barrel_open", "obj_urn": "urn",
              "obj_shrine": "shrine", "obj_well": "well", "obj_bones": "bones", "obj_cage": "cage", "obj_corpse": "corpse", "obj_stash": "stash", "obj_wp": "wp"}.items(): put(n, s)

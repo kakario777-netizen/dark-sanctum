@@ -9,7 +9,7 @@ func run(m, dir: String, only: String) -> void:
 	G.toast_msg.connect(func(t): print("UX TOAST ", t))
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
-	var steps := {"act4q": s_act4q, "bgm": s_bgm, "sfx": s_sfx, "gear": s_gear, "aim": s_aim, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
+	var steps := {"act5q": s_act5q, "act4q": s_act4q, "bgm": s_bgm, "sfx": s_sfx, "gear": s_gear, "aim": s_aim, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
 		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "pig": s_pig, "port": s_port, "act2q": s_act2q, "act3": s_act3, "act3q": s_act3q, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "story": s_story, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
@@ -377,7 +377,7 @@ func s_lands() -> void:
 		for k in (["stony", "wood", "burning", "9", "13", "10", "14", "11", "15", "12", "16"] if only.is_empty() else Array(only)):
 			var bad := 0; var t0 := Time.get_ticks_msec(); var mn := 99999; var nl := 0; var N := int(OS.get_environment("CHK"))
 			for q in N:
-				var id := int(k); var D4 := [143, 146, 147, 149, 151, 153, 154, 157, 160, 161]; var mp: Dictionary = MG.gen_act4a() if k == "act4a" else MG.gen_act4b() if k == "act4b" else MG.gen_act4c() if k == "act4c" else MG.gen_hearthhall() if k == "162" else MG.gen_cave2(140, 110, 9, id) if id in [149, 150, 157, 158] else MG.gen_hall(id in D4 or id == 144, id, id in D4) if id >= 103 else MG.gen_stony() if k == "stony" else MG.gen_act2a() if k == "act2a" else MG.gen_act2b() if k == "act2b" else MG.gen_act3a() if k == "act3a" else MG.gen_act3b() if k == "act3b" else MG.gen_act3c() if k == "act3c" else MG.gen_act2c() if k == "46" else MG.gen_library() if k == "74" else MG.gen_kinghall() if k == "73" else MG.gen_faithhall() if k == "102" else MG.gen_cave2(66 if id == 90 else 140, 56 if id == 90 else 110, 3 if id == 90 else 9, id) if id in [84, 85, 86, 87, 90] else MG.gen_hall(id in [88, 89, 92, 100, 101], id, id in [88, 89, 92, 100]) if id >= 88 else MG.gen_hall(false, id, false) if id >= 66 else (MG.gen_wood() if k == "wood" else (MG.gen_burning() if k == "burning" else MG.gen_cloister() if k == "cloister" else MG.gen_hall(not id in [25, 32, 33, 37], id, id in [47, 48, 51, 52, 53, 55, 56, 57, 58] if id > 40 else not id in [18, 19, 25, 37]) if id > 17 and id != 39 and not id in [62, 63, 64] else MG.gen_cave2(140 if id < 13 or id >= 39 else 66, 110 if id < 13 or id >= 39 else 56, 9 if id < 13 or id >= 39 else 3, id)))
+				var id := int(k); var D4 := [143, 146, 147, 149, 151, 153, 154, 157, 160, 161, 173, 175, 176, 179, 181, 184, 186, 187, 190, 191]; var mp: Dictionary = MG.gen_act5a() if k == "act5a" else MG.gen_act5b() if k == "act5b" else MG.gen_act5c() if k == "act5c" else MG.gen_hearthhall(192) if k == "192" else MG.gen_act4a() if k == "act4a" else MG.gen_act4b() if k == "act4b" else MG.gen_act4c() if k == "act4c" else MG.gen_hearthhall() if k == "162" else MG.gen_cave2(140, 110, 9, id) if id in [149, 150, 157, 158, 173, 174, 179, 180, 184, 185] else MG.gen_hall(id in D4 or id in [144, 182], id, id in D4) if id >= 103 else MG.gen_stony() if k == "stony" else MG.gen_act2a() if k == "act2a" else MG.gen_act2b() if k == "act2b" else MG.gen_act3a() if k == "act3a" else MG.gen_act3b() if k == "act3b" else MG.gen_act3c() if k == "act3c" else MG.gen_act2c() if k == "46" else MG.gen_library() if k == "74" else MG.gen_kinghall() if k == "73" else MG.gen_faithhall() if k == "102" else MG.gen_cave2(66 if id == 90 else 140, 56 if id == 90 else 110, 3 if id == 90 else 9, id) if id in [84, 85, 86, 87, 90] else MG.gen_hall(id in [88, 89, 92, 100, 101], id, id in [88, 89, 92, 100]) if id >= 88 else MG.gen_hall(false, id, false) if id >= 66 else (MG.gen_wood() if k == "wood" else (MG.gen_burning() if k == "burning" else MG.gen_cloister() if k == "cloister" else MG.gen_hall(not id in [25, 32, 33, 37], id, id in [47, 48, 51, 52, 53, 55, 56, 57, 58] if id > 40 else not id in [18, 19, 25, 37]) if id > 17 and id != 39 and not id in [62, 63, 64] else MG.gen_cave2(140 if id < 13 or id >= 39 else 66, 110 if id < 13 or id >= 39 else 56, 9 if id < 13 or id >= 39 else 3, id)))
 				var d: PackedInt32Array = MG.bfs(mp.t, mp.W, mp.H, int(mp.start.x), int(mp.start.y)); var pts := []; var fl := 0
 				for z in mp.t: if z != 0: fl += 1
 				mn = mini(mn, fl)
@@ -422,7 +422,7 @@ func s_lands() -> void:
 
 ## 모래항구 사하르 한 바퀴
 func s_port() -> void:
-	G.safe_gfx = false; G.cfg["safe"] = 0; var a3 := OS.get_environment("LAND") == "3"; var a4 := OS.get_environment("LAND") == "4"; G.P.act = 4 if a4 else 3 if a3 else 2; G.P.q.keeper = 3; G.travel(103 if a4 else 75 if a3 else 40, "start"); await gsecs(1.0); await snap("p00")
+	G.safe_gfx = false; G.cfg["safe"] = 0; var a3 := OS.get_environment("LAND") == "3"; var a4 := OS.get_environment("LAND") == "4"; G.P.act = 5 if OS.get_environment("LAND") == "5" else 4 if a4 else 3 if a3 else 2; G.P.q.keeper = 3; G.travel(164 if OS.get_environment("LAND") == "5" else 103 if a4 else 75 if a3 else 40, "start"); await gsecs(1.0); await snap("p00")
 	main.hud.visible = false; var F: Vector2 = G.area.map.fire; var z0 = G.cfg.get("zoom", 11); var i := 0
 	for q in [[1, 1], [0, 0], [-12, -12], [12, -12], [12, 12], [-10, 14], [4, 25]]:
 		i += 1; var p := F + Vector2(q[0], q[1] + 3); G.cfg["zoom"] = -10 if i == 1 else -14; G.pl.x = p.x; G.pl.y = p.y; G.cam = p; await gsecs(1.0); await snap("q%02d" % i)
@@ -461,7 +461,7 @@ func s_act2q() -> void:
 ## 새 몬스터 줄 세우기(네 방향) + 싸움
 func s_mobs() -> void:
 	G.safe_gfx = false; G.cfg["safe"] = 0; var i := 0
-	for set_ in [[103, ["vilechild1", "vilemother1", "fingermage1", "doomknight1"]], [140, ["glass1", "regurgitator1", "convict1", "megademon1"]], [107, ["seohan", "judge", "forgeman", "mujin"]]] if OS.get_environment("LAND") == "act4" else [[75, ["mosquito1", "thornhulk1", "dollblow2", "dollshaman2"]], [78, ["frogdemon1", "zealot1", "cantor1", "willowisp1"]]] if OS.get_environment("LAND") == "act3" else [[40, ["sandleaper1", "pantherwoman1", "slinger5", "vulture2"]], [43, ["sandmaggot1", "swarm1", "scarab2", "sandraider2"]], [43, ["clawviper2", "clawviper3", "mummy3", "unraveler2"]]] if OS.get_environment("LAND") == "act2" else [[4, ["cr_archer1", "goatman1", "foulcrow1", "skeleton1"]], [5, ["sk_archer1", "goatman2", "cr_archer2", "skmage_fire1"]], [38, ["mayor", "bighead3", "wraith1", "goatman3"]], [27, ["vampire5", "doll1", "arach1", "zombie3"]]]:
+	for set_ in [[165, ["sleeper1", "icewolf1", "icicle1", "owl1"]], [167, ["yeti1", "iceworm1", "stag1", "wisp1"]], [170, ["golem1", "haesol", "nuri", "garam"]], [170, ["oven", "golem2", "yeti2", "stag3"]]] if OS.get_environment("LAND") == "act5" else [[103, ["vilechild1", "vilemother1", "fingermage1", "doomknight1"]], [140, ["glass1", "regurgitator1", "convict1", "megademon1"]], [107, ["seohan", "judge", "forgeman", "mujin"]]] if OS.get_environment("LAND") == "act4" else [[75, ["mosquito1", "thornhulk1", "dollblow2", "dollshaman2"]], [78, ["frogdemon1", "zealot1", "cantor1", "willowisp1"]]] if OS.get_environment("LAND") == "act3" else [[40, ["sandleaper1", "pantherwoman1", "slinger5", "vulture2"]], [43, ["sandmaggot1", "swarm1", "scarab2", "sandraider2"]], [43, ["clawviper2", "clawviper3", "mummy3", "unraveler2"]]] if OS.get_environment("LAND") == "act2" else [[4, ["cr_archer1", "goatman1", "foulcrow1", "skeleton1"]], [5, ["sk_archer1", "goatman2", "cr_archer2", "skmage_fire1"]], [38, ["mayor", "bighead3", "wraith1", "goatman3"]], [27, ["vampire5", "doll1", "arach1", "zombie3"]]]:
 		G.travel(set_[0], "start"); main.hud.visible = false; var mp: Dictionary = G.area.map; var p: Vector2 = mp.path[mini(30, mp.path.size() - 1)]; G.area.mons.clear(); G.pl.x = p.x; G.pl.y = p.y; G.cam = p; await gsecs(.6)
 		G.P.st.maxLife = 9000; G.P.life = 9000; var L := []; i = 0
 		for id in set_[1]:
@@ -741,3 +741,30 @@ func s_aim() -> void:
 				sheet.blit_rect(im, Rect2i(im.get_width() / 2 - CW / 2, im.get_height() / 2 - CH / 2 - 40, CW, CH), Vector2i(j * CW, k * CH)); G.paused = false
 			while G.pl.swing > 0: await get_tree().process_frame
 		sheet.save_png("%s/aim_%s.png" % [out, w[1]])
+
+## 5막: 쪽지 → 산 불문 → 사람들 → 임무 여섯 → 오벤 → 연이 → 난이도 열림
+func _q5say(t: String) -> void: print("UX5 ", t, " | ", ["echo", "sleep", "rope", "giant", "yeoni", "oven"].map(func(k): return G.P.q.get(k, 0)), " qf ", G.P.qf, " 기술점 ", G.P.kp, " 능력점 ", G.P.sp, " 저항 ", G.P.st.res, " dmax ", G.P.dmax)
+func s_act5q() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; var P: Dictionary = G.P; P.act = 4; P.qf = {}; P.gold = 90000; main.hud.visible = true; P.sandbox = false; G.slot = ""
+	for k in ["boss", "tombs", "hands", "keeper", "gaon", "sigh", "seed", "anvil", "judge", "beacon", "mujin"]: P.q[k] = 3
+	for k in ["echo", "sleep", "rope", "giant", "yeoni", "oven"]: P.q[k] = 0
+	G.travel(103, "start"); await gsecs(.6); await _q4obj("ovennote", "00_쪽지"); var l = G.area.map.links.filter(func(q): return q.to == 164); print("UX5 불문 ", l.size()); _q4go(l[0].x + .4, l[0].y + 1.2); await gsecs(.8); await snap("v_01_불문"); G.interact(); await gsecs(1.2)
+	print("UX5 도착 ", G.area.floor, " 막 ", P.act, " 화로 ", P.wps); await snap("v_02_도착")
+	for k in ["captain", "potion", "rope", "chief", "magic", "smith", "gambler"]: await _q4talk(k)
+	_q5say("마을 한 바퀴"); for k in ["quest", "wp"]: main.panel.open(k); await gsecs(.5); await snap("v_창_" + k); main.panel.close()
+	G.travel(174, "start"); await _q4kill("Haesol", "10_해솔"); G.travel(177, "start"); await _q4kill("Nuri", "11_누리")
+	G.travel(167, "start"); var b = G.area.map.links.filter(func(q): return q.to == 170)[0]; G.area.mons.clear(); _q4go(b.x - 1.0, b.y); await gsecs(.5); G.interact(); print("UX5 빙하 잠김 ", G.area.floor == 167); await gsecs(.4); await snap("v_12_빙하")
+	G.travel(182, "start"); await _q4obj("ropes5", "13_밧줄"); G.travel(180, "start"); await _q4obj("hooks5", "14_갈고리")
+	G.travel(164, "start"); await gsecs(.5); for k in ["captain", "potion", "rope", "chief"]: await _q4talk(k)
+	_q5say("보고"); G.travel(167, "start"); b = G.area.map.links.filter(func(q): return q.to == 170)[0]; G.area.mons.clear(); _q4go(b.x - 1.0, b.y); await gsecs(.5); G.interact(); await gsecs(.6); print("UX5 능선 ", G.area.floor)
+	var h = G.area.map.links.filter(func(q): return q.to == 190)[0]; G.area.mons.clear(); _q4go(h.x, h.y + 1.2); await gsecs(.5); G.interact(); print("UX5 첫 화로 잠김 ", G.area.floor == 170); await gsecs(.3); await snap("v_15_문")
+	G.travel(188, "start"); await _q4kill("Garam", "16_가람"); G.travel(178, "start"); await _q4obj("doll", "17_인형"); G.travel(185, "start"); await _q4obj("mitten", "18_장갑"); G.travel(189, "start"); await _q4obj("namecup", "19_컵")
+	G.travel(164, "start"); await gsecs(.5); for k in ["chief", "magic"]: await _q4talk(k)
+	_q5say("둘째 보고"); G.travel(170, "start"); h = G.area.map.links.filter(func(q): return q.to == 190)[0]; G.area.mons.clear(); _q4go(h.x, h.y + 1.2); await gsecs(.5); G.interact(); await gsecs(.6); print("UX5 첫 화로 속 ", G.area.floor)
+	G.travel(192, "start"); await gsecs(.8); await snap("v_30_첫화로"); _q4go(31, 23.5); await gsecs(.6); P.life = 90000; await snap("v_31_길"); await _q4kill("Oven", "32_오벤")
+	var y: Array = G.area.objs.filter(func(o): return o.k == "yeoni"); print("UX5 연이 ", y.size()); G.area.loot.clear(); _q4go(y[0].x - .3, y[0].y + 1.3); await gsecs(.6); await snap("v_33_연이"); G.talk_q = []; G.use_obj(y[0]); main.talk.start(G.talk_q); G.talk_q = []
+	for i in 8:
+		if not main.talk.visible: break
+		main.talk.t = 99.0; await get_tree().process_frame; await get_tree().process_frame; await snap("v_34_끝%d" % i); main.talk.next(); await get_tree().process_frame
+	_q5say("이야기 끝"); G.travel(164, "start"); await gsecs(1.5); await snap("v_35_아침"); await _q4talk("chief"); G.travel(164, "wp", 165); await gsecs(1.5); await snap("v_36_아침들")
+	var was: Array = P.wps.duplicate(); G.swap_diff(1); print("UX5 둘째 난이도 ", P.diff, " 막 ", P.act, " 임무 ", P.q, " 화로 ", P.wps, " 조개 ", G.times_done("shell"), " 저항 ", G.times_done("yeoni")); G.swap_diff(0); print("UX5 되돌림 ", P.diff, " 막 ", P.act, " 화로 그대로 ", P.wps == was, " 임무 ", P.q.oven)

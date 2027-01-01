@@ -1971,7 +1971,7 @@ func use_obj(o: Dictionary) -> void:
 		if bl.is_empty(): P.q.beacon = maxi(int(P.q.beacon), 2)
 		toast("봉화가 꺼지자 둘레의 재가 일어섭니다 · " + ("남은 봉화: " + ", ".join(bl.map(func(b): return b[1])) if bl.size() else "화로터로 가는 길이 식었습니다 · 해인에게 알려 주세요"))
 	elif o.k == "ovennote":
-		P.qf.note = 1; Sfx.play("scroll"); toast("\"불씨들은 내가 가져가네. 딸아이가 산 위에서 아직 떨고 있어. 미안하네. — 오벤\" · 쪽지 옆에 산으로 가는 불문이 남아 있습니다"); _open_snow(area); area_entered.emit.call_deferred()
+		P.qf.note = 1; Sfx.play("scroll"); toast("\"불씨들은 내가 가져가네. 딸아이가 산 위에서 아직 떨고 있어. 미안하네.\""); toast("쪽지 옆에 산으로 가는 불문이 남아 있습니다"); _open_snow(area); area_entered.emit.call_deferred()
 	elif o.k == "hooks5" or o.k == "ropes5":
 		P.qf[o.k] = 1; Sfx.play("quest"); spawn_fx("sparkle", o.x, o.y, {"up":10.0}); if int(P.q.get("rope", 0)) == 0: P.q.rope = 1
 		var both: bool = int(P.qf.get("hooks5", 0)) == 1 and int(P.qf.get("ropes5", 0)) == 1

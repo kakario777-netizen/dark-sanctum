@@ -190,7 +190,7 @@ func _tree(x: int, y: int, adj: bool, h: int) -> String:
 			if mp.t[maxi(0, y - o) * W + maxi(0, x - o)] != 0: return ["bush_a", "rock_a", "bramble" if z != 3 else "rock_b", "rock_b", "stump", "bush_a", "rocks", "deadbush"][(bh >> 8) % 8]
 		if not fz.is_empty(): return fz[0 if k < .55 else 1][(bh >> 8) % 7]
 		var L: Array = {"PINE": PINE, "RED": RED, "DEAD": DEAD, "ROCK": ROCK, "COLD": COLD, "ICE": ICE, "TOMB": TOMB}[fam]; return L[(bh >> 8) % L.size()]
-	if not fz.is_empty(): return fz[2][(h >> 7) % 6] if adj and h % 100 < (62 if z < 40 or z >= 75 else 40) else ("")
+	if not fz.is_empty(): return fz[2][(h >> 7) % 6] if adj and h % 100 < (44 if z >= 164 else 62 if z < 40 or z >= 75 else 40) else ("")
 	if adj and h % 100 < 62: var E: Array = EDGE[fam]; return E[(h >> 7) % E.size()]
 	if z == 3 or z == 17: return ""
 	if not adj and h % 100 < 16: return ["fern", "bush_b", "shroom", "bush_a"][(h >> 7) % 4]
@@ -205,6 +205,9 @@ func _tuft(x: int, y: int, h: int, near: bool) -> String:
 	var z: int = mp.zone[i]; var c3 := kind[(y * 3 % H) * W + x * 3 % W]
 	if TUFT.has(z):                                         # 지역 풀: 무리로만, 숲 가까이는 조금 더
 		var T: Array = TUFT[z]
+		if z >= 164:                                          # 눈밭: 더 비우고, 마른 풀은 좁은 무리로만
+			if near and r < 5: return T[(h >> 7) % 6]
+			return T[(h >> 7) % 3] if c3 > .71 and r < 26 else (T[(h >> 7) % 6] if r < 1 and h % 4 == 0 else "")
 		if z >= 103:                                          # 재의 땅은 비어 있는 것이 맛: 좁은 무리로만 빽빽하게, 나머지는 거의 비움
 			if near and r < 9: return T[(h >> 7) % 6]
 			return T[(h >> 7) % 3] if c3 > .67 and r < 30 else (T[(h >> 7) % 6] if r < 1 and h % 3 == 0 else "")
