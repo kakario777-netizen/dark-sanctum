@@ -371,6 +371,7 @@ func s_den() -> void:
 
 ## 언덕·숲·늪·고개·불타는 마을·굴 네 갈래 둘러보기 (--only=lands / lands:4 처럼 한 곳만)
 func s_lands() -> void:
+	if OS.get_environment("DIFF") != "": G.P.diff = int(OS.get_environment("DIFF")); G.P.dmax = G.P.diff
 	G.safe_gfx = false; G.cfg["safe"] = 0; var MG = load("res://scripts/mapgen.gd"); var env := OS.get_environment("LAND"); var only := env.split(",") if env != "" else PackedStringArray()
 	if OS.get_environment("CHK") != "":
 		for k in (["stony", "wood", "burning", "9", "13", "10", "14", "11", "15", "12", "16"] if only.is_empty() else Array(only)):
