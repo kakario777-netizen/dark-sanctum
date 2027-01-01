@@ -1358,7 +1358,7 @@ func kill(m: Dictionary) -> void:
 	var a := area
 	if str(m.get("id", "")).begins_with("glass") and not m.get("again", false):      # 유리 병사: 깨지며 조각이 여섯 쪽으로 튐
 		burst(m.x, m.y, Color("#6fb89a"), 18, 4); Sfx.at("crate", m.x, m.y, -2, 1.5)
-		for gi in 6: a.proj.append({"x":m.x,"y":m.y,"vx":cos(gi * TAU / 6) * 4.2,"vy":sin(gi * TAU / 6) * 4.2,"r":.12,"life":.8,"kind":"arrow","d":[m.d[0]*.35, m.d[1]*.35],"src":m})
+		for gi in 6: a.proj.append({"x":m.x,"y":m.y,"vx":cos(gi * TAU / 6) * 4.2,"vy":sin(gi * TAU / 6) * 4.2,"r":.12,"life":.8,"kind":"shard","d":[m.d[0]*.35, m.d[1]*.35],"src":m})
 	if m.rank >= 2 or m.rank == 3: toast(m.name + " 처치!")
 	if false:
 		# 임시: 원칙에선 액트2 망자의 전당. 액트2가 열리기 전까지 피까마귀가 떨어뜨림
@@ -2484,7 +2484,7 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 				m.bossT -= dt
 				if m.bossT <= 0 and m.swing <= 0 and d2 < 7.0:
 					m.bossT = D.R(4, 6); shake = maxf(shake, 7); Sfx.at("boom", m.x, m.y, 0, .7); burst(m.x, m.y, Color("#a8a49c"), 30, 5)
-					for i in 8: var a := i / 8.0 * TAU + .2; A.proj.append({"x":m.x,"y":m.y,"vx":cos(a)*4.6,"vy":sin(a)*4.6,"r":.18,"life":1.5,"kind":"arrow","d":[m.d[0]*.6, m.d[1]*.6],"src":m})
+					for i in 8: var a := i / 8.0 * TAU + .2; A.proj.append({"x":m.x,"y":m.y,"vx":cos(a)*4.6,"vy":sin(a)*4.6,"r":.18,"life":1.5,"kind":"rock","d":[m.d[0]*.6, m.d[1]*.6],"src":m})
 			if str(m.get("id", "")).begins_with("vilemother"):      # 재개 어미: 싸우는 동안 재개를 셋까지 부름 (경험·물건 없음)
 				m.bossT -= dt
 				if m.bossT <= 0 and m.swing <= 0:

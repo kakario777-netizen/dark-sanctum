@@ -31,7 +31,7 @@ def clean(f):                                             # 몸에서 떨어진 
             if z[i] < 14 and i != z.argmax(): a[L == i] = 0
     return Image.fromarray(a)
 # 방향 하나가 잘못 나온 것(등에 입이 생김, 주먹이 화면만 해짐, 시체가 칸 밖으로 잘림) → 비슷한 방향 그림을 빌려 씀. (이름, 동작): {방향: (빌릴 방향, 좌우 뒤집기)}
-LEND = {("m_icicle", "die"): {0: (1, 0)}, ("m_iceworm", "attack"): {4: (3, 0)}, ("m_golem", "die"): {3: (5, 0)}, ("m_haesol", "attack"): {5: (4, 0)}, ("m_spitter", "attack"): {4: (5, 0)}, ("m_shoulder", "attack"): {4: (5, 0)}, ("m_judge", "die"): {6: (2, 1), 7: (1, 1), 3: (4, 0), 5: (4, 0)}, ("m_shoulder", "die"): {6: (2, 1)}}
+LEND = {("m_wisp5", "attack"): {3: (5, 1)}, ("m_icicle", "die"): {0: (1, 0)}, ("m_iceworm", "attack"): {4: (3, 0)}, ("m_golem", "die"): {3: (5, 0)}, ("m_haesol", "attack"): {5: (4, 0)}, ("m_spitter", "attack"): {4: (5, 0)}, ("m_shoulder", "attack"): {4: (5, 0)}, ("m_judge", "die"): {6: (2, 1), 7: (1, 1), 3: (4, 0), 5: (4, 0)}, ("m_shoulder", "die"): {6: (2, 1)}}
 def faceless(f):                                          # 길 잃은 등불: 두건 속에 앳된 얼굴이 보임 → 까만 빈 두건과 파란 눈빛
     a = np.array(f.convert("RGBA")); r, g, b = [a[..., k].astype(int) for k in range(3)]; h = a.shape[0]; ys0 = np.where(a[..., 3].any(1))[0]
     if not len(ys0): return f

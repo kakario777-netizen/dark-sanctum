@@ -19,6 +19,7 @@ func _draw() -> void:
 			var w := (D.iso(p.x, p.y) + Vector2(0, -16)).round(); var v := D.iso(p.vx, p.vy).normalized()
 			for i in 5: draw_circle(w - v * i * 7.0, 8.0 - i * 1.4, Color(.25, .7, .9, .5 - i * .09))
 			draw_circle(w, 5, Color(.7, .95, 1, .9)); draw_circle(w, 30, Color(.2, .55, .8, .1)); continue
+		if p.kind == "rock" or p.kind == "shard": continue      # parts.gd 가 그림
 		if p.kind == "voice":                                 # 목소리: 물결처럼 번지는 고리 세 겹
 			var w2 := D.iso(p.x, p.y) + Vector2(0, -20); var an := D.iso(p.vx, p.vy).angle()
 			for i in 3: draw_arc(w2 - Vector2.from_angle(an) * i * 9.0, 15.0 - i * 3.5, an - 1.1, an + 1.1, 10, Color(.95, .84, 1.0, .95 - i * .26), 3.75)

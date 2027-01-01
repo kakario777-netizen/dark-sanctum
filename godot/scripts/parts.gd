@@ -10,6 +10,13 @@ func _draw() -> void:
 		var q := D.iso(p.x, p.y) + Vector2(0, -14)
 		draw_rect(Rect2(q.x - p.sz/2, q.y - p.sz/2, p.sz, p.sz), c)
 	for p in G.area.get("proj", []):
+		if p.kind == "rock" or p.kind == "shard":              # 가람의 돌덩이(구르며 낮게 튐)·깨진 유리 조각
+			var rk: bool = p.kind == "rock"; var w3 := (D.iso(p.x, p.y) + Vector2(0, -10 - (absf(sin(p.life * 9.0)) * 12 if rk else 6.0))).round(); var tu: float = p.life * (7.0 if rk else 14.0); var rr := 9.0 if rk else 6.0; var pt := PackedVector2Array()
+			for i in (7 if rk else 3): pt.append(w3 + Vector2.from_angle(tu + i * TAU / (7 if rk else 3)) * rr * (.8 + .25 * (i % 2)))
+			if rk: draw_set_transform(D.iso(p.x, p.y), 0, Vector2(1, .5)); draw_circle(Vector2.ZERO, 8, Color(0, 0, 0, .3)); draw_set_transform(Vector2.ZERO)
+			draw_colored_polygon(pt, Color("#8d8a86") if rk else Color("#8fd8b8")); pt.append(pt[0]); draw_polyline(pt, Color("#1c1a1a") if rk else Color("#1d4a3c"), 2.0)
+			if rk: draw_circle(w3 + Vector2(-2, -3), 3, Color("#c4c6c8"))
+			continue
 		if p.kind != "arrow" and p.get("own") != "merc" or p.get("wait", 0.0) > 0: continue
 		var up := lerpf(p.h0, 22.0, minf(1.0, p.age / p.trip)) if p.has("h0") else 16.0      # 주인공 것은 손 높이에서 떠나 적의 몸통 높이로
 		var q := D.iso(p.x, p.y) + Vector2(0, -up)

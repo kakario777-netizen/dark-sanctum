@@ -64,11 +64,11 @@ TA, TB, TC = [sorted(glob.glob(f"{B}/pixellab/out/{q}/*.png"), key=lambda s: int
 def E(F, k, m=1., s=1., t=(1, 1, 1), c=1.): return soft(adj(even(crop26(Image.open(F[k]).convert("RGBA"))), m, s, t), c)
 T = lambda F, ks, s=.6, c=.6, t=(1, 1, 1): [E(F, k, 1, s, t, c) for k in ks]
 exec(_v[_v.index("def lum("):_v.index("for k, G_ in SET.items()")])
-snw = T(TA, (0, 1, 2), .6, .55, (.94, 1, 1.06)); pak = T(TA, (3, 4, 5), .55, .5); ear = T(TA, (6, 7, 8), .6, .5); pth = T(TA, (9, 10, 11), .7, .45, (1.03, 1, .96)); ndl = T(TA, (12, 13), .7, .5); lak = T(TA, (14, 15), .8, .6)
+snw = T(TA, (0, 1, 2), .6, .55, (.94, 1, 1.06)); pak = T(TA, (3, 4, 5), .55, .5); ear = T(TA, (6, 7, 8), .6, .5); pth = T(TA, (6, 7, 8), .45, .13, (1.02, 1, .96)); ndl = T(TA, (12, 13), .7, .5); lak = T(TA, (14, 15), .8, .6)
 slb = T(TB, (0, 1, 2), .55, .5); gla = T(TB, (3, 4, 5), .75, .5); rok = T(TB, (6, 7, 8), .55, .5); plk = T(TB, (9, 10, 11), .6, .55); gld = T(TB, (12, 13), .45, .3, (.96, 1, 1.1)); slu = T(TB, (14, 15), .55, .5); cob = T(TC, (6, 7, 8), .5, .6)
 SET = {"pass": ([snw, pak, ear, ndl, pth, slb, gla, lak], (156, 138, 82, 134, 112, 104, 78, 36)), "slope": ([snw, pak, rok, ndl, pth, slb, gla, lak], (160, 142, 76, 136, 114, 102, 80, 36)), "birch": ([snw, pak, ear, ndl, pth, slb, gla, lak], (162, 144, 84, 132, 116, 102, 82, 36)),
        "lake": ([pak, snw, rok, ndl, pth, slb, lak, lak], (138, 160, 76, 128, 112, 102, 50, 32)), "hang": ([snw, pak, rok, plk, pth, slb, gla, lak], (154, 138, 74, 88, 110, 98, 78, 36)), "glacier": ([pak, gla, rok, snw, pth, slb, gla, lak], (134, 102, 72, 156, 114, 98, 70, 30)),
-       "ridge": ([snw, pak, rok, rok, pth, slb, gla, lak], (152, 136, 66, 76, 110, 96, 78, 32)), "giant": ([snw, slu, rok, ndl, pth, cob, gla, lak], (152, 118, 66, 128, 110, 92, 76, 32)), "summit": ([snw, pak, rok, gld, pth, gld, gla, lak], (158, 142, 72, 84, 116, 82, 78, 32))}
+       "ridge": ([snw, pak, rok, rok, pth, slb, gla, lak], (152, 136, 66, 76, 110, 96, 78, 32)), "giant": ([snw, pak, rok, ndl, pth, cob, gla, lak], (152, 130, 66, 128, 110, 92, 76, 32)), "summit": ([snw, pak, rok, gld, pth, gld, gla, lak], (158, 142, 72, 84, 116, 82, 78, 32))}
 for k, (G_, L_) in SET.items():
     G_ = [lum(level(t), L_[n]) for n, t in enumerate(G_)]; unseam(ground(G_, f"px_gnd_{k}.png"), (0, 1, 2, 3)).save(OUTD + f"px_gnd_{k}.png")
 LG = {"snowground": ([pak, snw, ear, rok, pth, slb, gla, lak], (84, 100, 54, 50, 74, 62, 54, 34)), "ice5ground": ([gla, pak, lak, rok, slu, slb, gla, lak], (58, 86, 40, 48, 70, 58, 74, 30))}
