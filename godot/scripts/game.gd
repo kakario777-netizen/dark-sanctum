@@ -132,10 +132,26 @@ func start_new(name: String, cls: String, diff := 0, sandbox := false, lvl := 1)
 	start(false)
 	save_game()
 
+## 난이도마다 이야기 진행(임무·화로·지금 막)을 따로 적어 둠. 영구 보상(생명력·저항)은 난이도마다 한 번씩 쌓임
+const STORY := ["q", "qf", "wps", "act"]
+func swap_diff(d: int) -> void:
+	var o := int(P.get("diff", 0))
+	if d == o or P.get("sandbox", false): return
+	if not P.has("prog"): P.prog = {}
+	var c := {}; for k in STORY: c[k] = P[k]
+	P.prog[str(o)] = c; var n: Dictionary = P.prog.get(str(d), {}); var z := new_player(P.cls)
+	P.q = {}; for k in n.get("q", z.q): P.q[k] = int(n.get("q", z.q)[k])
+	P.qf = n.get("qf", {}); P.wps = n.get("wps", z.wps).map(func(v): return int(v)); P.act = int(n.get("act", 1)); P.prog.erase(str(d)); P.diff = d
+func times_done(k: String) -> int:
+	var c := 1 if int(P.q.get(k, 0)) >= 3 else 0
+	for g in P.get("prog", {}).values(): if int(g.q.get(k, 0)) >= 3: c += 1
+	return c
+
 ## 저장된 캐릭터: 난이도 선택 후 시작
+var want_diff := -1
 func start_slot(id: String, diff: int) -> void:
 	slot = id
-	start(true)
+	want_diff = diff; start(true); want_diff = -1
 	P.diff = clampi(diff, 0, int(P.get("dmax", 0)) if not P.get("sandbox", false) else 2)
 	save_game()
 
@@ -145,7 +161,7 @@ func start(cont: bool) -> void:
 	load_shared(); test = {"spd": 1.0, "god": false, "mf": 0, "drop": 1}
 	reset_pl()
 	if cont and load_game():
-		pass
+		if want_diff >= 0: swap_diff(clampi(want_diff, 0, int(P.get("dmax", 0))))
 	else:
 		P = new_player(pending.get("cls", "bar")); D.UID = 1
 		P.name = pending.get("name", "방랑자")
@@ -160,7 +176,7 @@ func start(cont: bool) -> void:
 		recalc(); P.life = P.st.maxLife; P.mana = P.st.maxMana
 	if not P.has("qf"): P.qf = {}
 	if not P.has("keys"): P.keys = 0
-	for k in ["raven","smith","den","boss","keeper","tower","embalmer","hstaff","sun","arcane","summoner","tombs","shell","sotdae","flute","bell","hands","gaon","sigh","seed","anvil","judge","beacon","mujin"]:
+	for k in ["raven","smith","den","boss","keeper","tower","embalmer","hstaff","sun","arcane","summoner","tombs","shell","sotdae","flute","bell","hands","gaon","sigh","seed","anvil","judge","beacon","mujin","echo","sleep","rope","giant","yeoni","oven"]:
 		if not P.q.has(k): P.q[k] = 0
 	_fit_skills(); recalc()
 	if float(P.life) < 1.0: P.life = P.st.maxLife; P.mana = P.st.maxMana      # 쓰러진 채 껐다 켜면 마을에서 온전히 일어남
@@ -325,7 +341,7 @@ func recalc() -> void:
 	st.pas = pas
 	var bo: float = buff_v("bo", "v")
 	# 생명력·마나·지구력 (charstats: 시작 = 활력 + hpadd, 레벨·활력·에너지당 증가)
-	var life: float = vit0 + int(cr.get("hpadd", 30)) + (st.vit - vit0) * q.call("LifePerVitality") + (P.lvl - 1) * q.call("LifePerLevel") + m.get("life", 0) + (22 if int(P.q.get("shell", 0)) >= 3 else 0)
+	var life: float = vit0 + int(cr.get("hpadd", 30)) + (st.vit - vit0) * q.call("LifePerVitality") + (P.lvl - 1) * q.call("LifePerLevel") + m.get("life", 0) + 22 * times_done("shell")
 	var mana: float = ene0 + (st.ene - ene0) * q.call("ManaPerMagic") + (P.lvl - 1) * q.call("ManaPerLevel") + m.get("mana", 0)
 	var sta: float = int(cr.get("stamina", 80)) + (st.vit - vit0) * q.call("StaminaPerVitality") + (P.lvl - 1) * q.call("StaminaPerLevel")
 	st.maxLife = int(life * (1 + bo / 100.0)); st.maxMana = int(mana * (1 + bo / 100.0)); st.maxSta = int(sta * (1 + (pas.sta + bo) / 100.0))
@@ -365,6 +381,7 @@ func recalc() -> void:
 	# 저항: 아이템 + 천연 저항 − 난이도 페널티
 	var pen := int(DB.tab("difficultylevels")[clampi(int(P.get("diff", 0)), 0, 2)].get("ResistPenalty", 0))
 	var ar: int = m.get("allres", 0) + int(pas.res)
+	pen += 8 * times_done("yeoni")
 	st.res = {"f":mini(75, m.get("fres", 0)+ar+pen),"c":mini(75, m.get("cres", 0)+ar+pen),"l":mini(75, m.get("lres", 0)+ar+pen),"p":mini(75, m.get("pres", 0)+ar+pen)}
 	# 이동 속도: 아이템(체감) + 스킬
 	var fr: float = m.get("fr", 0)
@@ -561,9 +578,9 @@ func auto_equip(it: Dictionary) -> void:
 ## area 8 = 악의 굴.  1칸 = 원칙 2야드.
 const AREA_OUT := 0
 ## 웨이포인트 (원칙 levels.txt Waypoint 순서): 지역 id → 그 웨이포인트가 있는 area 키
-const WPS := {103: 103, 104: 103, 105: 103, 147: 147, 140: 140, 141: 140, 106: 140, 107: 107, 108: 107, 161: 161, 101: 101, 75: 75, 76: 75, 77: 75, 78: 78, 79: 78, 80: 78, 81: 81, 83: 81, 52: 52, 74: 74, 46: 46, 1: 0, 3: 0, 4: 4, 5: 5, 6: 5, 27: 27, 29: 29, 32: 32, 35: 35,
+const WPS := {164: 164, 165: 164, 166: 164, 176: 176, 167: 167, 168: 167, 169: 167, 170: 170, 171: 170, 172: 170, 191: 191, 103: 103, 104: 103, 105: 103, 147: 147, 140: 140, 141: 140, 106: 140, 107: 107, 108: 107, 161: 161, 101: 101, 75: 75, 76: 75, 77: 75, 78: 78, 79: 78, 80: 78, 81: 81, 83: 81, 52: 52, 74: 74, 46: 46, 1: 0, 3: 0, 4: 4, 5: 5, 6: 5, 27: 27, 29: 29, 32: 32, 35: 35,
 	40: 40, 48: 48, 42: 40, 57: 57, 43: 43, 44: 43}
-const WP_ACT := {1: [1, 3, 4, 5, 6, 27, 29, 32, 35], 2: [40, 48, 42, 57, 43, 44, 52, 74, 46], 3: [75, 76, 77, 78, 79, 80, 81, 83, 101], 4: [103, 104, 105, 147, 140, 141, 106, 107, 108, 161]}
+const WP_ACT := {1: [1, 3, 4, 5, 6, 27, 29, 32, 35], 2: [40, 48, 42, 57, 43, 44, 52, 74, 46], 3: [75, 76, 77, 78, 79, 80, 81, 83, 101], 4: [103, 104, 105, 147, 140, 141, 106, 107, 108, 161], 5: [164, 165, 166, 176, 167, 168, 169, 170, 171, 172, 191]}
 ## 액트 1 지역 연결 (area 키 = 원칙 level id, 야외 묶음은 0·4·5·27).  up = 올라가는 곳, down = 다음 층, out = 다른 출구, pz/oz = 그 출구가 있는 지역 이름
 const LV := {
 	4: {"gen":"stony"}, 5: {"gen":"wood"}, 27: {"gen":"cloister"}, 38: {"gen":"burning"},
@@ -591,6 +608,11 @@ const LV := {
 	65: {"gen":"crypt","up":43,"pz":44}, 58: {"gen":"crypt","up":43,"pz":45,"down":61}, 61: {"gen":"crypt","up":58},
 	51: {"gen":"crypt","up":40,"pz":40,"down":52}, 52: {"gen":"crypt","up":51,"down":53}, 53: {"gen":"crypt","up":52,"down":54}, 54: {"gen":"crypt","up":53}, 74: {"gen":"library","up":54}, 46: {"gen":"act2c"},
 	66: {"gen":"crypt_s","up":46,"pz":46}, 67: {"gen":"crypt_s","up":46,"pz":46}, 68: {"gen":"crypt_s","up":46,"pz":46}, 69: {"gen":"crypt_s","up":46,"pz":46}, 70: {"gen":"crypt_s","up":46,"pz":46}, 71: {"gen":"crypt_s","up":46,"pz":46}, 72: {"gen":"crypt_s","up":46,"pz":46}, 73: {"gen":"kinghall","up":66},
+	# 액트 5
+	164: {"gen":"act5a"}, 167: {"gen":"act5b"}, 170: {"gen":"act5c"},
+	173: {"gen":"cave","up":164,"pz":165,"down":174}, 174: {"gen":"cave","up":173}, 178: {"gen":"crypt_s","up":164,"pz":165}, 175: {"gen":"crypt","up":164,"pz":166,"down":176}, 176: {"gen":"crypt","up":175,"down":177}, 177: {"gen":"crypt_s","up":176},
+	179: {"gen":"cave","up":167,"pz":167,"down":180}, 180: {"gen":"cave","up":179}, 181: {"gen":"crypt","up":167,"pz":168,"down":182}, 182: {"gen":"crypt","up":181}, 183: {"gen":"crypt_s","up":167,"pz":168}, 184: {"gen":"cave","up":167,"pz":169,"down":185}, 185: {"gen":"cave","up":184},
+	189: {"gen":"crypt_s","up":170,"pz":170}, 186: {"gen":"crypt","up":170,"pz":171,"down":187}, 187: {"gen":"crypt","up":186,"down":188}, 188: {"gen":"crypt_s","up":187}, 190: {"gen":"crypt","up":170,"pz":172,"down":191}, 191: {"gen":"crypt","up":190,"down":192}, 192: {"gen":"skyhall","up":191},
 	# 액트 4
 	103: {"gen":"act4a"}, 140: {"gen":"act4b"}, 107: {"gen":"act4c"},
 	143: {"gen":"crypt","up":103,"pz":104,"down":144}, 144: {"gen":"crypt","up":143}, 145: {"gen":"crypt_s","up":103,"pz":105}, 146: {"gen":"crypt","up":103,"pz":105,"down":147}, 147: {"gen":"crypt","up":146,"down":148}, 148: {"gen":"crypt_s","up":147},
@@ -598,13 +620,16 @@ const LV := {
 	157: {"gen":"cave","up":107,"pz":107,"down":158}, 158: {"gen":"cave","up":157}, 159: {"gen":"crypt_s","up":107,"pz":107}, 163: {"gen":"crypt_s","up":107,"pz":142}, 160: {"gen":"crypt","up":107,"pz":108,"down":161}, 161: {"gen":"crypt","up":160,"down":162}, 162: {"gen":"hearthhall","up":161},
 	34: {"gen":"crypt","up":33,"down":35}, 35: {"gen":"crypt","up":34,"down":36}, 36: {"gen":"crypt","up":35,"down":37}, 37: {"gen":"crypt_s","up":36},
 }
-const OUTDOOR := [0, 4, 5, 27, 38, 40, 43, 46, 75, 78, 81, 103, 140, 107]
-const TOWNS := {1: 0, 2: 40, 3: 75, 4: 103}         # 액트 → 마을이 있는 야외 묶음
-const TOWN_Z := [1, 40, 75, 103]
+const OUTDOOR := [0, 4, 5, 27, 38, 40, 43, 46, 75, 78, 81, 103, 140, 107, 164, 167, 170]
+const TOWNS := {1: 0, 2: 40, 3: 75, 4: 103, 5: 164}         # 액트 → 마을이 있는 야외 묶음
+const TOWN_Z := [1, 40, 75, 103, 164]
 ## 야외끼리 이어지는 출구 이름 (어느 지역으로 나가는지)
-const CZ := {"103>140": 140, "140>103": 105, "140>107": 107, "107>140": 106, "75>78": 78, "78>75": 77, "78>81": 81, "81>78": 80, "0>4": 4, "4>0": 3, "5>27": 26, "27>5": 7, "5>21": 20, "40>43": 43, "43>40": 42}
+const CZ := {"164>167": 167, "167>164": 166, "167>170": 170, "170>167": 169, "103>140": 140, "140>103": 105, "140>107": 107, "107>140": 106, "75>78": 78, "78>75": 77, "78>81": 81, "81>78": 80, "0>4": 4, "4>0": 3, "5>27": 26, "27>5": 7, "5>21": 20, "40>43": 43, "43>40": 42}
 ## 슈퍼유니크 (superuniques.txt): 지역 → [원칙 이름, monstats id, 엠버폴 이름, 보물 TC]
-const SU := {140: ["유리 삼킨 파수", "glass1", "유리를 삼킨 파수", "막 4 이름 A"], 107: ["강 건넌 기수", "doomknight2", "강을 못 건넌 기수", "막 4 이름 B"], 144: ["참호 어미", "vilemother1", "참호를 물려받은 어미", "막 4 이름 A"], 145: ["이불 걷는 손", "fingermage1", "이불을 걷는 손", "막 4 이름 A"],
+const SU := {173: ["굴 파는 어미", "iceworm1", "굴을 파는 어미", "막 5 이름 A"], 174: ["Haesol", "haesol", "메아리 사냥꾼 해솔", "막 5 이름 A"], 178: ["오두막 지키는 늑대", "icewolf2", "오두막을 지키는 늑대", "막 5 이름 A"], 177: ["Nuri", "nuri", "봄을 기다리는 산파 누리", "막 5 이름 A"],
+	180: ["배를 삼킨 것", "iceworm2", "배를 삼킨 것", "막 5 이름 A"], 182: ["줄 쥔 광부", "sleeper3", "줄을 놓지 않는 광부", "막 5 이름 A"], 183: ["곳간 터는 꼬마", "icicle3", "곳간을 터는 고드름", "막 5 이름 A"], 185: ["틈 밑 올빼미", "owl3", "틈 밑의 올빼미", "막 5 이름 B"],
+	189: ["초소 지키는 등불", "wisp2", "초소를 지키는 등불", "막 5 이름 B"], 188: ["Garam", "garam", "아무도 못 넘게 하는 가람", "막 5 이름 B"], 191: ["불씨 세는 파수", "golem3", "불씨를 세는 파수", "막 5 이름 B"],
+	140: ["유리 삼킨 파수", "glass1", "유리를 삼킨 파수", "막 4 이름 A"], 107: ["강 건넌 기수", "doomknight2", "강을 못 건넌 기수", "막 4 이름 B"], 144: ["참호 어미", "vilemother1", "참호를 물려받은 어미", "막 4 이름 A"], 145: ["이불 걷는 손", "fingermage1", "이불을 걷는 손", "막 4 이름 A"],
 	148: ["Seohan", "seohan", "떠나지 못한 부장 서한", "막 4 이름 A"], 150: ["눈물 지키는 유리", "glass2", "눈물을 지키는 유리", "막 4 이름 A"], 152: ["뼈 세는 외눈", "blunderbore4", "뼈를 세는 외눈", "막 4 이름 B"], 155: ["Judge", "judge", "모두를 벌준 재판관 선우", "막 4 이름 B"], 156: ["Forgeman", "forgeman", "모루를 삼킨 이", "막 4 이름 B"],
 	158: ["불목 삼킨 것", "regurgitator3", "불목을 삼킨 것", "막 4 이름 B"], 159: ["점호하는 기사", "doomknight2", "아직 점호하는 기사", "막 4 이름 B"], 163: ["봉화 잃은 보초", "fingermage2", "봉화를 잃은 보초", "막 4 이름 B"], 161: ["담요 태운 어깨", "megademon3", "담요를 태운 어깨", "막 4 이름 B"],
 	85: ["실 잣는 어미", "arach4", "실 잣는 어미", "막 3 이름 A"], 90: ["늪 밑 술래", "willowisp1", "늪 밑 술래", "막 3 이름 A"], 91: ["북 치는 어른", "dollshaman4", "북 치는 어른", "막 3 이름 B"], 78: ["벼락 맞은 가시", "thornhulk3", "벼락 맞은 가시나무", "막 3 이름 B"],
@@ -657,7 +682,19 @@ const NPC2 := {"smith":"유리장이 하산","magic":"별자리꾼 마딘","poti
 	"water":"물 배급관 나딤","ferry":"나룻배 주인 카림","elder":"화로지기 오벤"}
 const NPC3 := {"smith":"닻장이 보라","potion":"이끼약사 노야","gambler":"앵무 장수 페페","captain":"둑지기 자하","magic":"등대지기 루마","chief":"나루 촌장 온다","netgran":"그물 깁는 소리 할멈","ferry":"나룻배 주인 카림","elder":"화로지기 오벤"}
 const NPC4 := {"smith":"투구장이 하르","potion":"재 씻는 할멈 무아","gambler":"뼈 주사위 도르","captain":"요새지기 세단","magic":"유리 부는 리솔","chief":"장군의 부관 해인","watch":"연기 보는 타마","elder":"화로지기 오벤"}
-const NPCS := {2: NPC2, 3: NPC3, 4: NPC4}
+const NPC5 := {"smith":"도끼장이 고로","potion":"산파 다온","gambler":"주전자 장수 무돌","captain":"고갯마루 파수 태오","magic":"서리 읽는 한결","chief":"등불지기 소연","rope":"줄잡이 바우네"}
+const NPCS := {2: NPC2, 3: NPC3, 4: NPC4, 5: NPC5}
+func _act5_npcs(a: Dictionary) -> void:
+	var NP: Dictionary = a.map.npc_pos
+	a.npcs.append({"k":"stash","n":"보관함","x":NP.stash.x,"y":NP.stash.y})
+	for k in NPC5: a.npcs.append({"k":k,"n":NPC5[k],"x":NP[k].x,"y":NP[k].y,"act":5,"home":5,"fx":MapGen.PXN.FACE[k].x,"fy":MapGen.PXN.FACE[k].y})
+	_pig_npc(a, NP.fire)
+## 오벤이 산으로 가며 열고 간 불문: 쪽지를 읽으면 그 옆에 나타남
+func _open_snow(a: Dictionary) -> void:
+	if a.map.links.any(func(l): return l.to == 164): return
+	var c: Vector2 = a.map.npc_pos.fire + Vector2(-2.4, 6.4); a.map.links.append({"x": c.x, "y": c.y, "to": 164, "z": 164, "portal": true}); a.objs.append({"k":"rportal","x":c.x,"y":c.y,"used":false})
+## 연이의 물건: 지역 → [기억 이름, 물건, 있는 곳]
+const KEEP := {178: ["doll", "나무 인형", "사냥꾼 오두막"], 185: ["mitten", "빨간 벙어리장갑", "빙하 틈 2층"], 189: ["namecup", "이름 새긴 컵", "꺼진 초소"]}
 func _act4_npcs(a: Dictionary) -> void:
 	var NP: Dictionary = a.map.npc_pos; var gone := int(P.q.get("mujin", 0)) >= 2      # 장군이 쓰러진 뒤: 오벤은 쪽지만 남기고 떠남
 	a.npcs.append({"k":"stash","n":"보관함","x":NP.stash.x,"y":NP.stash.y})
@@ -706,6 +743,10 @@ func _mk_level(a: Dictionary, f: int) -> void:
 		"act3c": a.th = "field"; a.map = MapGen.gen_act3c()
 		"act2c": a.th = "field"; a.map = MapGen.gen_act2c()
 		"act4a": a.th = "field"; a.map = MapGen.gen_act4a(); a.name = DB.area_name(103)
+		"act5a": a.th = "field"; a.map = MapGen.gen_act5a(); a.name = DB.area_name(164)
+		"act5b": a.th = "field"; a.map = MapGen.gen_act5b()
+		"act5c": a.th = "field"; a.map = MapGen.gen_act5c()
+		"skyhall": a.th = "crypt"; a.map = MapGen.gen_hearthhall(192)
 		"act4b": a.th = "field"; a.map = MapGen.gen_act4b()
 		"act4c": a.th = "field"; a.map = MapGen.gen_act4c()
 		"hearthhall": a.th = "crypt"; a.map = MapGen.gen_hearthhall()
@@ -717,7 +758,7 @@ func _mk_level(a: Dictionary, f: int) -> void:
 		"cave": a.th = "cave"; a.map = MapGen.gen_cave2(140, 110, 9, f)
 		"iron": a.th = "cave"; a.map = MapGen.gen_cave2(140, 110, 9, f); a.sub = "숨은 곳"
 		"cave_s": a.th = "cave"; a.map = MapGen.gen_cave2(66, 56, 3, f)
-		_ when f in range(18, 38) or f in range(47, 73) or f in range(88, 102) or f in range(143, 164): a.th = "crypt"; a.map = MapGen.gen_hall(L.gen != "crypt_s", f, L.has("down"))
+		_ when f in range(18, 38) or f in range(47, 73) or f in range(88, 102) or f in range(143, 164) or f in range(175, 193): a.th = "crypt"; a.map = MapGen.gen_hall(L.gen != "crypt_s", f, L.has("down"))
 		"crypt_s": a.th = "crypt"; a.map = MapGen.gen_dungeon(false)
 		_: a.th = "crypt"; a.map = MapGen.gen_dungeon(true)
 	var m: Dictionary = a.map
@@ -748,9 +789,10 @@ func _mk_level(a: Dictionary, f: int) -> void:
 	if f == 54: m.links.append({"x": m.far.cx + .5, "y": m.far.cy + .5, "to": 74, "z": 74, "portal": true})
 	if f == 40: _act2_npcs(a)
 	if f == 75: _act3_npcs(a)
-	if f == 103: _act4_npcs(a)
+	if f == 103: _act4_npcs(a); if int(P.qf.get("note", 0)) == 1: _open_snow(a)
+	if f == 164: _act5_npcs(a)
 	if f == 102 and int(P.q.get("gaon", 0)) >= 2: _open_ash(a)
-	if f >= 40: a.sub = "액트 2" if f < 75 else ("액트 3" if f < 103 else "액트 4")
+	if f >= 40: a.sub = "액트 2" if f < 75 else ("액트 3" if f < 103 else ("액트 4" if f < 164 else "액트 5"))
 	if f == 60: a.objs.append({"k":"hchest","x":m.far.cx + .5,"y":m.far.cy - 1.5,"used":false})
 	if f == 4 and int(P.get("qf", {}).get("cairn", 0)): _open_burning(a)
 	_npc_wps(a)
@@ -781,6 +823,8 @@ func link_lock(l: Dictionary) -> String:
 	if int(l.to) == 51 and int(area.floor) == 40 and int(P.q.get("sun", 0)) < 2: return "왕궁 문이 잠겨 있습니다 · 마딘의 임무를 먼저 끝내세요"
 	if int(l.to) == 100 and int(P.qf.get("bell", 0)) == 0: return "사당 문이 꿈쩍도 않습니다 · 문 앞 종틀에 걸 종이 있어야 합니다"
 	if int(l.to) == 107 and int(area.floor) == 140 and int(P.q.get("judge", 0)) < 2: return "불의 강 철교가 올라가 있습니다 · 열쇠는 큰 재판소의 재판관이 갖고 있습니다"
+	if int(l.to) == 170 and int(area.floor) == 167 and int(P.q.get("rope", 0)) < 3: return "빙하가 갈라져 건널 수 없습니다 · 줄잡이 바우네가 줄다리를 놓아야 합니다"
+	if int(l.to) == 190 and int(area.floor) == 170 and (int(P.q.get("giant", 0)) < 2 or int(P.q.get("yeoni", 0)) < 2): return "문이 열리지 않습니다 · " + ("파수 가람이 아직 길을 막고 있습니다" if int(P.q.get("giant", 0)) < 2 else "문에 작은 손자국이 있습니다 · 연이의 물건 셋이 필요합니다")
 	if int(l.to) == 160 and int(area.floor) == 107 and beacons_left().size(): return "봉화의 열기 때문에 다가갈 수 없습니다 · 남은 봉화: " + ", ".join(beacons_left().map(func(b): return b[1]))
 	return ""
 ## 깨진 종 조각: 지역 → [기억 이름, 조각, 있는 곳]
@@ -858,7 +902,7 @@ func try_move(e: Dictionary, dx: float, dy: float) -> void:
 
 
 ## 원칙 몬스터 생성 (monstats × monlvl, 난이도별). rank: 0 일반 1 챔피언 2 유니크/슈퍼유니크 3 보스
-const VIS := [["vilemother", "brute"], ["vilechild", "qrat"], ["fingermage", "fshaman"], ["regurgitator", "qrat"], ["doomknight", "skel"], ["megademon", "brute"], ["glass", "skel"], ["convict", "brute"], ["seohan", "brute"], ["judge", "brute"], ["forgeman", "brute"], ["mujin", "boss"], ["ironpig", "qrat"], ["ironhog", "brute"], ["hollow", "skel"], ["ironboar", "brute"], ["cindershaman", "fshaman"], ["cinder", "fallen"], ["zombie1", "zombie"], ["zombie", "zdark"], ["quillrat", "qrat"], ["brute", "brute"],
+const VIS := [["sleeper", "zdark"], ["yeti", "brute"], ["icewolf", "qrat"], ["iceworm", "qrat"], ["owl", "bat"], ["icicle", "fallen"], ["stag", "qrat"], ["golem", "brute"], ["wisp", "fshaman"], ["haesol", "brute"], ["nuri", "brute"], ["garam", "boss"], ["oven", "boss"], ["vilemother", "brute"], ["vilechild", "qrat"], ["fingermage", "fshaman"], ["regurgitator", "qrat"], ["doomknight", "skel"], ["megademon", "brute"], ["glass", "skel"], ["convict", "brute"], ["seohan", "brute"], ["judge", "brute"], ["forgeman", "brute"], ["mujin", "boss"], ["ironpig", "qrat"], ["ironhog", "brute"], ["hollow", "skel"], ["ironboar", "brute"], ["cindershaman", "fshaman"], ["cinder", "fallen"], ["zombie1", "zombie"], ["zombie", "zdark"], ["quillrat", "qrat"], ["brute", "brute"],
 	["corruptrogue", "skel"], ["cr_lancer", "skel"], ["cr_archer", "archer"], ["sk_archer", "archer"], ["skmage", "imp"], ["skeleton", "skel"],
 	["goatman", "goat"], ["bighead", "bat"], ["foulcrow", "bat"], ["crowbride", "archer"], ["smith", "brute"], ["matron", "boss"], ["wraith", "imp"],
 	["doll", "fallen"], ["arach", "qrat"],
@@ -891,7 +935,7 @@ func _ai_kind(id: String, ai: String) -> String:
 	if ai in ["CinderShaman", "Council", "DollShaman", "ZakarumPriest", "WillOWisp", "FingerMage"] or id.begins_with("skmage") or id.begins_with("darkelder") or id == "summoner": return "caster"
 	if ai in ["DollBlowgun", "CorruptArcher", "SkeletonBow", "Crowbride"] or id.begins_with("sk_archer") or id.begins_with("cr_archer") or id.begins_with("slinger"): return "archer"
 	if ai == "QuillRat" or ai == "Regurgitator": return "spitter"
-	if ai in ["Matron", "Maw", "Gaon", "Mujin"]: return "boss"
+	if ai in ["Matron", "Maw", "Gaon", "Mujin", "Oven"]: return "boss"
 	return "melee"
 
 func spawn_d2(a: Dictionary, id: String, rank: int, x: float, y: float, gid: int, zid: int) -> Dictionary:
@@ -1039,7 +1083,7 @@ func populate_d2(a: Dictionary) -> void:
 		var sp: Vector2 = spot_of.call()
 		var sz: int = f if not mp.has("zone") else zone_at_a(a, sp.x, sp.y)
 		var g := []
-		var pal: Dictionary = {"smith": "sk_archer3", "mayor": "skeleton2", "seohan": "wraith5", "judge": "convict1", "forgeman": "convict2", "embalmer": "mummy1", "summoner": "goatman4", "darkelder": "zombie5", "maggotqueen1": "sandmaggot1"}
+		var pal: Dictionary = {"haesol": "icewolf2", "nuri": "sleeper2", "garam": "golem2", "smith": "sk_archer3", "mayor": "skeleton2", "seohan": "wraith5", "judge": "convict1", "forgeman": "convict2", "embalmer": "mummy1", "summoner": "goatman4", "darkelder": "zombie5", "maggotqueen1": "sandmaggot1"}
 		if pal.has(su[1]):                      # 세상에 한 사람뿐인 인물: 닮은 부하 없이 혼자, 곁에는 그 땅의 다른 무리
 			g = [spawn_d2(a, su[1], 2, sp.x, sp.y, GID, sz)]; GID += 1
 			spawn_group(a, pal[su[1]], 0, sp + Vector2(1.5, 1.5), sz)
@@ -1069,6 +1113,16 @@ func populate_d2(a: Dictionary) -> void:
 	if BEACON.has(f):
 		var bp: Vector2 = mp.spots.beacon if f == 107 else Vector2(mp.far.cx + .5, mp.far.cy + .5)
 		a.objs.append({"k":"beacon","x":bp.x,"y":bp.y,"used":int(P.qf.get(BEACON[f][0], 0)) == 1})
+	if f == 180: a.objs.append({"k":"hooks5","x":mp.far.cx + .5,"y":mp.far.cy + 1.5,"used":int(P.qf.get("hooks5", 0)) == 1})
+	if f == 182: a.objs.append({"k":"ropes5","x":mp.far.cx + .5,"y":mp.far.cy + .5,"used":int(P.qf.get("ropes5", 0)) == 1})
+	if KEEP.has(f): a.objs.append({"k":KEEP[f][0],"x":mp.far.cx + .5,"y":mp.far.cy + .5,"used":int(P.qf.get(KEEP[f][0], 0)) == 1})
+	if f == 192:
+		var fo: Dictionary = mp.far
+		if int(P.q.get("oven", 0)) == 2: a.objs.append({"k":"yeoni","x":fo.cx + 2.5,"y":fo.cy - 1.5,"used":false})
+		else:
+			var ov := spawn_d2(a, "oven", 3, fo.cx + .5, fo.cy + 1.5, GID, 192); GID += 1
+			ov.name = "첫 소원을 빈 화로지기 오벤"; ov.su = "Oven"; ov.tc = "Ovenq" if int(P.q.get("oven", 0)) < 2 else "Oven"
+		for q in [Vector2(31, 20), Vector2(31, 27)]: spawn_group(a, "wisp3", 1, q, 192, 2.0)
 	if f == 162:
 		var fm: Dictionary = mp.far; var mj := spawn_d2(a, "mujin", 3, fm.cx + 2.5, fm.cy + .5, GID, 162); GID += 1
 		mj.name = "춥지 않은 장군 무진"; mj.su = "Mujin"; mj.tc = "Mujinq" if int(P.q.get("mujin", 0)) < 2 else "Mujin"
@@ -1162,6 +1216,7 @@ func travel(f: int, at: String, wid := 0) -> void:
 	enter(a, p.x, p.y)
 	if f in TOWNS.values(): P.act = 1 + TOWNS.values().find(f) if zone_at_a(a, p.x, p.y) in TOWN_Z else P.act
 	if f == 103 and not P.wps.has(103): P.wps.append(103); P.act = 4; toast("재의 요새 · 재가 눈처럼 내리는 땅")
+	if f == 164 and not P.wps.has(164): P.wps.append(164); P.act = 5; toast("등불 고개 · 산꼭대기 바로 아래 마지막 마을")
 	if f == 74 and int(P.q.get("arcane", 0)) < 3: P.q.arcane = 3; Sfx.play("quest"); toast("뜬 서고 · 물 마시는 왕의 이야기가 적힌 책을 찾으세요"); if int(P.q.get("summoner", 0)) == 0: P.q.summoner = 1
 	elif not (zone_at_a(a, p.x, p.y) in TOWN_Z): toast(DB.area_name(zone_at_a(a, p.x, p.y)))
 	else: refresh_stock(); refresh_merc_list()
@@ -1334,6 +1389,17 @@ func kill(m: Dictionary) -> void:
 	match str(m.get("su", "")):
 		"Seohan":
 			if int(P.q.get("sigh", 0)) < 2: P.q.sigh = 2; Sfx.play("quest"); shake = 6; toast("\"…화로는 떨어진 게 아니다. 안에서 누가 깼다. 장군님께… 전해 다오.\" · 세단에게 돌아가세요")
+		"Haesol":
+			if int(P.q.get("echo", 0)) < 2: P.q.echo = 2; Sfx.play("quest"); shake = 6; toast("\"…대답했다. 방금, 대답했어.\" · 산이 조용해졌습니다 · 태오에게 돌아가세요")
+		"Nuri":
+			if int(P.q.get("sleep", 0)) < 2: P.q.sleep = 2; Sfx.play("quest"); shake = 8; toast("\"벌써… 봄이냐?\" · 사당 여기저기서 기침 소리가 납니다 · 다온에게 돌아가세요")
+		"Garam":
+			if int(P.q.get("giant", 0)) < 2: P.q.giant = 2; Sfx.play("quest"); shake = 12; toast("\"…넘어가라. 죽지만 마라.\" · 산마루 길이 열렸습니다 · 소연에게 돌아가세요")
+		"Oven":
+			if int(P.q.get("oven", 0)) < 2:
+				P.q.oven = 2; Sfx.play("quest"); shake = 14; toast("\"연아… 불이, 꺼진다…\" · 식은 침대 옆에 누가 서 있습니다")
+				a.objs.append({"k":"yeoni","x":a.map.far.cx + 2.5,"y":a.map.far.cy - 1.5,"used":false}); spawn_fx("sparkle", a.map.far.cx + 2.5, a.map.far.cy - 1.5, {"up":10.0})
+				for o in a.mons: if not o.dead and o != m: o.hp = 0; kill(o)
 		"Judge":
 			if int(P.q.get("judge", 0)) < 2: P.q.judge = 2; Sfx.play("quest"); shake = 8; toast("\"…나는, 무죄인가?\" · 철교 열쇠를 얻었습니다 · 연기 보는 타마에게 돌아가세요")
 		"Forgeman":
@@ -1905,7 +1971,18 @@ func use_obj(o: Dictionary) -> void:
 		if bl.is_empty(): P.q.beacon = maxi(int(P.q.beacon), 2)
 		toast("봉화가 꺼지자 둘레의 재가 일어섭니다 · " + ("남은 봉화: " + ", ".join(bl.map(func(b): return b[1])) if bl.size() else "화로터로 가는 길이 식었습니다 · 해인에게 알려 주세요"))
 	elif o.k == "ovennote":
-		P.qf.note = 1; Sfx.play("scroll"); toast("\"불씨들은 내가 가져가네. 딸아이가 산 위에서 아직 떨고 있어. 미안하네. — 오벤\"")
+		P.qf.note = 1; Sfx.play("scroll"); toast("\"불씨들은 내가 가져가네. 딸아이가 산 위에서 아직 떨고 있어. 미안하네. — 오벤\" · 쪽지 옆에 산으로 가는 불문이 남아 있습니다"); _open_snow(area); area_entered.emit.call_deferred()
+	elif o.k == "hooks5" or o.k == "ropes5":
+		P.qf[o.k] = 1; Sfx.play("quest"); spawn_fx("sparkle", o.x, o.y, {"up":10.0}); if int(P.q.get("rope", 0)) == 0: P.q.rope = 1
+		var both: bool = int(P.qf.get("hooks5", 0)) == 1 and int(P.qf.get("ropes5", 0)) == 1
+		if both: P.q.rope = maxi(int(P.q.rope), 2)
+		toast(("쇠갈고리를 찾았습니다" if o.k == "hooks5" else "굵은 밧줄을 찾았습니다") + (" · 다 모았습니다 · 바우네에게 돌아가세요" if both else " · 굵은 밧줄은 얼음 광산 2층에 있습니다" if o.k == "hooks5" else " · 쇠갈고리는 호수 밑 길 2층에 있습니다"))
+	elif o.k in ["doll", "mitten", "namecup"]:
+		P.qf[o.k] = 1; Sfx.play("quest"); spawn_fx("sparkle", o.x, o.y, {"up":10.0}); if int(P.q.get("yeoni", 0)) == 0: P.q.yeoni = 1
+		var kl: Array = KEEP.values().filter(func(b): return int(P.qf.get(b[0], 0)) == 0)
+		if kl.is_empty(): P.q.yeoni = maxi(int(P.q.yeoni), 2)
+		toast({"doll": "인형 등에 서툰 칼자국으로 '연이'라고 새겨져 있습니다", "mitten": "벙어리장갑 한 짝입니다 · 아직 작습니다", "namecup": "컵 밑에 눈금이 있습니다 · 해마다 그은 키 눈금이 어느 해부터 그대로입니다"}[o.k] + (" · 남은 물건: " + ", ".join(kl.map(func(b): return b[2])) if kl.size() else " · 한결에게 보여 주세요"))
+	elif o.k == "yeoni": _ending(o)
 	elif o.k == "bellframe":
 		o.used = false; var need := []
 		for b in BELL.values(): if int(P.qf.get(b[0], 0)) == 0: need.append(b[1])
@@ -2027,8 +2104,8 @@ func _interact() -> void:
 					"netgran": claim_quests("netgran"); open_panel.emit("quest")
 					"ferry": travel(40, "start"); toast("배를 타고 모래항구 사하르로")
 				return
-			if c.n.get("home", 0) == 4:
-				claim_quests(k + "4")
+			if c.n.get("home", 0) >= 4:
+				claim_quests(k + str(c.n.home))
 				match k:
 					"smith": P.life = P.st.maxLife; P.mana = P.st.maxMana; open_panel.emit("smith")
 					"magic": open_panel.emit("magic")
@@ -2397,6 +2474,17 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 			if m.tm.has("r") and m.tm.r.has("hurt") and m.hp < m.maxhp * m.tm.r.hurt / 100.0 and m.atkT <= 0 and m.swing <= 0 and d2 < m.tm.r.far:
 				if randf() * 100 < m.tm.r.p: _mon_swing(m, m.tm.r.a, "shot", tm)
 				else: m.atkT = m.tm.dl / m.asp
+			if m.get("id", "") == "nuri":                            # 산파 누리: 싸우는 동안 잠든 사람들을 셋까지 일으킴
+				m.bossT -= dt
+				if m.bossT <= 0 and m.swing <= 0:
+					m.bossT = D.R(5, 7)
+					if A.mons.filter(func(o): return not o.dead and o.get("mom", -1) == m.uid).size() < 3:
+						var z := spawn_d2(A, "sleeper2", 0, m.x + ux * .9, m.y + uy * .9, m.gid, zone_now()); z.mom = m.uid; z.again = true; z.aggro = true; spawn_fx("dark_mist", z.x, z.y, {"sc":.8}); Sfx.at("undead_a", z.x, z.y, -2)
+			if m.get("id", "") == "garam":                           # 가람: 땅을 내리쳐 돌을 여덟 쪽으로 튀김
+				m.bossT -= dt
+				if m.bossT <= 0 and m.swing <= 0 and d2 < 7.0:
+					m.bossT = D.R(4, 6); shake = maxf(shake, 7); Sfx.at("boom", m.x, m.y, 0, .7); burst(m.x, m.y, Color("#a8a49c"), 30, 5)
+					for i in 8: var a := i / 8.0 * TAU + .2; A.proj.append({"x":m.x,"y":m.y,"vx":cos(a)*4.6,"vy":sin(a)*4.6,"r":.18,"life":1.5,"kind":"arrow","d":[m.d[0]*.6, m.d[1]*.6],"src":m})
 			if str(m.get("id", "")).begins_with("vilemother"):      # 재개 어미: 싸우는 동안 재개를 셋까지 부름 (경험·물건 없음)
 				m.bossT -= dt
 				if m.bossT <= 0 and m.swing <= 0:
@@ -2425,12 +2513,19 @@ func _update_mons(A: Dictionary, dt: float) -> void:
 							m["call%d" % th_] = true; shake = 8; toast("\"덮어 주어라. 다들 떨고 있다.\"" if th_ == 66 else "\"왜… 아무도 대답이 없느냐.\"")
 							for i in 3: var ang := i * TAU / 3 + .6; for mm in spawn_group(area, "doomknight3", 0, Vector2(m.x + cos(ang) * 5, m.y + sin(ang) * 5), 162, 1.5).slice(0, 1): mm.aggro = true; mm.again = true; spawn_fx("dark_mist", mm.x, mm.y, {"sc":1.0})
 					if m.hp < m.maxhp * .33: m.bossT -= dt * .6
+				if m.get("id", "") == "oven":                      # 오벤: 불씨를 던지다가, 지칠수록 불이 식어 찬 서리를 뿜음. 반쯤 지치면 등불들을 부름
+					m.volT = m.get("volT", 1.5) - dt; var tired: bool = m.hp < m.maxhp * .5
+					if m.volT <= 0 and d2 > 2.4 and d2 < 10.0 and m.swing <= 0: m.volT = D.R(1.8, 2.5); _mon_swing(m, "a1", "frost" if tired and randf() < .6 else "flame", tm)
+					for th_ in [75, 50, 25]:
+						if m.hp < m.maxhp * th_ / 100.0 and not m.has("call%d" % th_):
+							m["call%d" % th_] = true; shake = 8; toast({75: "\"한 줌만 더. 한 줌만 더 있으면 애가 안 떨어.\"", 50: "\"자네 불씨도 주게. 제발.\"", 25: "\"…연아, 아직 춥니?\""}[th_])
+							for i in 2: var ang := i * PI + .6; for mm in spawn_group(area, "wisp3", 0, Vector2(m.x + cos(ang) * 5, m.y + sin(ang) * 5), 192, 1.5).slice(0, 1): mm.aggro = true; mm.again = true; spawn_fx("dark_mist", mm.x, mm.y, {"sc":1.0})
 				m.bossT -= dt
 				if m.bossT <= 0:
 					m.bossT = D.R(4, 6); shake = maxf(shake, 5); Sfx.at({"maw": "water", "gaon": "voice"}.get(m.get("id", ""), "boom"), m.x, m.y)
 					for i in 10:
 						var a := i/10.0*TAU
-						A.proj.append({"x":m.x,"y":m.y,"vx":cos(a)*4.5,"vy":sin(a)*4.5,"r":.22,"life":3.0,"kind":{"maw": "water", "gaon": "voice"}.get(m.get("id", ""), "fire"),"d":[m.d[0]*.7, m.d[1]*.7],"src":m})
+						A.proj.append({"x":m.x,"y":m.y,"vx":cos(a)*4.5,"vy":sin(a)*4.5,"r":.22,"life":3.0,"kind":{"maw": "water", "gaon": "voice", "oven": "water" if m.hp < m.maxhp * .5 and i % 2 else "fire"}.get(m.get("id", ""), "fire"),"d":[m.d[0]*.7, m.d[1]*.7],"src":m})
 		else:
 			# 원거리: 사거리·물러나는 거리·쏠 확률·쉬는 시간 모두 원칙 값
 			var rt: Dictionary = m.tm.get("r", {"a":"a1","p":60,"far":6.0,"near":2.5,"v":5.5,"life":1.6})
@@ -2512,6 +2607,9 @@ func _mon_hit(m: Dictionary, T: Dictionary, tm: bool, d2: float, ux: float, uy: 
 	if m.how == "flame":
 		for sa in [-.3, 0.0, .3]: area.proj.append({"x":m.x,"y":m.y-.1,"vx":(ux*cos(sa) - uy*sin(sa))*5.6,"vy":(ux*sin(sa) + uy*cos(sa))*5.6,"r":.28,"life":2.4,"kind":"fire","d":[m.d[0]*.7, m.d[1]*.7],"src":m})
 		return
+	if m.how == "frost":                                     # 오벤의 식은 불: 다섯 갈래 서리
+		for sa in [-.5, -.25, 0.0, .25, .5]: area.proj.append({"x":m.x,"y":m.y-.1,"vx":(ux*cos(sa) - uy*sin(sa))*5.0,"vy":(ux*sin(sa) + uy*cos(sa))*5.0,"r":.22,"life":2.4,"kind":"water","d":[m.d[0]*.55, m.d[1]*.55],"src":m})
+		return
 	if m.how == "voice":
 		for sa in [-.28, 0.0, .28]: area.proj.append({"x":m.x,"y":m.y-.1,"vx":(ux*cos(sa) - uy*sin(sa))*6.4,"vy":(ux*sin(sa) + uy*cos(sa))*6.4,"r":.24,"life":2.2,"kind":"voice","d":[m.d[0]*.75, m.d[1]*.75],"src":m})
 		return
@@ -2522,7 +2620,7 @@ func _mon_hit(m: Dictionary, T: Dictionary, tm: bool, d2: float, ux: float, uy: 
 		dr = [rt.el[0] * db, rt.el[1] * db]
 	for sa in ([0.0, -.25, .25] if m.get("multishot", 0) else [0.0]):
 		var cx := cos(sa); var sx := sin(sa)
-		area.proj.append({"x":m.x,"y":m.y-.1,"vx":(ux*cx - uy*sx)*rt.v,"vy":(ux*sx + uy*cx)*rt.v,"r":.2 if fire else .1,"life":rt.life,"kind":"fire" if fire else "arrow","d":dr,"src":m})
+		area.proj.append({"x":m.x,"y":m.y-.1,"vx":(ux*cx - uy*sx)*rt.v,"vy":(ux*sx + uy*cx)*rt.v,"r":.2 if fire else .1,"life":rt.life,"kind":("water" if str(m.get("id", "")).left(4) in ["wisp", "icew"] or str(m.get("id", "")).begins_with("skmage_cold") else "voice" if m.get("id", "") == "haesol" else "fire") if fire or str(m.get("id", "")).begins_with("iceworm") else "arrow","d":dr,"src":m})
 
 func _update_ctx(A: Dictionary) -> void:
 	var c = null
@@ -2685,7 +2783,7 @@ func _open_burrow(a: Dictionary) -> void:
 	a.map.links.append({"x": best.x, "y": best.y + .3, "to": 39, "z": 39}); a.map.burrow = best
 
 ## 마을 NPC: 자기 자리 근처를 천천히 오가다가, 플레이어가 다가오면 멈춰서 바라봄 (원칙)
-const WALKERS := ["watch", "chief", "netgran", "healer", "smith", "gambler", "captain", "caravan", "elder", "magic", "potion", "dye", "water"]
+const WALKERS := ["rope", "watch", "chief", "netgran", "healer", "smith", "gambler", "captain", "caravan", "elder", "magic", "potion", "dye", "water"]
 ## 보관함·모닥불·웨이포인트·다른 사람을 뚫고 지나가지 않게
 func _npc_clear(n: Dictionary, x: float, y: float) -> bool:
 	for o in area.npcs:
@@ -3106,7 +3204,7 @@ func can_learn(i: int) -> Array:
 
 const NPC_NAME := {"healer":"재지기 나린","smith":"땜장이 마로","gambler":"떠돌이 상인 게른","captain":"밤파수 도하","caravan":"소금장수 바릭","elder":"화로지기 오벤"}
 ## 원칙 상인 이름 (vendor 열 이름) ↔ 엠버폴 NPC
-const VENDORS := {1: {"shop":"재","smith":"땜","gamble":"떠"}, 2: {"shop":"향","smith":"유","gamble":"찻","magic":"별"}, 3: {"shop":"재","smith":"유","gamble":"찻","magic":"별"}, 4: {"shop":"재","smith":"유","gamble":"찻","magic":"별"}}
+const VENDORS := {1: {"shop":"재","smith":"땜","gamble":"떠"}, 2: {"shop":"향","smith":"유","gamble":"찻","magic":"별"}, 3: {"shop":"재","smith":"유","gamble":"찻","magic":"별"}, 4: {"shop":"재","smith":"유","gamble":"찻","magic":"별"}, 5: {"shop":"재","smith":"유","gamble":"찻","magic":"별"}}
 var VENDOR: Dictionary:
 	get: return VENDORS.get(int(P.get("act", 1)), VENDORS[1])
 ## 원칙 액트 1 임무 6개 (순서·의뢰인·보상 그대로, 이름만 엠버폴식)
@@ -3140,32 +3238,43 @@ const QUESTS4 := [
 	{"k":"anvil","n":"굳은 눈물","npc":"smith4","giver":"투구장이 하르","d":["투구는 만들어 줄 때마다 임자 없이 돌아오더라. 장군님이 흘린 눈물이 유리가 돼서 굴속에 남았대. 절대 안 식는 모루가 하나 있는데, 그 위에서 깨면 속에 갇힌 불씨가 쓸 만한 게 된다더군.","유리 굴 2층에서 굳은 눈물을 줍고, 벌 받는 도시의 식지 않는 대장간 모루 위에서 깨세요.","","완료 · 보상: 룬 하나와 보석 셋"]},
 	{"k":"judge","n":"모두 벌 받는 도시","npc":"watch4","giver":"연기 보는 타마","d":["저기 검은 연기가 벌 받는 도시야. 재판관 하나가 죄지은 사람은 모두 벌받게 해 달라고 빌었지. 하룻밤 새 도시에 남은 사람이 없었어. 죄 없는 사람이 없었던 거야. 그 양반까지.","벌 받는 도시의 큰 재판소 판결방에서 재판관 선우를 쓰러뜨리세요. 불의 강 철교 열쇠도 그가 갖고 있습니다.","재판이 끝났습니다. 타마에게 알려 주세요.","완료 · 보상: 희귀 투구, 불의 강 철교"]},
 	{"k":"beacon","n":"춥지 말라고 켜 둔 불","npc":"chief4","need":"judge","giver":"장군의 부관 해인","d":["장군님 둘레에 봉화 셋이 타고 있어. 우리 춥지 말라고 켜 두신 거야. 그 열기 때문에 아무도 못 다가가. 꺼 줘. …내 손으로는 못 하겠더라.","봉화 셋을 끄세요: 불목 굴 2층, 빈 병영, 식은 둑.","봉화 셋이 꺼졌습니다. 해인에게 돌아가세요.","완료 · 보상: 금화"]},
-	{"k":"mujin","n":"아무도 춥지 않게","npc":"chief4","need":"beacon","giver":"장군의 부관 해인","d":["그 겨울에 삼천 명이 얼어 가고 있었어. 장군님은 떨어진 화로 조각을 안고 빌었지. 다시는 아무도 춥지 않게 해 달라고. 그날 밤은 정말 따뜻했어. 아침에 보니 다들 재가 돼 있었고. …장군님은 아직 모르셔. 자는 줄 알고 담요를 덮어 주셔.","마지막 화로터의 계단을 내려가 화로의 심장에서 장군 무진을 쓰러뜨리세요.","불이 꺼졌습니다. 해인에게 돌아가세요.","완료 · 보상: 희귀 장화 (5막은 준비 중)"]},
+	{"k":"mujin","n":"아무도 춥지 않게","npc":"chief4","need":"beacon","giver":"장군의 부관 해인","d":["그 겨울에 삼천 명이 얼어 가고 있었어. 장군님은 떨어진 화로 조각을 안고 빌었지. 다시는 아무도 춥지 않게 해 달라고. 그날 밤은 정말 따뜻했어. 아침에 보니 다들 재가 돼 있었고. …장군님은 아직 모르셔. 자는 줄 알고 담요를 덮어 주셔.","마지막 화로터의 계단을 내려가 화로의 심장에서 장군 무진을 쓰러뜨리세요.","불이 꺼졌습니다. 해인에게 돌아가세요.","완료 · 보상: 희귀 장화. 오벤의 쪽지 옆에 산으로 가는 불문이 열림"]},
+]
+const QUESTS5 := [
+	{"k":"echo","n":"대답하면 안 되는 목소리","npc":"captain5","giver":"고갯마루 파수 태오","d":["밤에 산에서 누가 이름을 부를 거야. 대답하지 마. 해솔이야. 눈보라에 동생을 잃고, 동생이 어디 있든 내 목소리를 듣게 해 달라고 빌었대. 이제 온 산이 그 목소리를 들어. 다들 제 이름인 줄 알고 따라가.","눈보라 비탈의 눈 밑 땅굴 2층에서 메아리 사냥꾼 해솔을 쓰러뜨리세요.","산이 조용해졌습니다. 태오에게 돌아가세요.","완료 · 보상: 기술 점수 +2"]},
+	{"k":"sleep","n":"봄이 올 때까지","npc":"potion5","giver":"산파 다온","d":["하얀 숲 사당에 제 스승님이 계세요. 굶던 겨울에, 봄이 올 때까지 다들 자게 해 달라고 비셨지요. 자면 배가 안 고프니까요. …그런데 봄이 안 왔어요. 그 마을 아이들, 지금쯤 저만 해야 하는데.","하얀 숲의 겨울잠 사당 안방에서 산파 누리를 쓰러뜨리세요.","잠든 사람들이 뒤척이기 시작했습니다. 다온에게 돌아가세요.","완료 · 보상: 희귀 갑옷"]},
+	{"k":"rope","n":"빙하 건너기","npc":"rope5","giver":"줄잡이 바우네","d":["빙하가 쩍 갈라졌어. 그 영감은 어떻게 건넜나 몰라. 줄다리만 놓으면 되는데, 굵은 밧줄은 매달린 마을 광산에 두고 왔고 쇠갈고리는 배랑 같이 호수 밑에 가라앉았지. 둘 다 가져와. 다리는 내가 놓을게.","얼음 광산 2층의 굵은 밧줄과 호수 밑 길 2층의 쇠갈고리를 찾으세요.","밧줄과 갈고리를 다 모았습니다. 바우네에게 가져가세요.","완료 · 보상: 능력 점수 +5, 빙하를 건너는 줄다리"]},
+	{"k":"giant","n":"아무도 못 넘는 산","npc":"chief5","need":"rope","giver":"등불지기 소연","d":["가람은 원래 길잡이였어요. 데려가던 사람이 셋이나 산에서 죽자, 이 산에서 더는 아무도 죽지 않게, 아무도 못 넘게 해 달라고 빌었지요. 지금은 넘으려는 사람을 다 죽여요. 죽지 말라고요.","거인이 잠든 터의 거인의 무덤 맨 밑에서 파수 가람을 쓰러뜨리세요.","산마루 길이 열렸습니다. 소연에게 돌아가세요.","완료 · 보상: 희귀 목걸이"]},
+	{"k":"yeoni","n":"서리에 새겨지는 이름","npc":"magic5","giver":"서리 읽는 한결","d":["창에 낀 서리에 자꾸 같은 이름이 나와요. 연이. 오벤 할아버지가 산에서 잃어버린 아이래요. 할아버지가 지나간 자리마다 아이 물건이 떨어져 있었어요. 찾아서 보여 주세요. 그 아이가 뭘 말하고 싶은지 읽어 볼게요.","연이의 물건 셋을 찾으세요: 사냥꾼 오두막, 빙하 틈 2층, 꺼진 초소.","물건 셋을 다 찾았습니다. 한결에게 보여 주세요.","완료 · 보상: 모든 저항 +8"]},
+	{"k":"oven","n":"첫 소원","npc":"chief5","need":"giant","giver":"등불지기 소연","d":["첫 화로를 깬 게 누군지 이제 아시겠지요. 오벤 할아버지는 화로지기였어요. 딸이 얼어 가던 밤에 신의 불을 한 줌 훔치려다 화로가 통째로 깨졌대요. 그 뒤로 당신이 거둔 불씨를 전부 산꼭대기로 나르고 있어요. 아이는 이미 오래전에… 그 말은 아무도 못 했어요.","마지막 산마루의 첫 화로로 들어가 오벤을 만나세요.","연이가 기다리고 있습니다.","완료 · 첫 화로에 다시 불이 켜졌습니다"]},
 ]
 ## 이 사람에게 새 의뢰가 있으면 1, 끝낸 의뢰를 알려 줄 게 있으면 2
 func quest_sign(n: Dictionary) -> int:
 	var k := str(n.k); var out := 0
-	if n.get("home", 0) == 4: k += "4"
+	if n.get("home", 0) >= 4: k += str(n.home)
 	elif n.get("home", 0) == 3: k = {"magic": "magic3", "potion": "potion3", "captain": "captain3"}.get(k, k)
 	elif int(n.get("act", 1)) == 2: k = {"smith": "smith2"}.get(k, k)
-	if not k in ["captain4", "potion4", "smith4", "watch4", "chief4", "magic3", "potion3", "captain3", "chief", "netgran", "smith2", "magic", "dye", "water", "healer", "captain", "smith", "caravan"]: return 0
+	if not k in ["captain5", "potion5", "rope5", "chief5", "magic5", "captain4", "potion4", "smith4", "watch4", "chief4", "magic3", "potion3", "captain3", "chief", "netgran", "smith2", "magic", "dye", "water", "healer", "captain", "smith", "caravan"]: return 0
 	if n.get("home", 0) == 3 and k == "smith" or int(n.get("act", 1)) == 2 and k == "caravan": return 0
 	var sh := int(P.qf.get("shell", 0))
 	if (k == "chief" and sh == 1) or (k == "magic3" and sh == 2) or (k == "potion3" and sh == 3): return 2
 	if k == "healer" and int(P.qf.get("scroll", 0)) and int(P.qf.get("decoded", 0)) == 0: return 2
 	if k == "smith2" and int(P.q.get("hstaff", 0)) < 3 and int(P.qf.get("shaft", 0)) and int(P.qf.get("eye", 0)) and int(P.get("cube", 0)): return 2
-	for Q in [QUESTS, QUESTS2, QUESTS3, QUESTS4]:
+	for Q in [QUESTS, QUESTS2, QUESTS3, QUESTS4, QUESTS5]:
 		var prev := 3
 		for q in Q:
 			var v := int(P.q.get(q.k, 0))
 			if q.npc == k:
 				if v == 2: return 2
 				if q.k == "keeper": prev = int(P.q.get("den", 0))
-				if v == 0 and q.k != "shell" and (prev >= 2 or n.get("home", 0) == 4) and int(P.q.get(q.get("need", ""), 3)) >= 2: out = 1
+				if v == 0 and q.k != "shell" and (prev >= 2 or n.get("home", 0) >= 4) and int(P.q.get(q.get("need", ""), 3)) >= 2: out = 1
 			if q.npc != "": prev = v
 	return out
 ## 의뢰를 마치고 돌아왔을 때 하는 말
-const THANKS := {"sigh": "한숨이 멎었어. …서한이 뭐라고 했다고? 화로가 안에서 깨졌다고? 그 얘긴 나만 들은 걸로 하자. 저기 불가에 앉은 영감, 아까부터 이쪽을 보고 있거든.", "seed": "어머나, 벌써 싹이 텄네. 재 밑에서도 살아 있었구나. …너도 그래라.", "judge": "연기가 희어졌어. 그 양반, 마지막에 뭐래? '나는 무죄인가'? …뭐라고 대답해 줬어? 아니, 말하지 마.", "beacon": "불이 꺼지는 게 여기서도 보였어. 이제 문까지 걸어갈 수 있을 거야. 장군님은 늘 불가에 앉아 계셔. 담요를 개면서.",
+const THANKS := {"echo": "…들었어? 아무 소리도 안 나. 몇 년 만에 처음이야. 오늘 밤은 다들 푹 자겠네. 동생은… 그래, 못 찾았구나. 그래도 대답은 했나 봐.", "sleep": "깼어요! 첫마디가 '배고파'였대요. …스승님은 웃고 계셨다고요? 그럼 됐어요. 그 애들 밥은 제가 할게요.",
+	"rope": "줄 좋고, 갈고리 좋고. 반나절이면 돼. …다 됐어. 아래는 보지 말고 건너. 아, 영감 발자국이 저쪽까지 나 있더라. 혼자가 아니라 꼭 둘이 걸은 것처럼 찍혔던데.", "giant": "비켜 준 거예요, 그분이. 이제 산꼭대기까지 길이 나요. …남은 건 할아버지뿐이네요.", "yeoni": "읽혀요. '아빠, 나 안 추워.' …그게 다예요. 몇 번을 읽어도 그 말뿐이에요. 할아버지한테는 안 들렸던 거예요. 불 타는 소리가 너무 커서. 이건 아이가 당신한테 주는 온기예요. 가져가요.",
+	"oven": "눈이 그쳤어요. …저기 봐요, 산꼭대기에 불이 켜졌어요. 이번엔 아무도 훔쳐 가지 않아도 되게, 여기까지 따뜻하네요.",
+	"sigh": "한숨이 멎었어. …서한이 뭐라고 했다고? 화로가 안에서 깨졌다고? 그 얘긴 나만 들은 걸로 하자. 저기 불가에 앉은 영감, 아까부터 이쪽을 보고 있거든.", "seed": "어머나, 벌써 싹이 텄네. 재 밑에서도 살아 있었구나. …너도 그래라.", "judge": "연기가 희어졌어. 그 양반, 마지막에 뭐래? '나는 무죄인가'? …뭐라고 대답해 줬어? 아니, 말하지 마.", "beacon": "불이 꺼지는 게 여기서도 보였어. 이제 문까지 걸어갈 수 있을 거야. 장군님은 늘 불가에 앉아 계셔. 담요를 개면서.",
 	"mujin": "눈이네. …삼 년 만이야. 차갑다, 그치. 근데 오벤 영감이 안 보여. 화롯가에 쪽지만 남기고 갔어. 읽어 봐.", "den": "…조용하네요. 솥 긁는 소리가 밤마다 여기까지 들렸어요. 이제 다들 배고프지 않겠지요. 고마워요.", "raven": "…재워 줬구나. 고맙다. 동생 옆에 묻어 줄게. 우리 애 하나 데려가. 솜씨는 내가 보증해.", "keeper": "오벤을 데려왔군요! 살아 있을 줄 몰랐어요. …왜 갇혔는지 물어도 대답을 안 하네요. 이 목걸이는 받아 두세요.", "smith": "…그 보석이네. 오빠 가슴에 있던 거. 이제 안 아프겠지. 아끼는 물건 하나 가져와. 이 보석, 네가 써 줬으면 좋겠어.", "boss": "비명이 그쳤소. …그 양반, 이제야 쉬는구려. 약속대로 수레를 띄우겠소. 모래항구 사하르까지 갑시다.", "embalmer": "물길이 조용해졌어요. 우리 식구들, 이제 제가 데려올게요. 천으로 감싸는 일은… 제가 더 잘하거든요.", "sun": "해가 돌아왔구려. 별 보는 사람이 낮을 이렇게 반길 줄은 몰랐소. 왕궁에 말해 두었으니 문이 열릴 거요.", "tombs": "물이 다시 차오르오. 아이들이 우물가에서 뛰고 있소. …왕도 이제 목마르지 않겠지. 바다 건너 나루에는 비가 그치지 않는다 하오. 카림이 배를 띄울 거요.", "shell": "이 기름은… 아주 오래 산 조개에서 나온 거야. 마셔 봐. 쓰지만 몸에 불이 오래 남을 게다.", "sotdae": "솟대가 돌아왔군. 오늘 밤은 북소리를 들어도 잠이 오겠소. 이 장갑, 둑 쌓을 때 끼던 거요. 가져가시오.", "flute": "우리 손주 피리구나. …소리가 그대로야. 그 애는 그대로가 아닐 텐데. 자, 할미 힘 좀 나눠 주마.", "hands": "셋 다 쉬게 됐구려. 말 많던 양반들이라 저승길이 심심하진 않을 거요. 많지 않지만 받으시오.", "gaon": "비가 그쳤소. …가온도 이제 누가 '아니'라고 말해 주는 곳에 있겠지. 고맙소."}
 var talk_q: Array = []        # 이번에 나눌 대화. main이 대화창으로 보여 준 뒤 원래 창을 엶
 func _say(t: String, sub := "", goal := false) -> void:
@@ -3174,7 +3283,7 @@ func _say_give(q: Dictionary) -> void:
 	_say(q.d[0], "새 임무 · " + q.n)
 	if q.d[1] != "": _say(q.d[1], "할 일", true)
 ## 화면 오른쪽 위에 늘 보이는 지금 할 일 한 줄
-const GOAL := {"sigh":"한숨의 우물 맨 밑", "seed":"재 밑 참호 2층의 씨앗", "anvil":"굳은 눈물과 식지 않는 모루", "judge":"큰 재판소의 판결방", "beacon":"봉화 셋 끄기", "mujin":"화로의 심장", "den":"빈 솥 굴 비우기", "raven":"까마귀 묘역의 신부", "keeper":"그을린 숲의 나무패", "tower":"거꾸로 선 탑 맨 아래", "smith":"구휼원 병동의 마르", "boss":"구휼원 지하의 원장",
+const GOAL := {"echo":"눈 밑 땅굴 2층의 해솔", "sleep":"겨울잠 사당 안방", "rope":"밧줄과 쇠갈고리", "giant":"거인의 무덤 맨 밑", "yeoni":"연이의 물건 셋", "oven":"첫 불이 켜진 자리", "sigh":"한숨의 우물 맨 밑", "seed":"재 밑 참호 2층의 씨앗", "anvil":"굳은 눈물과 식지 않는 모루", "judge":"큰 재판소의 판결방", "beacon":"봉화 셋 끄기", "mujin":"화로의 심장", "den":"빈 솥 굴 비우기", "raven":"까마귀 묘역의 신부", "keeper":"그을린 숲의 나무패", "tower":"거꾸로 선 탑 맨 아래", "smith":"구휼원 병동의 마르", "boss":"구휼원 지하의 원장",
 	"embalmer":"도시 밑 물길 3층", "hstaff":"열쇠대 두 조각과 녹임솥", "sun":"비늘 신전 2층의 사제", "arcane":"왕궁 밑 붉은 불문", "summoner":"뜬 서고의 유진", "tombs":"일곱 문 골짜기의 진짜 무덤",
 	"shell":"조개등 보여 주기", "sotdae":"난쟁이 밀림의 솟대", "flute":"무너진 절의 상자", "bell":"종 조각 셋과 공이", "hands":"닫힌 사당의 원로 셋", "gaon":"믿음의 계단 맨 밑"}
 func goal_line() -> String:
@@ -3187,7 +3296,7 @@ func goal_line() -> String:
 			if int(P.qf.get("scroll", 0)): return "나무패를 나린에게"
 		return GOAL.get(q.k, "")
 	return "느낌표 뜬 사람과 이야기하기" if in_town() and area.npcs.any(func(n): return quest_sign(n) > 0) else ""
-func act_quests(act: int) -> Array: return [QUESTS, QUESTS2, QUESTS3, QUESTS4][clampi(act - 1, 0, 3)]
+func act_quests(act: int) -> Array: return [QUESTS, QUESTS2, QUESTS3, QUESTS4, QUESTS5][clampi(act - 1, 0, 4)]
 
 func _quest_reward(k: String) -> String:
 	match k:
@@ -3208,14 +3317,16 @@ func _quest_reward(k: String) -> String:
 		"boss": return "고갯길이 열렸습니다 · 이제 모래항구 사하르로 갈 수 있습니다"
 		"embalmer": P.kp += 1; return "기술 점수 +1"
 		"shell": recalc(); P.life = P.st.maxLife; return "최대 생명력 +22"
-		"sigh": P.kp += 2; return "기술 점수 +2"
-		"flute", "seed": P.sp += 5; return "능력 점수 +5"
+		"yeoni": recalc(); return "모든 저항 +8"
+		"oven": return "첫 화로의 불"
+		"sigh", "echo": P.kp += 2; return "기술 점수 +2"
+		"flute", "seed", "rope": P.sp += 5; return "능력 점수 +5"
 		"hands", "beacon": var gd: int = 900 + P.lvl * 60; P.gold = mini(gold_cap(), P.gold + gd); return "금화 %d" % gd
-		"sotdae", "gaon", "judge", "mujin":
-			var gj := D.from_d2(DB.make_item({"gaon": "rin", "judge": "ghm", "mujin": "tbt"}.get(k, "tgl"), maxi(25, P.lvl), 0, {"Rare": 1024}, P.lvl)); gj.d2.id = true; D.refresh_d2(gj)
+		"sotdae", "gaon", "judge", "mujin", "sleep", "giant":
+			var gj := D.from_d2(DB.make_item({"gaon": "rin", "judge": "ghm", "mujin": "tbt", "sleep": "plt", "giant": "amu"}.get(k, "tgl"), maxi(25, P.lvl), 0, {"Rare": 1024}, P.lvl)); gj.d2.id = true; D.refresh_d2(gj)
 			if not place(P.inv, INV.x, INV.y, gj): drop(pl.x, pl.y, {"kind":"item","it":gj})
 			if k == "sotdae" and not merc.is_empty() and merc.dead: merc.dead = false; merc.hp = merc.maxhp; P.merc.dead = 0; merc.x = pl.x + .7; merc.y = pl.y
-			return gj.n + {"gaon": " · 비가 그친 나루에 불이 켜졌습니다", "sotdae": " · 솟대가 다시 나루를 지킵니다", "judge": " · 불의 강 철교가 내려왔습니다", "mujin": " · 재의 땅에 눈이 내립니다"}[k]
+			return gj.n + {"gaon": " · 비가 그친 나루에 불이 켜졌습니다", "sotdae": " · 솟대가 다시 나루를 지킵니다", "judge": " · 불의 강 철교가 내려왔습니다", "mujin": " · 재의 땅에 눈이 내립니다"}.get(k, "")
 		"sun", "tombs":
 			var gi := D.from_d2(DB.make_item("jew", maxi(18, P.lvl), 0, {"Magic": 1024}, P.lvl) if k == "sun" else DB.make_item("amu", maxi(22, P.lvl), 0, {"Rare": 1024}, P.lvl)); gi.d2.id = true; D.refresh_d2(gi)
 			if not place(P.inv, INV.x, INV.y, gi): drop(pl.x, pl.y, {"kind":"item","it":gi})
@@ -3225,7 +3336,7 @@ func claim_quests(npc: String) -> void:
 	if npc == "chief" and int(P.qf.get("shell", 0)) == 1: P.qf.shell = 2; _say("조개등이군. 불씨만 붙으면 살아날 텐데. 등대지기 루마에게 보여 주시오.", "불 꺼진 조개등"); Sfx.play("quest"); save_game(); return
 	if npc == "magic3" and int(P.qf.get("shell", 0)) == 2: P.qf.shell = 3; _say("불은 붙였는데 기름이 특이해요. 이끼약사 노야 할아버지가 약으로 쓰실 거예요.", "불 꺼진 조개등"); Sfx.play("quest")
 	if npc == "potion3" and int(P.qf.get("shell", 0)) == 3: P.qf.shell = 4; P.q.shell = 2
-	for q in QUESTS2 + QUESTS3 + QUESTS4:
+	for q in QUESTS2 + QUESTS3 + QUESTS4 + QUESTS5:
 		if q.k == "shell" and int(P.q.get("shell", 0)) == 0 and npc != "": continue
 		if q.npc == "" or (npc != "" and q.npc != npc): continue
 		if q.has("need") and int(P.q.get(q.need, 0)) < 2 and int(P.q.get(q.k, 0)) == 0: continue
@@ -3427,3 +3538,14 @@ func revive_merc() -> void:
 	if P.gold < merc_revive_cost(): toast("금화가 부족합니다"); return
 	P.gold -= merc_revive_cost(); merc.dead = false; merc.hp = merc.maxhp; P.merc.dead = 0; merc.x = pl.x + .7; merc.y = pl.y
 	toast(D.jo(merc.name, "이") + " 다시 일어섰습니다"); Sfx.play("quest")
+
+## 마지막: 오벤이 쓰러진 뒤 침대 옆에 선 연이와 나누는 말. 끝나면 첫 화로에 불이 켜지고 다음 난이도가 열림
+func _ending(o: Dictionary) -> void:
+	var y := {"k":"yeoni","n":"연이","act":5,"home":5}; var ov := {"k":"elder","n":"오벤","act":1}
+	for q in [[y, "연이", "아빠."], [ov, "오벤", "…연아. 조금만 기다려라. 불이, 불이 금방 다시 붙을 게다."], [y, "연이", "아빠, 나 안 추워. 처음부터 안 추웠어. 아빠가 안고 있었잖아."], [ov, "오벤", "……."], [y, "연이", "그러니까 이제 불 돌려주자. 저 아래 사람들이 춥대."],
+		[ov, "오벤", "…자네. 자네가 모은 불씨까지 해서, 화로 하나는 켤 수 있을 걸세. 부탁해도 되겠나."], [y, "연이", "고마워요. 인형도 찾아 줘서."]]: talk_q.append({"n": q[0], "who": q[1], "t": q[2], "sub": "", "goal": false})
+	P.q.oven = 3; Sfx.play("quest"); Sfx.play("lvl"); shake = 4; spawn_fx("fireball", area.map.far.cx + .5, area.map.far.cy - 5.0, {"sc":2.0}); burst(o.x, o.y, Color("#ffd98a"), 60, 5)
+	var nd := mini(2, int(P.get("diff", 0)) + 1); var opened: bool = nd > int(P.get("dmax", 0)) and not P.get("sandbox", false)
+	if opened: P.dmax = nd
+	talk_q.append({"n": y, "who": "첫 화로에 다시 불이 켜졌습니다", "t": "산에 눈이 그치고 아침이 옵니다. 이야기는 여기까지입니다." + (" 이제 캐릭터를 고를 때 '%s' 난이도로 처음부터 다시 걸을 수 있습니다." % DB.DIFF_NAME[nd] if opened else ""), "sub": "엠버폴 끝", "goal": true})
+	toast("첫 소원 완료 · 첫 화로에 다시 불이 켜졌습니다" + (" · '%s' 난이도가 열렸습니다" % DB.DIFF_NAME[nd] if opened else "")); save_game()

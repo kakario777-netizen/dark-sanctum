@@ -4,7 +4,7 @@ extends Node
 
 const BASE := -5.0                 # 효과음보다 한 걸음 뒤
 const KEEP := 240.0                # 이 시간(초) 안에 돌아오면 이어서
-const BOSS := {"matron": "boss1", "maw": "boss2", "gaon": "boss3", "mujin": "boss1"}
+const BOSS := {"matron": "boss1", "maw": "boss2", "gaon": "boss3", "mujin": "boss1", "garam": "boss2", "oven": "boss3"}
 var loops := {}
 var pls: Array = []                # 0 = 지금 곡, 1 = 사라지는 곡
 var key := ""
@@ -28,7 +28,11 @@ func zone_track(z: int, th: String) -> String:
 	if z == 40: return "town2"
 	if z == 75: return "town3"
 	if z == 74: return "library"
-	if z == 103: return "town1"
+	if z == 103 or z == 164: return "town1"
+	if z >= 190 and z <= 192: return "temple3"
+	if z >= 175 and z <= 177: return "abbey"
+	if z >= 186 and z <= 188: return "tomb2"
+	if z >= 165: return "field5" if th == "field" else "cave" if th == "cave" else "crypt1"
 	if z >= 160 and z <= 162 or z == 156: return "ember4"
 	if z in [143, 144, 145, 159] or (z >= 104 and z <= 108) or (z >= 140 and z <= 142): return "field4" if th == "field" else "crypt1"
 	if z == 146 or z == 147 or z == 148 or z == 163: return "abbey"

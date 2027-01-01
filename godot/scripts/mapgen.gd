@@ -419,6 +419,7 @@ static func gen_town() -> Dictionary:
 const PM := preload("res://scripts/pxmap.gd")
 const PXW := preload("res://scripts/pxwet.gd")
 const PXA := preload("res://scripts/pxash.gd")
+const PXN := preload("res://scripts/pxsnow.gd")
 const PXS := preload("res://scripts/pxsand.gd")
 const A1_FIRE := Vector2(60, 218)
 const A1_TOWN := Rect2i(42, 200, 36, 36)     # 야영지 자리(담 안쪽만 안전 지대)
@@ -874,8 +875,8 @@ static func gen_cave2(W: int, H: int, nodes: int, zid: int) -> Dictionary:
 	for r in rooms: g.s(r.cx, r.cy, 1)
 	var res := _finish(g, rooms, rooms[0])
 	res.zone_id = zid
-	var th: String = {9: "ice", 13: "ice", 10: "char", 14: "char", 11: "well", 15: "well", 12: "pit", 16: "pit", 39: "iron", 62: "worm", 63: "worm", 64: "worm", 84: "web", 85: "web", 86: "bog", 87: "bog", 90: "bog", 149: "glass", 150: "glass", 157: "lava", 158: "lava"}.get(zid, "")
-	if th != "": PM.den(g, res, th, zid < 13 or zid in [62, 63, 86, 87, 149, 157], zid == 10)
+	var th: String = {9: "ice", 13: "ice", 10: "char", 14: "char", 11: "well", 15: "well", 12: "pit", 16: "pit", 39: "iron", 62: "worm", 63: "worm", 64: "worm", 84: "web", 85: "web", 86: "bog", 87: "bog", 90: "bog", 173: "snow", 174: "snow", 179: "ice5", 180: "ice5", 184: "ice5", 185: "ice5", 149: "glass", 150: "glass", 157: "lava", 158: "lava"}.get(zid, "")
+	if th != "": PM.den(g, res, th, zid < 13 or zid in [62, 63, 86, 87, 149, 157, 173, 179, 184], zid == 10)
 	return res
 
 # ================================================================ 액트 2 (사막)
@@ -1161,10 +1162,83 @@ static func gen_act4c() -> Dictionary:
 	return m
 
 ## 화로의 심장(162): 긴 불씨 길을 지나 장군의 자리로 (틀은 믿음의 계단 맨 밑과 같음)
-static func gen_hearthhall() -> Dictionary:
+static func gen_hearthhall(zid := 162) -> Dictionary:
 	var g := Grid.new(80, 48); var rooms := [{"x": 5, "y": 19, "w": 9, "h": 9, "cx": 9, "cy": 23}, {"x": 17, "y": 13, "w": 28, "h": 21, "cx": 31, "cy": 23}, {"x": 50, "y": 11, "w": 25, "h": 25, "cx": 62, "cy": 22}]
 	for r in rooms: for y in range(r.y, r.y + r.h): for x in range(r.x, r.x + r.w): g.s(x, y, 1)
 	for q in [[13, 18, 21, 26], [43, 51, 20, 27]]: for x in range(q[0], q[1]): for y in range(q[2], q[3]): g.s(x, y, 1)
 	for x in range(20, 44, 6): for y in [16, 30]: g.s(x, y, 0)
 	for x in [53, 72]: g.s(x, 15, 0); g.s(x, 31, 0)
-	var res := _finish(g, rooms, rooms[0]); res.zone_id = 162; res.far = rooms[2]; PM.hall(g, res, 162, false); return res
+	var res := _finish(g, rooms, rooms[0]); res.zone_id = zid; res.far = rooms[2]; PM.hall(g, res, zid, false); return res
+
+# ================================================================ 액트 5 (눈 덮인 산)
+
+## 등불 고개(164) · 눈보라 비탈(165) · 하얀 숲(166)
+static func gen_act5a() -> Dictionary:
+	var W := 580; var H := 230
+	var zones := {164: Rect2i(18, 50, 100, 100), 165: Rect2i(118, 10, 222, 205), 166: Rect2i(340, 10, 222, 205)}
+	var o := _out_base(W, H, zones, .40, {164: .99, 165: .36, 166: .38})
+	var F := Vector2(74, 112); var M := PM.M.new("px_snow"); M.g = o.g
+	var yA := randf_range(55, 165); var yB := randf_range(50, 150); var ye := randf_range(60, 160)
+	_gate(o.g, Vector2(100, 112), Vector2(140, 112), 6.0); _gate(o.g, Vector2(322, yA), Vector2(360, yA + randf_range(-8, 8)), 7.5)
+	var path := _road(o.g, [Vector2(102, 112.5), Vector2(225, yB), Vector2(340, yA), Vector2(445, randf_range(50, 165)), Vector2(556, ye)], 4.2)
+	_out_rooms(o, zones, {165: 42, 166: 40})
+	var t := PXN.pass_town(M, o, F, 164)
+	var dist := _out_finish(o, int(t.start.x), int(t.start.y))
+	var m := _out_dict(o, dist, t.start); m.fire = t.fire; m.portal = t.portal; m.npc_pos = t
+	M.used.append([556.0, ye, 6.0]); var ds := []
+	for q in [[165, 215, 20, 6.6, "d_burrow", 173], [165, 280, 200, 7.2, "d_hunter", 178], [166, 470, 20, 8.0, "d_shrine5", 175]]:
+		var c := _site(o, M, q[0], Vector2(q[1], q[2]), q[3], path); var d := PM.door(M, q[4], c.x, c.y); ds.append([d, q[5]]); _trail(o.g, M, path, d + Vector2(0, 3))
+	_wp(o, M, m, 165, path, Vector2(185, yB)); _wp(o, M, m, 166, path, Vector2(380, yA)); m.wps[164] = t.town_wp
+	PM.land(o, M, path, t.start, m, "snow1")
+	for q in ds: _link(m, q[0].x, q[0].y, q[1])
+	_link(m, 556, ye, 167, 2); return m
+
+## 얼어붙은 호수(167) · 매달린 마을(168) · 푸른 빙하(169, 양옆이 찬물인 좁은 빙하)
+static func gen_act5b() -> Dictionary:
+	var W := 640; var H := 220
+	var zones := {167: Rect2i(18, 5, 232, 210), 168: Rect2i(250, 5, 222, 210), 169: Rect2i(472, 66, 150, 84)}
+	var o := _out_base(W, H, zones, .36, {167: .30, 168: .30, 169: .20})
+	var y0 := randf_range(80, 140); var ya := randf_range(55, 165)
+	_gate(o.g, Vector2(232, ya), Vector2(270, ya + randf_range(-8, 8)), 8.0); _gate(o.g, Vector2(454, 108), Vector2(492, 108), 8.0)
+	var path := _road(o.g, [Vector2(24, y0), Vector2(130, randf_range(50, 170)), Vector2(250, ya), Vector2(360, randf_range(50, 170)), Vector2(472, 108), Vector2(545, 108), Vector2(616, 108)], 4.4)
+	_out_rooms(o, zones, {167: 44, 168: 46, 169: 12})
+	var edge := func(x: int) -> Vector2i:
+		var w := sin(x * .16) * 2.2 + sin(x * .05 + 2.0) * 3.0; var fade := maxi(0, 478 - x) * 5
+		return Vector2i(int(90 - w - 20 * exp(-pow((x - 540) / 13.0, 2))) - fade, int(126 + w) + fade)
+	for x in range(476, 620):
+		var e: Vector2i = edge.call(x)
+		for y in range(e.x + 3, e.y - 2): o.g.s(x, y, 1)
+	var dist := _out_finish(o, 28, int(y0))
+	var m := _out_dict(o, dist, Vector2(28.5, floorf(y0) + .5)); var M := PM.M.new("px_snow"); M.g = o.g
+	var sea := []
+	for x in range(468, W):
+		var e: Vector2i = edge.call(x) if x < 619 else Vector2i(90, 126); sea.append([x, 0, maxi(0, e.x)]); sea.append([x, mini(H, e.y), H])
+		for y in H: if y < e.x or y >= e.y: var k := Vector2i(x, y); o.g.s(x, y, 0); M.pxb[k] = true; M.clr[k] = true
+	m.sea = sea
+	M.used.append([24.0, y0, 6.0]); M.used.append([616.0, 108.0, 6.0]); var ds := []
+	for q in [[167, 130, 20, 7.0, "d_lake", 179], [168, 330, 20, 7.2, "d_mine5", 181], [168, 420, 200, 7.0, "d_store5", 183], [169, 540.5, 82.5, 0, "d_crevasse", 184]]:
+		var c: Vector2 = _site(o, M, q[0], Vector2(q[1], q[2]), q[3], path) if q[0] != 169 else Vector2(q[1], q[2]); var d := PM.door(M, q[4], c.x, c.y); ds.append([d, q[5]]); _trail(o.g, M, path, d + Vector2(0, 3))
+	_wp(o, M, m, 167, path, Vector2(70, y0)); _wp(o, M, m, 168, path, Vector2(290, ya)); _wp(o, M, m, 169, path, Vector2(505, 108))
+	PM.land(o, M, path, m.start, m, "snow2")
+	_link(m, 24, y0, 164, 2); for q in ds: _link(m, q[0].x, q[0].y, q[1])
+	_link(m, 616, 108, 170, 2); return m
+
+## 바람받이 능선(170) · 거인이 잠든 터(171) · 마지막 산마루(172)
+static func gen_act5c() -> Dictionary:
+	var W := 600; var H := 220
+	var zones := {170: Rect2i(18, 5, 222, 210), 171: Rect2i(240, 5, 200, 210), 172: Rect2i(440, 40, 142, 140)}
+	var o := _out_base(W, H, zones, .38, {170: .40, 171: .34, 172: .26})
+	var y0 := randf_range(80, 140); var ya := randf_range(55, 165)
+	_gate(o.g, Vector2(222, ya), Vector2(260, ya + randf_range(-8, 8)), 7.0); _gate(o.g, Vector2(422, 110), Vector2(460, 110), 8.0)
+	var path := _road(o.g, [Vector2(24, y0), Vector2(125, randf_range(50, 170)), Vector2(240, ya), Vector2(340, randf_range(60, 160)), Vector2(440, 110), Vector2(522, 112)], 4.5)
+	_out_rooms(o, zones, {170: 42, 171: 40, 172: 22})
+	var dist := _out_finish(o, 28, int(y0))
+	var m := _out_dict(o, dist, Vector2(28.5, floorf(y0) + .5)); var M := PM.M.new("px_snow"); M.g = o.g
+	M.used.append([24.0, y0, 6.0]); var ds := []
+	var hh := PM.door(M, "d_sky", 538.5, 92.5); o.g.disc(538, 102, 9.5); ds.append([hh, 190]); _trail(o.g, M, path, hh + Vector2(0, 6))
+	for q in [[170, 110, 200, 7.0, "d_post5", 189], [171, 340, 20, 9.4, "d_tomb5", 186]]:
+		var c := _site(o, M, q[0], Vector2(q[1], q[2]), q[3], path); var d := PM.door(M, q[4], c.x, c.y); ds.append([d, q[5]]); _trail(o.g, M, path, d + Vector2(0, 3))
+	_wp(o, M, m, 170, path, Vector2(70, y0)); _wp(o, M, m, 171, path, Vector2(280, ya)); _wp(o, M, m, 172, path, Vector2(470, 110))
+	PM.land(o, M, path, m.start, m, "snow3")
+	_link(m, 24, y0, 167, 2); for q in ds: _link(m, q[0].x, q[0].y, q[1])
+	return m

@@ -66,6 +66,9 @@ for n in E5: i = Image.open(f"{B}/pixellab/pick/dim_{n}.png").convert("RGBA"); _
 E6 = json.load(open(f"{B}/pixellab/pick/ash.json"))         # 유리 굴·불목 굴 (px_deep4_build.py 가 다듬은 그림)
 FT.update({n: tuple(v) for n, v in E6.items()}); NOSH |= {"lavapool", "charskel"}
 for n in E6: i = Image.open(f"{B}/pixellab/pick/ash_{n}.png").convert("RGBA"); _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT); items += [(v, L(v), None if n in NOSH else bake(v), 1) for v in (n, n + "~")]
+E7 = json.load(open(f"{B}/pixellab/pick/snow.json"))        # 눈 밑 땅굴·얼음 굴 (px_deep5_build.py 가 다듬은 그림)
+FT.update({n: tuple(v) for n, v in E7.items()}); NOSH |= {"icepool"}
+for n in E7: i = Image.open(f"{B}/pixellab/pick/snow_{n}.png").convert("RGBA"); _i[n] = i; _i[n + "~"] = i.transpose(Image.FLIP_LEFT_RIGHT); items += [(v, L(v), None if n in NOSH else bake(v), 1) for v in (n, n + "~")]
 SJ = json.load(open(OUTD + "px_sand.json")); r = SJ["wormhole"]["r"]; FT["wormhole"] = (2.0, 2.0); BOX.add("wormhole"); i = tone(Image.open(OUTD + "px_sand.png").convert("RGBA").crop((r[0], r[1], r[0] + r[2], r[1] + r[3])), .85, .8, (1, 1, .85)); _i["wormhole"] = i; _i["wormhole~"] = i; items += [(v, i, bake(v), 1) for v in ("wormhole", "wormhole~")]
 # ---- 바위 벽: 긴 무늬를 칸 너비(25.6도트)로 잘라 칸 방향으로 기울임. ws = 왼쪽 아래를 보는 면, we = 오른쪽 아래를 보는 면, l 이 붙으면 낮은 벽
 WH = 104

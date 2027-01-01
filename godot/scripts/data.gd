@@ -154,7 +154,7 @@ func pick_shrine(lvl: int) -> int:
 		x -= 4.0 - s.rar
 		if x <= 0: return s.k
 	return 1
-const OBJ_LABEL := {"seedjar":"씨앗 단지 들기","teardrop":"굳은 눈물 줍기","coldanvil":"모루 위에서 눈물 깨기","beacon":"봉화 끄기","ovennote":"쪽지 읽기","corpse":"시체에서 장비 되찾기","cairn":"굴뚝돌 건드리기","tree":"그을린 나무 살피기","cage":"화로지기 오벤의 우리 열기","rportal":"붉은 불문","bportal":"불문","lchest":"잠긴 상자 열기","chest":"상자 열기","gchest":"장식 상자 열기","barrel":"통 부수기","crate":"궤짝 부수기","bones":"유골 뒤지기","well":"우물 마시기","hchest":"묵은 상자 열기","shaftbox":"긴 청동 상자 열기","eyealtar":"뱀 입의 눈돌 빼기","qbook":"펼쳐진 책 읽기","keystone":"둥근 구멍에 열쇠대 끼우기","urn":"항아리 깨기","bellbit":"깨진 종 조각 집기","sotdae":"빼앗긴 솟대 뽑기","flutebox":"나무 상자 열기","bellframe":"빈 종틀 살피기"}
+const OBJ_LABEL := {"hooks5":"쇠갈고리 꾸러미 들기","ropes5":"굵은 밧줄 지기","doll":"나무 인형 줍기","mitten":"빨간 벙어리장갑 줍기","namecup":"이름 새긴 컵 줍기","yeoni":"연이와 이야기하기","seedjar":"씨앗 단지 들기","teardrop":"굳은 눈물 줍기","coldanvil":"모루 위에서 눈물 깨기","beacon":"봉화 끄기","ovennote":"쪽지 읽기","corpse":"시체에서 장비 되찾기","cairn":"굴뚝돌 건드리기","tree":"그을린 나무 살피기","cage":"화로지기 오벤의 우리 열기","rportal":"붉은 불문","bportal":"불문","lchest":"잠긴 상자 열기","chest":"상자 열기","gchest":"장식 상자 열기","barrel":"통 부수기","crate":"궤짝 부수기","bones":"유골 뒤지기","well":"우물 마시기","hchest":"묵은 상자 열기","shaftbox":"긴 청동 상자 열기","eyealtar":"뱀 입의 눈돌 빼기","qbook":"펼쳐진 책 읽기","keystone":"둥근 구멍에 열쇠대 끼우기","urn":"항아리 깨기","bellbit":"깨진 종 조각 집기","sotdae":"빼앗긴 솟대 뽑기","flutebox":"나무 상자 열기","bellframe":"빈 종틀 살피기"}
 
 const DEN := 101
 const RAVEN := 102

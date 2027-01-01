@@ -34,7 +34,7 @@ func _lines(s: String, w: float) -> Array:      # 낱말 사이에서만 줄 바
 func _face(r: Rect2, n: Dictionary) -> void:
 	var act := int(n.get("act", 1)); if n.get("home", 0) == 3: act = 3
 	var k := str(n.get("k", "")); texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var pn := ("px_npc_" if act == 1 or k == "caravan" or k == "elder" else "px_npc%d_" % act) + k
+	var pn := ("px_npc_" if act == 1 or k == "caravan" or (k == "elder" and act != 5) else "px_npc%d_" % act) + k
 	if not Art.has(pn): return
 	var tx: Texture2D = Art.tex(pn); var c := int(tx.get_height() / 8.0)
 	if not _used.has(pn):

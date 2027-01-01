@@ -55,7 +55,7 @@ const FAM := {"zombie": "zombie", "cinder": "fallen", "cindershaman": "shaman", 
 	"sandraider": "sandraider", "pantherwoman": "huntress", "scarab": "scarab", "vulture": "vulture", "mummy": "mummy", "unraveler": "guardian",
 	"clawviper": "viper", "sandmaggot": "maggot", "maggotqueen": "maggot", "sandleaper": "sandleaper", "darkelder": "mummy", "blunderbore": "beast",
 	"swarm": "swarm", "wasp": "swarm", "batdemon": "bat", "doll": "doll"}
-const BOSS := ["mujin", "gaon", "crowbride", "smith", "matron", "mayor", "embalmer", "summoner", "maw"]
+const BOSS := ["oven", "garam", "mujin", "gaon", "crowbride", "smith", "matron", "mayor", "embalmer", "summoner", "maw"]
 const SU_ART := {"The Stargazer": "boss_stargazer", "Mayor": "boss_mayor"}
 func art_id() -> String:
 	var su := str(m.get("su", ""))
@@ -94,7 +94,9 @@ func _draw_art() -> bool:
 	return true
 
 ## 도트 몬스터(8방향 기본 모습). 걷기 = 통통, 공격 = 앞으로 튀어나감
-const PXM := {"vilechild": ["px_m_hound", 1.0, 1.0, .62], "vilemother": ["px_m_houndma", 1.0, 1.6, .54], "fingermage": ["px_m_weeper", 1.0, 1.4, .62], "regurgitator": ["px_m_spitter", 1.0, 1.4, .56], "doomknight": ["px_m_knight", 1.02, 1.5, .62], "megademon": ["px_m_shoulder", 1.0, 1.7, .56], "glass": ["px_m_glass", 1.0, 1.4, .62], "convict": ["px_m_convict", 1.0, 1.4, .62],
+const PXM := {"sleeper": ["px_m_sleeper", 1.0, 1.4, .62], "yeti": ["px_m_yeti", 1.0, 1.7, .56], "icewolf": ["px_m_icewolf", 1.0, 1.0, .62], "iceworm": ["px_m_iceworm", 1.0, 1.2, .6], "owl": ["px_m_owl", 1.0, .1, .7], "icicle": ["px_m_icicle", 1.0, .9, .7], "stag": ["px_m_stag", 1.0, 1.6, .54], "golem": ["px_m_golem", 1.0, 1.7, .56], "wisp": ["px_m_wisp5", 1.0, .1, .66],
+	"haesol": ["px_m_haesol", 1.06, 1.6, .58], "nuri": ["px_m_nuri", 1.06, 1.7, .56], "garam": ["px_m_garam", 1.06, 2.1, .5], "oven": ["px_m_oven", 1.0, 2.1, .5],
+	"vilechild": ["px_m_hound", 1.0, 1.0, .62], "vilemother": ["px_m_houndma", 1.0, 1.6, .54], "fingermage": ["px_m_weeper", 1.0, 1.4, .62], "regurgitator": ["px_m_spitter", 1.0, 1.4, .56], "doomknight": ["px_m_knight", 1.02, 1.5, .62], "megademon": ["px_m_shoulder", 1.0, 1.7, .56], "glass": ["px_m_glass", 1.0, 1.4, .62], "convict": ["px_m_convict", 1.0, 1.4, .62],
 	"seohan": ["px_m_seohan", 1.06, 1.6, .58], "judge": ["px_m_judge", 1.06, 1.7, .56], "forgeman": ["px_m_forgeman", 1.06, 1.7, .56], "mujin": ["px_m_mujin", 1.0, 2.1, .5], "council": ["px_m_council", 1.0, 1.4, .62], "gaon": ["px_m_gaon", 1.0, 2.0, .5], "mosquito": ["px_m_mosquito", .9, 1.5, .5], "thornhulk": ["px_m_hulk", 1.0, 1.7, .56], "dollblow": ["px_m_blow", .92, 1.0, .66], "dollshaman": ["px_m_dshaman", .96, 1.2, .62], "frogdemon": ["px_m_frog", 1.0, 1.6, .56], "zealot": ["px_m_zealot", 1.0, 1.4, .64], "cantor": ["px_m_cantor", 1.0, 1.4, .64], "bonedoll": ["px_m_bonedoll", .9, .9, .66], "willowisp": ["px_m_wisp", 1.0, .1, .7],
 	"summoner": ["px_m_reader", 1.0, 1.5, .64], "maw": ["px_m_king", 1.0, 2.0, .5], "sandleaper": ["px_m_leaper", .92, 1.2, .62], "pantherwoman": ["px_m_panther", 1.0, 1.4, .66], "slinger": ["px_m_slinger", 1.0, 1.4, .66], "scarab": ["px_m_scarab", .94, 1.3, .6], "vulture": ["px_m_vulture", .92, 1.4, .6], "sandraider": ["px_m_raider", 1.06, 1.6, .6],
 	"sandmaggot": ["px_m_maggot", 1.0, 1.4, .6], "maggotqueen": ["px_m_queen", 1.0, 2.2, .5], "batdemon": ["px_m_bat", 1.0, 1.4, .6], "embalmer": ["px_m_embalmer", 1.0, 1.6, .62], "darkelder": ["px_m_darkelder", 1.0, 1.4, .64], "baboon": ["px_m_baboon", 1.0, 1.4, .6], "blunderbore": ["px_m_brute2", 1.08, 1.7, .56], "swarm": ["px_m_swarm", 1.0, .1, .7], "clawviper": ["px_m_viper", 1.0, 1.5, .6], "mummy": ["px_m_mummy", 1.0, 1.4, .66], "unraveler": ["px_m_unraveler", 1.08, 1.7, .56],
@@ -106,6 +108,7 @@ const PXM := {"vilechild": ["px_m_hound", 1.0, 1.0, .62], "vilemother": ["px_m_h
 	"ironpig": ["px_m_pigs", 1.0, 1.0, .6], "ironhog": ["px_m_pigh", 1.0, 1.4, .56], "ironboar": ["px_m_pigi", 1.0, 1.8, .5], "hollow": ["px_m_hollow", 1.0, 1.4, .66]}
 var _lp := Vector2(-1e6, 0); var _dist := 0.0
 const STINT := {2: Color(1.1, .94, .88), 3: Color(.82, .88, 1.2), 4: Color(1.16, .87, .8), 5: Color(1.2, 1.0, .78), 6: Color(.85, .82, 1.15)}      # 사막: 붉은·밤·불·모래
+const WTINT := {2: Color(.94, 1.0, 1.14), 3: Color(.82, .88, 1.1)}      # 5막: 더 시린 빛
 const ATINT := {2: Color(1.14, .96, .86), 3: Color(.86, .8, .84)}      # 재의 땅: 달군 빛·숯 빛 (불붙은 몸이 파래지지 않게)
 const PXTINT := {1: Color.WHITE, 2: Color(.8, .95, 1.25), 3: Color(1.2, 1.05, .7), 4: Color(1.1, .75, 1.2), 5: Color(.75, 1.15, .8)}
 func _draw_px_mon() -> bool:
@@ -116,12 +119,13 @@ func _draw_px_mon() -> bool:
 	var sc: float = q[1] * (1.3 if m.type == "boss" or m.rank == 3 else (1.12 if m.rank else 1.0)); var dir := Art.dir8(m.fx, m.fy)
 	var tint: Color = PXTINT.get(int(mid.right(1)), Color.WHITE)
 	if G.zone_now() >= 40: tint = STINT.get(int(mid.right(1)), tint)
-	if G.zone_now() >= 103: tint = ATINT.get(int(mid.right(1)), Color.WHITE)
+	if G.zone_now() >= 164: tint = WTINT.get(int(mid.right(1)), Color.WHITE)
+	elif G.zone_now() >= 103: tint = ATINT.get(int(mid.right(1)), Color.WHITE)
 	if mid.begins_with("vampire") or mid.begins_with("sandraider"): tint = Color(.94, .98, 1.04) if mid[0] == "s" else Color.WHITE
 	if mid.begins_with("ironpig"): tint = Color(.86, .72, .7)     # 굴속 새끼는 녹물이 들어 칙칙함
 	if m.rank == 1: tint = tint * Color(.75, .85, 1.4)
 	elif mid == "crowbride": tint = Color(1.35, 1.25, 1.4)      # 검은 깃털이 밤 묘역에 묻히지 않게
-	elif mid in ["mujin", "seohan", "judge", "forgeman", "gaon", "council1", "mayor", "stargazer", "smith", "matron", "embalmer", "darkelder", "summoner", "maw"] or mid.begins_with("maggotqueen"): tint = Color(1.12, 1.1, 1.1)
+	elif mid in ["oven", "garam", "nuri", "haesol", "mujin", "seohan", "judge", "forgeman", "gaon", "council1", "mayor", "stargazer", "smith", "matron", "embalmer", "darkelder", "summoner", "maw"] or mid.begins_with("maggotqueen"): tint = Color(1.12, 1.1, 1.1)
 	elif m.rank >= 2: tint = tint * Color(1.3, 1.05, .7)
 	var gh := mid.begins_with("wraith")                       # 넋: 비쳐 보이고 둥실거림
 	if gh and not m.dead: tint = Color(tint.r * 1.15, tint.g * 1.15, tint.b * 1.2, .74)
