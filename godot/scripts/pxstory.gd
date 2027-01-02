@@ -8,6 +8,8 @@ signal done
 var i := 0
 var t := 0.0
 var out := false
+var spoke := false
+var hold := 0.0             # 해설 길이(초)
 var skip: Button
 var bgm: AudioStreamPlayer      # 인트로 음악. 이야기가 끝나면 게임으로 넘어가며 서서히 사라짐
 func _ready() -> void:
@@ -18,15 +20,17 @@ func _ready() -> void:
 	bgm.tree_entered.connect(func(): bgm.play.call_deferred(), CONNECT_ONE_SHOT)
 func _end() -> void:
 	if out: return
-	out = true
+	out = true; Voice.stop()
 	var b := bgm; var tw := b.create_tween(); tw.tween_property(b, "volume_db", -50.0, 3.0); tw.tween_callback(b.queue_free)
 	done.emit()
 func _process(dt: float) -> void:
+	if not spoke and t > .5: spoke = true; hold = Voice.say(P[i][1])
+	if not out and is_instance_valid(bgm): bgm.volume_db = linear_to_db(maxf(.001, G.cfg.get("bgm", 7) / 10.0)) - 2 - 8.0 * Voice.duck
 	t += dt; skip.position = Vector2(size.x - skip.size.x - 28, 18); queue_redraw()
-	if t > (9.0 if i < P.size() - 1 else 14.0): _next()
+	if t > maxf(hold + 2.2, 9.0 if i < P.size() - 1 else 14.0): _next()
 func _next() -> void:
 	if i >= P.size() - 1: _end(); return
-	i += 1; t = 0.0
+	i += 1; t = 0.0; spoke = false; hold = 0.0; Voice.stop()
 func _gui_input(ev: InputEvent) -> void:
 	if (ev is InputEventMouseButton and ev.pressed) or (ev is InputEventScreenTouch and ev.pressed):
 		accept_event()

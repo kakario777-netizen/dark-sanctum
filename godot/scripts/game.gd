@@ -37,7 +37,7 @@ var TOWN_FIRE := Vector2(19.0, 16.0)
 var TOWN_PORTAL := Vector2(18.5, 20.5)
 var last_zone := -1
 const CFG_PATH := "user://emberfall_cfg.json"
-var cfg := {"persp":1,"shadow":1,"hq":1,"bgm":7,"sfx":8,"zoom":11,"safe":0,"fps":0}
+var cfg := {"persp":1,"shadow":1,"hq":1,"bgm":7,"sfx":8,"vo":8,"zoom":11,"safe":0,"fps":0}
 signal cfg_changed
 var safe_gfx: bool:      # 안전 모드: 게임을 열다 튕기면 자동으로 켜짐 (조명·고화질·원근 끔). 설정에서 끌 수 있음
 	get: return int(cfg.get("safe", 0)) == 1
@@ -313,7 +313,9 @@ func _fix_item(it: Dictionary) -> void:
 	if it.has("so"): it.so = it.so.map(func(v): return int(v))
 	for k in it.m: it.m[k] = int(it.m[k])
 
-func toast(t: String) -> void: toast_msg.emit(t)
+func toast(t: String) -> void:
+	toast_msg.emit(t); var q := t.split("\"")                # 따옴표 안은 우두머리의 말: 목소리가 있으면 냄
+	if q.size() >= 3 and Voice.has(q[1]): Voice.say(q[1], 2)
 
 # ================= stats =================
 func recalc() -> void:

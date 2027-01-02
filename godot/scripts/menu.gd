@@ -582,10 +582,10 @@ func _p_options() -> void:
 	var box := _panel_box(Rect2((size.x - W) / 2, 14, W, size.y - 28))
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); box.add_child(v)
 	var tl := _lab("설정", 24, Color("#f0c27a")); tl.add_theme_font_override("font", font_b); tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(tl)
-	for r in [["bgm", "배경 음악"], ["sfx", "효과음"]]:
+	for r in [["bgm", "배경 음악"], ["sfx", "효과음"], ["vo", "인물 목소리"]]:
 		var h := HBoxContainer.new(); v.add_child(h)
 		var l := _lab(r[1], 17); l.custom_minimum_size.x = 130; h.add_child(l)
-		var s := HSlider.new(); s.min_value = 0; s.max_value = 10; s.step = 1; s.value = G.cfg.get(r[0], 7); s.custom_minimum_size = Vector2(200, 40); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.focus_mode = Control.FOCUS_ALL
+		var s := HSlider.new(); s.min_value = 0; s.max_value = 10; s.step = 1; s.value = G.cfg.get(r[0], 7); s.custom_minimum_size = Vector2(200, 34); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.focus_mode = Control.FOCUS_ALL
 		P.skin_slider(s); h.add_child(s)
 		var vl := _lab(str(int(s.value)), 17, Color("#f0c27a")); vl.custom_minimum_size.x = 34; vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(vl)
 		var key: String = r[0]

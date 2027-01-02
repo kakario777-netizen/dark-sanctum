@@ -456,9 +456,12 @@ func _draw_world_text() -> void:
 ## 마을 사람 혼잣말: 지나가다 가까이 선 한 사람 머리 위에 5초. 임무 표시가 떠 있거나 싸움·창이 열렸을 때는 안 나옴
 var mut := {"n": null, "t": 0.0, "L": [], "wait": 2.0}
 func _mutter_step(dt: float) -> void:
-	if not G.in_town() or G.paused: mut.n = null; return
+	if not G.in_town() or G.paused:
+		if mut.n != null: mut.n = null; Voice.stop(1)
+		return
 	mut.t -= dt; mut.wait -= dt
-	if mut.n != null and (mut.t <= 0 or not G.area.npcs.has(mut.n) or Vector2(mut.n.x - G.pl.x, mut.n.y - G.pl.y).length() > 7.5): mut.n = null; mut.wait = randf_range(5.0, 9.0)
+	if mut.n != null and (mut.t <= 0 or not G.area.npcs.has(mut.n) or Vector2(mut.n.x - G.pl.x, mut.n.y - G.pl.y).length() > 7.5): mut.n = null; Voice.stop(1); mut.wait = randf_range(5.0, 9.0)
+	if mut.n != null and Voice.lv == 1: Voice.far = maxf(0.0, Vector2(mut.n.x - G.pl.x, mut.n.y - G.pl.y).length() - 2.0) * 2.5
 	if mut.n != null or mut.wait > 0: return
 	mut.wait = .5; var b = null; var bd := 5.0
 	for n in G.area.npcs:
@@ -466,12 +469,13 @@ func _mutter_step(dt: float) -> void:
 		if d < bd and G.quest_sign(n) == 0 and not is_same(n, mut.get("last")) and G.Tales.SAY.get(G.TOWN_Z.find(G.zone_now()) + 1, {}).has(str(n.k)): b = n; bd = d
 	if b == null: mut.last = null; return
 	var s: String = G.say_of(b); if s == "": return
+	if Voice.recent(s, 45.0): mut.wait = 4.0; return      # 방금 한 말은 되풀이하지 않음
 	mut.n = b; mut.last = b; mut.L = []; var ln := ""                # 낱말 사이에서만, 한 줄 15자 안팎
 	for w in s.split(" "):
 		var c: String = w if ln == "" else ln + " " + w
 		if ln != "" and font.get_string_size(c, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > 220: mut.L.append(ln); ln = w
 		else: ln = c
-	mut.L.append(ln); mut.t = 3.2 + s.length() * .07
+	mut.L.append(ln); mut.t = maxf(3.2 + s.length() * .07, Voice.say(s, 1) + .8)
 func _draw_mutter(A: Dictionary, pl: Dictionary, sc: float) -> void:
 	_mutter_step(get_process_delta_time()); if mut.n == null: return
 	var n: Dictionary = mut.n; var w := 0.0

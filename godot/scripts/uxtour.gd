@@ -9,7 +9,7 @@ func run(m, dir: String, only: String) -> void:
 	G.toast_msg.connect(func(t): print("UX TOAST ", t))
 	main.menu.visible = false; main.menu.bgm.stop()
 	await setup()
-	var steps := {"tales": s_tales, "act5q": s_act5q, "act4q": s_act4q, "bgm": s_bgm, "sfx": s_sfx, "gear": s_gear, "aim": s_aim, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
+	var steps := {"voice": s_voice, "tales": s_tales, "act5q": s_act5q, "act4q": s_act4q, "bgm": s_bgm, "sfx": s_sfx, "gear": s_gear, "aim": s_aim, "play": s_play, "loot": s_loot, "menu": s_menu, "inv": s_inv, "char": s_char, "skills": s_skills, "quest": s_quest, "cfg": s_cfg,
 		"shop": s_npc.bind("shop"), "smith": s_npc.bind("smith"), "gamble": s_npc.bind("gamble"), "merc": s_npc.bind("merc"), "sage": s_npc.bind("sage"), "stash": s_npc.bind("stash"), "wp": s_npc.bind("wp"), "field": s_field, "death": s_death, "extra": s_extra, "walk": s_walk, "cold": s_cold, "motion": s_motion, "fix1": s_fix1, "bal": s_bal, "perf": s_perf, "set1": s_set1, "den": s_den, "pig": s_pig, "port": s_port, "act2q": s_act2q, "act3": s_act3, "act3q": s_act3q, "lands": s_lands, "mobs": s_mobs, "qspots": s_qspots, "story": s_story, "title": s_title}
 	for k in steps:
 		if only != "" and not k in only.split(","): continue
@@ -793,3 +793,27 @@ func s_tales() -> void:
 		if first or z == 161 or z == 190: main.talk.start(G.talk_q); main.talk.t = 99.0; await get_tree().process_frame; await get_tree().process_frame; await snap("m%d_글" % z); main.talk.visible = false; main.talk.pages = []; G.paused = false
 		first = false; G.talk_q = []
 	print("UX이야기 모은 기록 ", P.memo.size()); main.panel.open("quest"); main.panel.q_act = 6; main.panel.sel_quest = 11; main.panel.render(); await gsecs(.5); await snap("p_기록"); P.memo = ["a1", "b3"]; main.panel.render(); await gsecs(.3); await snap("p_기록_조금"); main.panel.close()
+
+## 목소리: 이야기 장면·혼잣말·대화창·우두머리·기록이 실제로 소리를 내는지, 대사마다 파일이 있는지
+func s_voice() -> void:
+	G.safe_gfx = false; G.cfg["safe"] = 0; var P: Dictionary = G.P; var no := []; var n := 0
+	var all: Array = G.THANKS.values()
+	for q in G.QUESTS + G.QUESTS2 + G.QUESTS3 + G.QUESTS4 + G.QUESTS5: all.append(q.d[0])
+	for m in G.Tales.MEMO.values(): all.append(m[2])
+	for a in G.Tales.SAY.values(): for k in a.values(): for e in k: all.append_array(e[1])
+	for t in all: n += 1; if not Voice.has(t): no.append(t)
+	print("UX목소리 대사 ", n, " 소리 없음 ", no)
+	var rec := AudioEffectRecord.new(); AudioServer.add_bus_effect(0, rec); rec.set_recording_active(true)
+	var st := preload("res://scripts/pxstory.gd").new(); main.hud.visible = false; main.menu.visible = true; main.menu.add_child(st); await secs(3.0); print("UX목소리 이야기 ", Voice.lv, " 줄임 ", Voice.duck, " 길이 ", st.hold); await secs(5.0); st._end(); await secs(.3); st.queue_free(); main.menu.visible = false; main.hud.visible = true
+	P.sandbox = false; G.slot = ""; P.memo = []
+	for z in G.TOWN_Z: if z > 1 and not P.wps.has(z): P.wps.append(z)
+	for z in G.TOWN_Z:
+		P.act = G.TOWN_Z.find(z) + 1; G.travel(0 if z == 1 else z, "start"); await gsecs(.6)
+		for c in G.area.npcs:
+			if G.say_of(c) == "" or G.quest_sign(c) != 0: continue
+			_q4go(c.x + .6, c.y + 1.6); main.hud.mut.n = null; main.hud.mut.last = null; main.hud.mut.wait = 0.0; await gsecs(1.2); print("UX목소리 혼잣말 ", z, " ", c.n, " 소리 ", Voice.lv, " 말풍선 ", main.hud.mut.t); await gsecs(2.0); break
+	G.travel(0, "start"); await gsecs(.5); G.talk_q = [{"n": G.area.npcs.filter(func(c): return c.k == "healer")[0], "who": "재지기 나린", "t": G.QUESTS[0].d[0], "sub": "새 임무", "goal": false}, {"n": {}, "who": "", "t": "할 일", "sub": "", "goal": true}]
+	main.talk.start(G.talk_q); await secs(3.0); print("UX목소리 대화 ", Voice.lv, " 글 빠르기 ", main.talk.cps, " 줄임 ", Voice.duck); await snap("대화"); main.talk.t = 99.0; main.talk.next(); await secs(.2); print("UX목소리 넘긴 뒤 ", Voice.lv, Voice.p.playing); main.talk.next(); G.talk_q = []
+	await secs(.5); G.toast("까마귀 신부가 쓰러졌습니다 · \"그이는… 왔나요?\" · 도하에게 돌아가세요"); await secs(.4); print("UX목소리 우두머리 ", Voice.lv); await secs(2.5)
+	rec.set_recording_active(false); rec.get_recording().save_to_wav(out + "/voice.wav")
+	main.panel.open("cfg"); await secs(.4); await snap("설정"); main.panel.close(); main.hud.visible = false; main.menu.visible = true; main.menu.show_page("options"); await secs(.5); await snap("첫화면설정"); main.menu.visible = false; main.hud.visible = true

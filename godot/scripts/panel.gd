@@ -813,12 +813,12 @@ func _page_wp() -> void:
 	R.add_child(head(DB.area_name(cur))); R.add_child(ctext("갈 곳을 누르면 바로 이동합니다.\n길에서 화로를 밟으면 여기에 새로 열립니다.", 15, Color("#d8ccb0")))
 
 func _page_cfg() -> void:
-	var L := _box(Rect2(paneL.position + Vector2(16, 12), paneL.size - Vector2(32, 24)), 7)
+	var L := _box(Rect2(paneL.position + Vector2(16, 12), paneL.size - Vector2(32, 24)), 2)
 	L.add_child(head("소리와 화면"))
-	for r in [["bgm", "배경 음악", 0, 10, 7], ["sfx", "효과음", 0, 10, 7], ["zoom", "화면 확대", 0, 20, 11]]:
+	for r in [["bgm", "배경 음악", 0, 10, 7], ["sfx", "효과음", 0, 10, 7], ["vo", "인물 목소리", 0, 10, 8], ["zoom", "화면 확대", 0, 20, 11]]:
 		var key: String = r[0]; var h := hbox(); L.add_child(h)
-		var l := lab(r[1], 16); l.custom_minimum_size = Vector2(96, 32); l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; h.add_child(l)
-		var s := HSlider.new(); s.min_value = r[2]; s.max_value = r[3]; s.step = 1; s.value = G.cfg.get(key, r[4]); s.custom_minimum_size = Vector2(120, 32); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; skin_slider(s); h.add_child(s)
+		var l := lab(r[1], 16); l.custom_minimum_size = Vector2(96, 30); l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; h.add_child(l)
+		var s := HSlider.new(); s.min_value = r[2]; s.max_value = r[3]; s.step = 1; s.value = G.cfg.get(key, r[4]); s.custom_minimum_size = Vector2(120, 30); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; skin_slider(s); h.add_child(s)
 		var vl := lab(str(int(s.value)), 16, Color("#f0c27a")); vl.custom_minimum_size.x = 28; vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; vl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; vl.size_flags_vertical = Control.SIZE_FILL; h.add_child(vl)
 		s.value_changed.connect(func(x): G.cfg[key] = int(x); G.save_cfg(); vl.text = str(int(x)); if key == "sfx": Sfx.play("ui"))
 	for r in [["persp", "원근감", "먼 곳이 조금 작게 보입니다"], ["shadow", "그림자와 조명", "불빛에 따라 그림자가 움직입니다"], ["hq", "고화질", "끄면 발열과 배터리 소모가 줄어듭니다"], ["fps", "프레임 표시", "지역 이름 아래에 초당 프레임을 보여 줍니다"]]:

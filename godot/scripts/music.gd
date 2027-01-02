@@ -89,7 +89,7 @@ func _swap(w: String) -> void:
 func _process(dt: float) -> void:
 	var w := want(dt)
 	if w != key: _swap(w)
-	var c := int(G.cfg.get("bgm", 7)); var v := linear_to_db(maxf(.001, c / 10.0)) + BASE - (5.0 if G.paused else 0.0)
+	var c := int(G.cfg.get("bgm", 7)); var v := linear_to_db(maxf(.001, c / 10.0)) + BASE - maxf(5.0 if G.paused else 0.0, 9.0 * Voice.duck)
 	g[0] = minf(1.0, g[0] + dt / fin); g[1] = maxf(0.0, g[1] - dt / fout)
 	for i in 2:
 		var p: AudioStreamPlayer = pls[i]

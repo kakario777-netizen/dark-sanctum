@@ -4,6 +4,7 @@ signal done
 var pages: Array = []      # [{n: 사람, who, t, sub}]
 var i := 0
 var t := 0.0
+var cps := 38.0
 var _used := {}
 var font: Font = preload("res://fonts/Hahmlet-SemiBold.ttf")
 var font_b: Font = preload("res://fonts/Hahmlet-ExtraBold.ttf")
@@ -11,14 +12,16 @@ const FS := 19
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; visible = false; z_index = 60
 func start(p: Array) -> void:
-	pages = p; i = 0; t = 0.0; visible = true; G.paused = true; Sfx.play("ui")
+	pages = p; i = 0; t = 0.0; visible = true; G.paused = true; Sfx.play("ui"); _speak()
 func _process(dt: float) -> void:
 	if visible: t += dt; queue_redraw()
 func next() -> void:
-	if t * 38.0 < str(pages[i].t).length(): t = 99.0; return
+	if t * cps < str(pages[i].t).length(): t = 99.0; return
 	i += 1; t = 0.0
-	if i >= pages.size(): visible = false; pages = []; G.paused = false; done.emit()
-	else: Sfx.play("ui")
+	if i >= pages.size(): visible = false; pages = []; G.paused = false; Voice.stop(); done.emit()
+	else: Sfx.play("ui"); _speak()
+func _speak() -> void:                          # 목소리가 있으면 글도 말하는 빠르기에 맞춰 나옴
+	var s := Voice.say(str(pages[i].t)); cps = clampf(str(pages[i].t).length() / s * 1.2, 6.0, 38.0) if s > 0 else 38.0
 func _gui_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.pressed: accept_event(); next()
 func _unhandled_input(ev: InputEvent) -> void:
@@ -54,9 +57,9 @@ func _draw() -> void:
 	var x := f.end.x + 18; var tw := r.end.x - 24 - x
 	draw_string(font_b, Vector2(x, r.position.y + 40), pg.who, HORIZONTAL_ALIGNMENT_LEFT, tw, 20, Color("#f0c27a"))
 	if pg.get("sub", "") != "": draw_string(font_b, Vector2(x, r.position.y + 39), pg.sub, HORIZONTAL_ALIGNMENT_RIGHT, tw, 15, Color("#ffd34a"))
-	var left := int(t * 38.0); var y := r.position.y + 70
+	var left := int(t * cps); var y := r.position.y + 70
 	for ln in _lines(pg.t, tw):
 		if left <= 0: break
 		draw_string(font, Vector2(x, y), str(ln).substr(0, left), HORIZONTAL_ALIGNMENT_LEFT, -1, FS, Color("#f4ead2") if not pg.get("goal", false) else Color("#ffd9a0")); left -= str(ln).length() + 1; y += 27
-	if t * 38.0 >= str(pg.t).length() and fmod(t, 1.0) < .6:
+	if t * cps >= str(pg.t).length() and fmod(t, 1.0) < .6:
 		var c := r.end - Vector2(28, 22); draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -4), c + Vector2(7, -4), c + Vector2(0, 5)]), Color("#f0c27a"))
